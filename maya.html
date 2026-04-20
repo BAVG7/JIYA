@@ -10,16 +10,49 @@
 <title>Maya's Journal</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230f0d0b'/><text x='90' y='120' font-size='100' text-anchor='middle' fill='%23c9a87c'>M</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<script>
+// ─── Theme bootstrap — runs before body renders so there's no flash of wrong theme ───
+(function(){
+  try {
+    const saved = localStorage.getItem("maya-theme");
+    const theme = (saved === "light" || saved === "dark") ? saved : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    // Update the iOS status-bar color hint to match
+    const themeColor = theme === "light" ? "#f5ede0" : "#0f0d0b";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", themeColor);
+  } catch(e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://apis.google.com/js/api.js" async defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
+  --radius:14px;--radius-sm:10px;--radius-pill:20px;
+  --safe-top:env(safe-area-inset-top,20px);--safe-bot:env(safe-area-inset-bottom,20px);
+}
+/* ─── Dark theme (default) ─── */
+:root, html[data-theme="dark"]{
   --bg:#0f0d0b;--bg2:#13110f;--bg3:#1a1714;--border:#2a2520;--border2:#3a3530;
   --gold:#c9a87c;--gold-dim:#c9a87c40;--text:#e8e4df;--text2:#8a8279;--text3:#665e54;--text4:#3a3530;
   --green:#7ec87e;--red:#c87e7e;--blue:#7e9cc8;--purple:#8a7ec8;--orange:#e8a854;--teal:#7ec8b8;--yellow:#e8c854;--pink:#c87ea8;--brown:#b8926a;
-  --radius:14px;--radius-sm:10px;--radius-pill:20px;
-  --safe-top:env(safe-area-inset-top,20px);--safe-bot:env(safe-area-inset-bottom,20px);
+  --shadow-soft:0 2px 6px rgba(0,0,0,.3);
+  --gold-soft-bg:var(--gold-soft-bg);
+  --gold-soft-bg-strong:var(--gold-soft-bg-strong);
+  --red-soft-bg:var(--red-soft-bg);
+}
+/* ─── Light theme (warm parchment) ─── */
+html[data-theme="light"]{
+  --bg:#f5ede0;--bg2:#fbf6ec;--bg3:#ede2cf;--border:#d9ccb5;--border2:#c4b398;
+  --gold:#a08556;--gold-dim:#a0855640;--text:#2a2520;--text2:#5c5248;--text3:#8a7f73;--text4:#baa995;
+  --green:#5a9e5a;--red:#b85555;--blue:#5a82b8;--purple:#6a5ca8;--orange:#c88834;--teal:#5a9e8a;--yellow:#b89824;--pink:#b05a88;--brown:#8a6a4a;
+  --shadow-soft:0 2px 6px rgba(90,70,40,.08);
+  --gold-soft-bg:rgba(160,133,86,.1);
+  --gold-soft-bg-strong:rgba(160,133,86,.18);
+  --red-soft-bg:rgba(184,85,85,.1);
 }
 html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 body{padding-top:var(--safe-top);padding-bottom:calc(70px + var(--safe-bot))}
@@ -35,7 +68,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .logo-sub{font-size:9px;color:var(--text3);letter-spacing:.18em;margin-top:1px;text-transform:uppercase}
 .badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
-.badge-gold{background:rgba(201,168,124,.1);color:var(--gold)}
+.badge-gold{background:var(--gold-soft-bg);color:var(--gold)}
 .badge-dim{background:var(--bg3);color:var(--text3)}
 .sync-dot{width:10px;height:10px;border-radius:50%;border:none;padding:0;cursor:pointer;transition:all .2s;display:inline-block}
 .sync-dot.sync-idle{background:var(--text4)}
@@ -81,7 +114,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -4px 4px;-webkit-overflow-scrolling:touch}
 .filter-row::-webkit-scrollbar{display:none}
 .filter-pill{padding:6px 12px;border-radius:var(--radius-pill);border:1px solid var(--border);background:var(--bg3);font-size:12px;color:var(--text2);white-space:nowrap;flex-shrink:0}
-.filter-pill.on{border-color:var(--gold);background:rgba(201,168,124,.09);color:var(--gold)}
+.filter-pill.on{border-color:var(--gold);background:var(--gold-soft-bg);color:var(--gold)}
 
 /* Rundown sections */
 .rundown-section{margin-bottom:16px}
@@ -90,7 +123,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 /* Pills */
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--border);font-size:13px;color:var(--text2);background:var(--bg3);transition:all .2s;white-space:nowrap}
-.pill.on{border-color:var(--gold);background:rgba(201,168,124,.09);color:var(--gold)}
+.pill.on{border-color:var(--gold);background:var(--gold-soft-bg);color:var(--gold)}
 
 /* Save indicator */
 .save-ind{position:fixed;top:calc(var(--safe-top) + 10px);right:20px;font-size:11px;color:var(--text3);opacity:0;transition:opacity .3s;z-index:50;background:var(--bg2);padding:4px 10px;border-radius:12px;border:1px solid var(--border)}
@@ -144,7 +177,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .prog-fill{height:100%;border-radius:4px;transition:width .3s}
 
 /* Onboarding / guide */
-.guide-box{background:linear-gradient(180deg,rgba(201,168,124,.08),rgba(201,168,124,.02));border:1px solid var(--gold-dim);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.6;color:var(--text2)}
+.guide-box{background:linear-gradient(180deg,var(--gold-soft-bg),transparent);border:1px solid var(--gold-dim);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.6;color:var(--text2)}
 .guide-box strong{color:var(--gold)}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -671,6 +704,20 @@ window.addEventListener("offline", () => {
 });
 
 
+// ─── Theme ───
+function getTheme() {
+  const saved = localStorage.getItem(STORAGE_PREFIX + "theme");
+  return (saved === "light" || saved === "dark") ? saved : "dark";
+}
+function setTheme(theme) {
+  if(theme !== "light" && theme !== "dark") theme = "dark";
+  localStorage.setItem(STORAGE_PREFIX + "theme", theme);
+  document.documentElement.setAttribute("data-theme", theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", theme === "light" ? "#f5ede0" : "#0f0d0b");
+  render();
+}
+
 function showSaveInd() {
   state.saveInd = true;
   clearTimeout(state.saveIndTimer);
@@ -978,7 +1025,7 @@ function renderNightContent() {
   const wrap = h("div");
   if(n.rating !== null) {
     wrap.appendChild(h("div", {style:{display:"flex",gap:"8px",alignItems:"center",marginBottom:"10px"}},
-      h("span", {style:{background:"rgba(201,168,124,.15)",color:"var(--gold)",padding:"4px 12px",borderRadius:"12px",fontSize:"14px",fontWeight:"600"}}, (n.rating+1)+"/10"),
+      h("span", {style:{background:"var(--gold-soft-bg-strong)",color:"var(--gold)",padding:"4px 12px",borderRadius:"12px",fontSize:"14px",fontWeight:"600"}}, (n.rating+1)+"/10"),
       n.productivity !== null ? h("span", {style:{fontSize:"12px",color:"var(--text3)"}}, "· "+PROD[n.productivity]) : null
     ));
   }
@@ -1157,7 +1204,7 @@ function renderModal() {
     ));
 
     // ─── INTENT — most prominent, at the top ───
-    modal.appendChild(h("div", {style:{padding:"14px",background:"rgba(201,168,124,.08)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
+    modal.appendChild(h("div", {style:{padding:"14px",background:"var(--gold-soft-bg)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
       h("div", {style:{fontSize:"10px",color:"var(--gold)",letterSpacing:".14em",textTransform:"uppercase",fontWeight:"700",marginBottom:"8px"}}, "⭐ Today's Intent"),
       h("div", {style:{fontSize:"11px",color:"var(--text3)",lineHeight:"1.5",marginBottom:"10px"}},
         "The quality of day you're aiming for. Not a task — a feeling or posture. \"A patient day.\" \"Deep focus.\" \"Present with my wife.\""
@@ -1299,7 +1346,7 @@ function renderModal() {
 
       // ─── Intent match ───
       if(state.day.morning.intent && state.day.morning.intent.trim()) {
-        const intentCard = h("div", {style:{marginTop:"16px",padding:"14px",background:"rgba(201,168,124,.08)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)"}});
+        const intentCard = h("div", {style:{marginTop:"16px",padding:"14px",background:"var(--gold-soft-bg)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)"}});
         intentCard.appendChild(h("div", {style:{fontSize:"10px",color:"var(--gold)",letterSpacing:".14em",textTransform:"uppercase",fontWeight:"700",marginBottom:"6px"}}, "⭐ This morning you set"));
         intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text)",fontStyle:"italic",marginBottom:"12px",lineHeight:"1.5"}},
           "\"" + state.day.morning.intent.trim() + "\""
@@ -2334,7 +2381,7 @@ function renderSettings(wrap) {
       onClick: () => driveSignIn(false)
     }, "🔐 Sign in with Google"));
     if(d.lastError) {
-      driveCard.appendChild(h("div", {style:{marginTop:"12px",padding:"10px",background:"rgba(200,126,126,.1)",border:"1px solid var(--red)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--red)"}},
+      driveCard.appendChild(h("div", {style:{marginTop:"12px",padding:"10px",background:"var(--red-soft-bg)",border:"1px solid var(--red)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--red)"}},
         "Last error: " + d.lastError));
     }
   } else if(d.status === "needsAuth") {
@@ -2393,6 +2440,47 @@ function renderSettings(wrap) {
     ));
   }
   wrap.appendChild(driveCard);
+
+  // ═══════════════════════════════════════════════
+  // Appearance — Light/Dark theme toggle
+  // ═══════════════════════════════════════════════
+  const themeCard = h("div", {className:"card"});
+  themeCard.appendChild(h("div", {className:"card-title"},
+    h("span", {className:"icon"}, "🎨"), "Appearance"
+  ));
+  themeCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"12px",lineHeight:"1.5",marginBottom:"12px"}},
+    "Choose what feels easiest on your eyes."
+  ));
+  const currentTheme = getTheme();
+  const themeRow = h("div", {style:{display:"flex",gap:"8px"}});
+  [
+    {id:"light", label:"☀️ Light", desc:"Warm cream"},
+    {id:"dark",  label:"🌙 Dark",  desc:"Easy at night"},
+  ].forEach(opt => {
+    const active = currentTheme === opt.id;
+    themeRow.appendChild(h("button", {
+      className:"btn",
+      style:{
+        flex:"1",
+        padding:"14px 10px",
+        borderRadius:"var(--radius-sm)",
+        border: active ? "2px solid var(--gold)" : "1px solid var(--border)",
+        background: active ? "var(--gold-soft-bg-strong)" : "var(--bg3)",
+        color: active ? "var(--gold)" : "var(--text2)",
+        fontWeight: active ? "600" : "500",
+        display:"flex",
+        flexDirection:"column",
+        gap:"4px",
+        alignItems:"center",
+      },
+      onClick: () => setTheme(opt.id)
+    },
+      h("span", {style:{fontSize:"15px"}}, opt.label),
+      h("span", {style:{fontSize:"10px",color:active?"var(--gold)":"var(--text3)",opacity:.8}}, opt.desc)
+    ));
+  });
+  themeCard.appendChild(themeRow);
+  wrap.appendChild(themeCard);
 
   // ═══════════════════════════════════════════════
   // SECTION 2 — Feedback to Jimmy
