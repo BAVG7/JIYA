@@ -43,6 +43,8 @@
   --gold-soft-bg:var(--gold-soft-bg);
   --gold-soft-bg-strong:var(--gold-soft-bg-strong);
   --red-soft-bg:var(--red-soft-bg);
+  --orange-soft-bg:rgba(232,168,84,.12);
+  --orange-soft-border:rgba(232,168,84,.35);
 }
 /* ─── Light theme (warm parchment) ─── */
 html[data-theme="light"]{
@@ -53,6 +55,8 @@ html[data-theme="light"]{
   --gold-soft-bg:rgba(160,133,86,.1);
   --gold-soft-bg-strong:rgba(160,133,86,.18);
   --red-soft-bg:rgba(184,85,85,.1);
+  --orange-soft-bg:rgba(200,136,52,.12);
+  --orange-soft-border:rgba(200,136,52,.4);
 }
 html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 body{padding-top:var(--safe-top);padding-bottom:calc(70px + var(--safe-bot))}
@@ -250,6 +254,24 @@ const fmtF = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"l
 const fmtM = d => new Date(d+"-15").toLocaleDateString("en-US",{month:"long",year:"numeric"});
 const fmtTime = iso => new Date(iso).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
 
+// ─── Date arithmetic (local-time safe) ───
+const addDays = (dateStr, n) => {
+  const d = new Date(dateStr + "T12:00:00");
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+};
+const daysBetween = (a, b) => {
+  const da = new Date(a + "T12:00:00");
+  const db = new Date(b + "T12:00:00");
+  return Math.round((db - da) / (1000*60*60*24));
+};
+// Past 7 days are editable. Today is always editable. Future is never.
+const EDIT_WINDOW_DAYS = 7;
+const isDateEditable = (dateStr) => {
+  const diff = daysBetween(dateStr, today()); // positive = past, negative = future
+  return diff >= 0 && diff <= EDIT_WINDOW_DAYS;
+};
+
 // Day data schema V2
 const blankDay = d => ({
   date: d||today(),
@@ -336,6 +358,7 @@ let state = {
     lastError: null,
     syncTimer: null,     // debounce timer
     userEmail: null,
+    pendingTouchedDay: null, // which past day got edited and needs its dated file resynced
     silentAttempted: false, // have we tried silent refresh this session?
   },
 };
@@ -396,9 +419,18 @@ function dailyGoalStreak(goal) {
 }
 
 function save() {
+  // Guard: never persist edits to days outside the editable window.
+  if(!isDateEditable(state.dayDate)) {
+    toast("This day is read-only");
+    return;
+  }
   state.day.lastModified = nowISO();
   DB.set("days", state.days);
   showSaveInd();
+  // Tell the next sync which day was touched so the dated snapshot is correct
+  if(state.drive.pendingTouchedDay !== state.dayDate) {
+    state.drive.pendingTouchedDay = state.dayDate;
+  }
   scheduleDriveSync();
 }
 function saveGoals() {
@@ -656,16 +688,20 @@ async function performDriveSync() {
   try {
     await ensureFreshToken();
     const payload = buildSyncPayload();
-    const dailyName = `maya-journal-${today()}.json`;
+    // Write today's snapshot file always. Additionally, if the user has been
+    // editing a past day in this sync window, write to that day's file too,
+    // so per-day snapshots stay accurate after backfill edits.
+    const todayName = `maya-journal-${today()}.json`;
     const latestName = `maya-journal-latest.json`;
-    const [dailyExisting, latestExisting] = await Promise.all([
-      driveFindFile(dailyName),
-      driveFindFile(latestName),
-    ]);
-    await Promise.all([
-      driveUpload(dailyName, payload, dailyExisting?.id),
-      driveUpload(latestName, payload, latestExisting?.id),
-    ]);
+    const touchedDay = state.drive.pendingTouchedDay;
+    const filesToWrite = new Set([todayName, latestName]);
+    if(touchedDay && touchedDay !== today()) {
+      filesToWrite.add(`maya-journal-${touchedDay}.json`);
+    }
+    state.drive.pendingTouchedDay = null;
+    const names = Array.from(filesToWrite);
+    const existings = await Promise.all(names.map(n => driveFindFile(n)));
+    await Promise.all(names.map((n, i) => driveUpload(n, payload, existings[i]?.id)));
     setDriveStatus("synced");
   } catch(e) {
     if(e.message === "NEEDS_AUTH") {
@@ -884,15 +920,73 @@ function renderContent() {
 function renderToday(wrap) {
   const d = state.day;
   const isToday = state.dayDate === today();
+  const editable = isDateEditable(state.dayDate);
+  const yesterday = addDays(today(), -1);
+  const isYesterday = state.dayDate === yesterday;
 
-  // Date header
-  const dateEl = h("div", {style:{textAlign:"center",padding:"6px 0 4px"}},
-    h("div", {style:{fontSize:"15px",fontWeight:"600"}}, fmtF(state.dayDate))
+  // ─── Date navigator ───
+  const goPrev = () => {
+    const target = addDays(state.dayDate, -1);
+    if(!isDateEditable(target)) {
+      toast(`Editing limited to the last ${EDIT_WINDOW_DAYS} days`);
+      return;
+    }
+    state.dayDate = target; initDay(); render();
+  };
+  const goNext = () => {
+    if(isToday) return;
+    state.dayDate = addDays(state.dayDate, 1); initDay(); render();
+  };
+  const dateEl = h("div", {style:{padding:"4px 0 6px"}});
+  const navRow = h("div", {style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px"}},
+    h("button", {
+      style:{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"50%",width:"36px",height:"36px",fontSize:"16px",color:"var(--text2)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0"},
+      title: "Previous day",
+      onClick: goPrev
+    }, "‹"),
+    h("div", {style:{flex:"1",textAlign:"center"}},
+      h("div", {style:{fontSize:"15px",fontWeight:"600",color:"var(--text)"}},
+        isToday ? "Today" : (isYesterday ? "Yesterday" : fmtF(state.dayDate))
+      ),
+      h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, fmtF(state.dayDate))
+    ),
+    h("button", {
+      style:{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"50%",width:"36px",height:"36px",fontSize:"16px",color:isToday?"var(--text4)":"var(--text2)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0",opacity:isToday?0.4:1},
+      title: isToday ? "Already on today" : "Next day",
+      onClick: goNext
+    }, "›")
   );
+  dateEl.appendChild(navRow);
+  // Quick jump row (Yesterday / Today)
   if(!isToday) {
-    dateEl.appendChild(h("button", {style:{background:"none",border:"none",color:"var(--gold)",fontSize:"12px",marginTop:"4px"}, onClick:()=>{state.dayDate=today();initDay();render();}}, "← Jump to Today"));
+    dateEl.appendChild(h("div", {style:{display:"flex",justifyContent:"center",gap:"14px",marginTop:"6px"}},
+      !isYesterday ? h("button", {
+        style:{background:"none",border:"none",color:"var(--gold)",fontSize:"12px"},
+        onClick: () => { state.dayDate = yesterday; initDay(); render(); }
+      }, "← Yesterday") : null,
+      h("button", {
+        style:{background:"none",border:"none",color:"var(--gold)",fontSize:"12px"},
+        onClick: () => { state.dayDate = today(); initDay(); render(); }
+      }, "Jump to Today →")
+    ));
   }
   wrap.appendChild(dateEl);
+
+  // ─── Edit-mode banner (visible when editing a past day) ───
+  if(!isToday && editable) {
+    const daysAgo = daysBetween(state.dayDate, today());
+    wrap.appendChild(h("div", {style:{padding:"10px 14px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--orange)",lineHeight:"1.5",display:"flex",alignItems:"center",gap:"8px",marginTop:"8px"}},
+      h("span", {style:{fontSize:"15px"}}, "✏️"),
+      h("span", null,
+        h("strong", null, "Editing " + daysAgo + " day" + (daysAgo!==1?"s":"") + " ago. "),
+        "Changes save to that day, not today. Auto-syncs to its own dated file."
+      )
+    ));
+  } else if(!isToday && !editable) {
+    wrap.appendChild(h("div", {style:{padding:"10px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--text3)",lineHeight:"1.5",marginTop:"8px"}},
+      "🔒 Read-only — past " + EDIT_WINDOW_DAYS + " days only."
+    ));
+  }
 
   // Morning Rundown card
   const morningDone = d.morning.text || d.morning.mood !== null || d.morning.energy !== null;
