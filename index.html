@@ -969,7 +969,7 @@ function renderToday(wrap) {
       h("div", {style:{fontSize:"15px",fontWeight:"600",color:"var(--text)"}},
         isToday ? "Today" : (isYesterday ? "Yesterday" : fmtF(state.dayDate))
       ),
-      (!isToday) ? h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, fmtF(state.dayDate)) : null
+      h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, fmtF(state.dayDate))
     ),
     h("button", {
       style:{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"50%",width:"36px",height:"36px",fontSize:"16px",color:isToday?"var(--text4)":"var(--text2)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0",opacity:isToday?0.4:1},
