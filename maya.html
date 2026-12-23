@@ -245,7 +245,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .bubble-field{display:block;font-size:13px;color:var(--text2);margin-top:12px}
 /* Your world */
 .world-back{align-self:flex-start;color:var(--gold);font-size:15px;font-weight:600;padding:8px 12px 8px 0}
-.world-map{position:relative;aspect-ratio:330/440;margin:0 auto;width:min(100% + 28px,(100svh - 330px)*.75);min-width:290px;left:50%;translate:-50% 0}
+.world-map{position:relative;aspect-ratio:330/440;margin:0;width:min(100% + 28px,(100svh - 330px)*.75);min-width:290px;left:50%;translate:-50% 0}
 .world-map>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .world-map>.world-air{inset:-14%;width:128%;height:128%}
 .world-map>.land-big{inset:auto;left:50%;top:50%;width:38%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
@@ -253,9 +253,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-me,.land,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
 .world-me{left:50%;top:50%;width:26%;pointer-events:none}
 .land span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--text)}
-.land.fresh span{animation:appear-soft .7s ease-out both;animation-delay:inherit}
 .land:active,.world-bubble:active{opacity:.7}
-@keyframes appear-soft{from{opacity:0}}
 .world-bubble{padding:0 4px;font-size:14px;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 13%,transparent) 72%);animation:float 11s ease-in-out infinite,flowy 13s ease-in-out infinite;transform:none;translate:-50% -50%}
 @keyframes flowy{0%,100%{border-radius:54% 46% 52% 48%/48% 54% 46% 52%}33%{border-radius:46% 54% 45% 55%/55% 46% 54% 45%}66%{border-radius:52% 48% 56% 44%/45% 52% 48% 55%}}
 .world-bubble span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--text)}
@@ -267,7 +265,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .legend-row strong{display:block;font-size:17px;color:var(--text)}
 .land-small{flex:none;width:50px;height:50px}
 .legend p{margin-top:14px;font-size:14px;line-height:1.5;color:var(--text2)}
-@media(prefers-reduced-motion:reduce){.world-bubble,.land.fresh span,.world-map>.land-big{animation:none}}
+@media(prefers-reduced-motion:reduce){.world-bubble,.world-map>.land-big{animation:none}}
 .world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--hair)}
 .modal.still,.straight,.straight .modal{animation:none}
 
@@ -5122,10 +5120,10 @@ function renderWorldMap(open) {
   const spots = placeAround(SECTIONS.map(s => { const near = sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .45, size = Math.round(14 + 3 * near); return {id:s.id, color:css.getPropertyValue(s.color.slice(4, -1)).trim(), near, size, r:23 + 38 * near ** 1.3, half:s.label.length * size * .24}; }), 45, W, H, 19);
   const still = stillness(), canvas = h("canvas", {className:"world-air", "aria-hidden":"true"}), air = getTheme() === "light" ? "#e4efec" : "#102526";
   state.worldClock = still ? 20 : state.worldClock || 0; // goes on when the page is drawn again, and starts over when you come back to it
-  const since = state.worldClock, fresh = since < SPIN + 1;
+  const since = state.worldClock, named = (p, i, t) => (.72 + .28 * p.near) * Math.max(0, Math.min(1, (t - SPIN * .72 - i * .1) / .7)); // the names come once their bubble is there
   const order = spots.map((p, i) => i).sort((a, b) => spots[a].near - spots[b].near); // far ones first, so near ones are in front
-  const buttons = spots.map((p, i) => h("button", {className:"land" + (fresh ? " fresh" : ""), "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
-    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:SPIN * .72 + i * .1 - since + "s"}}, h("span", {style:{fontSize:p.size + "px", opacity:.72 + .28 * p.near}}, SECTIONS[i].label)));
+  const buttons = spots.map((p, i) => h("button", {className:"land", "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
+    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%"}}, h("span", {style:{fontSize:p.size + "px", opacity:named(p, i, since)}}, SECTIONS[i].label)));
   let t = since;
   alive(canvas, (g, w, tall, dt) => {
     if(!still) state.worldClock = t += dt;
@@ -5144,6 +5142,7 @@ function renderWorldMap(open) {
     order.forEach(i => {
       const p = spots[i], o = out(i), on = spun(p), [sx, sy, grow] = LANDS[p.id].sway(t), much = p.near * 1.5 - .5, dx = sx + view[0] * much, dy = sy + view[1] * much;
       if(o) drawLand(g, p.id, w / 2 + (on.x * o + dx) * k, tall / 2 + (on.y * o + dy) * k, p.r * k * o * grow, t, .34 * (1 - p.near) ** 1.2, air);
+      if(t < SPIN + 2) buttons[i].firstChild.style.opacity = named(p, i, t);
       if(!still) buttons[i].style.transform = `translate(-50%,-50%) translate(${(dx * k).toFixed(1)}px,${(dy * k).toFixed(1)}px)`;
     });
     drawLand(g, "you", w / 2, tall / 2, 44 * k * you, t); // last, so the others come out from behind you
