@@ -242,7 +242,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .bubble-field{display:block;font-size:13px;color:var(--text2);margin-top:12px}
 /* Your world */
 .world-back{align-self:flex-start;color:var(--gold);font-size:15px;font-weight:600;padding:8px 12px 8px 0}
-.world-map{position:relative;aspect-ratio:330/440;margin:0;width:min(100% + 28px,(100svh - 330px)*.75);min-width:290px;left:50%;translate:-50% 0}
+.world-map{position:relative;aspect-ratio:330/440;margin:0;width:min(100% + 28px,(100svh - 384px)*.75);min-width:290px;left:50%;translate:-50% 0}
 .world-map>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .world-map>.world-air{inset:-14%;width:128%;height:128%}
 .world-map>.land-big{inset:auto;left:50%;top:50%;width:38%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
@@ -250,6 +250,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-me,.land,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
 .world-me{left:50%;top:50%;width:26%;pointer-events:none}
 .land span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--text)}
+.land::before{content:"";position:absolute;inset:-6px}
 .land:active,.world-bubble:active{opacity:.7}
 .world-bubble{padding:0 4px;font-size:14px;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 13%,transparent) 72%);animation:float 11s ease-in-out infinite,flowy 13s ease-in-out infinite;transform:none;translate:-50% -50%}
 @keyframes flowy{0%,100%{border-radius:54% 46% 52% 48%/48% 54% 46% 52%}33%{border-radius:46% 54% 45% 55%/55% 46% 54% 45%}66%{border-radius:52% 48% 56% 44%/45% 52% 48% 55%}}
@@ -4944,17 +4945,49 @@ const LANDS = {
     [["#f4ab9c", .11, -.055], ["#8ed3c7", .15, -.02], ["#f8c95c", .11, .015], ["#8fb4ee", .07, -.02]].forEach(([c, x, y], i) => discAt(g, x, y, .017 + .006 * Math.max(0, Math.sin(t * 2.4 - i * 1.57)), c));
     g.restore();
   }},
-  // You: a warm world in the middle, with land and clouds that slowly pass by.
-  you:{sky:["#e0a35a","#93501f"], sway:() => [0, 0, 1], draw(g, time) {
-    const t = time + 26 * spinLeft(time); // it turns fast when the page opens
-    const pass = (list, speed, color, tall) => list.forEach(([a, y, w]) => {
-      const turn = (a + t * speed) % (Math.PI * 2), front = Math.cos(turn), wide = Math.sqrt(1 - y * y);
-      if(front > 0) fillOf(g, color, () => { g.ellipse(Math.sin(turn) * wide, y, w * front, w * tall, .15, 0, 7); g.ellipse(Math.sin(turn + w * .7) * wide, y + w * .3, w * .7 * front, w * tall * .75, -.2, 0, 7); });
+  // You: a warm world in the middle. The name is part of the planet: it lies in a belt around it and turns together with the
+  // land, clouds pass over it, and the light and shade of the planet fall on it.
+  you:{sky:["#e2a65e","#8c4a1c"], sway:() => [0, 0, 1], draw(g, t) {
+    const turn = .15 * Math.sin(t * .36) - 9 * spinLeft(t); // it spins when the page opens, then slowly looks left and right
+    const pass = (list, by, color, tall) => list.forEach(([a, y, w]) => {
+      const at = a + by, front = Math.cos(at), wide = Math.sqrt(1 - y * y);
+      if(front > 0) fillOf(g, color, () => { g.ellipse(Math.sin(at) * wide, y + .2 * front * wide, w * front, w * tall, .1, 0, 7); g.ellipse(Math.sin(at + w * .7) * wide, y + w * .3 + .2 * front * wide, w * .7 * front, w * tall * .75, -.2, 0, 7); });
     });
-    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .15, "rgba(110,54,16,.34)", .5);
-    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .24, "rgba(255,236,206,.26)", .24);
+    g.save(); g.rotate(-.13); // the planet leans a little
+    const line = (up, from, to) => { for(let i = 0; i <= 24; i++) { const p = onBall(from + (to - from) * i / 24, up); g.lineTo(i % 24 ? p[0] : Math.sign(p[0]) * 1.2, p[1]); } }, half = Math.PI / 2;
+    pass([[0, -.78, .36], [2.3, .62, .42], [3.7, -.72, .34], [5, .7, .36], [1.1, .8, .24], [-.5, .58, .3]], turn, "rgba(116,56,16,.4)", .4);
+    [[.62, .5], [-.5, -.62]].forEach(([from, to]) => fillOf(g, "rgba(255,222,170,.16)", () => { line(from, -half, half); line(to, half, -half); }));
+    fillOf(g, "rgba(92,42,12,.42)", () => { line(BELT + .33, -half, half); line(BELT - .33, half, -half); });
+    [BELT + .33, BELT - .33].forEach(up => { g.strokeStyle = "rgba(255,226,178,.4)"; g.lineWidth = .016; g.beginPath(); line(up, -half, half); g.stroke(); });
+    nameOn(g, CONFIG.userName, turn);
+    pass([[.8, -.5, .3], [3, .3, .34], [5.2, -.2, .36]], t * .16 - 7 * spinLeft(t), "rgba(255,240,214,.2)", .2);
+    g.restore();
   }},
 };
+// Where a spot on a ball shows up when you look at it from a little above. `a` is how far around it is, `up` how high.
+const BELT = .2, LOOK = .32, onBall = (a, up) => [Math.cos(up) * Math.sin(a), Math.cos(up) * Math.cos(a) * Math.sin(LOOK) - Math.sin(up) * Math.cos(LOOK)];
+// The name, set in the belt. It is written once as a flat strip and then laid around the ball in thin slices, so the letters
+// themselves bend with it.
+let nameStrip = null;
+function nameOn(g, name, turn) {
+  const font = '700 160px "DM Sans",sans-serif', key = name + document.fonts?.check(font);
+  if(nameStrip?.key !== key) {
+    const canvas = document.createElement("canvas"), pen = canvas.getContext("2d"), letters = [...name.toLocaleUpperCase()], gap = 26;
+    pen.font = font; const wide = letters.map(c => pen.measureText(c).width), all = wide.reduce((a, b) => a + b + gap, gap);
+    canvas.width = Math.ceil(all); canvas.height = 170;
+    pen.font = font; pen.textBaseline = "alphabetic";
+    const write = (color, down) => { let x = gap; pen.fillStyle = color; letters.forEach((c, i) => { pen.fillText(c, x, 143 + down); x += wide[i] + gap; }); };
+    const shine = pen.createLinearGradient(0, 28, 0, 143); shine.addColorStop(0, "#ffffff"); shine.addColorStop(1, "#ffe7c4");
+    write("rgba(58,22,4,.55)", 7); write(shine, 0); // the dark edge below makes it lie in the surface
+    nameStrip = {key, canvas};
+  }
+  const {canvas} = nameStrip, size = Math.min(.53 / 160, 2 / canvas.width), all = canvas.width * size, tall = canvas.height * size, n = 80, part = canvas.width / n;
+  for(let i = 0; i < n; i++) {
+    const a = turn + (i / n - .5) * all, b = a + all / n; if(Math.cos((a + b) / 2) < .04) continue; // around the back
+    const [x, y] = onBall(a, BELT), [to] = onBall(b, BELT);
+    g.drawImage(canvas, i * part, 0, part, canvas.height, x, y - tall * .5, to - x + .008, tall);
+  }
+}
 // ─── Water ───
 // A real round body of water, worked out for every point: waves move the surface, and light bends in it and shines on it.
 // One hidden canvas draws it for every place that shows it. Without support for this, the flat sea in LANDS shows instead.
@@ -5077,104 +5110,103 @@ function drawLand(g, id, x, y, r, t, haze = 0, air = "#000") {
 }
 // How much of the opening spin is left: 1 when Your world opens, 0 once everything is in its place.
 const SPIN = 3.4, spinLeft = t => (1 - Math.min(1, t / SPIN)) ** 3;
-// A name written around a ball: every letter lies on the surface, so it gets narrower and tilts towards the sides.
-function nameAround(g, name, x, y, r, turn) {
-  const f = 100, font = getComputedStyle(document.documentElement).getPropertyValue("--serif");
-  g.save(); g.translate(x, y); g.font = `700 ${f}px ${font}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  const wide = g.measureText(name).width, size = Math.min(.72, 1.8 / (wide / f)) * r / f, all = wide * size / r; // `all`: how far around it reaches
-  g.fillStyle = "#fff"; g.shadowColor = "rgba(70,28,4,.6)"; g.shadowBlur = r * .16;
-  [...name].forEach((c, i, letters) => {
-    const at = g.measureText(letters.slice(0, i + 1).join("")).width - g.measureText(c).width / 2, a = turn + (at / wide - .5) * all, front = Math.cos(a);
-    if(front < .08) return; // on the far side
-    g.save(); g.translate(Math.sin(a) * r * .97, r * (.02 + .2 * front)); g.rotate(-Math.sin(a) * .22); g.scale(size * front, size); g.globalAlpha = Math.min(1, front * 2.2); g.fillText(c, 0, 0); g.restore();
-  });
-  g.restore();
-}
 const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // One little world by itself.
 function landOf(id, cls) {
   let t = stillness() ? 20 : 0; const still = t > 0;
   return alive(h("canvas", {className:cls, "aria-hidden":"true"}), (g, w, tall, dt) => { if(!still) t += dt; drawLand(g, id, w / 2, tall / 2, w / 2 / 1.1, t); });
 }
-// Finds a place around the middle for every bubble, always in the same order, without any two touching.
-// Each needs {r, half}: its size, and half the width of the name under it. `name` is the height of that name.
-// With `near` (0 to 1) the near ones settle right next to you and the far ones out at the edge.
-function placeAround(items, core, w, tall, name) {
+// Finds a place around the middle for every bubble, always in the same order, without any two touching. Each needs its size `r`.
+function placeAround(items, core, w, tall) {
   for(let fit = 1; ; fit *= .95) {
     const list = items.map((it, i) => { const a = i / items.length * Math.PI * 2 - (items.length > 2 ? Math.PI / 2 : 0); return {...it, r:it.r * fit, x:Math.cos(a) * w * .34, y:Math.sin(a) * tall * .34}; });
-    const middle = {x:0, y:0, r:core, half:0, fixed:true}, all = [middle, ...list];
+    const all = [{x:0, y:0, r:core, fixed:true}, ...list];
     let worst = 0;
-    const apart = (p, q, dx, dy, over) => { // moves two that touch away from each other, never the middle
-      if(over <= 0) return;
-      const d = Math.hypot(dx, dy) || 1, one = p.fixed || q.fixed ? over : over / 2;
-      worst = Math.max(worst, over);
-      if(!p.fixed) { p.x -= dx / d * one; p.y -= dy / d * one; }
-      if(!q.fixed) { q.x += dx / d * one; q.y += dy / d * one; }
-    };
-    const nameHits = (p, q) => { // the name under p against the circle of q
-      if(!name || p.fixed) return;
-      const top = p.y + p.r + 2, dx = q.x - Math.max(p.x - p.half, Math.min(p.x + p.half, q.x)), dy = q.y - Math.max(top, Math.min(top + name, q.y));
-      apart(p, q, dx || q.x - p.x, dy || q.y - p.y, q.r + 7 - Math.hypot(dx, dy));
-    };
     for(let k = 0; k < 400; k++) {
       worst = 0;
-      if(k < 200) list.forEach(p => { const pull = p.near === undefined ? .998 : 1.012 - .02 * p.near; p.x *= pull; p.y *= pull; });
-      all.forEach((p, i) => all.slice(i + 1).forEach(q => {
-        apart(p, q, q.x - p.x, q.y - p.y, p.r + q.r + 10 - Math.hypot(q.x - p.x, q.y - p.y));
-        nameHits(p, q); nameHits(q, p);
-        const beside = p.half + q.half + 8 - Math.abs(q.x - p.x); // two names next to each other
-        if(name && !p.fixed && beside > 0 && Math.abs(q.y + q.r - p.y - p.r) < name + 2) apart(p, q, q.x - p.x || 1, 0, beside);
+      if(k < 200) list.forEach(p => { p.x *= .998; p.y *= .998; });
+      all.forEach((p, i) => all.slice(i + 1).forEach(q => { // moves two that touch away from each other, never the middle
+        const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, over = p.r + q.r + 10 - d;
+        if(over <= 0) return;
+        const one = p.fixed ? over : over / 2;
+        worst = Math.max(worst, over);
+        if(!p.fixed) { p.x -= dx / d * one; p.y -= dy / d * one; }
+        q.x += dx / d * one; q.y += dy / d * one;
       }));
-      list.forEach(p => {
-        const side = w / 2 - Math.max(p.r, p.half) - 3;
-        p.x = Math.max(-side, Math.min(side, p.x)); p.y = Math.max(-tall / 2 + p.r + 4, Math.min(tall / 2 - p.r - name - 4, p.y));
-      });
+      list.forEach(p => { const side = w / 2 - p.r - 3, high = tall / 2 - p.r - 4; p.x = Math.max(-side, Math.min(side, p.x)); p.y = Math.max(-high, Math.min(high, p.y)); });
     }
     if(worst < 1.5 || fit < .55) return list;
   }
 }
-// You in the middle, and seven worlds around you, like a nucleus. The more a part came up lately, the closer it is: bigger,
-// clearer, right next to you, and it moves more when the view drifts. The others are further away, in the haze.
+// Three lanes around you, so you can see at a glance what is close and what is far. `a` and `b` are how wide and how tall.
+const LANES = [{a:96, b:98, haze:0, size:17, seen:1}, {a:120, b:142, haze:.14, size:15, seen:.9}, {a:140, b:182, haze:.36, size:14, seen:.8}];
+// Finds a spot for every bubble on its own lane, as near as possible to its usual side, so that nothing touches.
+// Each needs {lane, r, half}: half is half the width of its name.
+function placeOnLanes(items, w, top, low) {
+  const usual = items.map((it, i) => i / items.length * Math.PI * 2 - Math.PI / 2), NAME = 19;
+  for(let fit = 1; ; fit *= .96) {
+    const spot = (i, at) => { const p = items[i], lane = LANES[p.lane]; return {...p, at, r:p.r * fit, x:Math.cos(at) * lane.a, y:Math.sin(at) * lane.b}; };
+    const under = (p, q) => { const from = p.y + p.r + 2, dx = q.x - Math.max(p.x - p.half, Math.min(p.x + p.half, q.x)), dy = q.y - Math.max(from, Math.min(from + NAME, q.y)); return Math.max(0, q.r + 6 - Math.hypot(dx, dy)); };
+    const hits = (list, i) => { // how much bubble i is in the way of others, or over the edge
+      const p = list[i], side = Math.max(p.r, p.half); let n = Math.max(0, Math.abs(p.x) + side + 3 - w / 2) ** 2 + Math.max(0, top - p.y + p.r) ** 2 + Math.max(0, p.y + p.r + NAME - low) ** 2 + under(p, {x:0, y:0, r:42}) ** 2;
+      list.forEach((q, k) => { if(k === i) return;
+        n += Math.max(0, p.r + q.r + 9 - Math.hypot(p.x - q.x, p.y - q.y)) ** 2 + under(p, q) ** 2 + under(q, p) ** 2;
+        const beside = p.half + q.half + 7 - Math.abs(p.x - q.x), over = NAME + 2 - Math.abs(p.y + p.r - q.y - q.r); if(beside > 0 && over > 0) n += Math.min(beside, over) ** 2;
+      });
+      return n;
+    };
+    const far = (at, i) => 6 * (1 - Math.cos(at - usual[i]));
+    let best = null;
+    for(let go = 0; go < 5; go++) {
+      const list = items.map((it, i) => spot(i, usual[i] + (go ? (chance(go * 31 + i) - .5) * 2.4 : 0)));
+      for(let k = 0; k < 90; k++) list.forEach((p, i) => {
+        const before = hits(list, i) + far(p.at, i); list[i] = spot(i, p.at + (chance(go * 977 + k * 13 + i) - .5) * 2.6 * (1 - k / 95));
+        if(hits(list, i) + far(list[i].at, i) >= before) list[i] = p;
+      });
+      const bad = list.reduce((n, p, i) => n + hits(list, i), 0), all = bad * 4 + list.reduce((n, p, i) => n + far(p.at, i), 0);
+      if(!best || all < best.all) best = {list, bad, all};
+    }
+    if(best.bad < 3 || fit < .6) return best.list;
+  }
+}
+// You in the middle, like a nucleus, and seven worlds around you on three lanes. The more a part came up lately, the closer
+// its lane, and the bigger and clearer it is.
 function renderWorldMap(open) {
-  const W = 330, H = 440, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
-  const sure = sum / (sum + 6), css = getComputedStyle(document.documentElement); // with little to go on they stay about equally far
-  const spots = placeAround(SECTIONS.map(s => { const near = sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .45, size = Math.round(14 + 3 * near); return {id:s.id, color:css.getPropertyValue(s.color.slice(4, -1)).trim(), near, size, r:23 + 38 * near ** 1.3, half:s.label.length * size * .24}; }), 45, W, H, 19);
-  const still = stillness(), canvas = h("canvas", {className:"world-air", "aria-hidden":"true"}), air = getTheme() === "light" ? "#e4efec" : "#102526";
+  const W = 330, H = 440, MID = -7, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
+  const sure = sum / (sum + 6); // with little to go on they all stay in the middle lane
+  const spots = placeOnLanes(SECTIONS.map(s => { const near = sure * lately[s.id] / most + (1 - sure) * .4, lane = near >= .62 ? 0 : near >= .27 ? 1 : 2; return {id:s.id, near, lane, r:18 + 33 * near, half:s.label.length * LANES[lane].size * .245}; }), W, -H / 2 - MID + 3, H / 2 - MID - 3);
+  const still = stillness(), canvas = h("canvas", {className:"world-air", "aria-hidden":"true"}), light = getTheme() === "light", air = light ? "#e4efec" : "#102526", ink = light ? "38,98,96" : "196,236,228";
   state.worldClock = still ? 20 : state.worldClock || 0; // goes on when the page is drawn again, and starts over when you come back to it
-  const since = state.worldClock, named = (p, i, t) => (.72 + .28 * p.near) * Math.max(0, Math.min(1, (t - SPIN * .72 - i * .1) / .7)); // the names come once their bubble is there
+  const since = state.worldClock, named = (p, i, t) => LANES[p.lane].seen * Math.max(0, Math.min(1, (t - SPIN * .72 - i * .1) / .7)); // the names come once their bubble is there
   const order = spots.map((p, i) => i).sort((a, b) => spots[a].near - spots[b].near); // far ones first, so near ones are in front
-  const buttons = spots.map((p, i) => h("button", {className:"land", "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
-    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%"}}, h("span", {style:{fontSize:p.size + "px", opacity:named(p, i, since)}}, SECTIONS[i].label)));
+  const buttons = spots.map((p, i) => h("button", {className:"land", "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means + ". " + ["Close to you", "In the middle", "Further away"][p.lane] + " lately.", onClick:() => open(p.id), style:{
+    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + MID + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%"}}, h("span", {style:{fontSize:LANES[p.lane].size + "px", opacity:named(p, i, since)}}, SECTIONS[i].label)));
   let t = since;
   alive(canvas, (g, w, tall, dt) => {
     if(!still) state.worldClock = t += dt;
     // Everything spins out from behind you, around you, and slows down into its place.
-    const k = w / 1.28 / W, left = spinLeft(t), out = i => { const p = Math.max(0, Math.min(1, (t - .15 - i * .07) / 2)); return 1 - (1 - p) ** 3; };
-    const spun = p => { const a = Math.atan2(p.y / 1.22, p.x) - left * 7.4, far = Math.hypot(p.x, p.y / 1.22); return left ? {x:Math.cos(a) * far, y:Math.sin(a) * far * 1.22, a} : {x:p.x, y:p.y, a}; };
-    const you = 1 - (1 - Math.min(1, t / .7)) ** 3, view = [4.5 * Math.sin(t * .23), 3.5 * Math.sin(t * .31 + 1)];
-    glowAt(g, w / 2, tall / 2, 92 * k * you, "240,190,110", .3);
-    // The path each one is on around you, brightest where it just came from.
-    spots.forEach((p, i) => {
-      const o = out(i), wide = Math.hypot(p.x, p.y / 1.22) * k * o, a = spun(p).a;
-      g.strokeStyle = p.color; g.lineWidth = .8 + 1.2 * p.near;
-      for(let s = 0; s < 24; s++) { const edge = Math.min(tall / 2 - Math.abs(Math.sin(a - s * .075)) * wide * 1.22, w / 2 - Math.abs(Math.cos(a - s * .075)) * wide); g.globalAlpha = o * (.09 + (.34 + .4 * left) * (1 - s / 24) ** 1.6) * (.55 + .45 * p.near) * Math.max(0, Math.min(1, edge / 26)); g.beginPath(); g.ellipse(w / 2, tall / 2, wide, wide * 1.22, 0, a - (s + 1) * .075, a - s * .075); g.stroke(); }
-      g.globalAlpha = 1;
+    const k = w / 1.28 / W, mx = w / 2, my = tall / 2 + MID * k, left = spinLeft(t), out = i => { const p = Math.max(0, Math.min(1, (t - .15 - i * .07) / 2)); return 1 - (1 - p) ** 3; };
+    const you = 1 - (1 - Math.min(1, t / .7)) ** 3;
+    // The lanes: lightest next to you, and a step darker with every lane further out.
+    [...LANES].reverse().forEach((lane, back) => {
+      const i = 2 - back, o = out(i * 2), a = lane.a * k * o, b = lane.b * k * o;
+      if(o) { g.beginPath(); g.ellipse(mx, my, a, b, 0, 0, 7); g.fillStyle = `rgba(${ink},${light ? .05 : .035})`; g.fill(); g.strokeStyle = `rgba(${ink},${[.62, .36, .2][i] * o})`; g.lineWidth = [1.8, 1.3, 1][i]; g.stroke(); }
     });
+    glowAt(g, mx, my, 96 * k * you, "240,190,110", light ? .34 : .3);
     order.forEach(i => {
-      const p = spots[i], o = out(i), on = spun(p), [sx, sy, grow] = LANDS[p.id].sway(t), much = p.near * 1.5 - .5, dx = sx + view[0] * much, dy = sy + view[1] * much;
-      if(o) drawLand(g, p.id, w / 2 + (on.x * o + dx) * k, tall / 2 + (on.y * o + dy) * k, p.r * k * o * grow, t, .34 * (1 - p.near) ** 1.2, air);
+      const p = spots[i], lane = LANES[p.lane], o = out(i), at = p.at - left * 7.4 + (still ? 0 : .022 * Math.sin(t * .3 + p.lane * 2)), [sx, sy, grow] = LANDS[p.id].sway(t), x = Math.cos(at) * lane.a * o + sx * .6, y = Math.sin(at) * lane.b * o + sy * .6;
+      if(o) drawLand(g, p.id, mx + x * k, my + y * k, p.r * k * o * grow, t, lane.haze, air);
       if(t < SPIN + 2) buttons[i].firstChild.style.opacity = named(p, i, t);
-      if(!still) buttons[i].style.transform = `translate(-50%,-50%) translate(${(dx * k).toFixed(1)}px,${(dy * k).toFixed(1)}px)`;
+      if(!still) buttons[i].style.transform = left ? "" : `translate(-50%,-50%) translate(${((x - p.x) * k).toFixed(1)}px,${((y - p.y) * k).toFixed(1)}px)`;
     });
-    drawLand(g, "you", w / 2, tall / 2, 44 * k * you, t); // last, so the others come out from behind you
-    nameAround(g, CONFIG.userName, w / 2, tall / 2, 44 * k * you, .07 * Math.sin(t * .4) - left * 9);
+    drawLand(g, "you", mx, my, 41 * k * you, t); // last, so the others come out from behind you
   });
   return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", role:"img", "aria-label":CONFIG.userName}));
 }
 // One part, opened: its world in the middle and what belongs to it around that.
 function renderPart(section, list, count, open) {
   const W = 330, shown = list.slice(0, list.length > 8 ? 7 : 8), H = shown.length > 2 ? 330 : 170, most = Math.max(1, ...shown.map(count));
-  const spots = placeAround(shown.map(w => ({w, r:29 + 9 * Math.sqrt(count(w) / most), half:0})), 62, W, H, 0);
+  const spots = placeAround(shown.map(w => ({w, r:29 + 9 * Math.sqrt(count(w) / most)})), 62, W, H);
   return h("div", {className:"world-map part", style:{aspectRatio:W + "/" + H}}, landOf(section.id, "land-big"),
     ...spots.map((p, i) => h("button", {className:"world-bubble" + (Math.max(...p.w.name.split(" ").map(s => s.length)) > 8 ? " long" : ""), "aria-label":p.w.name + ", " + (p.w.relation || kindOf(p.w).label), onClick:() => open(p.w), style:{
       left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", color:section.color, animationDelay:-i * 2.1 + "s"}}, h("span", null, p.w.name))));
@@ -5189,11 +5221,11 @@ function renderWorld(wrap) {
   if(state.worldLegend) { // what every bubble stands for
     wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
       ...SECTIONS.map(s => h("button", {className:"legend-row", onClick:go(s.id)}, landOf(s.id, "land-small"), h("span", null, h("strong", null, s.label), s.means))),
-      h("p", null, "The more something came up in the last four weeks, the bigger and closer it is. That's all it means. It's not a score.")));
+      h("p", null, "There are three lanes around you. The more something came up in the last four weeks, the closer it is. That's all it means. It's not a score.")));
     return;
   }
   if(!section) {
-    wrap.append(pageTitle("Your world"), renderWorldMap(id => go(id)()), h("button", {className:"link more", onClick:go(null, true)}, "What each one means"));
+    wrap.append(h("div", {className:"part-head bloom"}, pageTitle("Your world"), h("p", null, "Closer means more on your mind lately")), renderWorldMap(id => go(id)()), h("button", {className:"link more", onClick:go(null, true)}, "What each one means"));
     return;
   }
   const inside = all.filter(w => sectionOf(w) === section), hidden = inside.length > 8;
