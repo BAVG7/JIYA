@@ -87,7 +87,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 |---|---|---|
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
 | Morning rundown | One question at a time, spoken or written | Approved |
-| Night rundown | One question at a time, lavender | To review |
+| Night rundown | One question at a time, lavender | Opening and talking approved. Next: written form, one question per page |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
 | Today | Morning at the top, one thought at a time, night below | To review |
