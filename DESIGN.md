@@ -72,7 +72,12 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Talking:** one question right above the mic, with small dots for how many there are. A pause of about 3 seconds brings the next one, and so does a tap. Any order is fine.
 - **Showing it was heard:** at a pause, up to two short tags in the person's own words appear under the question, such as "Slept well". Then the next question comes, and questions they already answered are skipped. The tags never judge or cheer, and something raw, such as grief, never becomes a tag.
 - **Writing:** one question per page. Tapping an answer moves on by itself. Everything can be skipped.
-- **Morning asks six things:** the kind of day, what's on your mind, mood, energy, sleep, bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
+- **Morning has four pages:** the kind of day, what's on your mind, feeling with energy, sleep with bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
+- **What's on your mind** shows one changing prompt at a time, like the quick log. It leaves while someone writes and comes back when the words stop.
+- **Faces:** same size, line and brightness, each in its own quiet colour, so none looks like the better answer. Only the picked one fills in.
+- **Energy** is a line that flows after the finger, from sleepy blue to a sun. Every word has its own small movement: drops, a ripple, two circling dots, rays, a full sun.
+- **Sleep** is a moon over a bed, not a second line. Awful is a thin low moon and someone tossing about, amazing a full high moon and deep sleep.
+- **Say what to touch:** an untouched slider is grey, sways and has arrows, and never sits on an answer's colour. On a page with two questions only the next thing to tap is solid.
 - **Night has four pages at most:** how it went, goals to tap, whether the day matched the intent, then the rating and what matters tomorrow together. Goals and the match only come up when there are some. No mood or energy at bedtime: it sounds like they should still have some. Productivity, a lesson and the reasons are optional tags. Never show "0 of 5 done".
 - **Four answers at most at night.** The match reads Beautifully, Mostly, Partly, Nope.
 - **The rating** is ten small lights to tap or slide, with the number big above them. No changing faces: they invite playing instead of an honest number.
@@ -92,7 +97,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 |---|---|---|
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
 | Morning rundown | One question at a time, spoken or written | Approved |
-| Night rundown | One question at a time, lavender | Opening, talking and the drifting day approved. Written form: one question per page, waiting for approval |
+| Night rundown | One question at a time, lavender | Opening, talking and the drifting day approved. Written form approved |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
 | Today | Morning at the top, one thought at a time, night below | To review |

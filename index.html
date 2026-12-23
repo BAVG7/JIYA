@@ -188,9 +188,11 @@ html[data-theme="light"] .talk.night,html[data-theme="light"] .steps.night{--mic
 .talk.night h1{color:var(--moon-text)}
 .steps.night{--dawn-text:var(--moon-text);--mic:#b8b1f4;--text2:#c2bac9}
 html[data-theme="light"] .steps.night{--dawn-text:#4b4299;--mic:#574ea8;--text2:#4b4350}
-.steps.night .ask-hint,.steps.night .btn{font-size:17.5px}.steps.night .btn-next{font-weight:700}
-.steps.night .opt{font-size:18px;font-weight:600}
-.steps.night textarea::placeholder{color:var(--text2);opacity:1}
+.steps.morning{--text2:#c9beb1}
+html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
+.steps .ask-hint,.steps .btn{font-size:17.5px}.steps .btn-next{font-weight:700}
+.steps .opt{font-size:18px;font-weight:600}
+.steps textarea::placeholder{color:var(--text2);opacity:1}
 /* What is still open circles the moon and drifts away while it yawns. */
 .letgo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .letgo span{position:absolute;left:0;top:0;max-width:154px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 14px;border-radius:13px;font-size:14.5px;font-weight:600;
@@ -255,7 +257,7 @@ html[data-theme="light"] .steps.night{--dawn-text:#4b4299;--mic:#574ea8;--text2:
 .modal.still{animation:none}
 
 /* A rundown in writing: one question on a quiet page. The answer sits high, so the keyboard doesn't cover it. */
-.modal.steps{height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 12px) 24px calc(var(--safe-bot) + 20px)}
+.modal.steps{overflow-x:hidden;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 12px) 24px calc(var(--safe-bot) + 20px)}
 .steps-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .steps-top .ask-dots{margin:0;padding:0}
 .steps-top button,.steps-top .blank{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:26px}
@@ -280,15 +282,43 @@ html[data-theme="light"] .steps.night{--dawn-text:#4b4299;--mic:#574ea8;--text2:
 .rate{margin-top:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;outline-offset:6px;border-radius:20px}
 .rate-says{display:flex;align-items:baseline;justify-content:center;gap:8px;height:60px;color:var(--text2);font-size:17px}
 .rate-says b{font-family:var(--serif);font-size:56px;line-height:60px;font-weight:700;color:var(--text)}
-.rate-lights{display:grid;grid-template-columns:repeat(10,1fr);align-items:center;height:52px;cursor:pointer}
+.rate-says.word b{font-size:34px}
+.rate-lights{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;height:52px;cursor:pointer}
 .rate-lights i{justify-self:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--mic) 24%,transparent);transition:background .25s,transform .25s,box-shadow .25s}
 .rate-lights i.on{background:var(--mic);box-shadow:0 0 12px color-mix(in srgb,var(--mic) 45%,transparent)}
 .rate-lights i.at{transform:scale(1.35)}
+.living{display:block;width:calc(100% + 48px);margin:0 -24px;height:116px;touch-action:pan-y;cursor:grab}
+.living.sleep{height:176px}
+html[data-theme="light"] .rate-lights i:not(.on){background:color-mix(in srgb,var(--mic) 42%,transparent)}
+html:not([data-theme="light"]) .step input[type=time]{color-scheme:dark}
+.faces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;--rough:#8fb0d6;--neutral:#b3a8cb;--good:#93bd9f;--fire:#dba585}
+html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52;--fire:#bb5420}
+.faces button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0;font-size:16px;font-weight:600;color:var(--text);transition:opacity .35s}
+.faces .rough{--own:var(--rough)}.faces .neutral{--own:var(--neutral)}.faces .good{--own:var(--good)}.faces .fire{--own:var(--fire)}
+.faces span{width:66px;height:66px;border-radius:50%;color:var(--own);background:color-mix(in srgb,var(--own) 20%,transparent);transition:background .35s,color .35s}
+.faces svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.faces .on span{background:var(--own);color:var(--bg)}
+.faces.picked button:not(.on){opacity:.7}
+.faces .eyes{transform-origin:32px 28px;animation:blink 5.2s infinite}
+.faces .on svg{animation:face-good 2.6s ease-in-out infinite}
+.faces .rough.on svg{animation:face-rough 4.4s ease-in-out infinite}.faces .neutral.on svg{animation:face-neutral 5s ease-in-out infinite}.faces .fire.on svg{animation:face-fire 1.7s ease-in-out infinite}
+@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+@keyframes face-rough{0%,100%{transform:none}50%{transform:translateY(3px) rotate(-5deg)}}
+@keyframes face-neutral{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes face-good{0%,100%{transform:none}50%{transform:translateY(2.5px)}}
+@keyframes face-fire{0%,100%{transform:none}30%{transform:translateY(-3px) rotate(4deg)}65%{transform:translateY(0) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.faces *{animation:none!important}}
+/* On a page with two questions, only the next thing to tap is a solid button. */
+.step .btn-some{background:var(--soft);color:var(--text)}
+.step .around{align-self:center;margin-top:16px;min-height:50px;padding:8px 22px;border-radius:25px;font-size:17px;font-weight:600;border:1.5px solid var(--mic);background:color-mix(in srgb,var(--mic) 18%,transparent);transition:background .35s,color .35s}
+.step.half .around{background:var(--mic);color:var(--mic-ink)}
+.step .ask-hint.or{margin-top:12px}.step .ask-hint.or + input[type=time]{margin-top:8px}
+.step .ask-hint.asks{min-height:26px;transition:opacity .4s}.step .ask-hint.asks.hush{opacity:0}
 .step h2.then{margin-top:34px}.step h2.then + textarea{margin-top:16px}
 .opt.goal{text-align:left;padding:12px 20px;line-height:1.35}
 .opt.goal svg{opacity:.25}.opt.goal.on svg{opacity:1}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
-@media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
+@media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.step h2.then{margin-top:22px}.living{height:100px}.living.sleep{height:140px}.rate-says.word{height:48px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
 
 /* No room left on the phone */
@@ -2136,14 +2166,17 @@ function renderModal() {
 }
 
 // ─── The rundowns in writing: one question at a time ───
-// The first six are asked. The rest are only shown when a spoken rundown or an older form filled them in.
-const MORNING_ASKS = ["intent","text","mood","energy","sleep","bedtime"];
+// Four pages: two of them hold a pair of small questions. The rest are only shown when a spoken rundown or an older form filled them in.
+const MIND = [["Whatever comes up"],["Plan your day"],["Rant a little"],["A dream you remember"],["Who's on your mind?"],["Something you keep putting off"],["What are you looking forward to?"],["What feels heavy?"],["One small hope for today"],["The thing you haven't said yet"]];
+const MORNING_ASKS = ["intent","text","feel","slept"];
 const MORNING_STEPS = {
   intent:{q:"What kind of day do you want?", hint:"A feeling, not a task", say:"Calm and focused", add:"Intent", icon:"target", rows:2},
-  text:{q:"What's on your mind?", hint:"Plan, rant, whatever comes up", say:"Just write it", rows:5},
-  mood:{q:"How's your mood?", opts:MOODS.map(x => x.l), icon:i => "mood" + i, tone:"--pink", add:"Mood"},
-  energy:{q:"How's your energy?", opts:ENERGY, icon:() => "bolt", tone:"--orange", up:true, add:"Energy", tag:x => x + " energy"},
-  sleep:{q:"How did you sleep?", opts:SLEEP, icon:() => "bed", tone:"--purple", up:true, add:"Sleep", tag:x => x + " sleep"},
+  text:{q:"What's on your mind?", invites:MIND, say:"Just write it", rows:5},
+  feel:{pair:["mood","energy"]},
+  slept:{pair:["sleep","bedtime"]},
+  mood:{q:"How do you feel?", opts:MOODS.map(x => x.l), faces:[3,2,1,0], icon:i => "mood" + i, add:"Mood"}, // 4 is no longer offered, but older and spoken days have it
+  energy:{q:"How's your energy?", opts:ENERGY, living:"energy", slide:"Slide the light", icon:() => "bolt", add:"Energy", tag:x => x + " energy"},
+  sleep:{q:"How did you sleep?", opts:SLEEP, living:"sleep", slide:"Slide the moon", icon:() => "bed", add:"Sleep", tag:x => x + " sleep"},
   bedtime:{q:"When did you go to bed?", add:"Bedtime", icon:() => "moon"},
   plannedCategories:{q:"What are you focused on?", multi:true},
   scheduleLoad:{q:"How busy is today?", opts:["Light","Normal","Heavy"], icon:() => "target", tone:"--purple", up:true, tag:x => x + " day"},
@@ -2180,34 +2213,219 @@ const WRITTEN = {
   night:{steps:nightSteps, asks:NIGHT_ASKS, title:"Your night", words:"How today went", started:() => nightStarted(state.day), bye:"Good night, " + CONFIG.userName},
 };
 
-// Ten small lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
-function rateLine(value, set) {
+// Follows a finger across `area`. A swipe up or down scrolls the page and must not answer anything.
+function slideOn(area, at, end) {
+  let from = null, sliding = false;
+  area.addEventListener("pointerdown", e => { from = e.clientX; sliding = false; });
+  area.addEventListener("pointermove", e => {
+    if(from === null || !sliding && Math.abs(e.clientX - from) < 6) return;
+    if(!sliding) { sliding = true; try { area.setPointerCapture(e.pointerId); } catch {} }
+    at(e.clientX, true);
+  });
+  area.addEventListener("pointerup", e => { if(from === null) return; from = null; at(e.clientX, false); end(); });
+  area.addEventListener("pointercancel", () => { from = null; if(sliding) end(); });
+}
+
+// A row of ten small lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
+function rateLine(value, set, name) {
   const lights = Array.from({length:10}, () => h("i")), says = h("div", {className:"rate-says"}), row = h("div", {className:"rate-lights"}, ...lights);
-  const box = h("div", {className:"rate", role:"slider", tabindex:"0", "aria-label":"Rate today", "aria-valuemin":"1", "aria-valuemax":"10"}, says, row);
+  const box = h("div", {className:"rate", role:"slider", tabindex:"0", "aria-label":name, "aria-valuemin":"1", "aria-valuemax":"10"}, says, row);
   const show = () => {
     lights.forEach((el, i) => el.className = isBlank(value) || i > value ? "" : i === value ? "on at" : "on");
     says.replaceChildren(...(isBlank(value) ? ["Tap or slide"] : [h("b", null, String(value + 1)), "out of 10"]));
-    box.setAttribute("aria-valuetext", isBlank(value) ? "Not rated" : value + 1 + " out of 10");
+    box.setAttribute("aria-valuetext", isBlank(value) ? "Not answered" : value + 1 + " out of 10");
     if(!isBlank(value)) box.setAttribute("aria-valuenow", String(value + 1));
   };
   const choose = i => { i = Math.max(0, Math.min(9, i)); if(i !== value) { value = i; set(i); show(); } };
-  const at = e => { const r = row.getBoundingClientRect(); choose(Math.floor((e.clientX - r.left) / r.width * 10)); };
-  let from = null, sliding = false; // a swipe up or down scrolls the page and must not rate the day
-  row.addEventListener("pointerdown", e => { from = e.clientX; sliding = false; });
-  row.addEventListener("pointermove", e => {
-    if(from === null || !sliding && Math.abs(e.clientX - from) < 6) return;
-    if(!sliding) { sliding = true; try { row.setPointerCapture(e.pointerId); } catch {} }
-    at(e);
-  });
-  row.addEventListener("pointerup", e => { if(from === null) return; from = null; at(e); save(); });
-  row.addEventListener("pointercancel", () => { from = null; if(sliding) save(); });
-  box.addEventListener("keydown", e => {
-    const by = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key];
-    if(!by) return;
-    e.preventDefault(); choose(isBlank(value) ? 4 : value + by); save();
-  });
+  slideOn(row, x => { const r = row.getBoundingClientRect(); choose(Math.floor((x - r.left) / r.width * 10)); }, save);
+  arrowsOn(box, by => { choose(isBlank(value) ? 4 : value + by); save(); });
   show();
   return box;
+}
+const arrowsOn = (box, move) => box.addEventListener("keydown", e => {
+  const by = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key];
+  if(by) { e.preventDefault(); move(by); }
+});
+
+// ─── Two living answers ───
+// Both slide between five words, stored 0-4. `at` is where the finger is, so everything changes along the way and settles on a word.
+// Until it is touched the handle sways in the middle, greyed out, so it shows what to do without suggesting an answer.
+function livingLine(value, set, step) {
+  const draw = {energy:drawEnergy, sleep:drawSleep}[step.living], top = step.opts.length - 1, edge = 48;
+  const says = h("div", {className:"rate-says word"}), canvas = h("canvas", {className:"living " + step.living, "aria-hidden":"true"});
+  const box = h("div", {className:"rate", role:"slider", tabindex:"0", "aria-label":step.q, "aria-valuemin":"1", "aria-valuemax":String(top + 1)}, says, canvas);
+  const show = () => {
+    says.replaceChildren(isBlank(value) ? step.slide : h("b", null, step.opts[value]));
+    box.setAttribute("aria-valuetext", isBlank(value) ? "Not answered" : step.opts[value]);
+    if(!isBlank(value)) box.setAttribute("aria-valuenow", String(value + 1));
+  };
+  const s = {at:isBlank(value) ? top / 2 : value, sure:isBlank(value) ? 0 : 1, pop:0, t:0, flow:0}, g = canvas.getContext("2d");
+  let held = false, before = 0, seen = false;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const choose = i => { i = Math.max(0, Math.min(top, i)); if(i !== value) { value = i; s.pop = 1; set(i); show(); } };
+  slideOn(canvas, (x, moving) => {
+    const r = canvas.getBoundingClientRect(), to = Math.max(0, Math.min(top, (x - r.left - edge) / (r.width - edge * 2) * top));
+    held = moving;
+    if(moving) s.at = to;
+    choose(Math.round(to));
+  }, () => { held = false; save(); });
+  arrowsOn(box, by => { choose(isBlank(value) ? top / 2 : value + by); save(); });
+  const frame = now => {
+    if(!canvas.isConnected) { if(!seen) requestAnimationFrame(frame); return; } // the page has moved on
+    seen = true;
+    const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
+    before = now;
+    if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(tall * dpr); }
+    const near = 1 - Math.exp(-dt * 11);
+    if(!held && !isBlank(value)) s.at += (value - s.at) * (calm ? 1 : near);
+    s.sure += ((isBlank(value) ? 0 : 1) - s.sure) * (calm ? 1 : near);
+    s.pop *= Math.exp(-dt * 3.2);
+    s.p = s.at / top;
+    if(calm) s.pop = 0;
+    else { s.t += dt; s.flow += dt * (1.1 + 5.5 * s.p); }
+    s.sway = calm ? 0 : Math.sin(s.t * 1.9) * 13 * (1 - s.sure);
+    s.x = edge + s.p * (w - edge * 2) + s.sway;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, tall);
+    g.lineCap = g.lineJoin = "round";
+    draw(g, s, w, tall, edge, getTheme() === "light");
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  show();
+  return box;
+}
+const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), ofRgb = (c, a = 1) => "rgba(" + c.map(Math.round).join() + "," + a + ")";
+const alongRgb = (list, p) => { const at = Math.max(0, Math.min(.9999, p)) * (list.length - 1), i = Math.floor(at); return mixRgb(list[i], list[i + 1], at - i); };
+// Little arrows on both sides of the handle, until someone slides it.
+function slideArrows(g, s, x, y, r, color) {
+  if(s.sure > .98) return;
+  g.lineWidth = 3;
+  g.strokeStyle = ofRgb(color, (1 - s.sure) * (.6 + .3 * Math.sin(s.t * 3.8)));
+  for(const side of [-1, 1]) { const at = x + side * (r + 15); g.beginPath(); g.moveTo(at - side * 4, y - 7); g.lineTo(at + side * 3, y); g.lineTo(at - side * 4, y + 7); g.stroke(); }
+}
+
+const ENERGY_RGB = {dark:[[132,190,238],[116,208,196],[240,216,122],[251,180,80],[255,140,62]], light:[[66,136,196],[36,146,136],[206,154,12],[228,130,16],[226,94,28]]};
+// A line that flows after the finger: almost still and blue when drained, up to a wild one that ends in a sun.
+function drawEnergy(g, s, w, tall, edge, light) {
+  const list = ENERGY_RGB[light ? "light" : "dark"], idle = light ? [150,124,100] : [178,160,144], y = tall / 2, {p, t, x} = s, sure = s.sure;
+  const color = mixRgb(idle, alongRgb(list, p), sure), near = i => Math.max(0, 1 - Math.abs(p * 4 - i)) * sure;
+  // What is left of the way
+  g.strokeStyle = ofRgb(idle, light ? .42 : .34); g.lineWidth = 5;
+  g.beginPath(); g.moveTo(sure > .5 ? Math.min(x, w - edge) : edge, y); g.lineTo(w - edge, y); g.stroke();
+  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(at > x || sure < .5) { g.fillStyle = ofRgb(idle, light ? .75 : .6); g.beginPath(); g.arc(at, y, 5, 0, 7); g.fill(); } }
+  // The line itself
+  const from = edge - 8, long = x - from;
+  if(sure > .02 && long > 2) {
+    const paint = a => { const fade = g.createLinearGradient(from, 0, x, 0); for(let i = 0; i <= 4; i++) fade.addColorStop(i / 4, ofRgb(alongRgb(list, p * i / 4), a * sure)); return fade; };
+    const wave = (size, speed, shift, width, a) => {
+      g.beginPath();
+      for(let d = 0; d <= long; d += 3) {
+        const calm = Math.min(1, d / 40) * Math.min(1, (long - d) / 34);
+        g.lineTo(from + d, y + calm * size * (Math.sin(d * .052 - s.flow * speed + shift) * .7 + Math.sin(d * .021 - s.flow * speed * .6 + shift * 2) * .5));
+      }
+      g.lineTo(x, y); g.lineWidth = width; g.strokeStyle = paint(a); g.stroke();
+    };
+    const size = 1.5 + 13 * p * p + s.pop * 4;
+    wave(size, 1, 0, 18, light ? .16 : .15);
+    wave(size * 1.25, .8, 2.1, 2.5, .5);
+    wave(size, 1, 0, 6, 1);
+  }
+  // The end of it: every word has its own life
+  const glow = (r, a) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, ofRgb(color, a)); f.addColorStop(1, ofRgb(color, 0)); g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const drained = near(0), low = near(1), even = near(2), high = near(3), endless = near(4), beat = Math.sin(t * (1.2 + p * 3));
+  const r = 17 + p * sure * 3 + beat * (.8 + p) + s.pop * 5 - drained * 2;
+  glow(34 + 14 * p * sure + s.pop * 10, .32 + .2 * p * sure);
+  const ring = (radius, a, width = 2) => { if(a > .01) { g.strokeStyle = ofRgb(color, a); g.lineWidth = width; g.beginPath(); g.arc(x, y, radius, 0, 7); g.stroke(); } };
+  ring(r + (1 - s.pop) * 26, s.pop * .7 * sure, 3);
+  if(drained > 0) for(let i = 0; i < 2; i++) { // the last drops leave it
+    const d = (t * .38 + i * .5) % 1; g.fillStyle = ofRgb(color, drained * Math.sin(d * Math.PI) * .9);
+    g.beginPath(); g.arc(x + (i ? 6 : -4), y + r + d * d * 30, 3.4 - d * 1.4, 0, 7); g.fill();
+  }
+  if(low > 0) { const d = (t * .42) % 1; ring(r + 3 + d * 18, low * (1 - d) * .8); }
+  if(even > 0) for(let i = 0; i < 2; i++) { const a = t * 1.5 + i * Math.PI; g.fillStyle = ofRgb(color, even); g.beginPath(); g.arc(x + Math.cos(a) * (r + 10), y + Math.sin(a) * (r + 10), 3.4, 0, 7); g.fill(); }
+  const rays = (n, inner, size, turn, a, width) => {
+    if(a < .01) return;
+    g.strokeStyle = ofRgb(color, a); g.lineWidth = width;
+    for(let i = 0; i < n; i++) { const q = turn + i / n * Math.PI * 2, l = size(i); g.beginPath(); g.moveTo(x + Math.cos(q) * inner, y + Math.sin(q) * inner); g.lineTo(x + Math.cos(q) * (inner + l), y + Math.sin(q) * (inner + l)); g.stroke(); }
+  };
+  rays(8, r + 7, () => 5 + 2.5 * Math.sin(t * 5), 0, high, 3);
+  rays(12, r + 7, i => (i % 2 ? 6 : 11) + 3 * Math.sin(t * 6 + i * 1.7), t * .5, endless, 3.4);
+  if(endless > 0) for(let i = 0; i < 7; i++) { // sparks
+    const d = (t * .7 + i / 7) % 1, q = i * 2.4 + Math.floor(t * .7 + i / 7) * 1.3; g.fillStyle = ofRgb(mixRgb(color, list[2], .6), endless * (1 - d));
+    g.beginPath(); g.arc(x + Math.cos(q) * (r + 10 + d * 24), y + Math.sin(q) * (r + 10 + d * 24), 2.4 * (1 - d) + .6, 0, 7); g.fill();
+  }
+  const ball = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  ball.addColorStop(0, ofRgb(mixRgb(color, [255,255,255], .55))); ball.addColorStop(1, ofRgb(color));
+  g.fillStyle = ball; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  slideArrows(g, s, x, y, r, light ? [110,64,40] : [240,200,176]);
+}
+
+// The moon rises over a bed. Low and thin after an awful night, with someone tossing about. High and full after an amazing one.
+function drawSleep(g, s, w, tall, edge, light) {
+  const {p, t, x} = s, sure = s.sure, rest = .5 + (p - .5) * sure, toss = 1 - rest, k = tall / 176;
+  const ink = light ? [92,78,150] : [186,178,240], moon = mixRgb(light ? [150,140,170] : [170,164,190], light ? [142,130,212] : [232,226,255], sure);
+  const path = q => (110 - 66 * Math.sin(q * Math.PI / 2)) * k, y = path((x - edge) / (w - edge * 2)), r = 17 + s.pop * 3;
+  const star = (sx, sy, size, a) => { g.fillStyle = ofRgb(moon, a); g.beginPath(); for(let i = 0; i < 8; i++) { const q = i * Math.PI / 4, l = i % 2 ? size * .34 : size; g.lineTo(sx + Math.cos(q) * l, sy + Math.sin(q) * l); } g.fill(); };
+  // A better night has more stars
+  [[.1,.1],[.24,.24],[.36,.06],[.47,.2],[.6,.05],[.7,.3],[.86,.42],[.93,.08],[.8,.1]].forEach(([sx, sy], i) => {
+    const far = Math.hypot(sx * w - x, sy * tall - y), a = Math.max(0, Math.min(1, rest * 9 - i * .9)) * (.45 + .4 * Math.sin(t * 1.4 + i * 2)) * Math.min(1, Math.max(0, (far - 30) / 20));
+    if(a > .01) star(sx * w, sy * tall, 3 + i % 3, a);
+  });
+  // Where the moon can go
+  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(Math.abs(at - x) > r + 8) { g.fillStyle = ofRgb(ink, .6); g.beginPath(); g.arc(at, path(i / 4), 4, 0, 7); g.fill(); } }
+  const halo = g.createRadialGradient(x, y, r * .6, x, y, r * (1.8 + .7 * rest)); halo.addColorStop(0, ofRgb(moon, (light ? .1 : .16) + (light ? .18 : .3) * rest * sure)); halo.addColorStop(1, ofRgb(moon, 0));
+  g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * (1.8 + .7 * rest), 0, 7); g.fill();
+  g.fillStyle = ofRgb(moon, light ? .28 : .2); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  const lit = .16 + .84 * rest, bulge = r * Math.abs(1 - 2 * lit); // the lit part of the moon
+  g.fillStyle = ofRgb(moon); g.beginPath(); g.arc(x, y, r, -Math.PI / 2, Math.PI / 2); g.ellipse(x, y, bulge, r, 0, Math.PI / 2, -Math.PI / 2, lit < .5); g.fill();
+  g.fillStyle = ofRgb(light ? [104,92,178] : [190,182,226], .75 * sure * Math.max(0, lit * 2 - 1)); // craters, once it is nearly full
+  for(const [cx, cy, size] of [[-.35,-.25,.2],[.3,.1,.26],[-.12,.48,.15],[.28,-.5,.12]]) { g.beginPath(); g.arc(x + cx * r, y + cy * r, size * r, 0, 7); g.fill(); }
+  slideArrows(g, s, x, y, r, light ? [92,78,150] : [214,208,246]);
+  // The bed
+  g.save(); g.translate(w / 2, tall - 6); g.scale(k, k);
+  const turn = Math.sin(t * 1.7) * toss * toss * sure, breath = Math.sin(t * 1.25) * rest;
+  g.strokeStyle = ofRgb(ink); g.lineWidth = 3.4;
+  g.beginPath(); g.moveTo(-76, 0); g.lineTo(-76, -48); g.moveTo(76, 0); g.lineTo(76, -30); g.moveTo(-76, -12); g.lineTo(76, -12); g.stroke();
+  g.fillStyle = ofRgb(ink, light ? .3 : .34); g.beginPath(); g.roundRect ? g.roundRect(-70, -26, 40, 12, 6) : g.rect(-70, -26, 40, 12); g.fill();
+  const hx = -50 + turn * 5, hy = -33 + Math.abs(turn) * -1.5; // the head: wide awake or fast asleep
+  g.fillStyle = ofRgb(mixRgb(ink, light ? [255,255,255] : [30,26,50], .15)); g.beginPath(); g.arc(hx, hy, 11, 0, 7); g.fill();
+  g.strokeStyle = g.fillStyle = light ? "#fff" : "#1b1730"; g.lineWidth = 1.8;
+  const awake = sure * Math.max(0, 1 - p * 4 / 1.4) * (t % 3.4 < .16 ? 0 : 1);
+  for(const ex of [-3.6, 3.6]) { g.beginPath(); if(awake > .3) { g.arc(hx + ex + turn * 1.5, hy, 1.9, 0, 7); g.fill(); } else { g.arc(hx + ex, hy - .8, 2.3, .3, Math.PI - .3); g.stroke(); } }
+  const cover = u => -13 - Math.pow(Math.sin(Math.PI * Math.min(1, .12 + u * .88)), .55) * (17 + breath * 2.2) - toss * sure * (4.5 * Math.sin(u * 13 + t * 1.6) + 4 * Math.sin(u * 7 - t * 2.3)) * Math.sin(Math.PI * u);
+  g.beginPath(); g.moveTo(-36, -13);
+  for(let u = 0; u <= 1.001; u += .04) g.lineTo(-36 + u * 108, cover(u));
+  g.lineTo(72, -13); g.closePath(); g.fillStyle = ofRgb(mixRgb(ink, light ? [247,226,212] : [22,16,24], .5)); g.fill(); g.strokeStyle = ofRgb(ink); g.lineWidth = 3; g.stroke();
+  // Deep sleep
+  const deep = sure * Math.max(0, Math.min(1, (p - .4) * 3));
+  if(deep > .01) for(let i = 0; i < 3; i++) {
+    const d = (t * .24 + i / 3) % 1, z = 4 + d * 5, zx = hx + 13 + d * 24 + Math.sin(d * 7) * 3, zy = hy - 12 - d * 38;
+    g.strokeStyle = ofRgb(ink, deep * Math.sin(d * Math.PI)); g.lineWidth = 2.4; g.beginPath(); g.moveTo(zx - z / 2, zy - z / 2); g.lineTo(zx + z / 2, zy - z / 2); g.lineTo(zx - z / 2, zy + z / 2); g.lineTo(zx + z / 2, zy + z / 2); g.stroke();
+  }
+  g.restore();
+}
+
+// Faces in a row. All the same size, weight and brightness, so none of them looks like the better answer.
+// An answer that is no longer offered counts as the lowest one.
+const FACE_LOOK = {3:["rough", '<path d="M25 43q7-6 14 0"/>'], 2:["neutral", '<path d="M25.500 41h13"/>'], 1:["good", '<path d="M25 39q7 6 14 0"/>'], 0:["fire", '<path d="M22.500 37.500q9.500 11 19 0"/>']};
+function faceRow(value, set, step) {
+  const buttons = step.faces.map(i => {
+    const face = h("span");
+    face.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="eyes"><path d="M24 26v3"/><path d="M40 26v3"/></g>' + FACE_LOOK[i][1] + "</svg>";
+    return h("button", {onClick:() => { value = i; set(i); show(); save(); }}, face, step.opts[i]);
+  });
+  const row = h("div", {className:"faces"}, ...buttons);
+  const show = () => {
+    row.classList.toggle("picked", !isBlank(value));
+    buttons.forEach((el, n) => {
+      const on = step.faces[n] === value || n === 0 && !isBlank(value) && !step.faces.includes(value);
+      el.className = FACE_LOOK[step.faces[n]][0] + (on ? " on" : "");
+      el.setAttribute("aria-pressed", String(on));
+    });
+  };
+  show();
+  return row;
 }
 
 function renderSteps(modal, kind) {
@@ -2270,22 +2488,7 @@ function renderSteps(modal, kind) {
     return;
   }
 
-  if(step.pair) {
-    // Two small questions on the last page, with one button for both.
-    const [rate, then] = step.pair, button = forward("", false);
-    const update = () => {
-      const answered = step.pair.some(k => !isBlank(m[k]));
-      button.textContent = label(answered);
-      button.className = "btn " + (answered ? "btn-next" : "btn-skip");
-    };
-    const words = autoTextarea(() => m[then], v => { m[then] = v; touch(); update(); }, STEPS[then].say, STEPS[then].rows);
-    words.classList.add("quiet"); // no keyboard over the rating until they tap here
-    words.setAttribute("aria-label", STEPS[then].q);
-    update();
-    page.append(h("h2", null, STEPS[rate].q), rateLine(m[rate], v => { m[rate] = v; touch(); update(); }), h("h2", {className:"then"}, STEPS[then].q), words, button);
-    return;
-  }
-  page.appendChild(h("h2", null, step.q));
+  if(step.q) page.appendChild(h("h2", null, step.q));
   if(step.hint) page.appendChild(h("span", {className:"ask-hint"}, step.hint));
   const pick = i => {
     if(form.moving) return;
@@ -2296,32 +2499,52 @@ function renderSteps(modal, kind) {
   if(step.goals) {
     page.append(h("div", {className:"opts", style:"--tone:var(--mic)"}, ...step.goals.map(g =>
       h("button", {className:"opt goal" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), onClick:() => { g.done = !g.done; saveGoals(); render(); }}, ico("check"), g.text))), forward(label(true), true));
-  } else if(step.scale) {
-    const button = forward(label(!isBlank(m[key])), !isBlank(m[key]));
-    page.append(rateLine(m[key], v => { m[key] = v; touch(); button.textContent = label(true); button.className = "btn btn-next"; }), button);
-  } else if(step.opts) {
+  } else if(step.opts && !step.living && !step.faces) {
     // Best at the top for every question. The stored numbers keep their own order.
     const order = step.order || step.opts.map((_, i) => i), picked = i => m[key] === i || !!step.order && !order.includes(m[key]) && !isBlank(m[key]) && step.opts[m[key]] === step.opts[i];
     if(step.up) order.reverse();
     page.appendChild(h("div", {className:"opts", style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
       h("button", {className:"opt" + (picked(i) ? " on" : ""), "aria-pressed":String(picked(i)), onClick:() => pick(i)}, ico(step.icon(i)), step.opts[i]))));
     page.appendChild(forward(label(m[key] !== null), m[key] !== null));
-  } else if(key === "bedtime") {
-    const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around"});
-    input.value = m.bedtime || "";
-    input.addEventListener("change", () => { m.bedtime = input.value; touch(); save(); render(); });
-    if(at && !m.bedtime) page.appendChild(h("div", {className:"opts", style:"--tone:var(--purple)"},
-      h("button", {className:"opt", onClick:() => { m.bedtime = clockOf(at); touch(); next(); }}, ico("moon"), "Around " + fmtTime(at))));
-    page.append(input, forward(label(m.bedtime), !!m.bedtime));
   } else if(step.multi) {
     page.append(renderPills(CATS, m[key], v => { m[key] = v; touch(); save(); render(); }, true, "var(--purple)"), forward(label(true), true));
   } else {
-    const button = forward(label(!isBlank(m[key])), !isBlank(m[key]));
-    page.append(autoTextarea(() => m[key], v => {
-      m[key] = v; touch();
-      button.textContent = label(!isBlank(v));
-      button.className = "btn " + (isBlank(v) ? "btn-skip" : "btn-next");
-    }, step.say, step.rows), button);
+    // One question, or two small ones, with a single button.
+    const keys = step.pair || [key], button = forward("", false);
+    const update = () => {
+      const done = keys.filter(k => !isBlank(m[k])).length;
+      page.classList.toggle("half", done > 0 && done < keys.length);
+      button.textContent = label(done > 0);
+      button.className = "btn " + (!done ? "btn-skip" : done < keys.length ? "btn-some" : "btn-next");
+    };
+    const answer = k => {
+      const s = STEPS[k], set = v => { m[k] = v; touch(); update(); };
+      if(s.faces) return [faceRow(m[k], set, s)];
+      if(s.living) return [livingLine(m[k], set, s)];
+      if(s.scale) return [rateLine(m[k], set, s.q)];
+      if(k === "bedtime") {
+        const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around"});
+        input.value = m.bedtime || "";
+        input.addEventListener("change", () => { set(input.value); around?.remove(); or?.remove(); save(); });
+        const around = at && !m.bedtime ? h("button", {className:"pill around", onClick:() => { input.value = clockOf(at); set(input.value); around.remove(); or.remove(); save(); }}, withIcon("moon", "Around " + fmtTime(at))) : null;
+        const or = around ? h("span", {className:"ask-hint or"}, "or pick another time") : null;
+        return [around, or, input];
+      }
+      const words = autoTextarea(() => m[k], set, s.say, s.rows);
+      if(s.invites) {
+        // One prompt at a time, like the quick log. They leave while someone writes and come back when the words stop.
+        const asks = h("span", {className:"ask-hint asks"}, renderInvite("0s", s.invites));
+        let back;
+        words.addEventListener("input", () => { asks.classList.add("hush"); clearTimeout(back); back = setTimeout(() => asks.classList.remove("hush"), isBlank(words.value) ? 0 : 7000); });
+        page.append(asks);
+      }
+      words.setAttribute("aria-label", s.q);
+      if(step.pair) words.classList.add("quiet"); // no keyboard over the other question until they tap here
+      return [words];
+    };
+    keys.forEach((k, n) => page.append(...[step.pair ? h("h2", {className:n ? "then" : ""}, STEPS[k].q) : null, ...answer(k)].filter(Boolean)));
+    update();
+    page.append(button);
   }
 }
 
@@ -3389,15 +3612,15 @@ const INVITES = [
   ["Dream out loud", "violet"],
   ["Say something random", "rose"],
 ];
-let inviteAt = Math.floor(Math.random() * INVITES.length);
 
 // Starts on a different line every time, because most people tap the mic before the second one.
-function renderInvite(wait) {
+function renderInvite(wait, lines = INVITES) {
   const line = h("span", {className:"invite", style:{animationDelay:wait}});
   const next = () => {
-    const [text, color] = INVITES[inviteAt = (inviteAt + 1) % INVITES.length];
+    lines.turn = ((lines.turn ?? Math.floor(Math.random() * lines.length)) + 1) % lines.length;
+    const [text, color] = lines[lines.turn];
     line.textContent = typeof text === "function" ? text() : text;
-    line.style.color = "var(--say-" + color + ")";
+    if(color) line.style.color = "var(--say-" + color + ")";
   };
   next();
   line.addEventListener("animationiteration", next);
