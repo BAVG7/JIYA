@@ -173,8 +173,8 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 html[data-theme="light"] .talk{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
 .talk{--mic:var(--honey);--mic-ink:var(--honey-ink);--mic-on:#f5b13d}
 html[data-theme="light"] .talk{--mic-on:#d98a12}
-.talk.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
-html[data-theme="light"] .talk.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:255,158,112;--dawn:#fbd8c3;--dawn-text:#964a2a}
+.talk.morning,.steps.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
+html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:255,158,112;--dawn:#fbd8c3;--dawn-text:#964a2a}
 .talk.morning h1{color:var(--dawn-text)}
 .talk.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
 html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
@@ -224,6 +224,33 @@ html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .world-bubble.small span{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:94%}
 .world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--hair)}
 .modal.still{animation:none}
+
+/* A rundown in writing: one question on a quiet page. The answer sits high, so the keyboard doesn't cover it. */
+.modal.steps{height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 12px) 24px calc(var(--safe-bot) + 20px)}
+.steps-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.steps-top .ask-dots{margin:0;padding:0}
+.steps-top button,.steps-top .blank{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:26px}
+.steps-top button:first-child{margin-left:-12px}.steps-top button:last-child{margin-right:-12px}
+.step{margin-top:min(8vh,72px);display:flex;flex-direction:column}
+.step.enter{animation:step-in .45s ease-out both}
+@keyframes step-in{from{opacity:0;transform:translateX(18px)}}
+.step h2{font-family:var(--serif);font-size:32px;line-height:1.15;font-weight:700;color:var(--dawn-text);text-align:center;text-wrap:balance}
+.step .ask-hint{display:block;text-align:center;margin:8px 0 0}
+.step textarea{margin-top:22px;font-size:18px;padding:16px 18px;border-radius:22px;resize:none}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:26px}
+.opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border-radius:27px;border:1.5px solid transparent;background:var(--soft);font-size:17px;font-weight:500;color:var(--text);transition:background .2s,border-color .2s}
+.opt svg{width:24px;height:24px;color:var(--tone);flex-shrink:0}
+.opt.on{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 18%,transparent)}
+.step .btn{margin-top:20px}
+.step .btn-next{background:var(--mic);color:var(--mic-ink)}
+.step .btn-skip{color:var(--text2);font-weight:500}
+.step .pills{justify-content:center;margin-top:18px}
+.step .pill{color:var(--text);max-width:100%}
+.step .pill.add{background:none;border:1px dashed var(--border2);color:var(--text2)}
+.step .pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
+@media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
 
 /* No room left on the phone */
 .storage-full{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--red);color:var(--bg);padding:calc(var(--safe-top) + 12px) 20px 14px;font-size:14px;line-height:1.5}
@@ -1568,7 +1595,7 @@ function renderToday(wrap) {
   const tile = (cls, mark, title, onClick) => h("button", {className:"tile " + cls, onClick}, mark, h("strong", null, title));
 
   const m = d.morning, n = d.night;
-  const hasMorning = m.text || m.mood !== null || m.energy !== null, hasNight = n.text || n.rating !== null;
+  const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = n.text || n.rating !== null;
   if(hasMorning) wrap.appendChild(panel("morning", "Morning rundown", m.loggedAt, renderMorningGlance(), renderMorningContent()));
   else if(editable) tiles.push(tile("morning", h("span", {className:"sky morning"}), "Morning", () => openTalk("morning", state.dayDate)));
   if(!hasNight && editable) tiles.push(tile("night", h("span", {className:"sky night"}), "Night", () => openTalk("night", state.dayDate)));
@@ -1816,7 +1843,7 @@ function openModal(cfg) {
   render();
   if(cfg.talk) return; // reading first, so no keyboard
   setTimeout(() => {
-    const ta = document.querySelector(".modal textarea");
+    const ta = document.querySelector(".modal textarea:not(.quiet)");
     if(ta) ta.focus();
   }, 100);
 }
@@ -1987,93 +2014,7 @@ function renderModal() {
 
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
 
-  else if(state.modal.type === "morning") {
-    const m = state.day.morning;
-    modal.classList.add("morning-form");
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--orange)"}}, "Morning rundown"),
-      h("button", {className:"modal-close", onClick:()=>{ if(!m.loggedAt) m.loggedAt = nowISO(); save(); closeModal(); }}, "×")
-    ));
-
-    modal.appendChild(renderTalkNotes(m));
-
-    // ─── INTENT — most prominent, at the top ───
-    modal.appendChild(h("div", {style:{padding:"14px",background:"var(--gold-soft-bg)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
-      h("div", {style:{fontSize:"14px",color:"var(--gold)",fontWeight:"700",marginBottom:"8px"}}, "Today's intent"),
-      h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"10px"}},
-        "The quality of day you're aiming for. Not a task — a feeling or posture. \"A patient day.\" \"Deep focus.\" \"Present with my wife.\""
-      ),
-      (() => {
-        const intentInput = h("input", {placeholder:"Today I want..."});
-        intentInput.value = m.intent || "";
-        intentInput.addEventListener("input", e => {
-          m.intent = e.target.value;
-          if(!m.loggedAt) m.loggedAt = nowISO();
-        });
-        intentInput.addEventListener("blur", () => save());
-        return intentInput;
-      })()
-    ));
-
-    // Text rant
-    modal.appendChild(h("div", {className:"rundown-label"}, "Morning thoughts — plan, rant, vent, whatever"));
-    const ta = autoTextarea(
-      () => m.text,
-      v => { m.text = v; if(!m.loggedAt) m.loggedAt = nowISO(); },
-      "What do I want to do today? How am I feeling? What's on my mind?",
-      5
-    );
-    modal.appendChild(ta);
-
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, askIfMissing("How's the mood?", m, "mood")));
-    modal.appendChild(renderMoodPills(m.mood, v=>{ m.mood=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }));
-
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, askIfMissing("Energy", m, "energy")));
-    modal.appendChild(renderPills(ENERGY, m.energy, v=>{ m.energy=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }, false, "var(--orange)"));
-
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, askIfMissing("Sleep last night", m, "sleep")));
-    modal.appendChild(renderPills(SLEEP, m.sleep, v=>{ m.sleep=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }, false, "var(--blue)"));
-
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, askIfMissing("Went to bed around", m, "bedtime")));
-    modal.appendChild(renderBedtime(m, () => { if(!m.loggedAt) m.loggedAt = nowISO(); save(); }));
-
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, "What areas am I focused on?"));
-    modal.appendChild(renderPills(CATS, m.plannedCategories, v=>{ m.plannedCategories=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }, true, "var(--purple)"));
-
-    // ─── External context (optional) ───
-    modal.appendChild(h("div", {style:{marginTop:"22px",padding:"14px",background:"var(--soft)",borderRadius:"var(--radius-sm)"}},
-      h("div", {style:{fontSize:"14px",color:"var(--text2)",fontWeight:"700",marginBottom:"4px"}}, "External Context"),
-      h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"12px"}},
-        "So Jiya knows what kind of day you're walking into — not just how you feel about it."
-      ),
-
-      h("div", {className:"rundown-label"}, "Schedule today"),
-      renderPills(["Light","Normal","Heavy"], m.scheduleLoad, v=>{ m.scheduleLoad=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }, false, "var(--purple)"),
-
-      h("div", {className:"rundown-label", style:{marginTop:"14px"}}, "Anything stressful on the horizon? (optional)"),
-      (() => {
-        const inp = h("input", {placeholder:"A meeting, a conversation, an appointment..."});
-        inp.value = m.stressor || "";
-        inp.addEventListener("input", e => { m.stressor = e.target.value; if(!m.loggedAt) m.loggedAt=nowISO(); });
-        inp.addEventListener("blur", () => save());
-        return inp;
-      })(),
-
-      h("div", {className:"rundown-label", style:{marginTop:"14px"}}, "Anything to look forward to? (optional)"),
-      (() => {
-        const inp = h("input", {placeholder:"One small thing or one big thing..."});
-        inp.value = m.anticipation || "";
-        inp.addEventListener("input", e => { m.anticipation = e.target.value; if(!m.loggedAt) m.loggedAt=nowISO(); });
-        inp.addEventListener("blur", () => save());
-        return inp;
-      })()
-    ));
-
-    modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"20px",background:"var(--orange)"}, onClick:()=>{
-      if(!m.loggedAt) m.loggedAt = nowISO();
-      if(save()) toast("Morning saved"); closeModal();
-    }}, "Done"));
-  }
+  else if(state.modal.type === "morning") renderMorningSteps(modal);
 
   else if(state.modal.type === "night" && state.modal.talk) renderNightReview(modal);
 
@@ -2422,6 +2363,101 @@ function renderModal() {
 
   bg.appendChild(modal);
   return bg;
+}
+
+// ─── The morning rundown in writing: one question at a time ───
+// The first six are asked. The rest are only shown when a spoken rundown or an older form filled them in.
+const MORNING_ASKS = ["intent","text","mood","energy","sleep","bedtime"];
+const MORNING_STEPS = {
+  intent:{q:"What kind of day do you want?", hint:"A feeling, not a task", say:"Calm and focused", add:"Intent", icon:"target", rows:2},
+  text:{q:"What's on your mind?", hint:"Plan, rant, whatever comes up", say:"Just write it", rows:5},
+  mood:{q:"How's your mood?", opts:MOODS.map(x => x.l), icon:i => "mood" + i, tone:"--pink", add:"Mood"},
+  energy:{q:"How's your energy?", opts:ENERGY, icon:() => "bolt", tone:"--orange", up:true, add:"Energy", tag:x => x + " energy"},
+  sleep:{q:"How did you sleep?", opts:SLEEP, icon:() => "bed", tone:"--purple", up:true, add:"Sleep", tag:x => x + " sleep"},
+  bedtime:{q:"When did you go to bed?", add:"Bedtime", icon:() => "moon"},
+  plannedCategories:{q:"What are you focused on?", multi:true},
+  scheduleLoad:{q:"How busy is today?", opts:["Light","Normal","Heavy"], icon:() => "target", tone:"--purple", up:true, tag:x => x + " day"},
+  stressor:{q:"Anything stressful ahead?", say:"A meeting, a conversation", rows:3},
+  anticipation:{q:"Anything to look forward to?", say:"Big or small", rows:3},
+};
+
+function renderMorningSteps(modal) {
+  const m = state.day.morning, form = state.modal;
+  // Something is there already: one page with everything on it. After talking, only the gaps are asked.
+  if(!form.steps) {
+    form.steps = form.talk ? ["review", ...MORNING_ASKS.filter(k => k !== "text" && isBlank(m[k]))] : morningStarted(state.day) ? ["review"] : MORNING_ASKS;
+    form.at = 0;
+  }
+  const key = form.fix || form.steps[form.at], step = MORNING_STEPS[key], last = !form.fix && form.at === form.steps.length - 1;
+  const touch = () => { if(!m.loggedAt) m.loggedAt = nowISO(); };
+  const go = change => {
+    if(state.modal !== form) return;
+    save(); change(); form.enter = true; render();
+    document.querySelector(".steps textarea:not(.quiet)")?.focus(); // inside the tap, or the iPhone keyboard stays down
+  };
+  const finish = () => { const ok = save(); closeModal(); if(ok && morningStarted(state.day)) toast("Morning saved"); };
+  const next = () => form.fix ? go(() => form.fix = null) : last ? finish() : go(() => form.at++);
+  const forward = (label, answered) => h("button", {className:"btn " + (answered ? "btn-next" : "btn-skip"), onClick:next}, label);
+  const label = answered => form.fix ? "Done" : !answered ? "Skip" : last ? "Done" : "Next";
+
+  modal.classList.add("morning-form", "steps", "morning");
+  const back = form.fix || form.at > 0;
+  modal.appendChild(h("div", {className:"steps-top"},
+    back ? h("button", {"aria-label":"Back", onClick:() => go(() => { if(form.fix) form.fix = null; else form.at--; })}, ico("left")) : h("span", {className:"blank"}),
+    form.steps.length > 1 && !form.fix ? h("span", {className:"ask-dots", role:"img", "aria-label":"Question " + (form.at + 1) + " of " + form.steps.length}, ...form.steps.map((_, i) => h("i", {className:i === form.at ? "on" : i < form.at ? "past" : ""}))) : null,
+    h("button", {"aria-label":"Close", onClick:closeModal}, "×")));
+  const page = h("div", {className:"step" + (form.enter ? " enter" : "")});
+  form.enter = false;
+  modal.appendChild(page);
+
+  if(key === "review") {
+    const fix = k => go(() => form.fix = k);
+    const tag = k => {
+      const s = MORNING_STEPS[k], v = m[k];
+      if(isBlank(v)) return s.add ? h("button", {className:"pill add", onClick:() => fix(k)}, "+ " + s.add) : null;
+      const text = s.opts ? (s.tag || String)(s.opts[v]) : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
+      const mark = typeof s.icon === "function" ? s.icon(v) : s.icon;
+      return h("button", {className:"pill", onClick:() => fix(k)}, mark ? withIcon(mark, text) : h("span", null, text));
+    };
+    const words = autoTextarea(() => m.text, v => { m.text = v; touch(); }, "Morning thoughts", 5);
+    words.classList.add("quiet");
+    page.append(h("h2", null, "Your morning"), renderTalkNotes(m), words,
+      h("div", {className:"pills"}, ...Object.keys(MORNING_STEPS).filter(k => k !== "text").map(tag).filter(Boolean)),
+      forward(last ? "Done" : "Next", true));
+    return;
+  }
+
+  page.appendChild(h("h2", null, step.q));
+  if(step.hint) page.appendChild(h("span", {className:"ask-hint"}, step.hint));
+  if(step.opts) {
+    // Best at the top for every question. The stored numbers keep their own order.
+    const order = step.opts.map((_, i) => i);
+    if(step.up) order.reverse();
+    page.appendChild(h("div", {className:"opts", style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
+      h("button", {className:"opt" + (m[key] === i ? " on" : ""), "aria-pressed":String(m[key] === i), onClick:() => {
+        if(form.moving) return;
+        form.moving = true;
+        m[key] = i; touch(); save(); render();
+        setTimeout(() => { form.moving = false; if(state.modal === form) next(); }, 380); // long enough to see what was picked
+      }}, ico(step.icon(i)), step.opts[i]))));
+    page.appendChild(forward(label(m[key] !== null), m[key] !== null));
+  } else if(key === "bedtime") {
+    const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around"});
+    input.value = m.bedtime || "";
+    input.addEventListener("change", () => { m.bedtime = input.value; touch(); save(); render(); });
+    if(at && !m.bedtime) page.appendChild(h("div", {className:"opts", style:"--tone:var(--purple)"},
+      h("button", {className:"opt", onClick:() => { m.bedtime = clockOf(at); touch(); next(); }}, ico("moon"), "Around " + fmtTime(at))));
+    page.append(input, forward(label(m.bedtime), !!m.bedtime));
+  } else if(step.multi) {
+    page.append(renderPills(CATS, m[key], v => { m[key] = v; touch(); save(); render(); }, true, "var(--purple)"), forward(label(true), true));
+  } else {
+    const button = forward(label(!isBlank(m[key])), !isBlank(m[key]));
+    page.append(autoTextarea(() => m[key], v => {
+      m[key] = v; touch();
+      button.textContent = label(!isBlank(v));
+      button.className = "btn " + (isBlank(v) ? "btn-skip" : "btn-next");
+    }, step.say, step.rows), button);
+  }
 }
 
 function renderMoodPills(val, onChange) {
@@ -3414,14 +3450,6 @@ function nightRundownAt(date) {
 const clockOf = iso => { const t = new Date(iso); return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); };
 const clockText = hhmm => fmtTime("2026-01-01T" + hhmm + ":00");
 
-function renderBedtime(m, changed) {
-  const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around", style:{width:"auto",minWidth:"130px",fontSize:"16px"}});
-  input.value = m.bedtime || "";
-  input.addEventListener("change", () => { m.bedtime = input.value; changed(); });
-  return h("div", {className:"pills", style:{alignItems:"center"}}, input,
-    at && !m.bedtime ? h("button", {className:"pill", onClick:() => { m.bedtime = clockOf(at); changed(); render(); }}, "Around " + fmtTime(at) + ", after my night rundown") : null);
-}
-
 // After talking at night: everything on one page, instead of the seven steps.
 function renderNightReview(modal) {
   const n = state.day.night, intent = (state.day.morning.intent || "").trim();
@@ -3554,7 +3582,7 @@ function openTalk(kind, date, enter) {
   document.body.appendChild(screen);
   updateTalk();
   drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
-  setTimeout(() => screen.classList.remove("rise", "hello"), 2400);
+  setTimeout(() => screen.classList.remove("rise", "hello"), 2600);
   if(enter === "slide") { screen.getBoundingClientRect(); screen.style.transform = ""; }
   return screen;
 }
@@ -3687,7 +3715,16 @@ function onSwipe(el, dir, {ok, move, end}) {
 }
 
 // The sun or moon a rundown opens with, drawn around 0,0. It then dissolves into the mic.
-function drawSky(g, night, age) {
+// The J inside the sun and the moon: there if you look for it, like a watermark.
+const SKY_LOGO = {sun:[[255,250,228], [255,250,228]], moon:[[124,114,184], [124,114,184]]};
+function faintLogo(g, night, p) {
+  const colours = SKY_LOGO[night ? "moon" : "sun"];
+  g.save(); g.globalAlpha *= night ? .42 : .6;
+  drawLogoMic(g, p, colours[0], ...colours);
+  g.restore();
+}
+
+function drawSky(g, night, age, p) {
   const disc = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
   if(!night) {
     g.save();
@@ -3702,6 +3739,7 @@ function drawSky(g, night, age) {
     const fire = g.createRadialGradient(-30, -36, 12, 0, 0, 146);
     fire.addColorStop(0, "#fff3c4"); fire.addColorStop(.45, "#ffcf5c"); fire.addColorStop(1, "#f58a2a");
     g.fillStyle = fire; disc(0, 0, 146);
+    faintLogo(g, night, p);
     return;
   }
   const pale = g.createRadialGradient(-40, -40, 20, 0, 0, 146);
@@ -3709,8 +3747,9 @@ function drawSky(g, night, age) {
   g.save();
   g.beginPath(); g.arc(0, 0, 146, 0, Math.PI * 2); g.clip();
   g.fillStyle = pale; disc(0, 0, 146);
-  g.fillStyle = "rgba(120,112,170,.28)";
+  g.fillStyle = "rgba(120,112,170,.17)";
   [[-52, -40, 26], [34, -70, 15], [48, 18, 34], [-28, 52, 20], [-88, 26, 12], [14, 96, 13]].forEach(c => disc(...c));
+  faintLogo(g, night, p);
   // A crescent that fills as it comes down.
   g.fillStyle = "#2a2547"; disc(70 + Math.min(1, age / 1300) ** 2 * 260, -24, 150);
   g.restore();
@@ -3719,7 +3758,7 @@ function drawSky(g, night, age) {
 // The ring that follows the voice: gold while it waits, orange while it listens.
 // At night it is lavender and light blue. A rundown starts it orange, like a low sun.
 // The logo (a J with the sun on top) turning into the mic. p runs from 0 = logo to 1 = mic.
-function drawLogoMic(g, p, ink) {
+function drawLogoMic(g, p, ink, letter = [255,244,230], dot = [255,217,140]) {
   const mix = (a, b) => a + (b - a) * p, blend = (a, b) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * p * p * p)).join(",") + ")";
   const curve = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(i => u*u*u*a[i] + 3*u*u*t*b[i] + 3*u*t*t*c[i] + t*t*t*d[i]); };
   // The hook of the J becomes the cradle around the mic.
@@ -3731,11 +3770,11 @@ function drawLogoMic(g, p, ink) {
     g.lineTo(mix((j[0] - 84) * 1.4, Math.cos(a) * 32), mix((j[1] - 88) * 1.4, -4 + Math.sin(a) * 32));
   }
   g.lineWidth = mix(26, 7); g.lineCap = g.lineJoin = "round";
-  g.strokeStyle = blend([255,244,230], ink); g.stroke();
+  g.strokeStyle = blend(letter, ink); g.stroke();
   if(p > .6) { g.lineWidth = 7; g.beginPath(); g.moveTo(0, 29); g.lineTo(0, 29 + 17 * (p - .6) / .4); g.stroke(); }
   // The sun drops into it and becomes the mic itself.
   const w = mix(43, 34) / 2, tall = mix(43, 62) / 2, x = mix(38, 0), y = mix(-63, -17);
-  g.fillStyle = blend([255,217,140], ink);
+  g.fillStyle = blend(dot, ink);
   g.beginPath(); g.arc(x, y - tall + w, w, Math.PI, 0); g.arc(x, y + tall - w, w, 0, Math.PI); g.closePath(); g.fill();
 }
 
@@ -3780,14 +3819,14 @@ function drawOrb(canvas, kind, rising, hello) {
     }
     loud += (target - loud) * (target > loud ? 0.35 : 0.1); // quick to rise, slow to settle
     heat += ((on ? 1 : 0) - heat) * 0.15;
-    const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - 1150) / 550)) : 0; // 1 = sun or moon, 0 = mic
+    const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - 1700) / 650)) : 0; // 1 = sun or moon, 0 = mic
     const low = night ? 0 : sky;
     const turn = Math.max(0, Math.min(1, (age - 550) / 600)), mic = hello && !calm ? turn * turn * (3 - 2 * turn) : 1; // 0 = logo, 1 = mic
     const colour = rest.map((v, i) => { const c = v + (active[i] - v) * heat, d = c + (sun[i] - c) * low; return Math.round([217,138,107][i] * (1 - mic) + d * mic); }).join(",");
     const t = calm ? 0 : now / 1000;
     g.clearRect(0, 0, 600, 600);
     g.save(); g.translate(300, 300);
-    if(sky) { g.globalAlpha = sky; drawSky(g, night, age); }
+    if(sky) { g.globalAlpha = sky; drawSky(g, night, age, 1 - sky); }
     g.globalAlpha = 1 - sky;
     for(let layer = 0; layer < 3; layer++) {
       const base = 138 + layer * 16 + loud * (40 + layer * 24) + (voice.mode === "working" ? Math.sin(t * 4 + layer) * 6 : Math.sin(t * 1.2 + layer) * 3);
@@ -3805,7 +3844,8 @@ function drawOrb(canvas, kind, rising, hello) {
     g.fillStyle = g.strokeStyle = ink;
     if(on) box(-26, -26, 52, 52, 10);
     else if(voice.mode === "idle") {
-      drawLogoMic(g, mic, rgb(ink));
+      if(sky) drawLogoMic(g, 1 - sky, rgb(ink), ...SKY_LOGO[night ? "moon" : "sun"]); // their J turns into the mic too
+      else drawLogoMic(g, mic, rgb(ink));
     }
     g.restore();
   });

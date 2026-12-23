@@ -75,6 +75,8 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - A recording goes to Groq Whisper and Deepgram. An open model on Groq compares both, then fills in the rundown or splits the words into entries. Results save straight into the day they were recorded for.
 - `day.talks`, `morning.talks` and `night.talks` keep the raw words of every recording. Never drop them. Voice never replaces something the user typed or picked.
 - The model answers with level names such as "Good", never numbers, because the mood scale runs backwards.
+- Rundown questions are `[question, hint]` pairs shown one at a time by `renderAsk()`. While recording, `drawOrb()` moves to the next after a pause.
+- The written morning rundown is `renderMorningSteps()`. `MORNING_ASKS` is what gets asked. `plannedCategories`, `scheduleLoad`, `stressor` and `anticipation` are still filled in by voice and stay editable once they have a value, so keep them in the data.
 - `INVITES` are the fading lines under the everyday greeting. Keep them short, never in honey, and only invite what Jiya can really do (so no reminders until those exist).
 - While recording, "Write instead" stops and keeps what was said, and "Cancel" asks first after 3 seconds. Never add a way out of a recording that silently drops it.
 - Nobody picks a type before talking. An unsure entry has `maybeType`, one that couldn't be sorted has `unsorted`. Rant is retired: old entries keep it, new ones use `feeling`.

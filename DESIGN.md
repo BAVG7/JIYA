@@ -24,7 +24,7 @@ This follows what is known as calm technology: people can only hold about four t
 | Honey | `#e9bf76` | `#e3a63e` | The mic, main buttons, anything filled in |
 | Gold | `#ecc98a` | `#85570f` | Greetings, titles and lines |
 | Peach | `#d98a6b` | `#d98a6b` | The logo and app icon only |
-| Morning | warm orange | warm orange | The sun, the morning rundown |
+| Morning | `#f3b48f` | `#eea27d` | The sunrise peach of the morning rundown, with a soft dawn light rising from the bottom |
 | Night | lavender | lavender | The moon, the night rundown |
 
 - Every screen has to work in dark **and** light.
@@ -36,7 +36,7 @@ This follows what is known as calm technology: people can only hold about four t
 - A plain, slightly thick **J with the sun on top**, on peach. No hooks, faces, leaves or moons.
 - "Jiya" sits under the logo on the journal pages.
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
-- In the morning the mic rises like the sun. At night it sets into lavender.
+- In the morning the mic rises like the sun. At night it sets into lavender. Both carry a faint J, like a watermark, that turns into the mic.
 
 ## Placement
 
@@ -63,6 +63,13 @@ Talk like a kind friend: short, warm, plain. Six words or fewer for an invitatio
 
 Together they say: this isn't only for feelings. Goals, plans, family and dreams belong here too.
 
+## Rundowns
+
+- **Talking:** one question right above the mic, with small dots for how many there are. A pause of about 3 seconds brings the next one, and so does a tap. Any order is fine.
+- **Writing:** one question per page. Tapping an answer moves on by itself. Everything can be skipped.
+- **Morning asks six things:** the kind of day, what's on your mind, mood, energy, sleep, bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
+- **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
+
 ## Never lose what someone said
 
 - A phone call, or leaving the app, stops the recording and keeps it.
@@ -75,7 +82,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 | Screen | The idea | Status |
 |---|---|---|
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
-| Morning rundown | One question at a time | Next |
+| Morning rundown | One question at a time, spoken or written | Shown to Jimmy, waiting for approval |
 | Night rundown | One question at a time, lavender | To review |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
