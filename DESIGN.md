@@ -79,7 +79,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Sleep** is a moon over a bed, not a second line. Awful is a thin low moon and someone tossing about, amazing a full high moon and deep sleep.
 - **Say what to touch:** an untouched slider is grey, sways and has arrows, and never sits on an answer's colour. On a page with two questions only the next thing to tap is solid.
 - **Night has four pages at most:** how it went, goals to tap, whether the day matched the intent, then the rating and what matters tomorrow together. Goals and the match only come up when there are some. No mood or energy at bedtime: it sounds like they should still have some. Productivity, a lesson and the reasons are optional tags. Never show "0 of 5 done".
-- **Four answers at most at night.** The match reads Beautifully, Mostly, Partly, Nope.
+- **Four answers at most at night.** The match reads Beautifully, Mostly, Partly, Nope, each with a moon that is as full as the day was close.
 - **The rating** is ten small lights to tap or slide, with the number big above them. No changing faces: they invite playing instead of an honest number.
 - **Night text** is a step larger and brighter than elsewhere, including the grey hints. Aim for a contrast of at least 5 to 1.
 - **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
@@ -96,7 +96,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 ## How a rundown ends
 
 - **Morning:** two short lines that are honest about how they feel and point at one next step, never an excuse and never a pep talk. Then a quote. Then "Start my day", and a character carries them into the journal. Who it is stays a surprise until then, and a tap skips it.
-- **Night:** it should make you sleepy, not excited. Someone yawns, puts their things away and goes to sleep under the moon, with one line such as "Even superheroes go to bed." Then a slow breath and the screen dims. No quote.
+- **Night:** it should make you sleepy, not excited. Someone yawns, puts their things away and goes to sleep under the moon, with one line such as "Even superheroes go to bed." Then a slow breath, and the screen stays dark on "Sleep well" and the name. Touching it asks "It's bedtime. Do you want to go back into your journal?", with "Stay asleep" first. No quote.
 - **Colour is for the morning.** Each character has their own bold colours and a glow. At night everything is one flat lavender, because colour wakes the brain up.
 - **The characters are our own.** Shape of the hair, the pose, what they carry and the colours can remind someone of a hero they love. Never copy a costume, symbol, scar, name or team logo.
 - **Hair first.** The shape and colour of the hair is what people recognise, then the thing they carry, then the colours.

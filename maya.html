@@ -183,7 +183,7 @@ html[data-theme="light"] .talk,html[data-theme="light"] .steps{--moon-text:#5f56
 .talk{--mic:var(--honey);--mic-ink:var(--honey-ink);--mic-on:#f5b13d}
 html[data-theme="light"] .talk{--mic-on:#d98a12}
 .talk.morning,.steps.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
-html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:255,158,112;--dawn:#fbd8c3;--dawn-text:#964a2a}
+html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:244,126,72;--lamp-in:.8;--lamp-mid:.44;--lamp-out:.15;--dawn:#fbd8c3;--dawn-text:#964a2a}
 .talk.morning{--caught:var(--dawn-text)}
 .talk.morning h1{color:var(--dawn-text)}
 .talk.night,.steps.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
@@ -277,7 +277,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:26px}
 .opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border-radius:27px;border:1.5px solid transparent;background:var(--soft);font-size:17px;font-weight:500;color:var(--text);transition:background .2s,border-color .2s}
 .opt svg{width:24px;height:24px;color:var(--tone);flex-shrink:0}
-.days .opt .ico{width:38px;height:38px;margin-left:-4px;flex-shrink:0}.days .opt svg{display:block;width:38px;height:38px;stroke-width:1.15}
+.days .opt .ico{width:31px;height:31px;flex-shrink:0;filter:blur(.45px)}.days .opt svg{display:block;width:31px;height:31px}
 .opt.on{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 18%,transparent)}
 .step .btn{margin-top:20px}
 .step .btn-next{background:var(--mic);color:var(--mic-ink)}
@@ -335,6 +335,13 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .bye .step .btn{margin-top:auto}
 .bye.morning .step{justify-content:center}.bye.morning .step > h2{font-size:36px;margin-top:auto}.bye.morning .step > *{flex-shrink:0}
 .dim{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in backwards;transition:opacity 1.2s}.dim.leaving{opacity:0;pointer-events:none}
+.sleepwell{display:grid;place-items:center;outline:0;touch-action:none}.sleepwell>*{grid-area:1/1;transition:opacity 1.2s}
+.sleepwell p{margin:0;font-family:var(--serif);font-size:28px;font-weight:600;color:#a9a1ee;opacity:.4;animation:sleepwell 9s ease-in-out backwards}
+.wake{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(290px,82vw);text-align:center;color:#a9a1ee;opacity:0;visibility:hidden}.wake b{font-family:var(--serif);font-size:28px}.wake span{text-wrap:balance;font-size:16px;line-height:1.45;margin-bottom:18px;color:#918bb8}
+.wake button{width:100%;min-height:50px;border-radius:26px;font-size:16px;font-weight:600;color:#b9b2ee;background:#1b1830}.wake button+button{background:none;color:#918bb8}
+.asking p{opacity:0;animation:none}.asking .wake{opacity:1;visibility:visible}
+@keyframes sleepwell{0%,14%{opacity:0}34%,55%{opacity:.7}100%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sleepwell p{animation:none}}
 .carry{position:fixed;inset:0;z-index:700;background-color:var(--bg)!important;display:flex;align-items:center;justify-content:center;-webkit-mask-image:radial-gradient(circle at 50% 48%,transparent calc(var(--open) - 45%),#000 var(--open));mask-image:radial-gradient(circle at 50% 48%,transparent calc(var(--open) - 45%),#000 var(--open));transition:--open 1.7s cubic-bezier(.4,0,.3,1)}
 @property --open{syntax:"<percentage>";inherits:false;initial-value:0%}
 .carry .scene{width:min(86vw,400px);margin:0;animation:carry-up .9s cubic-bezier(.2,1.2,.4,1) backwards;transition:transform 1.3s ease-in-out,opacity .8s ease-in-out}
@@ -1689,9 +1696,9 @@ const ICONS = {
   page:'<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
   clock:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/><path d="M12 8v4.3l2.8 1.7"/>',
   bars:'<path d="M5.5 19v-5M12 19V5M18.5 19v-9"/>',
-  // Two days: the outline is the one they wanted, the soft one the day it was. All the same size and weight, so no answer looks nicer.
-  match0:'<circle cx="6.2" cy="12" r="5.6"/><circle cx="17.8" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>', match2:'<circle cx="8.3" cy="12" r="5.6"/><circle cx="15.7" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>',
-  match3:'<circle cx="10.3" cy="12" r="5.6"/><circle cx="13.7" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>', match4:'<circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>',
+  // How full the moon is says how close the day came. All one size and one color: a thin moon is as pretty as a full one.
+  match0:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A4.6 8.5 0 0 0 12 3.5Z" fill="currentColor" stroke="none"/>', match2:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor" stroke="none"/>',
+  match3:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A4.6 8.5 0 0 1 12 3.5Z" fill="currentColor" stroke="none"/>', match4:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A8.5 8.5 0 0 1 12 3.5Z" fill="currentColor" stroke="none"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12h.01"/>',
   sliders:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
@@ -3346,15 +3353,40 @@ function carryIntoDay(who, mood, quiet) {
   const timer = setTimeout(leave, matchMedia("(prefers-reduced-motion: reduce)").matches ? 2600 : Math.max(4000, ready * 1000 + 2300));
   over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
 }
-// At night the screen just goes dark for a moment. Nothing to look forward to, on purpose. A tap brings the journal back.
-// The page only closes once it is fully dark, so the journal never flashes by.
+// After the night the screen goes dark and stays on "Sleep well", so the phone can simply be put down. A web app can't close itself on an iPhone: this is the closest.
+// Any touch asks first whether they want back in. The page only closes once it is fully dark, so the journal never flashes by.
+const atBedtime = () => { const hour = new Date().getHours(); return hour >= 18 || hour < 4; };
 function dimToSleep(close) {
-  const over = h("div", {className:"dim", "aria-hidden":"true"});
+  if(atBedtime()) { DB.set("asleep", {at:Date.now()}); return sleepWell(close); }
+  const over = h("div", {className:"dim"}); // yesterday's night, written in the daytime: only a short dim
   document.body.append(over);
-  const shut = setTimeout(close, 1500);
-  const leave = () => { clearTimeout(shut); close(); over.classList.add("leaving"); setTimeout(() => over.remove(), 1300); };
-  const timer = setTimeout(leave, 3200);
-  over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
+  setTimeout(() => { close(); over.classList.add("leaving"); setTimeout(() => over.remove(), 1300); }, 1500);
+}
+// Back in the app the same night, also when the phone restarted it in the meantime ("asleep" stays on the phone).
+function stillAsleep() {
+  const at = DB.get("asleep").at;
+  if(at && atBedtime() && Date.now() - at < 10 * 3600000) sleepWell(null, true);
+}
+function sleepWell(close, asking) {
+  let shut = close && setTimeout(() => { shut = 0; close(); }, 1500), rest = 0, askedAt = 0;
+  const settle = () => { clearTimeout(rest); over.classList.remove("asking"); over.focus({preventScroll:true}); };
+  const ask = () => { clearTimeout(rest); rest = setTimeout(settle, 20000); if(over.classList.contains("asking")) return; askedAt = Date.now(); over.classList.add("asking"); };
+  const wake = () => {
+    document.removeEventListener("visibilitychange", back); clearTimeout(rest); DB.set("asleep", {});
+    if(shut) { clearTimeout(shut); close(); }
+    over.classList.add("leaving"); setTimeout(() => over.remove(), 1300);
+  };
+  const back = () => { if(!document.hidden) atBedtime() ? ask() : wake(); }; // in the morning nobody has to answer first
+  // The touch that brings the question up must not answer it as well.
+  const answer = (text, then) => h("button", {onClick:e => { e.stopPropagation(); if(Date.now() - askedAt > 500) then(); }}, text);
+  const over = h("div", {className:"dim sleepwell", role:"dialog", "aria-modal":"true", "aria-label":"Sleep well", tabindex:"-1"},
+    h("p", null, "Sleep well, " + CONFIG.userName + "."),
+    h("div", {className:"wake", role:"group", "aria-label":"It's bedtime"}, h("b", null, "It's bedtime."), h("span", null, "Do you want to go back into your journal?"), answer("Stay asleep", settle), answer("Open my journal", wake)));
+  document.body.append(over); over.focus({preventScroll:true});
+  over.addEventListener("pointerdown", ask);
+  over.addEventListener("keydown", e => { if(!over.classList.contains("asking")) { e.preventDefault(); ask(); over.querySelector("button").focus(); } });
+  document.addEventListener("visibilitychange", back);
+  if(asking) ask();
 }
 // Settings: who shows up after a rundown. A switch for each group, and inside it every character to tap on or off.
 function renderCastCard() {
@@ -3628,7 +3660,7 @@ function energyLife(g, s, x, y, r, u, color, list, light) {
 // The moon rises over a bed. Low and thin after an awful night, with someone tossing about. High and full after an amazing one.
 function drawSleep(g, s, w, tall, edge, light) {
   const {p, t, x} = s, sure = s.sure, rest = .5 + (p - .5) * sure, toss = 1 - rest, k = tall / 176;
-  const ink = light ? [92,78,150] : [186,178,240], moon = mixRgb(light ? [236,230,244] : [170,164,190], light ? [255,248,222] : [232,226,255], sure);
+  const ink = s.window ? [250,212,190] : light ? [92,78,150] : [186,178,240], moon = mixRgb(s.window ? [214,176,172] : light ? [236,230,244] : [170,164,190], s.window ? [255,240,212] : light ? [255,248,222] : [232,226,255], sure);
   if(light) { // a soft cloud of dusk behind it, or nothing could glow on a light page
     const a = .42 + .3 * rest * sure, sky = g.createRadialGradient(0, 0, 0, 0, 0, 1);
     [[0, 1], [.3, .95], [.5, .8], [.7, .5], [.85, .2], [1, 0]].forEach(([at, k]) => sky.addColorStop(at, ofRgb([112,98,186], a * k)));
@@ -3665,7 +3697,7 @@ function drawSleep(g, s, w, tall, edge, light) {
   const cover = u => -13 - Math.pow(Math.sin(Math.PI * Math.min(1, .12 + u * .88)), .55) * (17 + breath * 2.2) - toss * sure * (4.5 * Math.sin(u * 13 + t * 1.6) + 4 * Math.sin(u * 7 - t * 2.3)) * Math.sin(Math.PI * u);
   g.beginPath(); g.moveTo(-36, -13);
   for(let u = 0; u <= 1.001; u += .04) g.lineTo(-36 + u * 108, cover(u));
-  g.lineTo(72, -13); g.closePath(); g.fillStyle = ofRgb(mixRgb(ink, light ? [247,226,212] : [22,16,24], .5)); g.fill(); g.strokeStyle = ofRgb(ink); g.lineWidth = 3; g.stroke();
+  g.lineTo(72, -13); g.closePath(); g.fillStyle = ofRgb(mixRgb(ink, s.window ? [120,62,88] : light ? [247,226,212] : [22,16,24], .5)); g.fill(); g.strokeStyle = ofRgb(ink); g.lineWidth = 3; g.stroke();
   // Deep sleep
   const deep = sure * Math.max(0, Math.min(1, (p - .4) * 3));
   if(deep > .01) for(let i = 0; i < 3; i++) {
@@ -3679,7 +3711,8 @@ function drawSleep(g, s, w, tall, edge, light) {
 // In a spoken rundown the mic turns into a drawing for each question: the ones from the written morning, and it moves to what was said.
 // That comes from the quick read during a pause, so it is a guess to look at and is never saved. Until then it only listens.
 // Everything sits around 0,0 in a circle of about 138. `s.things` is how many answers it caught, `s.sure` how far it is from waiting to answered.
-const ORB_TONES = {sleep:[[44,38,84],[150,140,224]], day:[[226,132,100],[255,178,128]], done:[[249,229,203],[243,180,143]], mind:[[34,52,86],[112,170,206]]};
+// [the circle, its rings, its rings on a light page: a pale ring disappears there]
+const ORB_TONES = {sleep:[[80,48,72],[246,186,158], [176,82,92]], day:[[226,132,100],[255,178,128], [214,102,52]], done:[[249,229,203],[243,180,143], [204,100,58]], mind:[[34,52,86],[112,170,206], [52,102,148]]};
 const ORB_ART = {sleep:"sleep", feeling:"feeling", still_matters:"day", kind_of_day:"day", get_done:"done", on_your_mind:"mind"};
 const softly = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 function orbArt(calm, night) {
@@ -3707,7 +3740,7 @@ function orbArt(calm, night) {
     s.pop *= Math.exp(-dt * 2.6);
     s.p = s.at / 4;
     const dark = night && drawn.has(s.art) && nightRgb();
-    const [fill, ring] = dark ? [dark.sky, mixRgb(dark.ink, dark.sky, .35)] : ORB_TONES[s.art] || (s.art === "feeling" ? Array(2).fill(mixRgb(base, alongRgb(ENERGY_RGB[getTheme() === "light" ? "light" : "dark"], s.p), s.sure)) : [base, base]);
+    const light = getTheme() === "light", [fill, pale, deep] = dark ? [dark.sky, mixRgb(dark.ink, dark.sky, .35), dark.near] : ORB_TONES[s.art] || (s.art === "feeling" ? Array(2).fill(mixRgb(base, alongRgb(ENERGY_RGB[light ? "light" : "dark"], s.p), s.sure)) : [base, base]), ring = light ? deep || mixRgb(fill, [120,40,20], .28) : pale;
     s.fill = calm || !s.fill ? fill : mixRgb(s.fill, fill, 1 - Math.exp(-dt * 6 * slow)); s.ring = calm || !s.ring ? ring : mixRgb(s.ring, ring, 1 - Math.exp(-dt * 6 * slow));
   };
   // Inside the circle. The caller has already cut it out.
@@ -3728,9 +3761,11 @@ function orbArt(calm, night) {
   };
   return s;
 }
-// A round window in the night, with the moon and the bed of the written morning.
+// A round window at first light, with the moon and the bed of the written morning. Warm, because a night blue looks lost on a sunrise page.
 function orbSleep(g, s) {
   const w = 250, tall = 200, edge = 48;
+  const dawn = g.createLinearGradient(0, -140, 0, 140), up = .75 + .25 * s.sure * s.p;
+  dawn.addColorStop(0, "#4a2f55"); dawn.addColorStop(.5, "#84496a"); dawn.addColorStop(1, ofRgb(mixRgb([132,73,106], [240,150,116], up))); g.fillStyle = dawn; g.fillRect(-240, -240, 480, 480);
   g.translate(-w / 2, -112);
   s.sway = Math.sin(s.t * 1.1) * 9 * (1 - s.sure); s.x = edge + s.p * (w - edge * 2) + s.sway; s.window = true;
   drawSleep(g, s, w, tall, edge, false);
@@ -5592,7 +5627,7 @@ function drawOrb(canvas, kind, rising, hello) {
       }
       g.closePath();
       if(layer === 0) { g.fillStyle = "rgb(" + colour + ")"; g.fill(); if(art) { g.save(); g.clip(); art.inside(g, ink, base); g.restore(); art.around(g, base); } }
-      else { g.strokeStyle = "rgba(" + around + "," + (on ? .6 : .35) / layer * alive + ")"; g.lineWidth = 3; g.stroke(); }
+      else { const clear = art && light; g.strokeStyle = "rgba(" + around + "," + (clear ? on ? 1 : .6 : on ? .6 : .35) / (clear ? .6 + layer * .55 : layer) * alive + ")"; g.lineWidth = clear ? 4.5 : 3; g.stroke(); }
     }
     g.fillStyle = g.strokeStyle = ink;
     if(art && (on || art.art !== "mic" || art.in < 1)) { if(art.art === "mic") { g.globalAlpha *= softly(art.in); drawLogoMic(g, 1, rgb(ink)); } }
@@ -6202,6 +6237,7 @@ render();
 }
 
 onOpen();
+stillAsleep();
 if(!document.querySelector(".talk")) maybeShowSundayPopup(); // otherwise it waits until the talk page closes
 setTimeout(checkStorageRoom, 1500);
 driveInit();
