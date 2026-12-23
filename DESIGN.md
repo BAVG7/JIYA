@@ -95,7 +95,9 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Night:** it should make you sleepy, not excited. Someone yawns, puts their things away and goes to sleep under the moon, with one line such as "Even superheroes go to bed." Then a slow breath and the screen dims. No quote.
 - **Colour is for the morning.** Each character has their own bold colours and a glow. At night everything is one flat lavender, because colour wakes the brain up.
 - **The characters are our own.** Shape of the hair, the pose, what they carry and the colours can remind someone of a hero they love. Never copy a costume, symbol, scar, name or team logo.
-- **They come in libraries** by what someone loves. Jiya also notices new loves from the journal, on the phone only. The cat fills in now and then.
+- **Hair first.** The shape and colour of the hair is what people recognise, then the thing they carry, then the colours.
+- **Straight to the character.** "Start my day" shows them at once, and the journal only appears as a soft opening from the middle. At night the page stays until the screen is dark. The journal never flashes by in between.
+- **They come in libraries** by what someone loves: anime, a pirate crew, heroes, the four elements, sport, water, food. Jiya also notices new loves from the journal, on the phone only. The cat fills in now and then.
 - **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
 - Quotes are exact, and checked in the original book before they go in.
 - Only a rundown finished for the first time today ends this way. Changing an old one just closes.
