@@ -52,7 +52,7 @@ This follows what is known as calm technology: people can only hold about four t
 
 Talk like a kind friend: short, warm, plain. Six words or fewer for an invitation. **No emojis**, only thin line icons.
 
-**Quick log:** "What's going on, *name*?" with one line under it that slowly fades to the next. Each opening starts on a different line. None of them are ever honey.
+**Quick log:** "What's going on, *name*?" with one line under it that slowly fades to the next. Each opening starts on a different line. None of them are ever honey. When Jiya wants to know how something went, that one question takes this place. It stays still, and "Let it go" is always right under it.
 
 | Line | Colour |
 |---|---|
@@ -130,7 +130,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | Closing pages | A few words, then a character: awake in colour, asleep in lavender | Approved, December 2026 |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
-| Today | The day itself: one thought at a time, big. Morning, night and your world are three small symbols with their names at the bottom. An empty ring is still open, a full sun or moon opens what was said | To review |
+| Today | The day itself: one thought at a time, big. Morning, night and your world are three small symbols with their names at the bottom. An empty ring is still open, a full sun or moon opens what was said | Approved, December 2026 |
 | Summary | Floating shapes, each with its own texture, tap one to open | Texture not chosen |
 | History | One month of gold beads, brighter for better days | To review |
 | Goals | Today, week or month, one short list | To review |

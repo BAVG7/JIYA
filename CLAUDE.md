@@ -38,6 +38,7 @@ Both apps can run on the same device, so their storage keys must never overlap.
 - Today and the past 7 days are editable (`EDIT_WINDOW_DAYS`). Older and future days are read-only: `initDay()` gives them a copy, so changing `state.day` can't reach the real entry. Hide edit buttons on them too.
 - Weeks start on Sunday. Typed moments need at least one category. Spoken ones can have none.
 - Unfinished daily goals roll over to today and keep `firstSeen`, which drives the "Day N" count. Rolling copies the goal, so one id can sit under several dates. Once any past copy is done or killed, it stops rolling.
+- Tick a goal with `tickGoal()` and drop one with `killGoal()`: they save when it happened (`doneAt`, `killedAt`). Older goals have no times. That means unknown, so never fill one in.
 - Weekly and monthly goals also roll, but only from the last week or month that had any, so long-forgotten goals don't return. There, `firstSeen` is the period the goal started in.
 - `DB.set()` returns false instead of throwing when the phone is out of room, and shows a warning. Check the result before telling the user something was saved.
 - Closing a form or leaving the app calls `keepTyped()`. Unfinished quick logs go in the `drafts` storage key until they are saved or cancelled.
@@ -101,6 +102,7 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - `morning.bedtime` is only set when the user says or confirms it. The night rundown time is just a hint.
 - **Your world** (`state.world`, storage key `world`): people, pets and things the user talks about. A bubble's `id` never changes and bubbles are marked `removed`, never deleted, because entries and the backup guard point to them.
 - Questions about who someone is: one per talk, at most once a day plus the night rundown, three tries, and never after "Don't ask". Don't make it ask more than that.
+- **Coming back to it** (`state.loops`, storage key `loops`): while sorting, the model may keep one unfinished thing with a question for after it happened (`COME_BACK`). `loopDue()` decides if it shows, in the place of the invitations. The rules are on purpose, so never loosen them: one a day, two tries and then never again, always with "Let it go", not between 9 pm and 4 am, nothing on a day (or the day after) with something heavy in it, and never anything that matches `HEAVY` or `IN_CRISIS`. Loops are never deleted, only given a `done`, so a restore can't ask twice. Deleting an entry also clears what was kept from it (`forgetLoops()`). `answer` and `from` link what someone expected to what really happened: keep both. Voice setup has a switch for it.
 - Privacy: keep `mip_opt_out` and `redact_usage` on every Deepgram request. Voice keys live in the `voice` storage key and must never reach `buildSyncPayload()`. Only its `names` and `about` go into the backup. Recordings stay in IndexedDB only until they are written down. Names and relations from Your world go to the voice services, but what Jiya has learned about someone (`notes`) doesn't. The Voice setup card must say what is sent.
 
 ## Drive sync
