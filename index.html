@@ -427,6 +427,12 @@ body{background:none}
 /* A soft lamp behind the everyday mic */
 .talk.day .talk-orb::before{content:"";position:absolute;inset:-55%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--honey-glow),color-mix(in srgb,var(--honey-glow) 30%,transparent) 60%,transparent)}
 
+/* Everyday page: the greeting sits right above the mic, so the eye doesn't have to travel */
+.talk.day h1{margin-top:auto}
+.talk.day .talk-lead{font-size:20px!important;line-height:1.35}
+.talk.day .talk-space{margin:0 0 min(3vh,24px)}
+@media(max-width:350px){.talk.day .talk-lead{font-size:17px!important}}
+
 /* One invitation at a time under the greeting. The words change while it is faded out. */
 .invite{display:block;font-weight:600;animation:invite 5.5s ease-in-out infinite backwards}
 @keyframes invite{0%,100%{opacity:0}16%,84%{opacity:1}}

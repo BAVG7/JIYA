@@ -38,6 +38,11 @@ This follows what is known as calm technology: people can only hold about four t
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
 - In the morning the mic rises like the sun. At night it sets into lavender.
 
+## Placement
+
+- Things that belong together sit together. The greeting is right above the mic, never at the far top, so the eye reads it and lands on the button.
+- Empty space above and below is on purpose. That is the breath of fresh air.
+
 ## The words
 
 Talk like a kind friend: short, warm, plain. Six words or fewer for an invitation. **No emojis**, only thin line icons.
