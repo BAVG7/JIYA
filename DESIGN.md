@@ -36,7 +36,10 @@ This follows what is known as calm technology: people can only hold about four t
 - A plain, slightly thick **J with the sun on top**, on peach. No hooks, faces, leaves or moons.
 - "Jiya" sits under the logo on the journal pages.
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
-- In the morning the mic rises like the sun. At night it sets into lavender. Both carry a faint J, like a watermark, that turns into the mic. The sun's shine and one of the moon's craters sit beside the dot of the J, so for a moment it is a smiling face. They are in place from the start and never move, because a moving shine looks like a moving eye. Keep it quiet: the J never changes, and the logo itself has no face.
+- In the morning the mic rises like the sun. At night it sets into lavender. First they have a face, then the face becomes the J, then the J becomes the mic, all in one colour.
+- **The sun smiles:** the smile is drawn in, the eyes close happily for a moment, and one end of the smile grows into the stem of the J. The other eye stays behind as light. **The moon is sleepy:** closed eyes, one small yawn, then the same.
+- What makes the face kind: two even, level eyes and a wide smile centred under them. People notice when a face is slightly off, so check it frame by frame after any change. The logo itself has no face.
+- Words and buttons wait until the J turns into the mic. Tapping to talk brings them at once.
 
 ## Placement
 
@@ -66,6 +69,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 ## Rundowns
 
 - **Talking:** one question right above the mic, with small dots for how many there are. A pause of about 3 seconds brings the next one, and so does a tap. Any order is fine.
+- **Showing it was heard:** at a pause, up to two short tags in the person's own words appear under the question, such as "Slept well". Then the next question comes, and questions they already answered are skipped. The tags never judge or cheer, and something raw, such as grief, never becomes a tag.
 - **Writing:** one question per page. Tapping an answer moves on by itself. Everything can be skipped.
 - **Morning asks six things:** the kind of day, what's on your mind, mood, energy, sleep, bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
 - **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
