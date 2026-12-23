@@ -86,7 +86,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 | Screen | The idea | Status |
 |---|---|---|
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
-| Morning rundown | One question at a time, spoken or written | Shown to Jimmy, waiting for approval |
+| Morning rundown | One question at a time, spoken or written | Approved |
 | Night rundown | One question at a time, lavender | To review |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
