@@ -149,6 +149,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .ask-caught{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;height:30px;margin-top:4px;overflow:hidden}
 .ask-caught b{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 13px 0 9px;border-radius:15px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--caught,var(--text));background:color-mix(in srgb,var(--mic) 24%,transparent);animation:caught .5s ease-out both}
 .ask-caught b+b{animation-delay:.25s}
+.ask-caught.kept{height:auto;gap:8px;margin:-6px 0 26px}
 @keyframes caught{from{opacity:0;transform:translateY(12px) scale(.94)}}
 @media(prefers-reduced-motion:reduce){.ask-caught b{animation:none}}
 .ask-dots{display:flex;gap:9px;margin-top:auto;padding-top:14px}
@@ -193,14 +194,14 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .steps .ask-hint,.steps .btn{font-size:17.5px}.steps .btn-next{font-weight:700}
 .steps .opt{font-size:18px;font-weight:600}
 .steps textarea::placeholder{color:var(--text2);opacity:1}
-/* What is still open circles the moon and drifts away while it yawns. */
+/* First the moon comes all the way down (1.3s). Then what is still open fades in around it, out of the dark. A split second later it yawns, and all of it drifts away. */
 .letgo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .letgo span{position:absolute;left:0;top:0;max-width:154px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 14px;border-radius:13px;font-size:14.5px;font-weight:600;
-  color:color-mix(in srgb,var(--mic) 55%,var(--text));background:color-mix(in srgb,var(--mic) 24%,var(--bg));border:1px solid color-mix(in srgb,var(--mic) 38%,transparent);box-shadow:0 6px 18px rgba(20,14,50,.16);animation:letgo 3.7s var(--wait) both}
+  color:color-mix(in srgb,var(--mic) 55%,var(--text));background:color-mix(in srgb,var(--mic) 24%,var(--bg));border:1px solid color-mix(in srgb,var(--mic) 38%,transparent);box-shadow:0 6px 18px rgba(20,14,50,.16);animation:letgo 4.1s calc(1.3s + var(--wait)) both}
 @keyframes letgo{
-  0%{opacity:0;filter:blur(3px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x)*.97),calc(var(--y)*.97)) rotate(var(--lean))}
-  12%{opacity:.88;filter:blur(.9px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--lean))}
-  34%{opacity:.8;filter:blur(1.2px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x2)*1.04),calc(var(--y2)*1.04)) rotate(var(--lean));animation-timing-function:cubic-bezier(.45,0,.6,1)}
+  0%{opacity:0;filter:blur(14px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x)*.94),calc(var(--y)*.94)) rotate(var(--lean)) scale(.84);animation-timing-function:ease-out}
+  23%{opacity:.88;filter:blur(.6px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--lean))}
+  52%{opacity:.84;filter:blur(.8px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x2)*1.04),calc(var(--y2)*1.04)) rotate(var(--lean));animation-timing-function:cubic-bezier(.45,0,.6,1)}
   100%{opacity:0;filter:blur(11px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x2)*2.1),calc(var(--y2)*2.1)) rotate(calc(var(--lean)*4)) scale(.86)}
 }
 .rise.ready .letgo{opacity:0;transition:opacity .4s}
@@ -214,7 +215,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .rise h1,.rise .talk-lead,.rise .talk-ask,.rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation:words .8s var(--late) ease-out both}
 /* The words wait until the letter turns into the mic (FACE_TIMES), so nothing competes with the face. Starting to talk brings them at once. */
 .rise{--late:2.6s}
-.night.rise{--late:4.45s}
+.night.rise{--late:5.75s}
 .rise.ready{--late:-1s}
 .rise .talk-ask{animation-delay:calc(var(--late) + .25s)}
 .rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation-delay:calc(var(--late) + .55s)}
@@ -3961,10 +3962,12 @@ function renderSteps(modal, kind) {
   const isGap = k => k === "goals" ? STEPS.goals.goals.some(g => !g.done) : isBlank(m[k]);
   const gaps = k => STEPS[k].pair ? (STEPS[k].pair.every(isGap) ? [k] : STEPS[k].pair.filter(isGap)) : isGap(k) ? [k] : [];
   // Something is there already: one page with everything on it. After talking, only the gaps are asked.
+  // From "Write instead" the next open question comes first and that page last.
   if(!form.steps) {
     const asks = written.asks.filter(k => STEPS[k]);
     form.fresh = !!form.talk || !written.started();
-    form.steps = form.talk ? ["review", ...asks.filter(k => k !== "text").flatMap(gaps)] : written.started() ? ["review"] : asks;
+    const open = asks.filter(k => k !== "text").flatMap(gaps);
+    form.steps = form.talk ? form.write ? [...open, "review"] : ["review", ...open] : written.started() ? ["review"] : asks;
     form.at = 0;
   }
   const key = form.fix || form.steps[form.at], step = STEPS[key], last = !form.fix && form.at === form.steps.length - 1;
@@ -3997,6 +4000,15 @@ function renderSteps(modal, kind) {
   form.enter = false;
   modal.appendChild(page);
 
+  const textOf = k => {
+    const s = STEPS[k], v = m[k];
+    return s.tags ? s.tags[v] : s.opts ? (s.tag || String)(s.opts[v]) : s.scale ? v + 1 + " out of " + s.scale : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
+  };
+  // What was caught while talking, so it is clear that nothing was lost.
+  if(form.write && !form.at && !form.fix && key !== "review") {
+    const kept = Object.keys(STEPS).filter(k => k !== "text" && k !== "goals" && STEPS[k] && !STEPS[k].pair && !isBlank(form.talk.filled[k])).map(textOf).filter(t => t.length < 22).slice(0, 3);
+    page.append(h("div", {className:"ask-caught kept", role:"status", "aria-label":"Kept: " + (kept.join(", ") || "what you said")}, ...(kept.length ? kept : ["What you said is kept"]).map(t => h("b", null, ico("check"), t))));
+  }
   if(key === "review") {
     const fix = k => go(() => form.fix = k);
     const tag = k => {
@@ -4007,7 +4019,7 @@ function renderSteps(modal, kind) {
         return h("button", {className:"pill" + (done ? "" : " add"), onClick:() => fix(k)}, done ? withIcon("check", done + " of " + s.goals.length + " done") : "+ Goals");
       }
       if(isBlank(v)) return s.add ? h("button", {className:"pill add", onClick:() => fix(k)}, "+ " + s.add) : null;
-      const text = s.tags ? s.tags[v] : s.opts ? (s.tag || String)(s.opts[v]) : s.scale ? v + 1 + " out of " + s.scale : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
+      const text = textOf(k);
       const mark = typeof s.icon === "function" ? s.icon(v) : s.icon;
       return h("button", {className:"pill", onClick:() => fix(k)}, mark ? withIcon(mark, text) : h("span", null, text));
     };
@@ -4253,7 +4265,7 @@ async function startTalking() {
   if(voice.mode !== "idle") return;
   const s = voiceSettings();
   if(!s.groqKey && !s.deepgramKey) { voice.problem = "Voice needs a one-time setup first."; updateTalk(); return; }
-  voice.mode = "starting"; voice.problem = ""; updateTalk();
+  voice.mode = "starting"; voice.problem = ""; voice.write = false; updateTalk();
   const r = {chunks:[], date:voice.date, kind:voice.kind, ask:voice.ask};
   try {
     // Created inside the tap, otherwise iOS leaves it suspended.
@@ -4325,12 +4337,17 @@ async function writeDownWaiting() {
     console.warn("Writing down failed:", e);
     voice.problem = e instanceof TypeError ? "No connection." : e.message;
   }
-  voice.mode = "idle"; voice.ask = null;
+  const write = voice.write; // "Write instead" was tapped: go on with the next open question
+  voice.mode = "idle"; voice.ask = null; voice.write = false;
   const here = !!document.querySelector(".talk:not(.leaving)"), noteHere = !!document.querySelector(".note-talk");
   if(voice.problem) voice.result = null; // the page has to show the recording that is still waiting
   if(talk && !voice.problem && here && voice.kind === talk.kind && talk.date === state.dayDate) {
     closeTalk(true);
-    openModal({type:talk.kind, talk, enter:true});
+    openModal({type:talk.kind, talk, write, enter:true});
+    return;
+  }
+  if(write && here && !talk && !voice.waiting.length) { // nothing was said yet, so there is nothing to keep
+    voice.problem = ""; closeTalk(true); openModal({type:voice.kind, straight:true, enter:true});
     return;
   }
   updateTalk();
@@ -5244,14 +5261,14 @@ function letGo(screen, date) {
   const slots = things.map((_, i) => (i / things.length * 2 - .5) * Math.PI).sort((a, b) => Math.abs(Math.cos(b)) - Math.abs(Math.cos(a)));
   const layer = h("div", {className:"letgo", "aria-hidden":"true"}, ...things.sort((a, b) => a.length - b.length).map((text, i) => {
     const at = (a, k) => k + ":" + Math.round(Math.cos(a) * w * .335) + "px;" + k.replace("x", "y") + ":" + Math.round(Math.sin(a) * w * .43) + "px;";
-    return h("span", {style:"--mx:" + w / 2 + "px;--my:" + my + "px;" + at(slots[i], "--x") + at(slots[i] + .1, "--x2") + "--lean:" + [-2, 3, -3, 2][i % 4] + "deg;--wait:" + i * .05 + "s"}, text);
+    return h("span", {style:"--mx:" + w / 2 + "px;--my:" + my + "px;" + at(slots[i], "--x") + at(slots[i] + .1, "--x2") + "--lean:" + [-2, 3, -3, 2][i % 4] + "deg;--wait:" + i * .03 + "s"}, text);
   }));
   screen.prepend(layer);
   [...layer.children].forEach((el, i) => {
     const room = w / 2 - el.offsetWidth / 2 - 8, x = Math.cos(slots[i]) * w * .335;
     if(Math.abs(x) > room) el.style.setProperty("--x", Math.sign(x) * room + "px"); // keep it on the screen until it drifts off
   });
-  setTimeout(() => layer.remove(), 6000);
+  setTimeout(() => layer.remove(), 7000);
 }
 function openTalk(kind, date, enter) {
   date = date || today();
@@ -5335,7 +5352,7 @@ function updateTalk() {
   const invite = kind === "day" && isToday && !voice.ask, lead = screen.querySelector(".talk-lead");
   if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
   else if(!lead.querySelector(".invite")) { lead.hidden = false; lead.replaceChildren(renderInvite(screen.classList.contains("hello") ? "1s" : "0s")); }
-  put(".talk-status", {idle:"Tap to talk", starting:"Starting…", recording:"Listening", working:"Writing it down…"}[mode]);
+  put(".talk-status", {idle:"Tap to talk", starting:"Starting…", recording:"Listening", working:voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
     : mode === "working" ? "You can leave this page. It saves by itself."
     : waiting ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
@@ -5351,7 +5368,7 @@ function updateTalk() {
   screen.querySelector(".talk-actions").replaceChildren(...(
     // What was said so far is kept. A rundown opens as a form with those answers filled in.
     mode === "recording" ? [
-        button("Write instead", () => { stopTalking(); if(kind === "day") openModal({type:"write", spoke:true}); }),
+        button("Write instead", () => { voice.write = kind !== "day"; stopTalking(); if(kind === "day") openModal({type:"write", spoke:true}); }),
         button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
     : mode !== "idle" ? []
     : waiting ? [
@@ -5430,17 +5447,17 @@ function onSwipe(el, dir, {ok, move, end}) {
 const SKY_LOGO = {sun:[[150,72,28], [150,72,28]], moon:[[104,94,166], [104,94,166]]}; // one colour from smile to letter to mic
 // The face of the sun and the moon. The sun smiles, the moon yawns, then the smile grows a stem and is the J of the logo.
 // Two eyes, level and even, over a wide smile right between them: that is what makes it kind instead of odd.
-const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:3550, mic:4300}};
+const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:4850, mic:5600}};
 const glide = (age, from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * (3 - 2 * t); };
 const yawnAt = age => {
   const soft = (from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * t * (t * (t * 6 - 15) + 10); };
-  return soft(850, 1200) * (1 - soft(2350, 950)); // slow to open, a hold, then it lets go
+  return soft(2250, 1150) * (1 - soft(3650, 950)); // slow to open, a hold, then it lets go
 };
 function drawFace(g, night, age, p) {
   const ease = (from, ms) => glide(age, from, ms);
   const times = FACE_TIMES[night ? "moon" : "sun"], [ink] = SKY_LOGO[night ? "moon" : "sun"];
   const k = ease(times.letter, 600), mix = (a, b, t = k) => a + (b - a) * t;
-  const yawn = night ? yawnAt(age) : 0, awake = night ? 1 - ease(1000, 600) : 0; // awake: eyes still half open
+  const yawn = night ? yawnAt(age) : 0, awake = night ? 1 - ease(2350, 600) : 0; // awake: eyes still half open
   g.save();
   g.globalAlpha *= night ? mix(.8, .55) : mix(.85, .65);
   if(p > 0) drawLogoMic(g, p, ink, ink, ink);
