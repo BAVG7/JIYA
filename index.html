@@ -424,8 +424,8 @@ body{background:none}
 .fold.open>.card-title .ico{transform:rotate(90deg)}
 .fold.open{padding-bottom:28px}
 
-/* A soft lamp behind the everyday mic */
-.talk.day .talk-orb::before{content:"";position:absolute;inset:-55%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--honey-glow),color-mix(in srgb,var(--honey-glow) 30%,transparent) 60%,transparent)}
+/* A soft lamp behind the everyday mic. It ends before the greeting, so the words sit on a clean background. */
+.talk.day .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--honey-glow),color-mix(in srgb,var(--honey-glow) 30%,transparent) 60%,transparent)}
 
 /* Everyday page: the greeting sits right above the mic, so the eye doesn't have to travel */
 .talk.day h1{margin-top:auto}
