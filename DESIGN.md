@@ -100,3 +100,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 ## How we work on it
 
 One screen at a time, shown in dark and light, with one question. Both journals always get the same change. Nothing goes live until every screen has been looked at.
+
+## Ideas to build next
+
+- **Letting the day go (Jimmy's idea, mocked up, not built):** at night, goals and things the person said sit in a slightly blurred ring around the moon. As it comes down and yawns, they drift outward and fade, because none of it matters at bedtime. In the morning the same things gather around the sun, then settle faintly at the top and bottom of the page, clear of the words. Keep it to about eight short items, and leave out anything heavy.
