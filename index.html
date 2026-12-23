@@ -420,7 +420,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .scene .gear{animation:.8s var(--at) cubic-bezier(.3,.9,.4,1) both}
 .scene .before{opacity:0;animation:g-before .3s var(--at) backwards}
 .scene .readied{transform-box:view-box;transform-origin:110px 140px;animation:g-ready .8s var(--at) ease-in-out}
-.scene .gear-drop{animation-name:g-drop}.scene .gear-hat{animation-name:g-hat;animation-duration:1s}.scene .gear-pick{animation-name:g-pick;animation-duration:.95s}.scene .gear-left{animation-name:g-left}.scene .gear-right{animation-name:g-right}.scene .gear-rise{animation-name:g-rise}.scene .gear-pop{animation-name:g-pop;animation-duration:.6s}.scene .gear-fade{animation-name:g-fade}
+.scene .gear-drop{animation-name:g-drop}.scene .gear-hat{animation-name:g-hat;animation-duration:1s}.scene .gear-pick{animation-name:g-pick;animation-duration:.95s}.scene .gear-left{animation-name:g-left}.scene .gear-right{animation-name:g-right}.scene .gear-rise{animation-name:g-rise}.scene .gear-pop{animation-name:g-pop;animation-duration:.6s}.scene .gear-fade{animation-name:g-fade}.scene .gear-burst{animation-name:g-burst;transform-origin:50% 100%}
 .scene .gear-unfold{animation-name:g-unfold}.scene .gear-open{animation-name:g-open;transform-origin:50% 100%}.scene .gear-heave{animation-name:g-heave;animation-duration:1.5s}.scene .gear-swell{animation-name:g-swell;animation-duration:1.4s;transform-origin:50% 100%}.scene .gear-stretch{animation-name:g-stretch;animation-duration:1.7s;transform-origin:50% 100%}
 @keyframes g-before{from{opacity:1}}
 @keyframes g-ready{0%,100%{transform:none}20%{transform:scale(1.05,.92)}50%{transform:translateY(-14px)}78%{transform:scale(1.03,.96)}}
@@ -431,7 +431,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 @keyframes g-right{0%{opacity:0;transform:translateX(190px) rotate(16deg)}25%{opacity:1}75%{transform:translateX(-5px)}100%{transform:none}}
 @keyframes g-rise{0%{opacity:0;transform:translateY(56px)}70%{opacity:1;transform:translateY(-5px)}}
 @keyframes g-pop{0%{opacity:0;transform:scale(.1)}65%{opacity:1;transform:scale(1.2)}100%{transform:none}}
-@keyframes g-fade{from{opacity:0}}
+@keyframes g-fade{from{opacity:0}}@keyframes g-burst{0%{opacity:0;transform:scale(.3,.1)}35%{opacity:1;transform:scale(1.25,1.4)}70%{transform:scale(.94,.92)}100%{transform:none}}
 @keyframes g-unfold{0%{opacity:0;transform:scale(.12,.5)}65%{opacity:1;transform:scale(1.08,1.05)}100%{transform:none}}
 @keyframes g-open{0%{transform:scaleY(.12)}70%{transform:scaleY(1.06)}100%{transform:none}}
 @keyframes g-heave{0%,18%{transform:translateY(92px) scaleY(.6)}45%{transform:translateY(46px) scaleY(.8)}58%{transform:translateY(52px) scaleY(.78)}88%{transform:translateY(-4px)}100%{transform:none}}
@@ -2556,7 +2556,7 @@ const LIBRARIES = {
   },
   // One ship, ten friends
   pirates:{
-    sailor:painted({skin:"#d59c69", suit:"#d93a3a", hair:"#2a2430", glow:"#4fb3e8"}, '<path class="gust" d="M14 34h24M178 22h26"/><g class="rocks"><path d="M154 112V26"/><path style="fill:#f4e6c8" d="M154 32Q196 52 154 94Z"/><path class="suit" d="M96 112Q93 82 110 82Q127 82 124 112Z"/><g class="reaches"><path d="M98 94Q62 88 50 50"/><circle class="skin" cx="49" cy="44" r="8"/></g>' + HEAD('<path d="M103 61v3M117 61v3"/><path style="fill:#fff" d="M99 68H121Q119 78 110 78Q101 78 99 68Z"/>', true) + hairOf("M88 70L82 61L89 52H131L138 61L132 70L128 57L120 61L111 56L101 61L93 57Z") + SAILOR_HAT + '<path style="fill:#9a5a34" d="M56 112H176L160 134H74Z"/></g>' + WAVES),
+    sailor:painted({skin:"#d59c69", suit:"#d93a3a", hair:"#2a2430", glow:"#4fb3e8"}, '<path class="gust" d="M14 34h24M178 22h26"/><g class="rocks"><path d="M154 112V26"/><path style="fill:#f4e6c8" d="M154 32Q196 52 154 94Z"/><path class="suit" d="M96 112Q93 82 110 82Q127 82 124 112Z"/><g class="reaches"><path d="M98 94Q62 88 50 50"/><circle class="skin" cx="49" cy="44" r="8"/></g>' + HEAD('<g class="blinks"><path d="M103 63v2.500M117 63v2.500"/></g><path style="fill:#fff;stroke-width:2.200" d="M101 70Q110 72.500 119 70Q118 78.500 110 78.500Q102 78.500 101 70Z"/>', true) + '<g>' + hairOf("M88 74L86 67L81 65L86 57Q86 46 96 44L98 38L105 42L111 36L116 42L123 38L125 44Q134 47 134 57L139 65L134 67L132 74L129 64Q129 58 126 54Q121 59 117 54Q111 59 105 54Q99 59 94 54Q91 58 91 64Z") + '<path style="stroke:#2a2430;stroke-width:3.500" d="M127 54Q121 58 117 53.500Q111 58 105 53.500Q99 58 93 54"/></g>' + '<g transform="translate(0 -5)">' + SAILOR_HAT + '</g>' + '<path style="fill:#9a5a34" d="M56 112H176L160 134H74Z"/></g>' + WAVES),
     swordsman:painted({skin:"#f0caa4", suit:"#e8e2d0", hair:"#58b56f", band:"#3c8f58", glow:"#58b56f"}, '<path class="gust" d="M24 46h26M172 40h26"/>' + GROUND + BODY + '<path class="band" d="M95 116H125"/><path d="M97 98L79 110M123 98L141 110"/><g class="guards">' + sword("translate(78 112) rotate(-125)", "#d9412f") + sword("translate(142 112) rotate(-55)", "#2b2933") + '</g>' + HEAD(STERN, true) + CROPPED + '<path style="stroke:#f2c43d" d="M90 72v5M94 77v5"/>' + sword("translate(98 74)", "#f4f0e4")),
     cook:painted({skin:"#f7d9bb", suit:"#2d3148", hair:"#f4cf57", band:"#e9b93f", glow:"#ff9a4a"}, GROUND + '<path d="M104 126v14"/><g class="lifts"><path d="M116 122L152 104"/><g class="hair"><path style="fill:#ff8a2b" d="M148 112Q142 94 158 78Q158 90 166 90Q168 84 166 76Q182 92 172 108Q164 120 148 112Z"/></g></g>' + TORSO + '<path class="band" d="M110 88V104"/><path d="M97 98L80 92"/><path style="fill:#f4f0e4" d="M60 90H94Q88 97 77 97Q66 97 60 90Z"/><path style="fill:#c98d60" d="M65 90Q77 74 89 90Z"/><path class="steam" d="M72 72q-4-5 0-9t0-9"/><path class="steam b" d="M82 72q-4-5 0-9t0-9"/>' + HEAD('<path d="M117 60v3M113 55q5-5 9 0q0 3-3 2"/>') + SWEPT),
     navigator:painted({skin:"#f8d5b3", suit:"#35a5bd", hair:"#f58a35", bolt:"#ffd23f", glow:"#ffb35c"}, GROUND + LONG_BACK + BODY + '<path d="M97 98L84 108L92 118M124 98L146 88"/><path style="stroke:#8fc7ea;stroke-width:5" d="M140 118L156 44"/><g class="sways"><path style="fill:#e4ebf3" d="M140 40q-6-12 8-14q4-12 16-8q12-3 13 8q10 3 4 14z"/></g><path class="bolt" d="M176 48l-9 14h8l-9 15"/>' + HEAD() + LONG_FRONT + '<g><circle style="fill:#f79a2e" cx="58" cy="133" r="8"/><circle style="fill:#f79a2e" cx="75" cy="133" r="8"/><circle style="fill:#f79a2e" cx="66" cy="119" r="8"/><path style="stroke:#4fae5f" d="M66 111l5-4"/></g>'),
@@ -2911,15 +2911,15 @@ function visit(list) {
 // parts 7 and 8 of part 3. A second value is what is there before, such as hair under a helmet, and a third what covers it.
 const BARE = (hair, skin) => '<g style="' + (hair ? "--hair:" + hair[0] + ";" : "") + (skin ? "--skin:" + skin : "") + '">';
 const READY = {
-  powerUp:"2-4:rise@1.7", rival:"2-4:rise@1.8", runner:"5.2.1:pop@1.6", fisher:"7:fade@1.8", spark:"4-6:fade@1.7",
-  sailor:["", BARE(["#1f1b20"]) + TOUSLED + '</g>', "3.7"], swordsman:"", cook:"4.1:pop@1.8", navigator:"8-9:pop@1.8", scholar:"12-13:rise@1.4", sniper:"7:fade@3.2", doctor:"",
+  powerUp:"2-4:burst@1.6", rival:"2-4:burst@1.5", runner:"5.2.1:pop@1.6", fisher:"7:rise@2.4", spark:"4-6:fade@1.7",
+  sailor:"", swordsman:"", cook:"4.1:pop@1.8", navigator:"8-9:pop@1.8", scholar:"12-13:rise@1.4", sniper:"7:fade@3.2", doctor:"",
   builder:["", '<path class="face" d="M103 59v3M117 59v3"/>', "9.0"], musician:"11-13:fade@3.2", helmsman:"",
-  thunder:"3-4:fade@1.4", swinger:["", BARE(["#5a3b28"], "#f2cba4") + '<g transform="translate(-4 4)">' + HEAD() + TOUSLED + '</g></g>', "3.1.4"], guardian:"2:fade@1.8", flyer:"5.0.0:left 2-3:fade@.9", giant:"",
+  thunder:"3-4:fade@1.9", swinger:["", BARE(["#5a3b28"], "#f2cba4") + '<g transform="translate(-4 4)">' + HEAD() + TOUSLED + '</g></g>', "3.1.4"], guardian:"2:fade@2.8", flyer:"2-3:fade@1", giant:"",
   inventor:["2.1:rise 2.2.0:left@.2 2.2.1-3:right@.4 2.2.5:pop@.7 2.2.6-9:drop@.9 2.0:pop@1.4 2.2.4:fade@1.5", BARE(["#3a2a22"], "#f0c9a2") + '<g transform="translate(0 -6)">' + LEGS + '<path style="fill:#3c4453" d="M94 128Q91 86 110 84Q129 86 126 128Z"/><path d="M96 98L78 112M124 98L150 84"/>' + HEAD() + TOUSLED + '</g></g>', "2.0"],
-  scarlet:"3.8:pop@2 3.9:pop@2.1 4-5:fade@2.4", android:"3.0.8:pop@1.5 3.0.9:fade@1.8", panther:["4.4:pop@1.7 3:fade@1.9", '<circle class="skin" cx="110" cy="62" r="20"/>' + BARE(["#1c1716"]) + CROPPED + '</g>', "4.5"],
-  wings:"4.0:unfold", silverArm:"", claws:"9.1:pop@1.8", magnet:["12-13:rise@1.9", BARE(["#dcd9d4"]) + SMOOTH + '</g>', "10"], professor:"5-16:left 2-3:fade@2.2", spy:"8.2:fade@1.8",
-  sister:"", archer:"", tiny:["4.5:drop", BARE(["#4a3326"]) + TOUSLED + '</g>', "4.5.6"],
-  air:"5.0:pop@2", tide:"3:rise@.8 4-5:fade@1.6", boomerang:"12:fade@1.8", earth:"11:rise@2.3 12:rise@2.4", ember:"7:pop@1.2", bison:"4:left 2-3:fade@.7", lemur:"3.6-7:drop", tea:"", cabbages:"4-16:drop@1.6",
+  scarlet:"3.8:pop@2 3.9:pop@2.1 4-5:fade@2.4", android:"3.0.8:pop@1.7 3.0.9:fade@2", panther:["4.4:pop@1.7 3:fade@1.9", '<circle class="skin" cx="110" cy="62" r="20"/>' + BARE(["#1c1716"]) + CROPPED + '</g>', "4.5"],
+  wings:"4.0:unfold", silverArm:"", claws:"9.1:pop@2.2", magnet:["12-13:rise@1.9", BARE(["#dcd9d4"]) + SMOOTH + '</g>', "10"], professor:"5-16:left 2-3:fade@2.2", spy:"8.2:fade@1.8",
+  sister:"", archer:"", tiny:["", BARE(["#4a3326"]) + TOUSLED + '</g>', "4.5.6"],
+  air:"5.0:pop@2", tide:"3:rise@.8 4-5:fade@1.6", boomerang:"12:fade@2.6", earth:"11:rise@2.3 12:rise@2.4", ember:"7:pop@1.2", bison:"4:left 2-3:fade@.7", lemur:"3.6-7:drop", tea:"", cabbages:"4-16:drop@1.6",
   hoops:"", soccer:"", football:["", BARE(["#1c1716"]) + CROPPED + '</g>', "5.8"], sprint:"", lift:"6:heave",
   beach:["2:rise", LONG_FRONT, "9"], crab:"4:rise 5:pop@.8", turtle:"7:left 3-5:fade@.8", surfer:"3-4:right@1.4",
   noodles:"3.4:drop 3.5-6:drop@.3 3.7:drop@.5 3.2:right@.8 3.0-1:fade@1.2", tacos:"3.1:drop 3.2:drop@.4 3.5-6:right@.8", joumou:"3.3-4:drop 3.5:drop@.25 3.6-7:drop@.45 3.11-13:right@.8 3.0-1:fade@1.2", griot:"3.0:drop 3.1-3:drop@.35 3.4-6:drop@.7", soul:"3.2-3:drop 3.4-5:drop@.35 3.6-8:drop@.7 3.0-1:fade@1.2",
@@ -2931,48 +2931,52 @@ const READY = {
 //   take: [hand, part, grip, from, start, length, how]. The hand goes to the part where it lies (`from`: x, y and turn away
 //     from where it belongs) and puts it in place. Grip 0 is the hand's own resting spot. how: "stay" keeps hold of it,
 //     "held" already has it in hand at the start. "LR" is both hands, with a grip each.
+//   boom: [second, in front, behind], the moment it all goes off.
 //   L, R: extra stops for a hand, [second, x, y] or [second] for its resting spot.
 //   down: what they put away when a log has them eat or work out. with: what is always on a hand, such as a glove.
 //   move: a part that moves by itself, with stops [second, x, y, turn, size, opacity, how high it arcs].
+const FLASH = c => fx("flash", '<radialGradient id="flash' + c.slice(1) + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".6"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient><circle style="fill:url(#flash' + c.slice(1) + ');stroke:none" cx="110" cy="80" r="170"/>'), STRIKE = d => [0, .16].map(at => fx("flash", line("#ffd23f", d, 13) + line("#fffbe6", d, 5), at)).join("");
 const HANDS = {
-  powerUp:{arms:"10", take:[["LR", "9", [96, 113, 124, 113], [0, 22], .4, 1.2]]},
-  rival:{arms:"8", take:[["L", "10", 0, [-38, 28], .3, 1.3, "stay"], ["R", "9", 0, [38, 28], .5, 1.3, "stay"]], worn:{L:"10", R:"9"}},
+  powerUp:{arms:"10", at:"13", add:'<g style="--hair:#26222c">' + TALL + '</g>', L:[[.3], [.8, 82, 116], [2.1, 80, 114], [2.3, 66, 122], [2.9, 66, 122], [3.3]], R:[[.3], [.8, 138, 116], [2.1, 140, 114], [2.3, 154, 122], [2.9, 154, 122], [3.3]],
+    move:[["13", [110, 50], [0, 0, 0, 0, .8, 0], [1.5, 0, 0, 0, .9, 0], [1.56, 0, 0, 0, .95, 1], [1.66, 0, 0, 0, .95, 0], [1.86, 0, 0, 0, 1, 0], [1.92, 0, 0, 0, 1, 1], [2, 0, 0, 0, 1, 0], [2.14, 0, 0, 0, 1, 0], [2.2, 0, 0, 0, 1.22, 1], [2.6, 0, 0, 0, 1, 1]], ["+", [110, 50], [1, 0, 0, 0, .92], [2.14, 0, 0, 0, 1], [2.2, 0, 0, 0, 1.1, 0]],
+      ["6-13", [110, 141], [.3, 0, 0], [.9, 0, 7], [1.00, -1.0, 7], [1.08, 1.16, 7], [1.16, -1.32, 7], [1.24, 1.48, 7], [1.32, -1.6400000000000001, 7], [1.40, 1.8, 7], [1.48, -1.96, 7], [1.56, 2.12, 7], [1.64, -2.2800000000000002, 7], [1.72, 2.44, 7], [1.80, -2.6, 7], [1.88, 2.76, 7], [1.96, -2.92, 7], [2.04, 3.08, 7], [2.14, 0, 8], [2.3, 0, -5, 0, 1.1], [2.9, 0, 0, 0, 1.04], [3.3, 0, 0, 0, 1]]], boom:[2.15, bolts("#fff2b0") + dust() + burst(SHAPES.rock, 8, 90, 118), FLASH("#ffe27a") + rings("#ffc21f")]},
+  rival:{arms:"8", take:[["L", "10", 0, [-38, 28], .3, 1.3, "stay"], ["R", "9", 0, [38, 28], .5, 1.3, "stay"]], worn:{L:"10", R:"9"}, boom:[2.1, bolts("#cfe6ff") + dust(), FLASH("#8fc0ff") + rings("#8fc0ff")]},
   runner:{arms:"5.2.0", take:[["LR", "5.2.6-7", [91, 56, 129, 54], [0, 46], .5, 1, "held"]]},
-  fisher:{down:"6,7", mouth:[102, 66], bones:"M92 90L98 104L113 92M112 90L128 98L124 83", at:"6", take:[["R", "6", 0, [14, 26, 62], .3, 1.4, "stay"]]},
+  fisher:{down:"6,7", mouth:[102, 66], bones:"M92 90L98 104L113 92M112 90L128 98L124 83", at:"6", take:[["R", "6", 0, [14, 26, 62], .3, 1.1, "stay"]], move:[["6", [124, 83], [1.5, 0, 0], [1.9, 0, 0, -46], [2.2, 0, 0, 24], [2.6, 0, 0]]]},
   spark:{arms:"7.3.2", take:[["R", "7.0-2", [140, 131], [14, -30, -78], .5, 1.1, "held"]]},
-  sailor:{bones:"M122 96L136 104L130 112", at:"3.4", fist:7, take:[["R", "3.7-8", [143, 58], [164, 4, 26], .3, 2.3, "far"]]},
-  swordsman:{down:"8.0-1,13", arms:"7", take:[["L", "13", [90, 74], [-14, 48, -64], .3, 1.3], ["L", "8.0", 0, [-8, 26, -40], 2, 1, "stay"], ["R", "8.1", 0, [8, 26, 40], 2.1, 1, "stay"]]},
+  sailor:{bones:"M122 96L136 104L130 112", at:"3.4", fist:7, take:[["R", "3.7", [143, 53], [164, 4, 26], .3, 2.3, "far"]]},
+  swordsman:{down:"8.0-1,13", arms:"7", take:[["L", "13", [90, 74], [-14, 48, -64], .3, 1.3], ["L", "8.0", 0, [-8, 26, -40], 2, 1, "stay"], ["R", "8.1", 0, [8, 26, 40], 2.1, 1, "stay"]], boom:[3.2, slashes("#eaf2f8"), ""]},
   cook:{down:"8-11", left:true, arms:"7", take:[["L", "8-11", 0, [-26, 38], .3, 1.4, "stay"]]},
   navigator:{down:"7-9", arms:"6", take:[["R", "7", 0, [16, 38, 64], .3, 1.4, "stay"]]},
   scholar:{down:"9-14", bones:"M97 98L80 104L84 113M123 98L140 104L136 113", at:"9", take:[["LR", "9-11", [84, 113, 136, 113], [0, 22], .4, .9, "held"]]},
-  sniper:{down:"6-9", arms:"5", take:[["LR", "14-16", [91, 50, 129, 46], [0, 50], .4, 1, "held"], ["R", "6", 0, [14, 34, 60], 1.9, 1.2, "stay"]]},
+  sniper:{down:"6-9", arms:"5", take:[["LR", "14-16", [91, 50, 129, 46], [0, 50], .4, 1, "held"], ["R", "6", 0, [14, 34, 60], 1.9, 1.2, "stay"]], L:[[3.1], [3.35, 132, 92], [3.6, 118, 96], [3.9]], boom:[3.6, shoot(SHAPES.star("#ffd166"), 156, 84, 250, 20, 0), ""]},
   doctor:{arms:"6.3", take:[["LR", "6.9-10", [85, 50, 135, 50], [0, 60], .5, 1.1, "held"]]},
   builder:{arms:"7.0", with:{L:"7.1,7.3", R:"7.2,7.4"}, take:[["R", "9.0", [134, 60], [16, 42], .5, 1.2, "held"]]},
-  musician:{down:"9,11", arms:"8,10", take:[["R", "7.2", [127, 5], [34, 122], .3, 1.6], ["R", "9", 0, [30, 26, 50], 2.2, 1.1, "stay"]]},
+  musician:{down:"9,11", arms:"8,10", take:[["R", "7.2", [127, 5], [34, 122], .3, 1.6], ["R", "9", 0, [30, 26, 50], 2.2, 1.1, "stay"]], boom:[3.3, rise(i => SHAPES.note(["#b79af5", "#f08a35", "#5cc4f2"][i % 3])), ""]},
   helmsman:{arms:"2.6", R:[[0, 136, 122], [.4, 136, 122], [.8], [1.3, 150, 82], [1.8, 148, 112], [2.3]], move:[["3", [168, 98], [.8, 0, 0, 0], [1.3, 0, 0, -50], [1.8, 0, 0, 60], [2.3, 0, 0, 0]]]},
-  thunder:{down:"14.1-2", arms:"9,14.0", R:[[0, 132, 118], [.3, 132, 118], [.8], [1.4], [1.5, 143, 82], [1.8]], move:[["14.1-2", [146, 60], [0, 130, 30, -640], [.6, 130, 30, -640], [1.4, 0, 0, 0], [1.5, -3, 10, 0], [1.8, 0, 0, 0]]]},
+  thunder:{arms:"9,14.0", down:"14.1-2", with:{R:"14.1-2"}, R:[[0, 132, 118], [.3, 132, 118], [.8], [1.4], [1.5, 143, 82], [1.7, 143, 82], [2, 148, 56], [3, 148, 56], [3.5]], move:[["14.1-2", [146, 60], [0, 130, 30, -640], [.6, 130, 30, -640], [1.4, 0, 0, 0]], ["7-14", [110, 141], [2.2, 0, 0], [2.25, 0, 4], [2.35, 2, 3], [2.45, -2, 3], [2.55, 2, 2], [2.65, -2, 2], [2.8, 0, 0]]], boom:[2.2, STRIKE("M118-330L176-214L134-196L186-96L150-84L160 14") + burst(SHAPES.bolt, 8, 70, 40) + dust(), FLASH("#ffe07a") + rings("#6db4ff")]},
   swinger:{left:true, arms:"3.1.3", take:[["L", "3.1.4-5", [89, 72], [-8, 40], .5, 1.2, "held"]]},
-  guardian:{down:"12", arms:"8", bones:"M124 98L138 104L144 106", at:"12", take:[["R", "12", 0, [34, 12, 40], .3, 1.4, "stay"]]},
-  flyer:{arms:"5.0.3,5.0.4", R:[[0, 128, 112], [.7, 128, 112], [1]]},
+  guardian:{down:"12", arms:"8", bones:"M124 98L138 104L144 106", at:"12", take:[["R", "12", 0, [34, 12, 40], .3, 1.2, "stay"]], R:[[1.7], [1.95, 128, 104], [2.15, 160, 94], [2.8, 156, 96], [3, 140, 106], [3.2]], move:[["12", [144, 106], [2.1, 0, 0], [2.55, 130, -56, 400, 1, 1, -.1], [3, 0, 0, 900, 1, 1, -.1]]]},
+  flyer:{arms:"5.0.3,5.0.4", R:[[0, 128, 112], [.5, 128, 112], [.8]], move:[["5", [110, 80], [0, -130, 150, -20], [.3, -130, 150, -20], [1.2, 14, -16, 4], [1.7, 0, 0, 0]]], boom:[1, burst(() => SHAPES.star("#ffd166"), 8, 90, 80), swirl("#ffb84d")]},
   giant:{add:'<g style="--hair:#3a2a22;--skin:#f0c9a2">' + LEGS + '<path style="fill:#6b4a9a" d="M94 128L93 112H127L126 128Z"/><path style="fill:#d8d2c4" d="M93 113Q92 86 110 84Q128 86 127 113Z"/><path d="M96 98L84 112L92 122M124 98L136 112L128 122"/>' + HEAD() + TOUSLED + '</g>', at:"3",
-    move:[["+", [110, 141], [0, 0, 0], [.6, 0, 0], [.7, -3, 0], [.8, 3, 0], [.9, -3, 0, 0, 1.03], [1, 3, 0, 0, 1.08], [1.1, -4, 0, 0, 1.14], [1.2, 4, 0, 0, 1.2], [1.3, 0, 0, 0, 1.3], [1.45, 0, 0, 0, 1.4, 0]], ["3", [110, 141], [0, 0, 0, 0, .5, 0], [1.25, 0, 0, 0, .62, 0], [1.4, 0, 0, 0, .75, 1], [1.9, 0, 0, 0, 1.08, 1], [2.2, 0, 0, 0, 1, 1]]]},
+    move:[["+", [110, 141], [0, 0, 0], [.6, 0, 0], [.7, -3, 0], [.8, 3, 0], [.9, -3, 0, 0, 1.03], [1, 3, 0, 0, 1.08], [1.1, -4, 0, 0, 1.14], [1.2, 4, 0, 0, 1.2], [1.3, 0, 0, 0, 1.3], [1.45, 0, 0, 0, 1.4, 0]], ["3", [110, 141], [0, 0, 0, 0, .5, 0], [1.25, 0, 0, 0, .62, 0], [1.4, 0, 0, 0, .75, 1], [1.9, 0, 0, 0, 1.08, 1], [2.2, 0, 0, 0, 1, 1]]], boom:[1.35, bitsOf("#d8d2c4", "#c9c2b2", "#6b4a9a") + dust(), rings("#86d162")]},
   scarlet:{arms:"3.4", add:'<path style="fill:#7a1f2c" d="M78 98Q94 92 110 99Q126 92 142 98V124Q126 118 110 125Q94 118 78 124Z"/><path style="fill:#f4e3c8" d="M83 97Q97 92 110 99Q123 92 137 97V118Q123 113 110 120Q97 113 83 118Z"/><path class="soft" d="M110 99V120M90 103q7-2 13 1M90 109q7-2 13 1M117 104q7-3 13-1M117 110q7-3 13-1"/>', at:"4",
     L:[[0, 98, 122], [.4, 98, 122], [1, 80, 112], [1.6, 80, 112], [2.1]], R:[[0, 122, 122], [.4, 122, 122], [1, 140, 112], [1.6, 140, 112], [2.1]], move:[["+", [110, 110], [0, 0, 16, 0, .35], [.4, 0, 16, 0, .35], [1, 0, 0], [1.6, 0, 0], [2.2, 0, 4]]]},
-  android:{arms:"3.0.4", take:[["LR", "3.0.0", [84, 106, 136, 106], [0, -44], .4, 1, "held"]]},
-  panther:{down:"4.4", arms:"4.3", take:[["LR", "4.5-6", [90, 72, 130, 72], [0, 42], .5, 1, "held"]]},
+  android:{arms:"3.0.4", move:[["3", [110, 100], [0, 0, 96, 0, 1, .2], [.3, 0, 96, 0, 1, .2], [1.5, 0, 0, 0, 1, .45], [1.7, 0, 0, 0, 1, .3], [2, 0, 0, 0, 1, 1]]], boom:[1.9, "", rings("#ffe07a")]},
+  panther:{down:"4.4", arms:"4.3", take:[["LR", "4.5-6", [90, 72, 130, 72], [0, 42], .5, 1, "held"]], boom:[2.2, burst(() => SHAPES.spark("#c9a6ff"), 7), rings("#a06bff")]},
   wings:{down:"4.10-13", arms:"4.5", take:[["LR", "4.9", [91, 51, 129, 50], [0, 48], .8, 1, "held"], ["R", "4.10-13", 0, [26, 26, 40], 2.2, 1.1, "stay"]]},
   silverArm:{left:true, arms:"7", take:[["L", "8", [130, 99], [-16, 26, 50], .5, 1.2, "held"]]},
-  claws:{down:"9.1", worn:{L:"9.2", R:"9.3"}, arms:"9.0", take:[["L", "9.2", 0, [8, 40], .3, 1.2, "stay"], ["R", "9.3", 0, [-8, 40], .5, 1.2, "stay"]]},
+  claws:{down:"9.1", worn:{L:"9.2", R:"9.3"}, arms:"9.0", take:[["L", "9.2", 0, [8, 40], .3, 1.2, "stay"], ["R", "9.3", 0, [-8, 40], .5, 1.2, "stay"]], L:[[1.8], [2.2, 124, 96], [2.5, 124, 96], [2.7]], R:[[1.8], [2.2, 96, 100], [2.5, 96, 100], [2.7]], boom:[2.7, "", rings("#ffd34f")]},
   magnet:{arms:"7", L:[[0, 88, 114], [.3, 88, 114], [.9, 78, 52], [1.3, 78, 52], [2]], R:[[0, 132, 114], [.3, 132, 114], [.9, 142, 52], [1.3, 142, 52], [2]], move:[["10-11", [110, 60], [0, 0, -240], [.3, 0, -240], [1.1, 0, -46], [1.4, 0, -46], [2, 0, 0]]]},
   professor:{arms:"14", R:[[0, 138, 106], [1.6, 138, 106], [2.1]]},
-  spy:{down:"8.1-2", arms:"8.0", split:"8.1", take:[["L", "8.1.0", 0, [18, 14, -150], .4, 1.1, "stay"], ["R", "8.1.1", 0, [-18, 34, 150], .6, 1.1, "stay"]]},
+  spy:{down:"8.1-2", arms:"8.0", split:"8.1", take:[["L", "8.1.0", 0, [18, 14, -150], .4, 1.1, "stay"], ["R", "8.1.1", 0, [-18, 34, 150], .6, 1.1, "stay"]], boom:[1.8, bolts("#7fd8ff"), ""]},
   sister:{arms:"7", take:[["L", "5-6", [97, 92], [-34, 12, -16], .5, 1.1, "held"]], R:[[0, 136, 116], [1.7, 136, 116], [2.2]]},
   archer:{down:"8.1-3", arms:"8.0", take:[["R", "8.1-2", 0, [8, 30, 60], .3, 1.3, "stay"], ["L", "8.3", 0, [-50, -40, 70], 1.6, 1.2, "stay"]]},
-  tiny:{arms:"4.5.3", take:[["LR", "4.5.6-7", [90, 56, 130, 56], [0, 44], 1, 1, "held"]]},
+  tiny:{arms:"4.5.3", take:[["LR", "4.5.6-7", [90, 56, 130, 56], [0, 44], .4, .9, "held"]], move:[["4.5", [112, 92], [0, 0, -14, 0, 2.3], [1.8, 0, -14, 0, 2.3], [2.3, 0, 0, 0, .8], [2.5, 0, 0, 0, 1]]], boom:[2.2, burst(SHAPES.puff, 7, 50, 92), rings("#ff8f6b")]},
   air:{down:"5.1.0-1", arms:"5.1.5", take:[["R", "5.1.0-1", 0, [22, 6, 58], .3, 1.3, "stay"]], L:[[1.6], [1.9, 88, 122], [2.3, 70, 112], [2.7]], move:[["5.1", [110, 130], [0, 0, 22], [2, 0, 22], [2.5, 0, -6], [2.8, 0, 0]]]},
   tide:{down:"3-5", arms:"10", L:[[0, 92, 122], [.3, 92, 122], [.7, 64, 126], [1.5]], R:[[0, 128, 122], [.3, 128, 122], [.7, 156, 126], [1.5]]},
-  boomerang:{down:"12-13", arms:"7", take:[["R", "13", [164, 82], [0, 50], .3, 1.2]]},
-  earth:{arms:"6", take:[["LR", "10", [91, 43, 129, 41], [0, 56], .4, 1, "held"]], L:[[2], [2.3, 80, 120], [2.8]], R:[[2], [2.3, 140, 120], [2.8]]},
+  boomerang:{down:"12-13", arms:"7", take:[["R", "13", [164, 82], [0, 50], .3, 1.1, "stay"]], R:[[0], [1.5, 164, 82], [1.7, 134, 70], [1.9, 166, 84], [2.6, 160, 78], [2.9, 164, 82], [3.3]], move:[["13", [176, 70], [1.85, 0, 0], [2.4, 80, -110, 420, 1, 1, -.1], [2.9, 0, 0, 1080, 1, 1, -.1]]]},
+  earth:{arms:"6", take:[["LR", "10", [91, 43, 129, 41], [0, 56], .4, 1, "held"]], L:[[2], [2.3, 80, 120], [2.8]], R:[[2], [2.3, 140, 120], [2.8]], boom:[2.3, dust(), ""]},
   ember:{down:"7", arms:"6", L:[[0, 104, 110], [.8, 104, 110], [1.1]], R:[[0, 116, 112], [.8, 116, 112], [1.1]]},
   tea:{down:"10-14", arms:"9", bones:"M136 104L146 118L152 112", at:"12", take:[["L", "10-11", 0, [-6, 30], .3, 1.2, "stay"], ["R", "12-14", 0, [24, 24], .6, 1.4, "stay"]]},
   cabbages:{arms:"3.2", take:[["LR", "3.6", [87, 51, 133, 51], [0, 46], .4, 1, "held"]]},
@@ -3037,7 +3041,8 @@ function useHands(svg, plan) {
   const wrap = (els, cls, home = els[0].parentNode) => {
     const g = make("g"), all = [...new Set(els.map(el => { while(el.parentNode !== home) el = el.parentNode; return el; }))];
     if(cls) g.setAttribute("class", cls);
-    all[0].before(g); g.append(...all); return g;
+    const kids = [...home.children], from = Math.min(...all.map(el => kids.indexOf(el))), to = Math.max(...all.map(el => kids.indexOf(el)));
+    kids[from].before(g); g.append(...kids.slice(from, to + 1)); return g; // whatever was put in between comes along
   };
   const go = () => {
     let extra = null, home = spot ? spot.parentNode : (arms[0] || root.firstElementChild).parentNode;
@@ -3055,7 +3060,7 @@ function useHands(svg, plan) {
       });
       const g = wrap(els);
       els.forEach(el => put.set(el, {g, land}));
-      moved.push({g, grip:names.length > 1 ? [(grips[0] + grips[2]) / 2, (grips[1] + grips[3]) / 2] : grips, keys:[{t:how === "held" ? at : lift, v:[from[0], from[1], from[2] || 0, 1, 1]}, {t:land, v:[0, 0, 0, 1, 1], arc}]});
+      moved.push({g, grip:names.length > 1 ? [(grips[0] + grips[2]) / 2, (grips[1] + grips[3]) / 2] : grips, keys:[{t:how === "held" ? at : lift, v:[from[0], from[1], from[2] || 0, 1, 1]}, {t:land, v:[0, 0, 0, 1, 1], arc}], hand:how === "stay" && names.length === 1 && hand, land});
     });
     moves.forEach(({part, els, home, more:[grip, ...keys]}) => {
       const g = els ? wrap(els, "", home) : part.length > 1 ? extra.children[+part.slice(1)] : extra;
@@ -3072,7 +3077,8 @@ function useHands(svg, plan) {
       return v;
     };
     const draw = t => {
-      moved.forEach(({g, grip:[gx, gy], keys}) => { const [x, y, turn, size, seen] = where(keys, t); g.setAttribute("transform", "translate(" + (x + gx) + " " + (y + gy) + ") rotate(" + turn + ") scale(" + size + ") translate(" + -gx + " " + -gy + ")"); g.style.opacity = seen; });
+      moved.forEach(({g, grip:[gx, gy], keys, hand, land}) => { let [x, y, turn, size, seen] = where(keys, t); if(hand && t > land) { const at = where(tracks[hand], t); x += at[0] - gx; y += at[1] - gy; } // it stays in the hand
+        g.setAttribute("transform", "translate(" + (x + gx) + " " + (y + gy) + ") rotate(" + turn + ") scale(" + size + ") translate(" + -gx + " " + -gy + ")"); g.style.opacity = seen; });
       Object.values(limbs).forEach(l => {
         const [x, y] = tracks[l.name] ? where(tracks[l.name], t) : l.to, dx = x - l.to[0], dy = y - l.to[1], away = Math.min(1, Math.hypot(dx, dy) / 14);
         held.filter(([hand]) => hand === l.name).forEach(([, els]) => els.forEach(el => el.setAttribute("transform", "translate(" + dx + " " + dy + ")")));
@@ -3086,7 +3092,7 @@ function useHands(svg, plan) {
     };
     const end = Math.max(0, ...Object.values(tracks).flat().map(k => k.t), ...moved.flatMap(m => m.keys.map(k => k.t)));
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) draw(end);
-    else { const start = performance.now(), step = () => { const t = (performance.now() - start) / 1000; draw(Math.min(t, end)); if(t < end && svg.isConnected) requestAnimationFrame(step); }; draw(0); requestAnimationFrame(step); }
+    else { let start; const step = now => { start = start || now; const t = (now - start) / 1000; draw(Math.min(t, end)); if(t < end && svg.isConnected) requestAnimationFrame(step); }; draw(0); requestAnimationFrame(step); }
     return end;
   };
   return {find, wrap, put, go};
@@ -3098,7 +3104,7 @@ function getReady(svg, who, mood) {
   const root = svg.firstElementChild, make = () => document.createElementNS("http://www.w3.org/2000/svg", "g"), hands = useHands(svg, plan || {});
   const parts = steps.split(" ").filter(Boolean).map(step => { const [, path, how, wait] = step.match(/^([\d.-]+):(\w+)(?:@([\d.]+))?$/); return {how, at:1 + +(wait || 0), els:hands.find(path)}; });
   if(plan) parts.forEach(p => { p.at -= .4; }); // with hands there is no need to wait for the scene to settle
-  const spot = before && hands.find(under)[0], end = hands.go(), done = plan && plan.still || Math.max(end, ...parts.map(p => p.at + .8));
+  const spot = before && hands.find(under)[0], end = hands.go(), done = plan && plan.still || Math.max(end, plan && plan.boom ? plan.boom[0] + .9 : 0, ...parts.map(p => p.at + .8));
   parts.forEach(p => hands.wrap(p.els, "gear gear-" + p.how).style.setProperty("--at", p.at + "s"));
   if(spot) { // there until the hat, helmet or mask is on
     const on = hands.put.get(spot), old = make();
@@ -3107,6 +3113,10 @@ function getReady(svg, who, mood) {
     old.style.setProperty("--at", (on ? on.land - .1 : Math.max(...parts.filter(p => p.how === "drop").map(p => p.at)) + .5) + "s");
   }
   const own = OWN[who], c = (svg.innerHTML.match(/stop-color="(#\w+)"/) || [])[1], spark = make();
+  if(plan && plan.boom) {
+    const [at, front, behind] = plan.boom, /* .fx itself waits half a second */ later = html => { const g = make(); g.innerHTML = html.replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + at - .5).toFixed(2) + "s"); return g; };
+    root.children[2].before(later(behind)); root.append(later(front));
+  }
   if(!plan || !plan.still) hands.wrap([...root.children].slice(2), "readied").style.setProperty("--at", done + "s");
   const from = who === "hoops" ? 3.5 : done - .3;
   spark.innerHTML = burst(() => SHAPES[own.shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s");
