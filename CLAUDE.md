@@ -35,9 +35,12 @@ Both apps can run on the same device, so their storage keys must never overlap.
 - All state is in one `state` object. `render()` clears `#app` and rebuilds the page with the `h(tag, attrs, ...children)` helper.
 - A full `render()` drops keyboard focus, so don't call it on each keystroke. Use `autoTextarea` / `autoInput`, which save after 300 ms without re-rendering.
 - Save day edits with `save()` and goal edits with `saveGoals()`. Both write to `localStorage`, then schedule a Drive sync.
-- Today and the past 7 days are editable (`EDIT_WINDOW_DAYS`). Older and future days are read-only.
+- Today and the past 7 days are editable (`EDIT_WINDOW_DAYS`). Older and future days are read-only: `initDay()` gives them a copy, so changing `state.day` can't reach the real entry. Hide edit buttons on them too.
 - Weeks start on Sunday. Every moment needs at least one category.
 - Unfinished daily goals roll over to today and keep `firstSeen`, which drives the "Day N" count. Rolling copies the goal, so one id can sit under several dates. Once any past copy is done or killed, it stops rolling.
+- Weekly and monthly goals also roll, but only from the last week or month that had any, so long-forgotten goals don't return. There, `firstSeen` is the period the goal started in.
+- `DB.set()` returns false instead of throwing when the phone is out of room, and shows a warning. Check the result before telling the user something was saved.
+- Closing a form or leaving the app calls `keepTyped()`. Unfinished quick logs go in the `drafts` storage key until they are saved or cancelled.
 - Colours come from CSS variables, defined for both the dark (default) and light themes. Check both.
 
 ## Reading the saved data

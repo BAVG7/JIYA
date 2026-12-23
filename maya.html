@@ -147,6 +147,10 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 }
 .modal.still{animation:none}
 
+/* No room left on the phone */
+.storage-full{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--red);color:var(--bg);padding:calc(var(--safe-top) + 12px) 20px 14px;font-size:14px;line-height:1.5}
+.storage-full button{margin-top:10px;padding:11px 18px;border-radius:var(--radius-pill);background:var(--bg);color:var(--text);font-weight:600}
+
 /* Pills */
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--border);font-size:13px;color:var(--text2);background:var(--bg3);transition:all .2s;white-space:nowrap}
@@ -339,8 +343,38 @@ const WITH_OPTIONS = [
 const STORAGE_PREFIX = CONFIG.userName.toLowerCase() + "-";
 const DB = {
   get(k) { try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX+k)) || {}; } catch { return {}; } },
-  set(k,v) { localStorage.setItem(STORAGE_PREFIX+k, JSON.stringify(v)); },
+  // Returns false, and warns on screen, when the phone has no room left.
+  set(k,v) {
+    try { localStorage.setItem(STORAGE_PREFIX+k, JSON.stringify(v)); }
+    catch(e) { console.error("Couldn't save " + k + ":", e); setStorageState("full"); return false; }
+    if(storageState === "full") setStorageState("low");
+    return true;
+  },
 };
+
+// ─── Storage room ───
+let storageState = "ok"; // ok | low | full
+function setStorageState(now) {
+  storageState = now;
+  document.querySelector(".storage-full")?.remove();
+  // Outside #app and above every form, because this is when typing gets lost.
+  if(now === "full") document.body.appendChild(h("div", {className:"storage-full", role:"alert"},
+    h("div", null, h("strong", null, "This phone is out of room for your journal."), " What you add now will be lost when the app closes. Download a copy first."),
+    h("button", {onClick:exportJournal}, "Download a copy")));
+}
+// Tries to save about two months of extra entries, to warn long before it matters.
+function checkStorageRoom() {
+  const roomy = DB.set("spaceCheck", "x".repeat(500000)), works = DB.set("spaceCheck", "");
+  setStorageState(roomy ? "ok" : works ? "low" : "full");
+  if(storageState === "low" && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
+}
+function exportJournal() {
+  const url = URL.createObjectURL(new Blob([buildSyncPayload()], {type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "maya-journal-" + today() + ".json";
+  a.click(); URL.revokeObjectURL(url);
+  toast("Exported ✓");
+}
 
 // ─── Migrate V1 → V2 if needed ───
 // Skipped for Maya's instance — she has no legacy data. Migration only ran once
@@ -391,10 +425,13 @@ let state = {
 };
 
 function initDay() {
-  if(!state.days[state.dayDate]) {
-    state.days[state.dayDate] = blankDay(state.dayDate);
+  if(isDateEditable(state.dayDate)) {
+    if(!state.days[state.dayDate]) state.days[state.dayDate] = blankDay(state.dayDate);
+    state.day = state.days[state.dayDate];
+  } else {
+    // Locked days are shown from a copy, so nothing on screen can change the real entry.
+    state.day = JSON.parse(JSON.stringify(state.days[state.dayDate] || blankDay(state.dayDate)));
   }
-  state.day = state.days[state.dayDate];
   if(!state.day.morning) state.day.morning = blankDay().morning;
   if(!state.day.night) state.day.night = blankDay().night;
   if(!Array.isArray(state.day.moments)) state.day.moments = [];
@@ -441,7 +478,39 @@ function rolloverDailyGoals() {
   });
   if(movedAny) DB.set("daily", state.dG);
 }
-rolloverDailyGoals();
+// Weekly and monthly goals carry over from the last week or month that had any, so goals
+// left behind long ago don't all come back. `firstSeen` is the period a goal started in.
+function rolloverLongGoals(store, dbKey, current) {
+  const past = Object.keys(store).filter(k => k < current && store[k].length).sort();
+  if(!past.length) return;
+  const finished = new Set(past.flatMap(k => store[k]).filter(g => g.done || g.killed).map(g => g.id));
+  const here = new Set((store[current] || []).map(g => g.id));
+  const last = past[past.length - 1];
+  const moving = store[last].filter(g => !finished.has(g.id) && !here.has(g.id));
+  if(!moving.length) return;
+  store[current] = [...(store[current] || []), ...moving.map(g => ({...g, firstSeen:g.firstSeen || last}))];
+  DB.set(dbKey, store);
+}
+function rolloverGoals() {
+  rolloverDailyGoals();
+  rolloverLongGoals(state.wG, "weekly", weekOf(today()));
+  rolloverLongGoals(state.mG, "monthly", monthOf(today()));
+}
+rolloverGoals();
+
+// "↻ Week 3" or "↻ Month 2" on a goal that has carried over.
+function carriedLabel(g, period) {
+  if(!g.firstSeen || g.firstSeen >= period) return null;
+  const weekly = period.length > 7;
+  const n = weekly ? Math.round(daysBetween(g.firstSeen, period) / 7)
+    : (period.slice(0,4) - g.firstSeen.slice(0,4)) * 12 + (period.slice(5) - g.firstSeen.slice(5));
+  return h("span", {style:{fontSize:"10px",color:"var(--orange)",letterSpacing:".05em",fontWeight:"600"}}, "↻ " + (weekly ? "Week " : "Month ") + (n + 1));
+}
+
+// A carried goal has a copy in each week or month, so mark them all.
+function killGoal(store, id) {
+  Object.values(store).flat().forEach(g => { if(g.id === id) g.killed = true; });
+}
 
 function dailyGoalStreak(goal) {
   // Returns N where today minus firstSeen + 1 = N (clamped >= 1)
@@ -456,22 +525,21 @@ function save() {
   // Guard: never persist edits to days outside the editable window.
   if(!isDateEditable(state.dayDate)) {
     toast("This day is read-only");
-    return;
+    return false;
   }
   state.day.lastModified = nowISO();
-  DB.set("days", state.days);
-  showSaveInd();
+  const saved = DB.set("days", state.days);
+  if(saved) showSaveInd();
   // Tell the next sync which day was touched so the dated snapshot is correct
   if(state.drive.pendingTouchedDay !== state.dayDate) {
     state.drive.pendingTouchedDay = state.dayDate;
   }
-  scheduleDriveSync();
+  scheduleDriveSync(); // even if this phone is full, Drive may still have room
+  return saved;
 }
 function saveGoals() {
-  DB.set("daily", state.dG);
-  DB.set("weekly", state.wG);
-  DB.set("monthly", state.mG);
-  showSaveInd();
+  const saved = [DB.set("daily", state.dG), DB.set("weekly", state.wG), DB.set("monthly", state.mG)].every(Boolean);
+  if(saved) showSaveInd();
   scheduleDriveSync(); // also push goal changes
 }
 
@@ -812,17 +880,14 @@ function restoreFromDrive() {
       });
     });
   });
-  try {
-    DB.set("days", copy.days); DB.set("daily", copy.dG); DB.set("weekly", copy.wG); DB.set("monthly", copy.mG);
-  } catch(e) {
-    console.error("Restore failed:", e);
+  if(![DB.set("days", copy.days), DB.set("daily", copy.dG), DB.set("weekly", copy.wG), DB.set("monthly", copy.mG)].every(Boolean)) {
     toast("Couldn't restore: this device's storage is full");
     return;
   }
   Object.assign(state, copy);
   state.drive.conflict = null;
   initDay();
-  rolloverDailyGoals();
+  rolloverGoals();
   render();
   toast("Restored from Drive ✓");
   scheduleDriveSync(0);
@@ -1109,13 +1174,17 @@ function renderNav() {
   return h("div", {className:"bottom-nav"},
     ...items.map(it => h("button", {
       className:"nav-btn"+(state.view===it.id?" active":""),
-      onClick:()=>{ state.view=it.id; if(it.id==="today"){state.dayDate=today();initDay();} render(); }
+      onClick:()=>{ state.view=it.id; if(it.id==="today" || !isDateEditable(state.dayDate)){state.dayDate=today();initDay();} render(); }
     }, h("span",{className:"nav-icon"},it.icon), it.label))
   );
 }
 
 function renderContent() {
   const wrap = h("div", {className:"content"});
+  if(storageState === "low") wrap.appendChild(h("div", {className:"card", style:{borderColor:"var(--orange)"}},
+    h("div", {style:{fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}}, h("strong", {style:{color:"var(--orange)"}}, "Your journal is running low on room. "),
+      "Everything still saves for now. Download a copy, and plan to move it to bigger storage soon."),
+    h("button", {className:"btn btn-ghost", onClick:exportJournal}, "Download a copy")));
   if(state.view === "today") renderToday(wrap);
   else if(state.view === "history") renderHistory(wrap);
   else if(state.view === "summary") renderSummary(wrap);
@@ -1205,6 +1274,8 @@ function renderToday(wrap) {
   ));
   if(morningDone) {
     morningCard.appendChild(renderMorningContent());
+  } else if(!editable) {
+    morningCard.appendChild(h("div", {style:{color:"var(--text3)",fontSize:"13px"}}, "Nothing written that morning."));
   } else {
     morningCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",marginBottom:"12px",lineHeight:"1.5"}},
       "Start your day with intent. What do you want to do? How are you feeling?"));
@@ -1218,16 +1289,17 @@ function renderToday(wrap) {
     h("span", {className:"icon"}, "⚡"), "Quick Log",
     h("span", {style:{marginLeft:"auto",fontSize:"11px",color:"var(--text3)"}}, "tap to capture")
   ));
+  const drafts = DB.get("drafts");
   captureCard.appendChild(h("div", {className:"quick-capture"},
     ...MOMENT_TYPES.map(t => h("button", {
       className:"quick-btn",
       onClick:()=>openModal({type:"moment", momentType:t.id})
     },
       h("span", {className:"quick-btn-icon"}, t.icon),
-      h("span", {className:"quick-btn-label", style:{color:t.color}}, t.label)
+      h("span", {className:"quick-btn-label", style:{color:t.color}}, t.label + (drafts[t.id] ? " · unfinished" : ""))
     ))
   ));
-  wrap.appendChild(captureCard);
+  if(editable) wrap.appendChild(captureCard);
 
   // Moments Feed
   const momentsCard = h("div", {className:"card"});
@@ -1248,7 +1320,7 @@ function renderToday(wrap) {
   const sorted = [...filtered].sort((a,b) => new Date(b.at) - new Date(a.at));
   if(!sorted.length) {
     momentsCard.appendChild(h("div", {style:{padding:"24px 8px",textAlign:"center",color:"var(--text4)",fontSize:"13px"}},
-      d.moments.length === 0 ? "No moments yet today — tap any quick log button above to capture one." : "No moments match this filter."));
+      d.moments.length === 0 ? (editable ? "No moments yet today — tap any quick log button above to capture one." : "No moments that day.") : "No moments match this filter."));
   } else {
     sorted.forEach(m => momentsCard.appendChild(renderMoment(m)));
   }
@@ -1298,6 +1370,8 @@ function renderToday(wrap) {
   ));
   if(nightDone) {
     nightCard.appendChild(renderNightContent());
+  } else if(!editable) {
+    nightCard.appendChild(h("div", {style:{color:"var(--text3)",fontSize:"13px"}}, "Nothing written that night."));
   } else {
     nightCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",marginBottom:"12px",lineHeight:"1.5"}},
       "Wrap the day. Your "+d.moments.length+" moment"+(d.moments.length!==1?"s":"")+" "+(d.moments.length?"will be waiting for you to reflect on":"are ready whenever you are")+"."));
@@ -1318,7 +1392,7 @@ function renderMorningContent() {
   if(m.plannedCategories && m.plannedCategories.length) {
     wrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px"}}, "Focus: "+m.plannedCategories.join(", ")));
   }
-  wrap.appendChild(h("div", {style:{display:"flex",gap:"8px"}},
+  if(isDateEditable(state.dayDate)) wrap.appendChild(h("div", {style:{display:"flex",gap:"8px"}},
     h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:()=>openModal({type:"morning"})}, "Edit"),
     h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:openMorning}, "🎙️ Talk again")
   ));
@@ -1338,7 +1412,7 @@ function renderNightContent() {
   if(n.text) wrap.appendChild(h("div", {style:{fontSize:"14px",lineHeight:"1.6",color:"var(--text)",whiteSpace:"pre-wrap",marginBottom:"12px"}}, n.text));
   if(n.lessons) wrap.appendChild(h("div", {style:{fontSize:"13px",color:"var(--text2)",marginBottom:"10px"}}, h("strong", {style:{color:"var(--blue)"}}, "Lesson: "), n.lessons));
   if(n.tomorrowIntent) wrap.appendChild(h("div", {style:{fontSize:"13px",color:"var(--text2)",marginBottom:"12px"}}, h("strong", {style:{color:"var(--teal)"}}, "Tomorrow: "), n.tomorrowIntent));
-  wrap.appendChild(h("button", {className:"btn btn-ghost", style:{padding:"8px",fontSize:"13px"}, onClick:()=>openModal({type:"night"})}, "Edit Nightly Rundown"));
+  if(isDateEditable(state.dayDate)) wrap.appendChild(h("button", {className:"btn btn-ghost", style:{padding:"8px",fontSize:"13px"}, onClick:()=>openModal({type:"night"})}, "Edit Nightly Rundown"));
   return wrap;
 }
 
@@ -1367,7 +1441,7 @@ function renderMoment(m) {
     ctxBits.length ? h("div", {style:{display:"flex",gap:"10px",marginTop:"6px",fontSize:"10px",color:"var(--text3)"}},
       ...ctxBits.map(b => h("span", null, b))
     ) : null,
-    h("button", {className:"moment-del", onClick:()=>{
+    !isDateEditable(state.dayDate) ? null : h("button", {className:"moment-del", onClick:()=>{
       state.modal = {type:"confirm", msg:"Delete this moment?", yes: () => {
         state.day.moments = state.day.moments.filter(x => x.id !== m.id);
         save(); state.modal=null; render();
@@ -1379,11 +1453,13 @@ function renderMoment(m) {
 
 // ─── MODAL ───
 function openModal(cfg) {
+  if(["moment","morning","night"].includes(cfg.type) && !isDateEditable(state.dayDate)) { toast("This day is read-only"); return; }
   state.modal = cfg;
-  state.modalDraft = "";
-  state.modalCats = [];
-  state.modalWhere = null;
-  state.modalWith = null;
+  const draft = (cfg.type === "moment" && DB.get("drafts")[cfg.momentType]) || {};
+  state.modalDraft = draft.text || "";
+  state.modalCats = draft.categories || [];
+  state.modalWhere = draft.where || null;
+  state.modalWith = draft.withWhom || null;
   state.nightStep = 0;
   render();
   if(cfg.talk) return; // reading first, so no keyboard
@@ -1393,7 +1469,20 @@ function openModal(cfg) {
   }, 100);
 }
 
-function closeModal() { state.modal = null; render(); }
+// Keeps whatever is typed in the open form. Runs when it closes and when the app goes to the background.
+function keepTyped() {
+  if(!state.modal) return;
+  if(state.modal.type === "morning" || state.modal.type === "night") save();
+  if(state.modal.type !== "moment") return;
+  const drafts = DB.get("drafts"), type = state.modal.momentType;
+  if(!state.modalDraft.trim() && !drafts[type]) return;
+  if(state.modalDraft.trim()) drafts[type] = {text:state.modalDraft, categories:state.modalCats, where:state.modalWhere, withWhom:state.modalWith};
+  else delete drafts[type]; // saved, cancelled or cleared
+  DB.set("drafts", drafts);
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden) keepTyped(); });
+
+function closeModal() { keepTyped(); state.modal = null; render(); }
 
 function renderModal() {
   const bg = h("div", {className:"modal-bg", onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
@@ -1474,7 +1563,7 @@ function renderModal() {
     modal.appendChild(whoWrap);
 
     modal.appendChild(h("div", {style:{display:"flex",gap:"10px",marginTop:"16px"}},
-      h("button", {className:"btn btn-ghost", style:{flex:"1"}, onClick:closeModal}, "Cancel"),
+      h("button", {className:"btn btn-ghost", style:{flex:"1"}, onClick:()=>{ state.modalDraft = ""; closeModal(); }}, "Cancel"),
       h("button", {
         className:"btn btn-gold",
         style:{flex:"2", background:type.color, opacity: (state.modalDraft||"").trim() && state.modalCats.length ? 1 : 0.45},
@@ -1491,8 +1580,8 @@ function renderModal() {
             where: state.modalWhere,
             withWhom: state.modalWith,
           });
-          save();
-          toast(type.icon+" Logged");
+          if(save()) toast(type.icon+" Logged");
+          state.modalDraft = "";
           state.modalCats = [];
           state.modalWhere = null;
           state.modalWith = null;
@@ -1583,7 +1672,7 @@ function renderModal() {
 
     modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"20px",background:"var(--orange)"}, onClick:()=>{
       if(!m.loggedAt) m.loggedAt = nowISO();
-      save(); toast("Morning saved ☀️"); closeModal();
+      if(save()) toast("Morning saved ☀️"); closeModal();
     }}, "Done"));
   }
 
@@ -1740,11 +1829,9 @@ function renderModal() {
                 if(found) found.killed = true;
               });
             } else if(scope === "weekly") {
-              const found = (state.wG[cw]||[]).find(x => x.id === g.id);
-              if(found) found.killed = true;
+              killGoal(state.wG, g.id);
             } else {
-              const found = (state.mG[cm]||[]).find(x => x.id === g.id);
-              if(found) found.killed = true;
+              killGoal(state.mG, g.id);
             }
             saveGoals(); render();
           }
@@ -1845,7 +1932,7 @@ function renderModal() {
         className:"btn btn-gold", style:{flex:"2", background:"var(--purple)"},
         onClick: () => {
           if(!n.loggedAt) n.loggedAt = nowISO();
-          save(); toast("Night saved 🌙");
+          if(save()) toast("Night saved 🌙");
           state.nightStep = 0;
           closeModal();
         }
@@ -2708,6 +2795,7 @@ function saveTalk(r, heard, c) {
   }
   const day = state.days[r.date] || (state.days[r.date] = blankDay(r.date));
   if(!day.morning) day.morning = blankDay().morning;
+  const undo = JSON.parse(JSON.stringify(day.morning));
   const m = day.morning, talks = m.talks || (m.talks = []), before = talks[talks.length - 1];
   const earlier = (m.text || "").trim();
   m.text = earlier ? earlier + "\n\n" + text : text;
@@ -2718,15 +2806,19 @@ function saveTalk(r, heard, c) {
   talks.push({at:r.at, heard:heard.map(({service, text, left}) => ({service, text, left})), filled, tidied:!!c,
     check:(c ? c.check : []).filter(x => x.wrote.trim() && x.wrote !== x.maybe && m.text.includes(x.wrote))});
   if(!m.loggedAt) m.loggedAt = nowISO();
-  saveDay(r.date);
+  if(!saveDay(r.date)) {
+    Object.assign(m, undo); // the recording is kept, so trying again must not add the words twice
+    throw new Error("This phone is out of room.");
+  }
   return {date:r.date, text, filled, added:!!earlier};
 }
 function saveDay(date) {
   state.days[date].lastModified = nowISO();
-  DB.set("days", state.days);
+  if(!DB.set("days", state.days)) return false;
   showSaveInd();
   state.drive.pendingTouchedDay = date;
   scheduleDriveSync();
+  return true;
 }
 
 // ─── Morning screen ───
@@ -2947,7 +3039,7 @@ function onOpen() {
   if(openedOn !== today()) {
     openedOn = today();
     state.view = "today"; state.dayDate = openedOn;
-    initDay(); rolloverDailyGoals(); render();
+    initDay(); rolloverGoals(); render();
   }
   const hour = new Date().getHours();
   // From 4 am, so a late night doesn't count as morning.
@@ -3044,10 +3136,10 @@ function renderGoals(wrap) {
   cwG.forEach(g => {
     wCard.appendChild(h("div", {className:"goal"},
       h("button", {className:"goal-check"+(g.done?" done":""), onClick:()=>{g.done=!g.done; saveGoals(); render();}}, g.done?"✓":""),
-      h("span", {className:"goal-text"+(g.done?" done":"")}, g.text),
+      h("div", {style:{flex:"1",display:"flex",flexDirection:"column",gap:"2px"}},
+        h("span", {className:"goal-text"+(g.done?" done":"")}, g.text), carriedLabel(g, cw)),
       h("button", {className:"goal-rm", onClick:()=>{
-        const found = (state.wG[cw]||[]).find(x => x.id === g.id);
-        if(found) found.killed = true;
+        killGoal(state.wG, g.id);
         saveGoals(); render();
       }}, "×")
     ));
@@ -3061,7 +3153,7 @@ function renderGoals(wrap) {
     if(state.newGoalScope !== "weekly") return;
     if(!state.newGoal.trim()) return;
     if(!state.wG[cw]) state.wG[cw] = [];
-    state.wG[cw].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,at:nowISO()});
+    state.wG[cw].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,firstSeen:cw,at:nowISO()});
     state.newGoal = ""; saveGoals(); render();
   };
   wInp.addEventListener("keydown", e => { if(e.key==="Enter") addW(); });
@@ -3085,10 +3177,10 @@ function renderGoals(wrap) {
   cmG.forEach(g => {
     mCard.appendChild(h("div", {className:"goal"},
       h("button", {className:"goal-check"+(g.done?" done":""), onClick:()=>{g.done=!g.done; saveGoals(); render();}}, g.done?"✓":""),
-      h("span", {className:"goal-text"+(g.done?" done":"")}, g.text),
+      h("div", {style:{flex:"1",display:"flex",flexDirection:"column",gap:"2px"}},
+        h("span", {className:"goal-text"+(g.done?" done":"")}, g.text), carriedLabel(g, cm)),
       h("button", {className:"goal-rm", onClick:()=>{
-        const found = (state.mG[cm]||[]).find(x => x.id === g.id);
-        if(found) found.killed = true;
+        killGoal(state.mG, g.id);
         saveGoals(); render();
       }}, "×")
     ));
@@ -3102,7 +3194,7 @@ function renderGoals(wrap) {
     if(state.newGoalScope !== "monthly") return;
     if(!state.newGoal.trim()) return;
     if(!state.mG[cm]) state.mG[cm] = [];
-    state.mG[cm].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,at:nowISO()});
+    state.mG[cm].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,firstSeen:cm,at:nowISO()});
     state.newGoal = ""; saveGoals(); render();
   };
   mInp.addEventListener("keydown", e => { if(e.key==="Enter") addM(); });
@@ -3476,14 +3568,7 @@ function renderSettings(wrap) {
   exportCard.appendChild(h("button", {
     className:"btn btn-ghost",
     style:{width:"100%"},
-    onClick: () => {
-      const blob = new Blob([buildSyncPayload()], {type:"application/json"});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "maya-journal-" + today() + ".json";
-      a.click(); URL.revokeObjectURL(url);
-      toast("Exported ✓");
-    }
+    onClick: exportJournal
   }, "📦 Download JSON"));
   wrap.appendChild(exportCard);
 
@@ -3509,7 +3594,7 @@ function renderSettings(wrap) {
           localStorage.removeItem(STORAGE_PREFIX + "monthly");
           localStorage.removeItem(STORAGE_PREFIX + "sundayDismissed");
           localStorage.removeItem(STORAGE_PREFIX + "monthDismissed");
-          dropAllRecordings();
+          dropAllRecordings(); DB.set("drafts", {});
           state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
           state.days = {}; state.dG = {}; state.wG = {}; state.mG = {};
           state.dayDate = today(); initDay();
@@ -3526,6 +3611,7 @@ function renderSettings(wrap) {
 render();
 onOpen();
 if(!document.querySelector(".morning")) maybeShowSundayPopup(); // otherwise it waits until the morning screen closes
+setTimeout(checkStorageRoom, 1500);
 driveInit();
 </script>
 </body>
