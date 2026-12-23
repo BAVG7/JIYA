@@ -134,7 +134,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | Summary | Floating shapes, each with its own texture, tap one to open | Texture not chosen |
 | History | One month of gold beads, brighter for better days | To review |
 | Goals | Today, week or month, one short list | To review |
-| Your world | You in the middle, the one steady circle, and seven little worlds around you whose shape never stops flowing: a ball of moving water for the mind, two lights for love, people holding hands for family and friends, balloons for fun, a golden plant for money, a city for work, a runner over the hills for the body. Bigger means it came up more lately, and nothing else. "What each one means" is the legend | To review |
+| Your world | You in the middle, the one steady circle, and seven little worlds around you whose shape never stops flowing: a brain of light in a ball of moving water for the mind, two glowing lights spinning around each other for love, a circle of people holding hands around a fire for family and friends, someone juggling a ball for hobbies and fun, a green plant for money, someone at a desk for work, a runner over the hills for the body. The people are made of light, so they can be anyone. Bigger means it came up more lately, and nothing else. "What each one means" is the legend | To review |
 | Settings | Rows that fold open | To review |
 
 ## How we work on it

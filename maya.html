@@ -4731,12 +4731,32 @@ function nextToAsk(date) {
 // Tapping a section goes inside it. Positions are in a 330 x 400 box.
 // ─── The little worlds ───
 // Every part of life is a small world of its own, and each moves the way that part feels. All of it is drawn in a circle
-// of size 1 around 0,0. Things only move for a reason, such as balloons that pull on their strings. `soft` is how much the edge flows.
+// of size 1 around 0,0. Things only move for a reason, such as a ball that goes up because a foot kicks it. `soft` is how much the edge flows.
 const fillOf = (g, color, path) => { g.fillStyle = color; g.beginPath(); path(); g.fill(); };
 const discAt = (g, x, y, r, color) => fillOf(g, color, () => g.arc(x, y, Math.max(0, r), 0, 7));
 const groundAt = (x, y, high, wide, shift) => y - high * Math.sin(x * wide + shift);
 const groundOf = (g, color, ...how) => fillOf(g, color, () => { g.moveTo(-1.2, 1.2); for(let x = -1.2; x <= 1.25; x += .08) g.lineTo(x, groundAt(x, ...how)); g.lineTo(1.25, 1.2); });
 const glowAt = (g, x, y, r, rgb, much) => { const c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, `rgba(${rgb},${much})`); c.addColorStop(1, `rgba(${rgb},0)`); discAt(g, x, y, r, c); };
+// The people in these worlds are made of light, on purpose: no skin, hair or clothes, so anyone can see themselves in them.
+const LIT = "#fff6d0", LIT_FAR = "#dccf9c";
+const limb = (g, color, wide, ...points) => { g.strokeStyle = color; g.lineWidth = wide; g.lineCap = g.lineJoin = "round"; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); };
+// The knee or elbow between two points, for two bones that are each `long`. side 1 or -1 is which way it bends.
+function jointOf([ax, ay], [bx, by], long, side) {
+  const dx = bx - ax, dy = by - ay, d = Math.max(.001, Math.hypot(dx, dy)), out = Math.sqrt(Math.max(0, long * long - d * d / 4));
+  return [(ax + bx) / 2 + dy / d * out * side, (ay + by) / 2 - dx / d * out * side];
+}
+// The brain in the water, seen from the side and made of light like the people. Painted once, then the water bends it.
+function paintBrain(g) {
+  const light = "#e9fff6", fold = "#3c9a9f";
+  fillOf(g, "#b9ece0", () => { g.moveTo(.06, .2); g.bezierCurveTo(.12, .4, .12, .5, .16, .62); g.lineTo(.3, .6); g.bezierCurveTo(.28, .46, .3, .36, .32, .2); }); // stem
+  fillOf(g, "#c9f3e8", () => g.ellipse(.4, .3, .23, .15, -.15, 0, 7));
+  [-.06, 0, .06].forEach(y => { g.strokeStyle = fold; g.lineWidth = .022; g.beginPath(); g.moveTo(.22, .33 + y); g.quadraticCurveTo(.42, .34 + y, .6, .25 + y); g.stroke(); });
+  fillOf(g, light, () => { [[0, -.12, .5, .36], [-.42, -.02, .24, .25], [-.28, -.28, .26, .22], [.02, -.38, .28, .2], [.32, -.27, .27, .22], [.5, -.04, .22, .22], [-.16, .17, .36, .17], [.2, .06, .4, .2]].forEach(([x, y, w, tall]) => { g.moveTo(x + w, y); g.ellipse(x, y, w, tall, 0, 0, 7); }); });
+  g.strokeStyle = fold; g.lineWidth = .036; g.lineCap = "round";
+  [[-.62, .06, -.4, .14, -.16, -.02, .06, .06, .3, .12, .42, .02], [-.5, -.2, -.36, -.06, -.3, -.2, -.36, -.36], [-.14, -.52, -.2, -.36, -.02, -.34, -.08, -.14], [.14, -.54, .06, -.36, .26, -.34, .16, -.14], [.4, -.42, .3, -.28, .48, -.22, .36, -.08], [.68, -.12, .56, -.06, .56, -.2, .5, -.26], [-.36, .24, -.22, .16, -.1, .28, .06, .2], [-.24, -.1, -.14, -.22, -.2, -.28, -.26, -.24]].forEach(c => {
+    g.beginPath(); g.moveTo(c[0], c[1]); for(let i = 2; i < c.length; i += 6) g.bezierCurveTo(...(c.length - i >= 6 ? c.slice(i, i + 6) : [...c.slice(i), ...c.slice(-2)].slice(0, 6))); g.stroke();
+  });
+}
 const LANDS = {
   // Someone running over the hills. The feet decide how high the body is, and the hills pass by as fast as the feet push.
   body:{sky:["#3d7a52","#a9d69a"], soft:.05, sway:t => [0, 0, 1 + .02 * Math.sin(t * 1.5)], draw(g, t) {
@@ -4759,80 +4779,108 @@ const LANDS = {
     glowAt(g, 0, -.32, .5, "240,255,248", .5); discAt(g, 0, -.32, .17, "#f0fff8");
     groundOf(g, "#5fb0ab", .12, .035, 5, t * .5); groundOf(g, "#3f8c90", .34, .045, 4.2, 2 - t * .4);
     [.2, .3, .42].forEach((y, i) => fillOf(g, `rgba(240,255,248,${.5 - i * .12})`, () => g.ellipse(Math.sin(t * .6 + i * 2) * .04, y, .16 - i * .02, .016, 0, 0, 7)));
+    g.save(); g.translate(0, .02 + .02 * Math.sin(t * .6)); g.scale(.72, .72); g.globalAlpha = .85; paintBrain(g); g.restore();
     groundOf(g, "#266672", .62, .05, 3.4, t * .3);
   }},
-  // Two lights that keep circling each other.
-  love:{sky:["#6f3557","#e39aa8"], soft:.075, sway:t => [2.5 * Math.sin(t * .5), 1.5 * Math.cos(t * .5), 1], draw(g, t) {
-    groundOf(g, "#8d4467", .62, .08, 2.2, 1);
-    glowAt(g, 0, -.08, .75, "255,214,205", .4 + .1 * Math.sin(t * .8));
-    [[0, "#ffe3dc", "255,227,220"], [Math.PI, "#ffd08f", "255,208,143"]].map(([a, c, rgb]) => ({x:Math.cos(t * .55 + a) * .25, y:-.08 + Math.sin(t * .55 + a) * .13, z:Math.sin(t * .55 + a), c, rgb}))
-      .sort((a, b) => a.z - b.z).forEach(o => { glowAt(g, o.x, o.y, .4, o.rgb, .5); discAt(g, o.x, o.y, .15 + .02 * o.z, o.c); });
+  // Two lights that spin around each other, with their light trailing behind them.
+  love:{sky:["#5f2b4c","#dc8f9f"], soft:.075, sway:t => [2.5 * Math.sin(t * .5), 1.5 * Math.cos(t * .5), 1], draw(g, t) {
+    groundOf(g, "#8d4467", .7, .07, 2.2, 1);
+    const at = (a, back) => { const turn = t * 1.25 + a - back; return {x:Math.cos(turn) * .33, y:-.04 + Math.sin(turn) * .2 + Math.cos(turn) * .05, z:Math.sin(turn)}; }, pulse = .5 + .5 * Math.sin(t * 1.6);
+    glowAt(g, 0, -.04, .95, "255,205,190", .42 + .14 * pulse);
+    const lights = [[0, "#fff0ea", "255,232,226"], [Math.PI, "#ffd58e", "255,205,130"]];
+    lights.forEach(([a, , rgb]) => { for(let i = 22; i; i--) { const p = at(a, i * .075); discAt(g, p.x, p.y, (.145 + .02 * p.z) * (1 - i / 26), `rgba(${rgb},${.17 * (1 - i / 24)})`); } });
+    lights.map(([a, c, rgb]) => ({...at(a, 0), c, rgb})).sort((a, b) => a.z - b.z).forEach(o => { glowAt(g, o.x, o.y, .46 + .05 * pulse, o.rgb, .72); discAt(g, o.x, o.y, .145 + .02 * o.z, o.c); glowAt(g, o.x, o.y, .13, "255,255,255", .8); });
   }},
-  // People holding hands, with the cat in front. Two hands that hold each other are one point, so they can't come apart.
-  people:{sky:["#8f4a2d","#f3b873"], soft:.05, sway:t => [0, Math.sin(t * .5), 1], draw(g, t) {
-    glowAt(g, 0, .1, .9, "255,226,160", .5);
-    groundOf(g, "#c07a45", .34, .07, 2, .6); groundOf(g, "#8a4a2a", .5, .04, 2.4, 2.4);
-    const folk = [[-.57, .86, "#f3e2c4", "#97613f"], [-.19, .6, "#e8a23f", "#7d4c30"], [.2, .96, "#a8433a", "#6d4029"], [.59, .8, "#5f9a94", "#a56d47"]];
-    const people = folk.map(([x, tall, wear, skin], i) => ({x, tall, wear, skin, foot:.56 + (i % 2) * .02, lean:Math.sin(t * 1.3 - i * .5) * .018}));
-    const shoulder = p => [p.x + p.lean, p.foot - p.tall * .72], line = (color, wide, ...points) => { g.strokeStyle = color; g.lineWidth = wide; g.beginPath(); points.forEach(q => g.lineTo(...q)); g.stroke(); };
-    const held = people.slice(1).map((q, i) => { const a = shoulder(people[i]), b = shoulder(q); return [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + .15 - .075 * (1 + Math.sin(t * 1.3 - i * .9))]; });
-    g.lineCap = g.lineJoin = "round";
-    people.forEach((p, i) => {
-      const s = shoulder(p), hip = p.foot - p.tall * .4, wide = .06 + p.tall * .1;
-      [-1, 1].forEach(k => line("#4b2718", .06, [p.x + k * wide * .32, hip], [p.x + k * wide * .42, p.foot]));
-      g.lineWidth = wide; line(p.wear, wide, [s[0], s[1] + wide * .4], [p.x, hip]);
-      const out = i === 0 ? [s[0] - .13, s[1] + .2] : i === 3 ? [s[0] + .12, s[1] + .2] : null;
-      [held[i - 1], held[i], out].filter(Boolean).forEach(h => { const from = [s[0] + Math.sign(h[0] - s[0]) * wide * .45, s[1] + .04]; line(p.wear, .055, from, h); discAt(g, ...h, .032, p.skin); });
-      const r = .062 + p.tall * .045, y = s[1] - r - .02;
-      discAt(g, s[0] + p.lean * .6, y, r, p.skin);
-      fillOf(g, i === 3 ? "#e9e2d8" : "#2b1710", () => g.arc(s[0] + p.lean * .6, y - r * .12, r * 1.04, Math.PI * 1.02, Math.PI * 1.98)); // hair
+  // A circle of people holding hands, slowly walking around a fire. Two hands that hold each other are one point.
+  people:{sky:["#7e3d27","#efa964"], soft:.05, sway:t => [0, Math.sin(t * .5), 1], draw(g, t) {
+    groundOf(g, "#b86c3c", .12, .05, 2, .6); groundOf(g, "#8d4a2b", .3, .03, 2.4, 2.4);
+    const flick = .85 + .1 * Math.sin(t * 7) + .05 * Math.sin(t * 11.3);
+    const folk = [.74, .5, .7, .62, .78, .46, .66].map((tall, i, all) => {
+      const a = t * .3 + i / all.length * Math.PI * 2, z = Math.sin(a), near = .86 + .14 * z, x = Math.cos(a) * .62, foot = .44 + z * .2, size = tall * near;
+      return {x, z, foot, size, a, i, near, neck:[x, foot - size * .7]};
     });
-    const cx = 0, cy = .76, tail = Math.sin(t * 1.1) * .07;
-    g.strokeStyle = "#75706f"; g.lineWidth = .04; g.beginPath(); g.moveTo(cx + .05, cy + .01); g.bezierCurveTo(cx + .22, cy + .05, cx + .2 + tail * .4, cy - .1, cx + .2 + tail, cy - .19); g.stroke();
-    fillOf(g, "#85807f", () => g.ellipse(cx, cy - .07, .085, .11, 0, 0, 7)); discAt(g, cx, cy - .2, .07, "#8f8a89");
-    [-1, 1].forEach(k => fillOf(g, "#8f8a89", () => { g.moveTo(cx + k * .065, cy - .2); g.lineTo(cx + k * .058, cy - .305); g.lineTo(cx + k * .01, cy - .255); }));
+    const held = folk.map((p, i) => { const q = folk[(i + 1) % folk.length]; return [(p.neck[0] + q.neck[0]) / 2, (p.neck[1] + q.neck[1]) / 2 + .15 - .035 * Math.sin(t * 2 + i)]; });
+    const person = p => {
+      const c = p.z > -.2 ? LIT : "#f3d29a", wide = p.size * .19, hip = [p.x, p.foot - p.size * .38], way = -Math.sin(p.a), step = t * 4 + p.i * 2;
+      [0, Math.PI].forEach(k => limb(g, c, wide * .62, hip, [p.x + (k ? 1 : -1) * wide * .28 + way * Math.cos(step + k) * p.size * .09, p.foot - Math.max(0, Math.sin(step + k)) * p.size * .06]));
+      limb(g, c, wide * 1.15, [p.neck[0], p.neck[1] + wide * .5], hip);
+      [held[p.i], held[(p.i + folk.length - 1) % folk.length]].forEach(h => limb(g, c, wide * .5, [p.neck[0], p.neck[1] + wide * .35], h));
+      discAt(g, p.neck[0], p.neck[1] - p.size * .15, p.size * .125, c);
+    };
+    const row = [...folk].sort((a, b) => a.z - b.z);
+    row.filter(p => p.z < 0).forEach(person);
+    glowAt(g, 0, .36, .85, "255,208,120", .55 * flick);
+    limb(g, "#4d2415", .05, [-.12, .5], [.12, .44]); limb(g, "#5c2d1a", .05, [-.12, .44], [.12, .5]);
+    [["#ff9d3f", .11, .3], ["#ffd166", .07, .2], ["#fff3c4", .035, .11]].forEach(([c, w, tall], i) => fillOf(g, c, () => { const tip = Math.sin(t * 5 + i) * .025, top = .46 - tall * flick; g.moveTo(-w, .43); g.quadraticCurveTo(-w * 1.1, .3, tip, top); g.quadraticCurveTo(w * 1.1, .3, w, .43); g.quadraticCurveTo(0, .52, -w, .43); }));
+    row.filter(p => p.z >= 0).forEach(person);
   }},
-  // A small city. One window after the other lights up, stays on, and then everyone goes home.
-  work:{sky:["#2c4470","#93b1dc"], soft:.04, sway:() => [0, 0, 1], draw(g, t) {
-    const at = t % 19, off = Math.max(0, Math.min(1, 19 - at));
+  // Someone at their desk, late, with the city outside the window.
+  work:{sky:["#22365c","#5877aa"], soft:.045, sway:() => [0, 0, 1], draw(g, t) {
+    g.save(); g.beginPath(); g.roundRect(-.62, -.72, .98, .72, .05); g.clip();
+    const dusk = g.createLinearGradient(0, -.72, 0, 0); dusk.addColorStop(0, "#4a6aa6"); dusk.addColorStop(1, "#f0b98c"); g.fillStyle = dusk; g.fillRect(-.7, -.8, 1.2, .9);
     let n = 0;
-    [[-.62, .5, .26, "#4c6a9c"], [.6, .62, .28, "#4c6a9c"], [-.3, .84, .3, "#34507f"], [.28, .7, .28, "#3b5888"], [0, 1.06, .28, "#263d66"]].forEach(([x, tall, w, c]) => {
-      fillOf(g, c, () => g.rect(x - w / 2, .58 - tall, w, tall + .6));
-      for(let y = .58 - tall + .12; y < .42; y += .19) [-1, 1].forEach(s => {
-        const k = n++ * 7 % 23, on = Math.max(0, Math.min(1, at - k * .5)) * off;
-        fillOf(g, `rgba(255,232,168,${.12 + .8 * on})`, () => g.rect(x + s * w * .23 - .03, y - .045, .06, .09));
-      });
+    [[-.52, .3, .2], [-.3, .46, .2], [-.09, .26, .2], [.1, .52, .19], [.3, .34, .2]].forEach(([x, tall, w]) => {
+      fillOf(g, "#2c4370", () => g.rect(x - w / 2, -tall, w, tall));
+      for(let y = -tall + .08; y < -.03; y += .11) [-1, 1].forEach(s => { const lit = Math.max(0, Math.min(1, 1.5 * Math.sin(t * .35 + n++ * 2.4) + .8)); fillOf(g, `rgba(255,230,160,${.12 + .8 * lit})`, () => g.rect(x + s * w * .22 - .022, y - .025, .044, .055)); });
     });
-    groundOf(g, "#1d3054", .6, .02, 2, 0);
+    g.restore();
+    g.strokeStyle = "#17264a"; g.lineWidth = .035; g.beginPath(); g.roundRect(-.62, -.72, .98, .72, .05); g.moveTo(-.13, -.72); g.lineTo(-.13, 0); g.stroke();
+    fillOf(g, "#17264a", () => g.rect(-1.2, .66, 2.4, .6));
+    const wood = "#c98f56", chair = "#111d3b";
+    limb(g, chair, .06, [-.5, -.04], [-.44, .33], [-.12, .33]); limb(g, chair, .05, [-.28, .34], [-.28, .58]); limb(g, chair, .05, [-.44, .65], [-.28, .57], [-.12, .65]);
+    glowAt(g, .2, -.02, .5, "190,222,255", .42 + .05 * Math.sin(t * 2.1)); // the light of the screen
+    const hip = [-.28, .24], neck = [-.2 + .006 * Math.sin(t * .9), -.12], tap = k => [.17 + k * .05, .1 - .022 * Math.max(0, Math.sin(t * 7 + k * 2.6)) * (Math.sin(t * .8) > -.6 ? 1 : 0)];
+    limb(g, LIT_FAR, .085, hip, [.08, .29], [.05, .63], [.12, .64]);
+    limb(g, LIT_FAR, .055, [neck[0], neck[1] + .05], jointOf([neck[0], neck[1] + .05], tap(1), .22, -1), tap(1));
+    limb(g, wood, .05, [-.02, .165], [.78, .165]); limb(g, "#9a6839", .05, [.68, .19], [.68, .64]);
+    limb(g, "#e4ebf7", .03, [.12, .13], [.36, .13], [.45, -.16]);
+    fillOf(g, "#f0a58c", () => g.roundRect(.56, .03, .1, .11, .02));
+    [0, .5].forEach(k => { const up = (t * .22 + k) % 1; discAt(g, .61 + Math.sin(up * 6 + k * 4) * .025, 0 - up * .26, .018 + up * .025, `rgba(255,255,255,${.5 * Math.min(1, up * 5) * (1 - up)})`); });
+    limb(g, LIT, .09, hip, [.05, .3], [-.02, .63], [.05, .64]); limb(g, LIT, .14, hip, neck);
+    limb(g, "#efe3b4", .06, [neck[0], neck[1] + .05], jointOf([neck[0], neck[1] + .05], tap(0), .22, -1), tap(0));
+    discAt(g, neck[0] + .05, neck[1] - .17, .11, LIT);
   }},
-  // A small plant with golden leaves. It grows when the page opens, and then moves in the wind.
+  // A small plant with leaves as green as money. It grows when the page opens, and then moves in the wind.
   money:{sky:["#8a6a24","#ecd07a"], soft:.06, sway:t => [0, 1.5 * Math.sin(t * .4 + 1), 1], draw(g, t) {
     const grown = Math.min(1, t / 7), tall = 1.0 * (1 - (1 - grown) ** 2), wind = up => Math.sin(t * .7) * .07 * up * up;
     const on = up => [wind(up) + .05 * Math.sin(up * 4), .5 - tall * up];
     groundOf(g, "#6d4f1e", .5, .08, 1.6, 1.5);
-    g.strokeStyle = "#55702f"; g.lineWidth = .05; g.lineCap = "round"; g.beginPath(); g.moveTo(0, .55);
+    g.strokeStyle = "#3d6b33"; g.lineWidth = .05; g.lineCap = "round"; g.beginPath(); g.moveTo(0, .55);
     for(let u = .1; u <= 1.01; u += .1) g.lineTo(...on(u));
     g.stroke();
     [.3, .45, .6, .75, .9, 1].forEach((up, i) => {
       const big = Math.max(0, Math.min(1, (grown - up * .75) * 5)), side = i === 5 ? 0 : i % 2 ? 1 : -1, [x, y] = on(up), glint = Math.max(0, Math.sin(t * .8 - i * 1.1)) ** 8;
       g.save(); g.translate(x, y); g.rotate(side * (1.05 + .08 * Math.sin(t * .9 + i))); g.scale(big, big);
-      fillOf(g, i % 2 ? "#ffe08a" : "#f6c95a", () => g.ellipse(0, -.15, .075, .15, 0, 0, 7));
-      fillOf(g, `rgba(255,255,240,${.7 * glint})`, () => g.ellipse(0, -.15, .045, .1, 0, 0, 7));
+      fillOf(g, i % 2 ? "#5fae5c" : "#3f8f4c", () => g.ellipse(0, -.15, .075, .15, 0, 0, 7));
+      fillOf(g, `rgba(226,255,205,${.75 * glint})`, () => g.ellipse(0, -.15, .045, .1, 0, 0, 7));
       g.restore();
     });
   }},
-  // Three balloons that pull on their strings.
-  fun:{sky:["#4d4191","#b9a7e8"], soft:.08, sway:t => [4 * Math.sin(t * .6), 4 * Math.sin(t * .9), 1], draw(g, t) {
-    [[-.55, -.5, 0], [.6, -.62, 2], [.1, -.72, 4], [-.75, .05, 1], [.78, .0, 3]].forEach(([x, y, s]) => discAt(g, x, y, .02, `rgba(255,255,255,${.4 + .4 * Math.sin(t * 1.2 + s)})`));
-    groundOf(g, "#5a4a9c", .68, .07, 2.2, .5);
-    [[-.34, -.05, "#f4ab9c", 0], [.36, .0, "#8ed3c7", 2], [.02, -.3, "#f8d27c", 4]].forEach(([x, y, c, s]) => {
-      const bx = x + Math.sin(t * .7 + s) * .06, by = y + Math.sin(t * 1.1 + s) * .04, lean = Math.sin(t * .7 + s) * .12;
-      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .014; g.beginPath(); g.moveTo(0, .72); g.quadraticCurveTo(bx * .9, .5, bx - lean * .2, by + .25); g.stroke();
-      g.save(); g.translate(bx, by); g.rotate(lean);
-      fillOf(g, c, () => g.ellipse(0, 0, .17, .21, 0, 0, 7)); fillOf(g, c, () => { g.moveTo(0, .19); g.lineTo(-.035, .255); g.lineTo(.035, .255); });
-      fillOf(g, "rgba(255,255,255,.35)", () => g.ellipse(-.06, -.08, .035, .06, .4, 0, 7));
-      g.restore();
-    });
+  // Someone who keeps a ball in the air. It only goes up because the foot kicks it, and the foot is always back in time.
+  fun:{sky:["#46398a","#b3a0e6"], soft:.08, sway:t => [3 * Math.sin(t * .6), 3 * Math.sin(t * .9), 1], draw(g, t) {
+    [[-.6, -.42, 0], [.62, -.5, 2], [-.3, -.7, 4], [-.72, .02, 1], [.74, .0, 3]].forEach(([x, y, s]) => discAt(g, x, y, .02, `rgba(255,255,255,${.4 + .4 * Math.sin(t * 1.2 + s)})`));
+    groundOf(g, "#7564bd", .42, .06, 2.2, .5); groundOf(g, "#51428f", .56, .02, 2, 0);
+    const p = t / 1.5 % 1, soon = Math.min(p, 1 - p), up = Math.max(0, 1 - soon / .24), rise = up * up * (3 - 2 * up);
+    const hip = [-.06, .19 - .012 * rise], neck = [-.08 - .03 * rise, -.13], ball = [.27, .19 - 4 * .72 * p * (1 - p)];
+    const foot = [.06 + .19 * rise, .57 - .23 * rise], knee = jointOf(hip, foot, .205, 1), wave = Math.sin(t * Math.PI * 2 / 1.5) * .04;
+    glowAt(g, 0, .05, .7, "255,240,214", .3);
+    limb(g, LIT_FAR, .06, [neck[0], neck[1] + .05], [neck[0] + .13, neck[1] + .12 + wave], [neck[0] + .25, neck[1] + .04 + wave * 2]);
+    limb(g, LIT_FAR, .085, hip, jointOf(hip, [-.1, .57], .2, 1), [-.1, .57], [-.03, .58]);
+    limb(g, LIT, .14, hip, neck); limb(g, LIT, .088, hip, knee, foot, [foot[0] + .08, foot[1] + .012 - .03 * rise]);
+    limb(g, "#efe3b4", .06, [neck[0], neck[1] + .05], [neck[0] - .14, neck[1] + .12 - wave], [neck[0] - .25, neck[1] + .03 - wave * 2]);
+    discAt(g, neck[0] + .03, neck[1] - .17, .11, LIT);
+    fillOf(g, "rgba(30,20,70,.25)", () => g.ellipse(.27, .6, .1 - .04 * 4 * p * (1 - p), .018, 0, 0, 7));
+    g.save(); g.translate(...ball); g.rotate(t * 1.6); discAt(g, 0, 0, .125, "#ffffff"); // the ball
+    g.beginPath(); g.arc(0, 0, .125, 0, 7); g.clip();
+    const five = (x, y, r, turn) => fillOf(g, "#2f2560", () => { for(let i = 0; i < 5; i++) g.lineTo(x + Math.cos(turn + i * 1.2566) * r, y + Math.sin(turn + i * 1.2566) * r); });
+    five(0, 0, .046, 0);
+    for(let i = 0; i < 5; i++) { const a = i * 1.2566; limb(g, "#2f2560", .01, [Math.cos(a) * .046, Math.sin(a) * .046], [Math.cos(a) * .09, Math.sin(a) * .09]); five(Math.cos(a) * .122, Math.sin(a) * .122, .042, a + Math.PI); }
+    g.restore();
+    g.save(); g.translate(-.37, .66); g.scale(.9, .9); g.rotate(-.1); // a game controller on the grass
+    fillOf(g, "#f3eefc", () => { g.moveTo(-.13, -.085); g.bezierCurveTo(-.05, -.1, .05, -.1, .13, -.085); g.bezierCurveTo(.22, -.07, .26, .13, .19, .14); g.bezierCurveTo(.13, .15, .11, .05, .06, .05); g.lineTo(-.06, .05); g.bezierCurveTo(-.11, .05, -.13, .15, -.19, .14); g.bezierCurveTo(-.26, .13, -.22, -.07, -.13, -.085); });
+    limb(g, "#51428f", .024, [-.15, -.02], [-.07, -.02]); limb(g, "#51428f", .024, [-.11, -.06], [-.11, .02]);
+    [["#f4ab9c", .11, -.055], ["#8ed3c7", .15, -.02], ["#f8c95c", .11, .015], ["#8fb4ee", .07, -.02]].forEach(([c, x, y], i) => discAt(g, x, y, .017 + .006 * Math.max(0, Math.sin(t * 2.4 - i * 1.57)), c));
+    g.restore();
   }},
   // You: a warm world in the middle, with land and clouds that slowly pass by.
   you:{sky:["#f7dca4","#d9964a"], sway:() => [0, 0, 1], draw(g, t) {
@@ -4847,7 +4895,7 @@ const LANDS = {
 // ─── Water ───
 // A real round body of water, worked out for every point: waves move the surface, and light bends in it and shines on it.
 // One hidden canvas draws it for every place that shows it. Without support for this, the flat sea in LANDS shows instead.
-const WATER = `precision highp float; uniform float t, size;
+const WATER = `precision highp float; uniform float t, size; uniform sampler2D brain;
 float waves(vec3 p) {
   p += .35 * sin(p.yzx * 2.1 + t * vec3(.5, .37, .43));
   return .5 * sin(p.x * 2.6 + t * .9) + .4 * sin(p.y * 3.4 - t * .75 + p.z * 1.7) + .28 * sin(p.z * 4.6 + p.x * 2.9 + t * 1.1);
@@ -4873,7 +4921,11 @@ void main() {
   float net = abs(sin(back.x * 5. + 1.3 * sin(back.y * 4. + t * .6)) + sin(back.y * 6. + 1.2 * sin(back.x * 5. - t * .5)));
   color += vec3(.42, .68, .6) * pow(max(0., 1. - net), 4.) * .55 * smoothstep(-.6, .7, p.y + .3);
   color += vec3(.5, .8, .74) * .22 * smoothstep(.35, 1.1, waves(normalize(p)));
-  color = mix(color, around(reflect(vec3(0., 0., -1.), n)), .16 + .62 * rim);
+  vec2 look = uv - n.xy * .2 + vec2(.0, .025 * sin(t * .7));
+  vec4 held = texture2D(brain, look / 1.28 + .5);
+  color += vec3(.4, .75, .68) * .42 * exp(-dot(look, look) * 4.);
+  color = mix(color, held.rgb * (.86 + .22 * n.y) + vec3(.2, .3, .28) * pow(max(0., 1. - net), 3.), held.a * .74);
+  color = mix(color, around(reflect(vec3(0., 0., -1.), n)), .1 + .66 * rim);
   color += vec3(1.) * (pow(max(dot(n, normalize(vec3(-.45, .75, .75))), 0.), 70.) * .95 + pow(max(dot(n, normalize(vec3(.6, -.35, .7))), 0.), 36.) * .2);
   gl_FragColor = vec4(color * solid, solid);
 }`;
@@ -4889,6 +4941,12 @@ function drawWater(px, t) {
     if(!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const art = document.createElement("canvas"), pen = art.getContext("2d"); // the brain, as a picture the water can bend
+    art.width = art.height = 512; pen.translate(256, 256); pen.scale(301, 301); paintBrain(pen);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     water = {canvas, gl, t:gl.getUniformLocation(program, "t"), size:gl.getUniformLocation(program, "size")};
   } catch(e) { console.warn("No water:", e); water = false; }
   if(!water) return null;
