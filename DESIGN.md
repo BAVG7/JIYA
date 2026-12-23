@@ -103,6 +103,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 - **Straight to the character.** "Start my day" shows them at once, and the journal only appears as a soft opening from the middle. At night the page stays until the screen is dark. The journal never flashes by in between.
 - **They come in libraries** by what someone loves: anime, a pirate crew, heroes, the four elements, sport, water, food. Jiya also notices new loves from the journal, on the phone only. The cat fills in now and then.
 - **Skin tones match.** Each character has the skin tone of whoever inspired it, so people can see themselves. Dark skin is drawn dark, never lightened. Everyone gets the same small eyes and gentle smile: on dark skin use `DEEP_FACE`, never big white eyes or a wide white mouth.
+- **Culture through food.** Dishes from many places show up with their own small smile and their real names. No person beside them, so no culture turns into a costume.
 - **They choose.** Settings, Characters shows everyone, with a switch per group and a tap per character. Group and character names are plain, never the ones they may remind you of. With everyone off, a rundown goes straight to the journal.
 - **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
 - Quotes are exact, and checked in the original book before they go in.
