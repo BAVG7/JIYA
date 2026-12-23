@@ -16,7 +16,7 @@ Mobile-first personal journal web apps, used daily on phones as home-screen apps
 
 ## The two files
 
-Most code is duplicated, so check whether a fix or feature belongs in both files and say which ones you changed. Port changes by hand. Never copy one file over the other, because these differ on purpose:
+Every fix or feature goes into both files unless Jimmy says otherwise. The only differences are the ones below and how each app addresses its user. Port changes by hand. Never copy one file over the other, because these differ on purpose:
 
 | | `index.html` | `maya.html` |
 |---|---|---|
@@ -43,6 +43,16 @@ Both apps can run on the same device, so their storage keys must never overlap.
 ## Reading the saved data
 
 `mood` and `endMood` run **best to worst** (0 = On Fire, 4 = Terrible). `energy`, `sleep`, `productivity` and `intentMatch` run low to high (0 = worst). Anything that reads the data, including exports for an AI, must flip mood. Don't change the stored numbers without migrating every saved day, Drive backups included.
+
+## Morning screen and voice
+
+- The `// ─── VOICE ───` block, up to `// ─── GOALS ───`, is identical in both files. Keep it that way.
+- `onOpen()` runs at launch and whenever the app comes back. From 4 am to noon it shows the morning screen, unless today's rundown is started or the screen was already dismissed today.
+- The morning screen sits outside `#app`, so `render()` can't interrupt a recording.
+- A recording goes to Groq Whisper and Deepgram. An open model on Groq compares both, writes the entry and fills in the form. Results save straight into the day they were recorded for.
+- `morning.talks` keeps the raw words of every recording. Never drop it when changing `text`. Voice never replaces something the user typed or picked.
+- The model answers with level names such as "Good", never numbers, because the mood scale runs backwards.
+- Privacy: keep `mip_opt_out` and `redact_usage` on every Deepgram request. Voice keys live in the `voice` storage key and must never reach `buildSyncPayload()`. Recordings stay in IndexedDB only until they are written down.
 
 ## Drive sync
 
