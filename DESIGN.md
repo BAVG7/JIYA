@@ -41,6 +41,7 @@ This follows what is known as calm technology: people can only hold about four t
 ## Placement
 
 - Things that belong together sit together. The greeting is right above the mic, never at the far top, so the eye reads it and lands on the button.
+- The mic has a deep golden glow that breathes slowly, about every 6 seconds, to draw you in. It stays small and ends before the words, so it never muddies their colours.
 - Empty space above and below is on purpose. That is the breath of fresh air.
 
 ## The words

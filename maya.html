@@ -37,7 +37,7 @@
 /* ─── Dark theme (default) ─── */
 :root, html[data-theme="dark"]{
   --bg:#0f0d0b;--bg2:#13110f;--bg3:#1a1714;--border:#2a2520;--border2:#3a3530;
-  --gold:#ecc98a;--gold-dim:#ecc98a40;--honey:#e9bf76;--honey-ink:#0f0d0b;--honey-glow:rgba(233,191,118,.24);--text:#e8e4df;--text2:#a0968b;--text3:#7d7469;--text4:#3a3530;
+  --gold:#ecc98a;--gold-dim:#ecc98a40;--honey:#e9bf76;--honey-ink:#0f0d0b;--lamp:247,190,84;--lamp-in:.42;--lamp-mid:.2;--lamp-out:.06;--text:#e8e4df;--text2:#a0968b;--text3:#7d7469;--text4:#3a3530;
   --green:#7ec87e;--red:#c87e7e;--blue:#7e9cc8;--purple:#8a7ec8;--orange:#e8a854;--teal:#7ec8b8;--yellow:#e8c854;--pink:#c87ea8;--brown:#b8926a;
   --shadow-soft:0 2px 6px rgba(0,0,0,.3);
   --sun:244,123,42;--moon:155,147,230;--glow:var(--sun);--glow-strength:.2;--soft:rgba(232,220,205,.065);--hair:rgba(232,220,205,.1);
@@ -50,7 +50,7 @@
 /* ─── Light theme (warm parchment) ─── */
 html[data-theme="light"]{
   --bg:#f5ede0;--bg2:#fbf6ec;--bg3:#ede2cf;--border:#d9ccb5;--border2:#c4b398;
-  --gold:#85570f;--gold-dim:#85570f40;--honey:#e3a63e;--honey-ink:#33200a;--honey-glow:rgba(227,160,52,.5);--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
+  --gold:#85570f;--gold-dim:#85570f40;--honey:#e3a63e;--honey-ink:#33200a;--lamp:250,190,56;--lamp-in:.72;--lamp-mid:.36;--lamp-out:.11;--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
   --green:#5a9e5a;--red:#b85555;--blue:#5a82b8;--purple:#6a5ca8;--orange:#c88834;--teal:#5a9e8a;--yellow:#b89824;--pink:#b05a88;--brown:#8a6a4a;
   --shadow-soft:0 2px 6px rgba(90,70,40,.08);
   --sun:240,140,50;--moon:110,102,191;--glow:var(--sun);--glow-strength:.24;--soft:rgba(110,80,40,.075);--hair:rgba(90,65,35,.14);
@@ -428,7 +428,10 @@ body{background:none}
 .fold.open{padding-bottom:28px}
 
 /* A soft lamp behind the everyday mic. It ends before the greeting, so the words sit on a clean background. */
-.talk.day .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--honey-glow),color-mix(in srgb,var(--honey-glow) 30%,transparent) 60%,transparent)}
+.talk.day .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--lamp),var(--lamp-in)) 44%,rgba(var(--lamp),var(--lamp-mid)) 63%,rgba(var(--lamp),var(--lamp-out)) 82%,transparent);animation:lamp-on 1.3s .3s ease-out backwards,lamp 6s 1.6s ease-in-out infinite}
+@keyframes lamp-on{from{opacity:0}}
+@keyframes lamp{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.talk.day .talk-orb::before{animation:none}}
 
 /* Everyday page: the greeting sits right above the mic, so the eye doesn't have to travel */
 .talk.day h1{margin-top:auto}
