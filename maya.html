@@ -247,10 +247,11 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-back{align-self:flex-start;color:var(--gold);font-size:15px;font-weight:600;padding:8px 12px 8px 0}
 .world-map{position:relative;aspect-ratio:330/440;margin:0 auto;width:min(100% + 28px,(100svh - 330px)*.75);min-width:290px;left:50%;translate:-50% 0}
 .world-map>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world-map>.world-air{inset:-14%;width:128%;height:128%}
 .world-map>.land-big{inset:auto;left:50%;top:50%;width:38%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
 @keyframes grow{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
 .world-me,.land,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
-.world-me{left:50%;top:50%;width:26%;color:#3a2006;font-family:var(--serif);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 10px rgba(255,240,205,.95),0 0 3px rgba(255,240,205,.7);pointer-events:none}
+.world-me{left:50%;top:50%;width:26%;pointer-events:none}
 .land span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--text)}
 .land.fresh span{animation:appear-soft .7s ease-out both;animation-delay:inherit}
 .land:active,.world-bubble:active{opacity:.7}
@@ -1816,6 +1817,7 @@ function render() {
   document.documentElement.dataset.sky = hour >= 18 || hour < 4 ? "night" : "day"; // the colour of the light behind the page
   const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
   document.documentElement.dataset.place = calm ? "world" : "";
+  if(!calm) state.worldClock = 0; // it spins into place each time you open it
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
@@ -1926,7 +1928,7 @@ function renderToday(wrap) {
     if(box) scrollBy({top:Math.min(box.top - 20, box.bottom + 210 - innerHeight), behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), name) : null;
   const marks = [mark("morning", "Morning", hasMorning), mark("night", "Night", hasNight),
-    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; state.worldIn = state.worldLegend = false; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
+    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; state.worldLegend = false; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
     h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase() + " rundown", onClick:() => { state.openRundown = null; render(); }},
       h("span", {className:"sky " + kind}), h("strong", null, name), at ? h("time", null, fmtTime(at)) : null),
@@ -4626,7 +4628,7 @@ function learn(mentions, at) {
     const same = withRole(name);
     if(same.length > 1) return; // "my cat" with two cats could be either
     let w = same[0] || findWorld(name);
-    if(!w && x.named && relation) { // "Maui, my cat" gives the unnamed "Cat" its name
+    if(!w && x.named && relation) { // "Milo, my cat" gives the unnamed "Cat" its name
       const unnamed = withRole(relation).filter(y => !y.named);
       if(unnamed.length === 1) { w = unnamed[0]; w.aliases.push(w.name); w.relation = w.relation || w.name; w.name = name; w.named = true; }
     }
@@ -4703,7 +4705,7 @@ const bubbleFields = (draft, redraw) => {
       h("button", {className:"pill" + (draft.kind === k.id ? " on" : ""), "aria-pressed":String(draft.kind === k.id), onClick:() => { draft.kind = k.id; redraw(); }}, k.label))),
   ];
 };
-// "Who is Jafar?" It counts as asked once it has been shown.
+// "Who is Sam?" It counts as asked once it has been shown.
 function askAbout(id) {
   const w = state.world.find(x => x.id === id);
   if(!w || !canAsk(w)) return null;
@@ -4792,7 +4794,8 @@ const LANDS = {
     bones.forEach(([a, b, wide]) => limb(g, "rgba(255,246,208,.22)", wide, a, b)); // the room that is still open
     const lots = {back:[], body:[], air:[]};
     SPARKS.forEach(s => {
-      const grown = Math.max(0, Math.min(1, (full - s.order) * 14)); if(!grown) return;
+      const open = Math.sin(t * .33 + s.bone * 1.9 + s.u * 3.4) + .5 * Math.sin(t * .21 + s.bone * 4.1); // which part is missing keeps changing
+      const grown = Math.max(0, Math.min(1, (full - s.order) * 14, (1.02 - open) * 5)); if(grown <= 0) return;
       const [a, b, wide] = bones[s.bone], long = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = s.v * 129.6;
       const home = long ? [a[0] + (b[0] - a[0]) * s.u - (b[1] - a[1]) / long * s.v * wide * .36, a[1] + (b[1] - a[1]) * s.u + (b[0] - a[0]) / long * s.v * wide * .36] : [a[0] + Math.cos(turn) * Math.sqrt(s.v) * .09, a[1] + Math.sin(turn) * Math.sqrt(s.v) * .09];
       const life = (t / 14 + s.late) % 1, gone = Math.min(1, (1 - life) * 14), r = (.0145 + .009 * s.late) * grown * gone;
@@ -4809,7 +4812,8 @@ const LANDS = {
     groundOf(g, "#5fb0ab", .12, .035, 5, t * .5); groundOf(g, "#3f8c90", .34, .045, 4.2, 2 - t * .4);
     [.2, .3, .42].forEach((y, i) => fillOf(g, `rgba(240,255,248,${.5 - i * .12})`, () => g.ellipse(Math.sin(t * .6 + i * 2) * .04, y, .16 - i * .02, .016, 0, 0, 7)));
     // Smoke in the shape of a brain, from soft puffs that drift around their own spot.
-    LOBES.forEach(([x, y, w, tall], i) => { for(let k = 0; k < 7; k++) { const a = k * .9 + i + t * .16 * (k % 2 ? 1 : -1), out = k ? .62 : 0; glowAt(g, (x + Math.cos(a) * w * out) * .72, (y + Math.sin(a) * tall * out) * .72 + .04 + .015 * Math.sin(t * .7 + i), .15 + .03 * Math.sin(t * .5 + k + i), "240,255,250", .3); } });
+    LOBES.forEach(([x, y, w, tall], i) => { if(Math.sin(t * .2 + i * 2.1) < -.45) return; for(let k = 0; k < 7; k++) { const a = k * .9 + i + t * .16 * (k % 2 ? 1 : -1), out = k ? .62 : 0; glowAt(g, (x + Math.cos(a) * w * out) * .72, (y + Math.sin(a) * tall * out) * .72 + .04 + .015 * Math.sin(t * .7 + i), .15 + .03 * Math.sin(t * .5 + k + i), "240,255,250", .3); } });
+    mistIn(g, t);
     groundOf(g, "#266672", .62, .05, 3.4, t * .3);
   }},
   // Two lights that spin around each other, with their light trailing behind them. Their colors are opposites on the color
@@ -4922,13 +4926,14 @@ const LANDS = {
     g.restore();
   }},
   // You: a warm world in the middle, with land and clouds that slowly pass by.
-  you:{sky:["#f7dca4","#d9964a"], sway:() => [0, 0, 1], draw(g, t) {
+  you:{sky:["#e0a35a","#93501f"], sway:() => [0, 0, 1], draw(g, time) {
+    const t = time + 26 * spinLeft(time); // it turns fast when the page opens
     const pass = (list, speed, color, tall) => list.forEach(([a, y, w]) => {
       const turn = (a + t * speed) % (Math.PI * 2), front = Math.cos(turn), wide = Math.sqrt(1 - y * y);
       if(front > 0) fillOf(g, color, () => { g.ellipse(Math.sin(turn) * wide, y, w * front, w * tall, .15, 0, 7); g.ellipse(Math.sin(turn + w * .7) * wide, y + w * .3, w * .7 * front, w * tall * .75, -.2, 0, 7); });
     });
-    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .15, "rgba(177,110,44,.34)", .5);
-    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .24, "rgba(255,250,236,.42)", .24);
+    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .15, "rgba(110,54,16,.34)", .5);
+    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .24, "rgba(255,236,206,.26)", .24);
   }},
 };
 // ─── Water ───
@@ -4945,10 +4950,11 @@ float ripples(vec3 p) {
 }
 float ball(vec3 p) { vec3 n = normalize(p); return length(p) - .87 - .055 * waves(n); }
 float fine(vec3 p) { return ball(p) - .0042 * ripples(normalize(p)); }
-float speck(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float speck(vec2 p) { p = fract(mod(p, 64.) * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(speck(i), speck(i + vec2(1., 0.)), f.x), mix(speck(i + vec2(0., 1.)), speck(i + vec2(1., 1.)), f.x), f.y); }
 float puffs(vec2 p) { return .52 * cloud(p) + .27 * cloud(p * 2.1 + 3.1) + .14 * cloud(p * 4.3 + 7.7) + .07 * cloud(p * 8.7 + 1.3); }
-// How much smoke there is here. It keeps the shape of the brain, but its edges curl away and it never holds still.
+// How much mist there is here. It gathers into the shape of a brain, but never all of it: some parts are always still open,
+// and which ones keeps changing. Its edges curl away and it never holds still.
 float smoke(vec2 p) {
   vec2 bend = vec2(puffs(p * 2.4 + vec2(0., -t * .16)), puffs(p * 2.4 + vec2(5.2, 1.3 - t * .13))) - .5;
   vec2 curl = vec2(puffs(p * 3.6 + bend * 2.6 + vec2(t * .07, -t * .2)), puffs(p * 3.6 + bend * 2.6 + vec2(8.1, 2.7 + t * .09))) - .5;
@@ -4958,8 +4964,10 @@ float smoke(vec2 p) {
     thick += texture2D(brain, (p + bend * .07 + curl * (.035 + k * .1) - vec2(0., k * .026)) / 1.28 + .5, 3.1).r * (.42 - k * .085);
   }
   float strand = 1. - abs(2. * puffs(p * 3.1 + curl * 2.4 + vec2(t * .05, -t * .2)) - 1.), thin = 1. - abs(2. * puffs(p * 6.5 + curl * 4. + vec2(-t * .06, -t * .26)) - 1.);
-  float soft = smoothstep(.16, 1.15, thick);
-  return soft * (.27 + .46 * smoothstep(.25, .8, puffs(p * 3.4 + curl * 2.6 - vec2(0., t * .18))) + .36 * pow(strand, 4.) + .26 * pow(thin, 5.));
+  float soft = smoothstep(.16, 1.15, thick), full = .5 + .1 * (1. - exp(-t / 9.)), whole = smoothstep(.05, 1.2, thick);
+  float here = .62 * cloud(p * 3.1 + vec2(3.7 + t * .06, 9.2 - t * .045)) + .38 * cloud(p * 6. + curl * 1.5 + vec2(-t * .07, 4.4)) + .16 * (thin - .5);
+  soft *= .04 + .96 * (1. - smoothstep(full - .2, full + .14, here)); // the parts that are missing stay as a faint mist
+  return whole * (.12 + .42 * puffs(p * 2.6 + curl * 1.5 - vec2(0., t * .1))) + soft * (.04 + .34 * smoothstep(.25, .8, puffs(p * 3.4 + curl * 2.6 - vec2(0., t * .18))) + .36 * pow(strand, 4.) + .26 * pow(thin, 5.));
 }
 vec3 around(vec3 d) { return mix(vec3(.05, .24, .32), mix(vec3(.38, .74, .74), vec3(.93, 1., .97), smoothstep(.25, 1., d.y)), smoothstep(-.7, .55, d.y)); }
 void main() {
@@ -4979,7 +4987,7 @@ void main() {
   vec2 look = uv - n.xy * .2 + vec2(.0, .025 * sin(t * .7));
   color += vec3(.4, .75, .68) * .3 * exp(-dot(look, look) * 4.);
   float much = smoke(look);
-  color = mix(color, mix(vec3(.66, .93, .92), vec3(1.), smoothstep(.2, .9, much)) * (.94 + .12 * n.y), smoothstep(0., .95, much) * .95);
+  color = mix(color, mix(vec3(.78, .97, .96), vec3(1.), smoothstep(.2, .9, much)) * (.94 + .12 * n.y), min(1., much * 1.1) * .86);
   color = mix(color, around(reflect(vec3(0., 0., -1.), n)), .1 + .66 * rim);
   color += vec3(1.) * (pow(max(dot(n, normalize(vec3(-.45, .75, .75))), 0.), 70.) * .6 + pow(max(dot(n, normalize(vec3(.6, -.35, .7))), 0.), 36.) * .2);
   gl_FragColor = vec4(color * solid, solid);
@@ -5010,6 +5018,15 @@ function drawWater(px, t) {
   gl.viewport(0, 0, size, size); gl.uniform1f(water.t, t); gl.uniform1f(water.size, size); gl.drawArrays(gl.TRIANGLES, 0, 3);
   return canvas;
 }
+// Bits of mist that drift in from the edge of the water and join the brain, the way the sparks join the runner.
+function mistIn(g, t) {
+  const much = g.globalAlpha;
+  for(let i = 0; i < 16; i++) {
+    const life = (t / 7 + chance(i)) % 1, turn = chance(i + .5) * 6.283 + life * 1.3, lobe = LOBES[i % LOBES.length], pull = life * life * (3 - 2 * life);
+    const x = Math.cos(turn) * .8 * (1 - pull) + lobe[0] * .8 * pull, y = Math.sin(turn) * .76 * (1 - pull) + lobe[1] * .8 * pull, seen = Math.sin(life * Math.PI);
+    glowAt(g, x, y, .1, "235,255,252", .34 * seen * much); discAt(g, x, y, .013, `rgba(250,255,253,${.8 * seen * much})`);
+  }
+}
 // The edge of a world. It never stops changing, slowly, and no two are alike. Yours is the one steady circle.
 function edgeOf(g, id, t) {
   const soft = LANDS[id].soft || 0, own = id.charCodeAt(0) + id.length * 1.7;
@@ -5027,7 +5044,7 @@ function drawLand(g, id, x, y, r, t, haze = 0, air = "#000") {
   g.save(); g.translate(x, y); g.scale(r, r);
   const wet = id === "mind" && drawWater(Math.abs(g.getTransform().a) * 2.2, t);
   const mist = () => { if(haze) { g.globalAlpha = haze; g.fillStyle = air; g.fill(); g.globalAlpha = 1; } };
-  if(wet) { g.globalAlpha = 1 - haze; g.drawImage(wet, -1.1, -1.1, 2.2, 2.2); g.restore(); return; }
+  if(wet) { g.globalAlpha = 1 - haze; g.drawImage(wet, -1.1, -1.1, 2.2, 2.2); mistIn(g, t); g.restore(); return; }
   g.save(); edgeOf(g, id, t); g.clip();
   const sky = g.createLinearGradient(0, -1, 0, 1); sky.addColorStop(0, land.sky[0]); sky.addColorStop(1, land.sky[1]);
   g.fillStyle = sky; g.fillRect(-1.2, -1.2, 2.4, 2.4);
@@ -5037,6 +5054,21 @@ function drawLand(g, id, x, y, r, t, haze = 0, air = "#000") {
   g.fillStyle = edge; g.fillRect(-1.2, -1.2, 2.4, 2.4);
   g.restore();
   if(haze) { edgeOf(g, id, t); mist(); }
+  g.restore();
+}
+// How much of the opening spin is left: 1 when Your world opens, 0 once everything is in its place.
+const SPIN = 3.4, spinLeft = t => (1 - Math.min(1, t / SPIN)) ** 3;
+// A name written around a ball: every letter lies on the surface, so it gets narrower and tilts towards the sides.
+function nameAround(g, name, x, y, r, turn) {
+  const f = 100, font = getComputedStyle(document.documentElement).getPropertyValue("--serif");
+  g.save(); g.translate(x, y); g.font = `700 ${f}px ${font}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const wide = g.measureText(name).width, size = Math.min(.72, 1.8 / (wide / f)) * r / f, all = wide * size / r; // `all`: how far around it reaches
+  g.fillStyle = "#fff"; g.shadowColor = "rgba(70,28,4,.6)"; g.shadowBlur = r * .16;
+  [...name].forEach((c, i, letters) => {
+    const at = g.measureText(letters.slice(0, i + 1).join("")).width - g.measureText(c).width / 2, a = turn + (at / wide - .5) * all, front = Math.cos(a);
+    if(front < .08) return; // on the far side
+    g.save(); g.translate(Math.sin(a) * r * .97, r * (.02 + .2 * front)); g.rotate(-Math.sin(a) * .22); g.scale(size * front, size); g.globalAlpha = Math.min(1, front * 2.2); g.fillText(c, 0, 0); g.restore();
+  });
   g.restore();
 }
 const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5088,32 +5120,36 @@ function renderWorldMap(open) {
   const W = 330, H = 440, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
   const sure = sum / (sum + 6), css = getComputedStyle(document.documentElement); // with little to go on they stay about equally far
   const spots = placeAround(SECTIONS.map(s => { const near = sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .45, size = Math.round(14 + 3 * near); return {id:s.id, color:css.getPropertyValue(s.color.slice(4, -1)).trim(), near, size, r:23 + 38 * near ** 1.3, half:s.label.length * size * .24}; }), 45, W, H, 19);
-  const still = stillness(), fresh = !still && !state.worldIn, canvas = h("canvas", {"aria-hidden":"true"}), air = getTheme() === "light" ? "#e4efec" : "#102526";
-  state.worldIn = true;
+  const still = stillness(), canvas = h("canvas", {className:"world-air", "aria-hidden":"true"}), air = getTheme() === "light" ? "#e4efec" : "#102526";
+  state.worldClock = still ? 20 : state.worldClock || 0; // goes on when the page is drawn again, and starts over when you come back to it
+  const since = state.worldClock, fresh = since < SPIN + 1;
   const order = spots.map((p, i) => i).sort((a, b) => spots[a].near - spots[b].near); // far ones first, so near ones are in front
   const buttons = spots.map((p, i) => h("button", {className:"land" + (fresh ? " fresh" : ""), "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
-    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:.75 + i * .14 + "s"}}, h("span", {style:{fontSize:p.size + "px", opacity:.72 + .28 * p.near}}, SECTIONS[i].label)));
-  let t = still ? 20 : fresh ? 0 : 8;
+    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:SPIN * .72 + i * .1 - since + "s"}}, h("span", {style:{fontSize:p.size + "px", opacity:.72 + .28 * p.near}}, SECTIONS[i].label)));
+  let t = since;
   alive(canvas, (g, w, tall, dt) => {
-    if(!still) t += dt;
-    const k = w / W, out = i => { const p = Math.max(0, Math.min(1, (t - .35 - i * .14) / 1.3)); return 1 - (1 - p) ** 3; };
-    const you = fresh ? 1 - (1 - Math.min(1, t / .7)) ** 3 : 1, view = [4.5 * Math.sin(t * .23), 3.5 * Math.sin(t * .31 + 1)];
+    if(!still) state.worldClock = t += dt;
+    // Everything spins out from behind you, around you, and slows down into its place.
+    const k = w / 1.28 / W, left = spinLeft(t), out = i => { const p = Math.max(0, Math.min(1, (t - .15 - i * .07) / 2)); return 1 - (1 - p) ** 3; };
+    const spun = p => { const a = Math.atan2(p.y / 1.22, p.x) - left * 7.4, far = Math.hypot(p.x, p.y / 1.22); return left ? {x:Math.cos(a) * far, y:Math.sin(a) * far * 1.22, a} : {x:p.x, y:p.y, a}; };
+    const you = 1 - (1 - Math.min(1, t / .7)) ** 3, view = [4.5 * Math.sin(t * .23), 3.5 * Math.sin(t * .31 + 1)];
     glowAt(g, w / 2, tall / 2, 92 * k * you, "240,190,110", .3);
     // The path each one is on around you, brightest where it just came from.
     spots.forEach((p, i) => {
-      const o = fresh ? out(i) : 1, wide = Math.hypot(p.x, p.y / 1.22) * k, a = Math.atan2(p.y / 1.22, p.x);
+      const o = out(i), wide = Math.hypot(p.x, p.y / 1.22) * k * o, a = spun(p).a;
       g.strokeStyle = p.color; g.lineWidth = .8 + 1.2 * p.near;
-      for(let s = 0; s < 24; s++) { const edge = Math.min(tall / 2 - Math.abs(Math.sin(a - s * .075)) * wide * 1.22, w / 2 - Math.abs(Math.cos(a - s * .075)) * wide); g.globalAlpha = o * (.09 + .34 * (1 - s / 24) ** 1.6) * (.55 + .45 * p.near) * Math.max(0, Math.min(1, edge / 26)); g.beginPath(); g.ellipse(w / 2, tall / 2, wide, wide * 1.22, 0, a - (s + 1) * .075, a - s * .075); g.stroke(); }
+      for(let s = 0; s < 24; s++) { const edge = Math.min(tall / 2 - Math.abs(Math.sin(a - s * .075)) * wide * 1.22, w / 2 - Math.abs(Math.cos(a - s * .075)) * wide); g.globalAlpha = o * (.09 + (.34 + .4 * left) * (1 - s / 24) ** 1.6) * (.55 + .45 * p.near) * Math.max(0, Math.min(1, edge / 26)); g.beginPath(); g.ellipse(w / 2, tall / 2, wide, wide * 1.22, 0, a - (s + 1) * .075, a - s * .075); g.stroke(); }
       g.globalAlpha = 1;
     });
     order.forEach(i => {
-      const p = spots[i], o = fresh ? out(i) : 1, [sx, sy, grow] = LANDS[p.id].sway(t), much = p.near * 1.5 - .5, dx = sx + view[0] * much, dy = sy + view[1] * much;
-      if(o) drawLand(g, p.id, w / 2 + (p.x * o + dx) * k, tall / 2 + (p.y * o + dy) * k, p.r * k * o * grow, t, .34 * (1 - p.near) ** 1.2, air);
+      const p = spots[i], o = out(i), on = spun(p), [sx, sy, grow] = LANDS[p.id].sway(t), much = p.near * 1.5 - .5, dx = sx + view[0] * much, dy = sy + view[1] * much;
+      if(o) drawLand(g, p.id, w / 2 + (on.x * o + dx) * k, tall / 2 + (on.y * o + dy) * k, p.r * k * o * grow, t, .34 * (1 - p.near) ** 1.2, air);
       if(!still) buttons[i].style.transform = `translate(-50%,-50%) translate(${(dx * k).toFixed(1)}px,${(dy * k).toFixed(1)}px)`;
     });
     drawLand(g, "you", w / 2, tall / 2, 44 * k * you, t); // last, so the others come out from behind you
+    nameAround(g, CONFIG.userName, w / 2, tall / 2, 44 * k * you, .07 * Math.sin(t * .4) - left * 9);
   });
-  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", style:{fontSize:Math.min(30, 150 / CONFIG.userName.length) + "px"}}, CONFIG.userName));
+  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", role:"img", "aria-label":CONFIG.userName}));
 }
 // One part, opened: its world in the middle and what belongs to it around that.
 function renderPart(section, list, count, open) {
