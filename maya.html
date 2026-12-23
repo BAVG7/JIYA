@@ -144,7 +144,15 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .talk-face{position:relative;overflow:hidden;min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--safe-top) + 20px) 24px calc(var(--safe-bot) + 8px)}
 .talk-sync{position:absolute;top:calc(var(--safe-top) + 4px);right:8px;width:44px;height:44px}
 .talk-lead{margin-top:8px;font-size:16px!important}
-.talk-qs{list-style:none;margin:14px 0 auto;max-width:340px;font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:9px}
+.talk-ask{display:flex;flex-direction:column;align-items:center;width:100%;max-width:330px;min-height:112px;margin:12px 0 min(3vh,24px);padding:4px 0}
+.talk-ask>span{transition:opacity .6s ease}
+.talk-ask.away>span:not(.ask-dots){opacity:0}
+.ask-q{font-size:20px;line-height:1.35;font-weight:600;color:var(--text);text-wrap:balance}
+.ask-hint{margin-top:5px;font-size:16px;line-height:1.4;color:var(--text2);text-wrap:balance}
+.ask-dots{display:flex;gap:9px;margin-top:auto;padding-top:14px}
+.ask-dots i{width:6px;height:6px;border-radius:50%;background:var(--text);opacity:.2;transition:opacity .6s,background .6s}
+.ask-dots i.past{opacity:.55}
+.ask-dots i.on{opacity:1;background:var(--mic)}
 .talk-space{margin-bottom:auto}
 .talk-orb{width:min(68vw,36vh,290px);aspect-ratio:1;border-radius:50%;flex-shrink:0;margin-top:8px}
 .talk-orb canvas{width:100%;height:100%;display:block}
@@ -156,7 +164,9 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 @media(max-height:740px){
   .talk-face{padding-top:calc(var(--safe-top) + 10px)}
   .talk h1{font-size:28px}
-  .talk-qs{font-size:15px;gap:6px;margin-top:8px}
+  .talk-ask{min-height:104px;margin-top:6px}
+  .ask-q{font-size:18px}
+  .ask-hint{font-size:15px}
   .talk-orb{width:min(68vw,27vh)}
   .talk-actions{margin-top:8px}
   .talk-later{padding:6px 24px 8px}
@@ -164,23 +174,22 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 /* The mic is the sun: it rises in the morning, and sets into lavender at night */
 .talk{--moon-text:#a9a1ee;--night-sky:#19152f;--say-green:#9ccfa6;--say-blue:#9fbbe6;--say-violet:#c3b2ee;--say-rose:#e6adbd;--say-teal:#8fd0c8}
 html[data-theme="light"] .talk{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
-.talk.night{background:linear-gradient(var(--night-sky),var(--bg) 70%)}
+.talk{--mic:var(--honey);--mic-ink:var(--honey-ink);--mic-on:#f5b13d}
+html[data-theme="light"] .talk{--mic-on:#d98a12}
+.talk.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
+html[data-theme="light"] .talk.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:255,158,112;--dawn:#fbd8c3;--dawn-text:#964a2a}
+.talk.morning h1{color:var(--dawn-text)}
+.talk.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
+html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .talk.night h1{color:var(--moon-text)}
 .talk-face>*{position:relative;z-index:1}
 .talk-face>.talk-sync{position:absolute}
 .talk-face>.talk-orb{z-index:0}
-.talk.morning .talk-orb::before,.talk.night .talk-orb::before{content:"";position:absolute;inset:-65%;border-radius:50%;z-index:-1;pointer-events:none;opacity:.55;background:radial-gradient(closest-side,rgba(var(--sun),.5),rgba(var(--sun),.16) 60%,transparent)}
-.talk.night .talk-orb::before{background:radial-gradient(closest-side,rgba(var(--moon),.5),rgba(var(--moon),.16) 60%,transparent)}
 .rise .talk-orb{animation:sunrise 1.3s cubic-bezier(.2,.65,.25,1) both}
 .night.rise .talk-orb{animation-name:sunset}
-.rise .talk-orb::before{animation:sunglow 2s ease-out both}
-.rise h1,.rise .talk-lead,.rise .talk-qs li,.rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation:appear .4s 1.1s ease-out both}
-.rise .talk-qs li:nth-child(1){animation-delay:1.3s}
-.rise .talk-qs li:nth-child(2){animation-delay:1.38s}
-.rise .talk-qs li:nth-child(3){animation-delay:1.46s}
-.rise .talk-qs li:nth-child(4){animation-delay:1.54s}
-.rise .talk-qs li:nth-child(5){animation-delay:1.62s}
-.rise .talk-qs li:nth-child(6){animation-delay:1.7s}
+.talk.rise .talk-orb::before{animation:sunglow 1.9s ease-out both,lamp 6s 2s ease-in-out infinite}
+.rise h1,.rise .talk-lead,.rise .talk-ask,.rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation:appear .4s 1.1s ease-out both}
+.rise .talk-ask{animation-delay:1.35s}
 .rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation-delay:1.75s}
 @keyframes sunrise{from{transform:translateY(62vh)}}
 @keyframes sunset{from{transform:translateY(-72vh)}}
@@ -427,14 +436,15 @@ body{background:none}
 .fold.open>.card-title .ico{transform:rotate(90deg)}
 .fold.open{padding-bottom:28px}
 
-/* A soft lamp behind the everyday mic. It ends before the greeting, so the words sit on a clean background. */
-.talk.day .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--lamp),var(--lamp-in)) 44%,rgba(var(--lamp),var(--lamp-mid)) 63%,rgba(var(--lamp),var(--lamp-out)) 82%,transparent);animation:lamp-on 1.3s .3s ease-out backwards,lamp 6s 1.6s ease-in-out infinite}
+/* A soft lamp behind the mic. It ends before the greeting, so the words sit on a clean background. */
+.talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--lamp),var(--lamp-in)) 44%,rgba(var(--lamp),var(--lamp-mid)) 63%,rgba(var(--lamp),var(--lamp-out)) 82%,transparent);animation:lamp 6s 2s ease-in-out infinite}
+.talk.hello .talk-orb::before{animation:lamp-on 1.3s .3s ease-out backwards,lamp 6s 2s ease-in-out infinite}
 @keyframes lamp-on{from{opacity:0}}
 @keyframes lamp{50%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){.talk.day .talk-orb::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.talk .talk-orb::before{animation:none!important}}
 
-/* Everyday page: the greeting sits right above the mic, so the eye doesn't have to travel */
-.talk.day h1{margin-top:auto}
+/* The greeting sits right above the mic, so the eye doesn't have to travel */
+.talk h1{margin-top:auto}
 .talk.day .talk-lead{font-size:20px!important;line-height:1.35}
 .talk.day .talk-space{margin:0 0 min(3vh,24px)}
 @media(max-width:350px){.talk.day .talk-lead{font-size:17px!important}}
@@ -2594,6 +2604,7 @@ async function startTalking() {
   voice.rec = r;
   voice.mode = "recording";
   updateTalk();
+  document.querySelector(".talk:not(.leaving) .talk-ask")?.show(0);
   navigator.wakeLock?.request("screen").then(l => { if(voice.rec === r) r.lock = l; else l.release(); }).catch(() => {});
   if(document.hidden) stopTalking();
 }
@@ -3363,12 +3374,12 @@ function currentNight() {
 function nightQuestions(date) {
   const intent = (state.days[date]?.morning?.intent || "").trim();
   return [
-    "How did today go?",
-    intent ? "This morning you wanted “" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”. Did it match?" : "What went well, and what didn't?",
-    "What would you rate today, 1 to 10, and why?",
-    "How productive were you, and how do you feel now?",
-    "What matters most tomorrow?",
-    "Anything you learned?",
+    ["How did today go?"],
+    intent ? ["Did today match what you wanted?", "“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”"] : ["What went well?", "And what didn't?"],
+    ["What would you rate today?", "1 to 10, and why"],
+    ["How do you feel now?", "And how productive were you?"],
+    ["What matters most tomorrow?"],
+    ["Anything you learned?"],
   ];
 }
 // When the night rundown before `date` was done, as a hint for bedtime. Only if it was done that evening or night.
@@ -3427,11 +3438,11 @@ function morningQuestions(date) {
   const short = planned.length > 70 ? planned.slice(0, 70).trimEnd() + "…" : planned;
   const rundown = nightRundownAt(date);
   return [
-    "How did you sleep?" + (rundown ? " You did your night rundown at " + fmtTime(rundown) + ". Did you go to bed around then?" : ""),
-    "How are you feeling, and how's your energy?",
-    short ? "Last night you said this matters today: “" + short + "”. Still true?" : "What kind of day do you want?",
-    "What do you want to get done?",
-    "Anything stressing you out, or something to look forward to?",
+    ["How did you sleep?", rundown ? "In bed around " + fmtTime(rundown) + "?" : "And when did you go to bed?"],
+    ["How are you feeling?", "And how's your energy?"],
+    short ? ["Does this still matter today?", "“" + short + "”"] : ["What kind of day do you want?"],
+    ["What do you want to get done?"],
+    ["Anything on your mind?", "Something stressful, or something to look forward to"],
   ];
 }
 
@@ -3462,6 +3473,28 @@ function renderInvite(wait) {
   return line;
 }
 
+// A rundown shows one question at a time. A tap moves on, and so does a pause while talking (see drawOrb).
+function renderAsk(questions) {
+  const q = h("span", {className:"ask-q"}), hint = h("span", {className:"ask-hint"});
+  const dots = h("span", {className:"ask-dots", "aria-hidden":"true"}, ...questions.map(() => h("i")));
+  const box = h("button", {className:"talk-ask", onClick:() => box.show(box.at + 1 < questions.length ? box.at + 1 : 0)}, q, hint, dots);
+  const fill = () => {
+    const [text, more] = questions[box.at] || ["That's everything.", "Tap the mic when you're done"];
+    q.textContent = text; hint.textContent = more || "";
+    [...dots.children].forEach((dot, i) => dot.className = i === box.at ? "on" : i < box.at ? "past" : "");
+    box.classList.remove("away");
+  };
+  box.show = at => {
+    if(at === box.at) return;
+    box.at = at; clearTimeout(box.timer);
+    box.classList.add("away");
+    box.timer = setTimeout(fill, 600);
+  };
+  box.pause = () => { if(box.at < questions.length) box.show(box.at + 1); };
+  box.at = 0; fill();
+  return box;
+}
+
 // kind: "morning" or "night" (the rundowns) or "day" (anything on your mind).
 // enter: "slide" | "drag" | nothing. A rundown opened without either gets its sunrise or sunset.
 function openTalk(kind, date, enter) {
@@ -3481,7 +3514,7 @@ function openTalk(kind, date, enter) {
       }}, h("span", {className:"sync-dot"})),
       h("h1"),
       h("div", {className:"talk-sub talk-lead"}),
-      kind !== "day" ? h("ul", {className:"talk-qs"}, ...(kind === "night" ? nightQuestions : morningQuestions)(date).map(q => h("li", null, q))) : h("div", {className:"talk-space"}),
+      kind !== "day" ? renderAsk((kind === "night" ? nightQuestions : morningQuestions)(date)) : h("div", {className:"talk-space"}),
       h("button", {className:"talk-orb", onClick:() => { if(voice.mode === "idle") startTalking(); else stopTalking(); }}, canvas),
       h("div", {className:"talk-status", role:"status"}),
       h("div", {className:"talk-sub talk-note"}),
@@ -3546,7 +3579,7 @@ function updateTalk() {
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
     : mode === "working" ? "You can leave this page. It saves by itself."
     : waiting ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
-    : voice.problem || (kind !== "day" ? "Answer in any order" : ""));
+    : voice.problem || (kind !== "day" ? "When you pause, the next question comes" : ""));
   screen.querySelector(".talk-orb").setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Start talking");
   screen.querySelector(".talk-later").style.visibility = mode === "recording" || mode === "starting" ? "hidden" : "";
   const button = (label, onClick) => h("button", {onClick}, label);
@@ -3688,24 +3721,37 @@ function drawLogoMic(g, p, ink) {
 function drawOrb(canvas, kind, rising, hello) {
   const g = canvas.getContext("2d"), wave = new Uint8Array(1024);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const css = getComputedStyle(document.documentElement), light = getTheme() === "light";
+  const css = getComputedStyle(canvas), light = getTheme() === "light";
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const sun = rgb(light ? "#e0661a" : "#f47b2a"), night = kind === "night";
-  const rest = night ? rgb(light ? "#6e66bf" : "#9b93e6") : rgb(css.getPropertyValue("--honey").trim()), active = night ? rgb(light ? "#3f78c9" : "#8fb8ff") : sun;
+  const rest = rgb(css.getPropertyValue("--mic").trim()), active = rgb(css.getPropertyValue("--mic-on").trim());
   const born = performance.now();
-  const ink = css.getPropertyValue(night ? "--bg" : "--honey-ink").trim();
+  const ink = css.getPropertyValue("--mic-ink").trim();
   let loud = 0, heat = 0;
+  // A pause is 3 quiet seconds after at least a second of talking. "Quiet" is measured against the room.
+  const ask = canvas.closest(".talk").querySelector(".talk-ask");
+  let room = 0, spoke = 0, quiet = 0, last = 0, asked = 0;
+  const listen = (level, now) => {
+    if(!last) { room = level; last = now; } // a new recording, maybe in another room
+    if(asked !== ask.at) { asked = ask.at; spoke = quiet = 0; } // moved on by a tap
+    const gap = Math.min(100, now - last); last = now;
+    room += (level - room) * (level < room ? 0.05 : 0.0005);
+    if(level > Math.max(0.08, room * 2.5)) { spoke += gap; quiet = 0; } else quiet += gap;
+    if(spoke > 1000 && quiet > 3000) { spoke = quiet = 0; ask.pause(); }
+  };
   const box = (x, y, w, hh, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, hh, r) : g.rect(x, y, w, hh); g.fill(); };
   requestAnimationFrame(function draw(now) {
     if(!canvas.isConnected) return;
     requestAnimationFrame(draw);
     const on = voice.mode === "recording" && voice.rec;
     let target = 0;
+    if(!on) last = spoke = quiet = 0;
     if(on) {
       voice.rec.analyser.getByteTimeDomainData(wave);
       let sum = 0;
       for(const v of wave) sum += ((v - 128) / 128) ** 2;
       target = Math.min(1, Math.sqrt(sum / wave.length) * 5);
+      if(ask) listen(target, now);
       const secs = Math.floor((performance.now() - voice.rec.startedAt) / 1000);
       const label = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · tap when you're done";
       const note = document.querySelector(".talk-note");
