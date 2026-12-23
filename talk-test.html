@@ -27,6 +27,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 .head b{color:var(--gold);font-weight:600}
 .words{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .err{color:var(--red)}
+.left{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:14px;color:var(--text2)}
 audio{width:100%;margin-top:14px}
 label{display:block;font-size:14px;color:var(--text2);margin-top:14px}
 input,textarea{width:100%;margin-top:6px;padding:11px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;outline:none}
@@ -52,11 +53,11 @@ p.note{font-size:14px;color:var(--text2);margin-top:10px}
     <summary>Setup</summary>
     <label>Groq key
       <input id="groqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…"></label>
-    <label>Gemini key (optional, to compare)
-      <input id="geminiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Deepgram key
+      <input id="deepgramKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>Names and words it should know, separated by commas
       <textarea id="vocab" rows="2" placeholder="Jiya, …"></textarea></label>
-    <p class="note">Keys are saved only on this device and sent only to the service they belong to. Recordings go to each service you add a key for. Google can use free-tier recordings to improve its products and people may review them, so use made-up sentences with Gemini.</p>
+    <p class="note">Keys are saved only on this device and sent only to the service they belong to. Recordings go to each service you add a key for. Every Deepgram request asks it not to keep or train on the recording. For Groq, turn on Zero Data Retention in its Data Controls.</p>
     <button id="forget" class="btn">Remove keys from this device</button>
   </details>
 
@@ -67,23 +68,25 @@ p.note{font-size:14px;color:var(--text2);margin-top:10px}
 const $ = id => document.getElementById(id);
 const PREFIX = "talktest-";
 const MAX_SECONDS = 600; // 10 min of WAV is about 19 MB, under Groq's 25 MB free limit
-const FIELDS = ["groqKey", "geminiKey", "vocab"];
+const FIELDS = ["groqKey", "deepgramKey", "vocab"];
+localStorage.removeItem(PREFIX + "geminiKey"); // from the first version of this page
 
 FIELDS.forEach(id => {
   $(id).value = localStorage.getItem(PREFIX + id) || (id === "vocab" ? "Jiya" : "");
   $(id).addEventListener("input", () => localStorage.setItem(PREFIX + id, $(id).value.trim()));
 });
 $("forget").onclick = () => {
-  ["groqKey", "geminiKey"].forEach(id => { localStorage.removeItem(PREFIX + id); $(id).value = ""; });
+  ["groqKey", "deepgramKey"].forEach(id => { localStorage.removeItem(PREFIX + id); $(id).value = ""; });
   setStatus("Keys removed");
 };
-if (!$("groqKey").value && !$("geminiKey").value) $("setup").open = true;
+if (!$("groqKey").value && !$("deepgramKey").value) $("setup").open = true;
 
 const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 const info = {
   "Opened from": installed ? "home screen" : "browser",
   "Microphone access": navigator.mediaDevices?.getUserMedia ? "available" : "missing",
   "Recorder": window.MediaRecorder ? "available" : "missing",
+  "Voice isolation": navigator.mediaDevices?.getSupportedConstraints?.().voiceIsolation ? "supported" : "not offered to web pages",
 };
 const showInfo = () => { $("info").textContent = Object.entries(info).map(([k, v]) => k + ": " + v).join(" · "); };
 showInfo();
@@ -109,7 +112,7 @@ async function start() {
     // Created inside the tap, otherwise iOS leaves it suspended.
     r.ctx = new (window.AudioContext || window.webkitAudioContext)();
     r.ctx.resume();
-    r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true } });
     r.analyser = r.ctx.createAnalyser();
     r.analyser.fftSize = 1024;
     r.ctx.createMediaStreamSource(r.stream).connect(r.analyser);
@@ -184,14 +187,14 @@ async function toWav(blob) {
     peak = Math.max(peak, Math.abs(v));
     view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
   });
-  return { blob: new Blob([view], { type: "audio/wav" }), peak, seconds: decoded.duration };
+  return { blob: new Blob([view], { type: "audio/wav" }), pcm, peak, seconds: decoded.duration };
 }
 
 async function readJson(res) {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const message = (Array.isArray(data) ? data[0] : data)?.error?.message || ""; // Google sends a list
-    if (res.status === 401 || res.status === 403 || /api key/i.test(message)) throw new Error("The key was refused. Check it in Setup.");
+    const message = data?.error?.message || data?.err_msg || "";
+    if (res.status === 401 || res.status === 403) throw new Error("The key was refused. Check it in Setup.");
     if (res.status === 429) throw new Error("Free limit reached. Wait a bit, then try again.");
     throw new Error(message || "Error " + res.status);
   }
@@ -200,29 +203,39 @@ async function readJson(res) {
 
 async function groq(wav, vocab, key) {
   const form = new FormData();
-  form.append("file", wav, "talk.wav");
+  form.append("file", wav.blob, "talk.wav");
   form.append("model", "whisper-large-v3-turbo");
   form.append("response_format", "json");
   form.append("temperature", "0");
   if (vocab.length) form.append("prompt", "Personal journal entry. Names: " + vocab.join(", ") + ".");
   const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: form });
-  return (await readJson(res)).text;
+  return { kept: (await readJson(res)).text };
 }
 
-async function gemini(wav, vocab, key) {
-  const base64 = await new Promise((ok, no) => {
-    const fr = new FileReader();
-    fr.onload = () => ok(fr.result.split(",")[1]); fr.onerror = () => no(fr.error);
-    fr.readAsDataURL(wav);
-  });
-  const body = { model: "gemini-transcribe-1", input: [{ type: "audio", data: base64, mime_type: "audio/wav" }] };
-  if (vocab.length) body.generation_config = { transcription_config: { custom_vocabulary: vocab } };
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(body),
-  });
-  const data = await readJson(res);
-  const parts = (data.steps || []).flatMap(s => s.content || []).concat(data.outputs || []);
-  return data.output_text || parts.map(p => p.text || "").join("");
+// The phone is closest to the person journaling, so their voice is the loudest one.
+// Keep speakers about as loud as that and set the rest aside, still visible.
+function splitByLoudness(words, pcm) {
+  const speakers = new Map();
+  for (const w of words) {
+    const part = pcm.subarray(Math.floor(w.start * 16000), Math.ceil(w.end * 16000));
+    let sum = 0;
+    for (const v of part) sum += v * v;
+    if (!speakers.has(w.speaker)) speakers.set(w.speaker, []);
+    speakers.get(w.speaker).push(Math.sqrt(sum / Math.max(1, part.length)));
+  }
+  const loud = new Map([...speakers].map(([id, xs]) => [id, xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]]));
+  const top = Math.max(...loud.values());
+  const text = keep => words.filter(w => (loud.get(w.speaker) >= top * 0.5) === keep).map(w => w.punctuated_word || w.word).join(" ");
+  return { kept: text(true), left: text(false), speakers: speakers.size };
+}
+
+async function deepgram(wav, vocab, key) {
+  // mip_opt_out: Deepgram keeps nothing and doesn't train on it. Never remove it.
+  const q = new URLSearchParams({ model: "nova-3", smart_format: "true", diarize_model: "latest", mip_opt_out: "true" });
+  vocab.forEach(v => q.append("keyterm", v));
+  const res = await fetch("https://api.deepgram.com/v1/listen?" + q, { method: "POST", headers: { Authorization: "Token " + key, "Content-Type": "audio/wav" }, body: wav.blob });
+  const best = (await readJson(res)).results?.channels?.[0]?.alternatives?.[0];
+  return best?.words?.length ? splitByLoudness(best.words, wav.pcm) : { kept: best?.transcript || "" };
 }
 
 function card(name) {
@@ -238,7 +251,7 @@ function card(name) {
 async function transcribe() {
   $("results").textContent = "";
   $("retry").hidden = true;
-  const jobs = [["Groq Whisper", groq, $("groqKey").value.trim()], ["Gemini", gemini, $("geminiKey").value.trim()]].filter(j => j[2]);
+  const jobs = [["Groq Whisper", groq, $("groqKey").value.trim()], ["Deepgram", deepgram, $("deepgramKey").value.trim()]].filter(j => j[2]);
   try {
     const wav = await toWav(lastBlob);
     info["Last recording"] = clock(wav.seconds) + ", " + (wav.blob.size / 1e6).toFixed(1) + " MB sent, " + (lastBlob.size / 1e6).toFixed(2) + " MB original";
@@ -249,7 +262,13 @@ async function transcribe() {
     const ok = await Promise.all(jobs.map(async ([name, run, key]) => {
       const ui = card(name), t0 = performance.now();
       try {
-        ui.words.textContent = (await run(wav.blob, vocab, key)).trim() || "(no words found)";
+        const out = await run(wav, vocab, key);
+        ui.words.textContent = out.kept.trim() || "(no words found)";
+        if (out.left) {
+          const left = document.createElement("div"); left.className = "left";
+          left.textContent = "Left out, sounded like someone else: " + out.left;
+          ui.words.after(left);
+        }
         ui.time.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s";
         return true;
       } catch (e) {
