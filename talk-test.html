@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Talk Test">
+<meta name="theme-color" content="#0f0d0b">
+<title>Talk Test</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f0d0b;--bg2:#13110f;--bg3:#1a1714;--border:#2a2520;--gold:#c9a87c;--text:#e8e4df;--text2:#a39a90;--red:#c87e7e}
+body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,'Segoe UI',sans-serif;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#stage{display:flex;flex-direction:column;align-items:center;padding:12px 0 20px}
+#orb{width:min(74vw,300px);aspect-ratio:1;border-radius:50%;position:relative}
+#orb canvas{width:100%;height:100%;display:block}
+#status{font-size:18px;text-align:center;margin-top:6px}
+#sub{font-size:14px;color:var(--text2);text-align:center;min-height:21px;font-variant-numeric:tabular-nums}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:14px}
+.head{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--text2);margin-bottom:8px}
+.head b{color:var(--gold);font-weight:600}
+.words{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.err{color:var(--red)}
+audio{width:100%;margin-top:14px}
+label{display:block;font-size:14px;color:var(--text2);margin-top:14px}
+input,textarea{width:100%;margin-top:6px;padding:11px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+summary{cursor:pointer;color:var(--gold)}
+p.note{font-size:14px;color:var(--text2);margin-top:10px}
+.btn{border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-top:12px;width:100%}
+</style>
+</head>
+<body>
+<main>
+  <section id="stage">
+    <button id="orb" aria-label="Start talking"><canvas id="cv" width="600" height="600"></canvas></button>
+    <div id="status" role="status">Tap to talk</div>
+    <div id="sub"></div>
+  </section>
+
+  <section id="results" aria-live="polite"></section>
+  <audio id="player" controls hidden></audio>
+  <button id="retry" class="btn" hidden>Transcribe this recording again</button>
+
+  <details class="card" id="setup">
+    <summary>Setup</summary>
+    <label>Groq key
+      <input id="groqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…"></label>
+    <label>Gemini key (optional, to compare)
+      <input id="geminiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Names and words it should know, separated by commas
+      <textarea id="vocab" rows="2" placeholder="Jiya, …"></textarea></label>
+    <p class="note">Keys are saved only on this device and sent only to the service they belong to. Recordings go to each service you add a key for. Google can use free-tier recordings to improve its products and people may review them, so use made-up sentences with Gemini.</p>
+    <button id="forget" class="btn">Remove keys from this device</button>
+  </details>
+
+  <details class="card"><summary>Device details</summary><p class="note" id="info"></p></details>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const PREFIX = "talktest-";
+const MAX_SECONDS = 600; // 10 min of WAV is about 19 MB, under Groq's 25 MB free limit
+const FIELDS = ["groqKey", "geminiKey", "vocab"];
+
+FIELDS.forEach(id => {
+  $(id).value = localStorage.getItem(PREFIX + id) || (id === "vocab" ? "Jiya" : "");
+  $(id).addEventListener("input", () => localStorage.setItem(PREFIX + id, $(id).value.trim()));
+});
+$("forget").onclick = () => {
+  ["groqKey", "geminiKey"].forEach(id => { localStorage.removeItem(PREFIX + id); $(id).value = ""; });
+  setStatus("Keys removed");
+};
+if (!$("groqKey").value && !$("geminiKey").value) $("setup").open = true;
+
+const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const info = {
+  "Opened from": installed ? "home screen" : "browser",
+  "Microphone access": navigator.mediaDevices?.getUserMedia ? "available" : "missing",
+  "Recorder": window.MediaRecorder ? "available" : "missing",
+};
+const showInfo = () => { $("info").textContent = Object.entries(info).map(([k, v]) => k + ": " + v).join(" · "); };
+showInfo();
+
+const setStatus = (main, sub = "") => { $("status").textContent = main; $("sub").textContent = sub; };
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+// ─── Recording ───
+let mode = "idle"; // idle | starting | recording | working
+let rec = null;    // everything belonging to the current recording
+let lastBlob = null;
+
+$("orb").onclick = () => {
+  if (mode === "idle") start();
+  else if (mode === "recording") stop();
+};
+
+async function start() {
+  mode = "starting";
+  setStatus("Starting…");
+  const r = { chunks: [], level: 0 };
+  try {
+    // Created inside the tap, otherwise iOS leaves it suspended.
+    r.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    r.ctx.resume();
+    r.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    r.analyser = r.ctx.createAnalyser();
+    r.analyser.fftSize = 1024;
+    r.ctx.createMediaStreamSource(r.stream).connect(r.analyser);
+    r.recorder = new MediaRecorder(r.stream, { audioBitsPerSecond: 64000 });
+    r.recorder.ondataavailable = e => { if (e.data.size) r.chunks.push(e.data); };
+    r.recorder.onstop = () => finish(r);
+    // A call or another app can take the microphone away. Keep what we have.
+    r.stream.getAudioTracks()[0].onended = stop;
+    r.recorder.start(1000);
+  } catch (e) {
+    cleanup(r);
+    mode = "idle";
+    setStatus("Couldn't start the microphone", e.name === "NotAllowedError" ? "Permission was refused." : e.message);
+    return;
+  }
+  r.startedAt = performance.now();
+  rec = r;
+  mode = "recording";
+  $("orb").setAttribute("aria-label", "Stop talking");
+  setStatus("Listening", "0:00 · tap when you're done");
+  navigator.wakeLock?.request("screen").then(l => { if (rec === r) r.lock = l; else l.release(); }).catch(() => {});
+}
+
+function stop() {
+  if (mode !== "recording") return;
+  mode = "working";
+  rec.seconds = (performance.now() - rec.startedAt) / 1000;
+  $("orb").setAttribute("aria-label", "Start talking");
+  setStatus("Writing it down…");
+  if (rec.recorder.state !== "inactive") rec.recorder.stop();
+}
+
+function cleanup(r) {
+  r.stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  r.ctx?.close().catch(() => {});
+  r.lock?.release().catch(() => {});
+}
+
+async function finish(r) {
+  if (mode === "recording") stop(); // the recorder ended by itself
+  cleanup(r);
+  rec = null;
+  info["Recording format"] = r.recorder.mimeType || "unknown"; // some browsers only know once data arrives
+  lastBlob = new Blob(r.chunks, { type: r.recorder.mimeType || "audio/mp4" });
+  if ($("player").src) URL.revokeObjectURL($("player").src);
+  $("player").src = URL.createObjectURL(lastBlob);
+  $("player").hidden = false;
+  await transcribe();
+}
+
+// iOS cuts the microphone when the app goes to the background.
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+$("retry").onclick = () => { if (mode === "idle" && lastBlob) { mode = "working"; setStatus("Writing it down…"); transcribe(); } };
+
+// ─── Transcription ───
+// Phones record in different formats. 16 kHz mono WAV is what speech models use and every service takes it.
+async function toWav(blob) {
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 16000, 16000);
+  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * 16000)), 16000);
+  const src = off.createBufferSource();
+  src.buffer = decoded; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); view.setUint32(4, 36 + pcm.length * 2, true); text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, "data"); view.setUint32(40, pcm.length * 2, true);
+  let peak = 0;
+  pcm.forEach((v, i) => {
+    peak = Math.max(peak, Math.abs(v));
+    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+  });
+  return { blob: new Blob([view], { type: "audio/wav" }), peak, seconds: decoded.duration };
+}
+
+async function readJson(res) {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = (Array.isArray(data) ? data[0] : data)?.error?.message || ""; // Google sends a list
+    if (res.status === 401 || res.status === 403 || /api key/i.test(message)) throw new Error("The key was refused. Check it in Setup.");
+    if (res.status === 429) throw new Error("Free limit reached. Wait a bit, then try again.");
+    throw new Error(message || "Error " + res.status);
+  }
+  return data;
+}
+
+async function groq(wav, vocab, key) {
+  const form = new FormData();
+  form.append("file", wav, "talk.wav");
+  form.append("model", "whisper-large-v3-turbo");
+  form.append("response_format", "json");
+  form.append("temperature", "0");
+  if (vocab.length) form.append("prompt", "Personal journal entry. Names: " + vocab.join(", ") + ".");
+  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: form });
+  return (await readJson(res)).text;
+}
+
+async function gemini(wav, vocab, key) {
+  const base64 = await new Promise((ok, no) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(fr.result.split(",")[1]); fr.onerror = () => no(fr.error);
+    fr.readAsDataURL(wav);
+  });
+  const body = { model: "gemini-transcribe-1", input: [{ type: "audio", data: base64, mime_type: "audio/wav" }] };
+  if (vocab.length) body.generation_config = { transcription_config: { custom_vocabulary: vocab } };
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await readJson(res);
+  const parts = (data.steps || []).flatMap(s => s.content || []).concat(data.outputs || []);
+  return data.output_text || parts.map(p => p.text || "").join("");
+}
+
+function card(name) {
+  const el = document.createElement("article"); el.className = "card";
+  const head = document.createElement("div"); head.className = "head";
+  const title = document.createElement("b"); title.textContent = name;
+  const time = document.createElement("span"); time.textContent = "working…";
+  const words = document.createElement("div"); words.className = "words";
+  head.append(title, time); el.append(head, words); $("results").append(el);
+  return { time, words };
+}
+
+async function transcribe() {
+  $("results").textContent = "";
+  $("retry").hidden = true;
+  const jobs = [["Groq Whisper", groq, $("groqKey").value.trim()], ["Gemini", gemini, $("geminiKey").value.trim()]].filter(j => j[2]);
+  try {
+    const wav = await toWav(lastBlob);
+    info["Last recording"] = clock(wav.seconds) + ", " + (wav.blob.size / 1e6).toFixed(1) + " MB sent, " + (lastBlob.size / 1e6).toFixed(2) + " MB original";
+    showInfo();
+    if (wav.peak < 0.01) { setStatus("I couldn't hear anything", "The recording is silent. Tap to try again."); return; }
+    if (!jobs.length) { setStatus("Recorded", "Add a key in Setup to turn it into text."); $("setup").open = true; return; }
+    const vocab = $("vocab").value.split(",").map(s => s.trim()).filter(Boolean);
+    const ok = await Promise.all(jobs.map(async ([name, run, key]) => {
+      const ui = card(name), t0 = performance.now();
+      try {
+        ui.words.textContent = (await run(wav.blob, vocab, key)).trim() || "(no words found)";
+        ui.time.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s";
+        return true;
+      } catch (e) {
+        ui.time.textContent = "failed";
+        ui.words.classList.add("err");
+        ui.words.textContent = e instanceof TypeError ? "Couldn't reach it. Check your connection. Your recording is still here." : e.message;
+        return false;
+      }
+    }));
+    setStatus(ok.some(Boolean) ? "Got it" : "That didn't work", "Tap to talk again");
+  } catch (e) {
+    setStatus("Couldn't read the recording", e.message);
+  } finally {
+    mode = "idle";
+    $("retry").hidden = false;
+  }
+}
+
+// ─── Orb: a ring that follows the voice ───
+const cv = $("cv"), g = cv.getContext("2d"), wave = new Uint8Array(1024);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let level = 0;
+function draw(now) {
+  requestAnimationFrame(draw);
+  let target = 0;
+  if (mode === "recording") {
+    rec.analyser.getByteTimeDomainData(wave);
+    let sum = 0;
+    for (const v of wave) sum += ((v - 128) / 128) ** 2;
+    target = Math.min(1, Math.sqrt(sum / wave.length) * 5);
+    const secs = (performance.now() - rec.startedAt) / 1000;
+    const label = clock(secs) + " · tap when you're done";
+    if ($("sub").textContent !== label) $("sub").textContent = label;
+    if (secs >= MAX_SECONDS) stop();
+  }
+  level += (target - level) * (target > level ? 0.35 : 0.1); // quick to rise, slow to settle
+  const t = calm.matches ? 0 : now / 1000, on = mode === "recording";
+  g.clearRect(0, 0, 600, 600);
+  g.save(); g.translate(300, 300);
+  for (let layer = 0; layer < 3; layer++) {
+    const base = 128 + layer * 16 + level * (44 + layer * 26) + (mode === "working" ? Math.sin(t * 4 + layer) * 6 : Math.sin(t * 1.2 + layer) * 3);
+    g.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const a = i / 120 * Math.PI * 2;
+      const wob = Math.sin(a * 3 + t * (1.1 + layer * .4)) + Math.sin(a * 5 - t * (1.6 - layer * .3)) * .6;
+      const rad = base + wob * (3 + level * 20);
+      g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    g.closePath();
+    if (layer === 0) { g.fillStyle = on ? "#c9a87c" : "#8f775a"; g.fill(); }
+    else { g.strokeStyle = `rgba(201,168,124,${(on ? .55 : .25) / layer})`; g.lineWidth = 3; g.stroke(); }
+  }
+  g.fillStyle = "#0f0d0b";
+  if (on) { g.beginPath(); g.roundRect ? g.roundRect(-26, -26, 52, 52, 10) : g.rect(-26, -26, 52, 52); g.fill(); }
+  else if (mode === "idle") {
+    g.beginPath(); g.roundRect ? g.roundRect(-17, -48, 34, 62, 17) : g.rect(-17, -48, 34, 62); g.fill();
+    g.strokeStyle = "#0f0d0b"; g.lineWidth = 7; g.lineCap = "round";
+    g.beginPath(); g.arc(0, -4, 32, 0.12 * Math.PI, 0.88 * Math.PI); g.moveTo(0, 29); g.lineTo(0, 46); g.stroke();
+  }
+  g.restore();
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
