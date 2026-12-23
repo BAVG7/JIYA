@@ -3561,7 +3561,7 @@ function openTalk(kind, date, enter) {
   document.body.appendChild(screen);
   updateTalk();
   drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
-  setTimeout(() => screen.classList.remove("rise", "hello"), 2600);
+  setTimeout(() => screen.classList.remove("rise", "hello"), 2800);
   if(enter === "slide") { screen.getBoundingClientRect(); screen.style.transform = ""; }
   return screen;
 }
@@ -3715,9 +3715,15 @@ function drawSky(g, night, age, p) {
       g.beginPath(); g.moveTo(0, -178); g.lineTo(0, -out); g.stroke();
     }
     g.restore();
-    const fire = g.createRadialGradient(-30, -36, 12, 0, 0, 146);
-    fire.addColorStop(0, "#fff3c4"); fire.addColorStop(.45, "#ffcf5c"); fire.addColorStop(1, "#f58a2a");
+    const fire = g.createRadialGradient(-20, -26, 12, 0, 0, 146);
+    fire.addColorStop(0, "#ffd976"); fire.addColorStop(.45, "#ffcb58"); fire.addColorStop(1, "#f58a2a");
     g.fillStyle = fire; disc(0, 0, 146);
+    // The shine drifts up and gathers beside the dot of the J. With the hook as a smile, the sun has a face.
+    const k = Math.max(0, Math.min(1, (age - 450) / 750)), settle = k * k * (3 - 2 * k), to = (a, b) => a + (b - a) * settle;
+    const x = to(-24, -46), y = to(-24, -63), size = to(74, 29);
+    const shine = g.createRadialGradient(x, y, 0, x, y, size);
+    shine.addColorStop(0, "rgba(255,250,228," + to(.75, .85) + ")"); shine.addColorStop(to(.1, .5), "rgba(255,250,228," + to(.6, .62) + ")"); shine.addColorStop(1, "rgba(255,250,228,0)");
+    g.fillStyle = shine; disc(x, y, size);
     faintLogo(g, night, p);
     return;
   }
@@ -3727,7 +3733,8 @@ function drawSky(g, night, age, p) {
   g.beginPath(); g.arc(0, 0, 146, 0, Math.PI * 2); g.clip();
   g.fillStyle = pale; disc(0, 0, 146);
   g.fillStyle = "rgba(120,112,170,.17)";
-  [[-52, -40, 26], [34, -70, 15], [48, 18, 34], [-28, 52, 20], [-88, 26, 12], [14, 96, 13]].forEach(c => disc(...c));
+  [[88, 26, 22], [-98, 14, 14], [22, 112, 13], [-4, -112, 11], [102, -38, 9]].forEach(c => disc(...c));
+  g.fillStyle = "rgba(124,114,184,.36)"; disc(-46, -63, 21); // one crater sits beside the dot of the J, like a second eye
   faintLogo(g, night, p);
   // A crescent that fills as it comes down.
   g.fillStyle = "#2a2547"; disc(70 + Math.min(1, age / 1300) ** 2 * 260, -24, 150);
@@ -3798,7 +3805,7 @@ function drawOrb(canvas, kind, rising, hello) {
     }
     loud += (target - loud) * (target > loud ? 0.35 : 0.1); // quick to rise, slow to settle
     heat += ((on ? 1 : 0) - heat) * 0.15;
-    const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - 1700) / 650)) : 0; // 1 = sun or moon, 0 = mic
+    const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - 1900) / 650)) : 0; // 1 = sun or moon, 0 = mic
     const low = night ? 0 : sky;
     const turn = Math.max(0, Math.min(1, (age - 550) / 600)), mic = hello && !calm ? turn * turn * (3 - 2 * turn) : 1; // 0 = logo, 1 = mic
     const colour = rest.map((v, i) => { const c = v + (active[i] - v) * heat, d = c + (sun[i] - c) * low; return Math.round([217,138,107][i] * (1 - mic) + d * mic); }).join(",");
