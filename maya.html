@@ -3655,43 +3655,49 @@ function drawSleep(g, s, w, tall, edge, light) {
 }
 
 // ─── The drawings inside the mic ───
-// In a spoken morning the mic turns into a drawing for each question: the ones from the written morning, and it moves to what was said.
+// In a spoken rundown the mic turns into a drawing for each question: the ones from the written morning, and it moves to what was said.
 // That comes from the quick read during a pause, so it is a guess to look at and is never saved. Until then it only listens.
 // Everything sits around 0,0 in a circle of about 138. `s.things` is how many answers it caught, `s.sure` how far it is from waiting to answered.
 const ORB_TONES = {sleep:[[44,38,84],[150,140,224]], day:[[226,132,100],[255,178,128]], done:[[249,229,203],[243,180,143]], mind:[[34,52,86],[112,170,206]]};
 const ORB_ART = {sleep:"sleep", feeling:"feeling", still_matters:"day", kind_of_day:"day", get_done:"done", on_your_mind:"mind"};
-const ORB_ART_NAMES = new Set(Object.values(ORB_ART)), softly = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-function orbArt(calm) {
-  const s = {art:"mic", in:1, t:0, loud:0, sure:0, felt:0, pop:0, at:2, mood:2, wrote:0, up:0, p:.5, open:0};
+const softly = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+function orbArt(calm, night) {
+  const slow = night ? .38 : 1; // at night everything takes its time
+  const names = night ? NIGHT_ART : ORB_ART, drawn = new Set(Object.values(names));
+  const s = {names, art:"mic", in:1, t:0, loud:0, sure:0, felt:0, pop:0, at:2, mood:2, wrote:0, up:0, p:.5, open:0};
   // `art` is what the mic should be right now, `ask` holds what was caught so far.
   s.step = (art, ask, loud, dt, base) => {
-    const to = (key, goal, speed) => s[key] += (goal - s[key]) * (calm ? 1 : 1 - Math.exp(-dt * speed));
+    const to = (key, goal, speed) => s[key] += (goal - s[key]) * (calm ? 1 : 1 - Math.exp(-dt * speed * slow));
     if(!calm) s.t += dt;
     s.loud = calm ? 0 : loud;
-    if(art !== s.art) { s.in = calm ? 0 : Math.max(0, s.in - dt / .3); if(!s.in) Object.assign(s, {art, sure:0, felt:0, at:2, mood:2, wrote:0, up:0, pop:0, was:""}); }
-    else s.in = calm ? 1 : Math.min(1, s.in + dt / .55);
+    if(art !== s.art) { s.in = calm ? 0 : Math.max(0, s.in - dt / (night ? .7 : .3)); if(!s.in) Object.assign(s, {art, sure:0, felt:0, at:2, mood:2, wrote:0, up:0, pop:0, was:""}); }
+    else s.in = calm ? 1 : Math.min(1, s.in + dt / (night ? 1.3 : .55));
     const {sleep, energy, mood} = ask.felt, now = art === s.art, level = s.art === "sleep" ? sleep : energy;
     if(now && s.in > .6) {
       const heard = s.art === "sleep" ? sleep !== undefined : s.art === "feeling" ? energy !== undefined : ask.things > 0;
       const said = s.art === "feeling" ? [energy, mood].join() : heard ? "yes" : "";
-      if(said !== (s.was || (s.art === "feeling" ? "," : ""))) { s.was = said; s.pop = calm ? 0 : 1; }
+      if(said !== (s.was || (s.art === "feeling" ? "," : ""))) { s.was = said; s.pop = calm || night ? 0 : 1; }
       to("sure", heard ? 1 : 0, 3.2); to("felt", mood !== undefined ? 1 : 0, 4);
       to("at", level ?? 2, 2.6); to("mood", Math.min(3, mood ?? 2), 4);
       to("up", ask.things, 1.5);
       s.wrote = calm ? 1 : Math.min(1, s.wrote + dt * (ask.things ? .9 : loud > .08 ? .22 : 0)); // the pen only moves while there is a voice
     }
-    to("open", ORB_ART_NAMES.has(art) ? 1 : 0, 3.5); // the circle opens a little wider for a drawing
+    to("open", drawn.has(art) ? 1 : 0, 3.5); // the circle opens a little wider for a drawing
     s.pop *= Math.exp(-dt * 2.6);
     s.p = s.at / 4;
-    const [fill, ring] = ORB_TONES[s.art] || (s.art === "feeling" ? Array(2).fill(mixRgb(base, alongRgb(ENERGY_RGB[getTheme() === "light" ? "light" : "dark"], s.p), s.sure)) : [base, base]);
-    s.fill = calm || !s.fill ? fill : mixRgb(s.fill, fill, 1 - Math.exp(-dt * 6)); s.ring = calm || !s.ring ? ring : mixRgb(s.ring, ring, 1 - Math.exp(-dt * 6));
+    const dark = night && drawn.has(s.art) && nightRgb();
+    const [fill, ring] = dark ? [dark.sky, mixRgb(dark.ink, dark.sky, .35)] : ORB_TONES[s.art] || (s.art === "feeling" ? Array(2).fill(mixRgb(base, alongRgb(ENERGY_RGB[getTheme() === "light" ? "light" : "dark"], s.p), s.sure)) : [base, base]);
+    s.fill = calm || !s.fill ? fill : mixRgb(s.fill, fill, 1 - Math.exp(-dt * 6 * slow)); s.ring = calm || !s.ring ? ring : mixRgb(s.ring, ring, 1 - Math.exp(-dt * 6 * slow));
   };
   // Inside the circle. The caller has already cut it out.
   s.inside = (g, ink, r) => {
-    const draw = {sleep:orbSleep, feeling:orbFeeling, day:orbDay, done:orbDone, mind:orbMind}[s.art];
+    const draw = {sleep:orbSleep, feeling:orbFeeling, day:orbDay, done:orbDone, mind:orbMind, dusk:orbDusk, lake:orbLake, stars:orbStars, drowsy:orbDrowsy, lamp:orbLamp, book:orbBook, rest:orbRest}[s.art];
     if(!draw) return;
     const size = (.84 + .16 * softly(s.in)) * r / 138;
-    g.save(); g.globalAlpha *= softly(s.in); g.scale(size, size); g.lineCap = g.lineJoin = "round"; draw(g, s, ink); g.restore();
+    g.save(); g.globalAlpha *= softly(s.in); g.scale(size, size); g.lineCap = g.lineJoin = "round"; 
+    if(night) { const c = nightRgb(); g.save(); fillAll(g, ofRgb(c.sky)); draw(g, s, c); g.restore(); fillAll(g, ofRgb(c.near, NIGHT_DIM[s.art])); }
+    else draw(g, s, ink);
+    g.restore();
   };
   // Around the circle: only the energy has something there.
   s.around = (g, r) => {
@@ -3777,6 +3783,78 @@ function orbMind(g, s) {
   };
   lantern([66, .8, 0], 2); lantern([-44, 1.06, 92], 0); lantern([20, .94, 116], 1);
   water(76, "rgba(38,66,110,.94)", 1); water(98, "#22406e", 2);
+}
+
+// The night has its own six, each one step closer to sleep. One flat lavender, slow, nothing that jumps or lights up: every picture ends
+// quieter than it began, and each question is a little darker than the last. None of them shows a mood or a score, so a hard day looks as soft as a good one.
+const NIGHT_ART = {today:"dusk", match:"lake", went_well:"lake", rating:"stars", feeling:"drowsy", tomorrow:"lamp", learned:"book", "":"rest"}; // after the last one the mic comes back, but it stays dark
+const NIGHT_DIM = {dusk:0, lake:.06, stars:.12, drowsy:.16, lamp:.2, book:.26, rest:.26};
+const nightRgb = () => getTheme() === "light" ? {sky:[112,104,172], far:[93,85,151], near:[75,68,130], ink:[232,228,252]} : {sky:[42,37,82], far:[34,30,68], near:[26,23,54], ink:[178,170,232]};
+const fillAll = (g, color) => { g.fillStyle = color; g.fillRect(-240, -240, 480, 480); };
+function nightGlow(g, x, y, r, color, a) {
+  const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, ofRgb(color, a)); f.addColorStop(1, ofRgb(color, 0));
+  g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+}
+function nightHills(g, c) {
+  for(const [color, a, b, d, e] of [[c.far, 52, 20, 58, 30], [c.near, 74, 92, 60, 84]]) { g.fillStyle = ofRgb(color); g.beginPath(); g.moveTo(-240, 240); g.lineTo(-240, a); g.bezierCurveTo(-110, b, -40, d + 20, 20, d); g.bezierCurveTo(90, d - 22, 150, e, 240, a); g.lineTo(240, 240); g.closePath(); g.fill(); }
+}
+const nightStar = (g, x, y, r, c, a) => { nightGlow(g, x, y, r * 4.5, c.ink, a * .28); g.fillStyle = ofRgb(c.ink, a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+// The last light goes down behind the hills, and the first star is there.
+function orbDusk(g, s, c) {
+  const down = softly(s.sure), y = 26 + 86 * down;
+  nightGlow(g, 0, y, 150, c.ink, .42 - .3 * down);
+  g.fillStyle = ofRgb(mixRgb(c.ink, c.sky, .12 + .3 * down)); g.beginPath(); g.arc(0, y, 38, 0, 7); g.fill();
+  nightHills(g, c); nightStar(g, 46, -62, 3.4, c, .8 * softly(s.sure * 2 - 1));
+}
+// The moon over a lake. The water goes still.
+function orbLake(g, s, c) {
+  const still = softly(s.sure), stir = 1 - .88 * still;
+  nightGlow(g, 0, -46, 92, c.ink, .26); g.fillStyle = ofRgb(c.ink, .92); g.beginPath(); g.arc(0, -46, 25, 0, 7); g.fill();
+  g.fillStyle = ofRgb(c.near); g.fillRect(-240, 18, 480, 240);
+  g.lineWidth = 5;
+  for(let i = 0; i < 6; i++) { const x = Math.sin(s.t * .7 + i * 1.3) * 13 * stir, half = [25,22,18,14,10,6][i] + Math.sin(s.t * .5 + i * 2) * 4 * stir; g.strokeStyle = ofRgb(c.ink, .5 - i * .06); g.beginPath(); g.moveTo(x - half, 34 + i * 14); g.lineTo(x + half, 34 + i * 14); g.stroke(); }
+}
+// Stars come out one after another. Always the same ones, whatever number they said.
+function orbStars(g, s, c) {
+  [[-10,-34],[52,-60],[-58,-58],[24,-92],[-34,-94],[80,-22],[-86,-16],[38,-14],[-46,-4]].forEach(([x, y], i) => nightStar(g, x, y, 3.6 - i % 3 * .6, c, (i < 2 ? 1 : softly(s.sure * 2.2 - i * .16)) * (.72 + .1 * Math.sin(s.t * .6 + i * 2))));
+  nightHills(g, c);
+}
+// The moon gets drowsy, and its eyes close.
+function orbDrowsy(g, s, c) {
+  const shut = softly(s.sure), open = (1 - shut) * (.8 + .2 * Math.sin(s.t * .55)), breath = Math.sin(s.t * .8);
+  nightGlow(g, 0, 0, 150, c.ink, .24 - .1 * shut);
+  g.translate(0, breath * 2.5 + shut * 4); g.rotate(-.07 * shut); g.scale(1 + breath * .012, 1 + breath * .012);
+  g.fillStyle = ofRgb(mixRgb(c.ink, c.sky, .06 + .16 * shut)); g.beginPath(); g.arc(0, 0, 78, 0, 7); g.fill();
+  g.fillStyle = ofRgb(c.sky, .13); for(const [x, y, r] of [[44,30,12],[-50,18,8],[12,58,7],[-8,-58,6]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.fillStyle = g.strokeStyle = ofRgb(c.near); g.lineWidth = 5.5;
+  for(const x of [-27, 27]) {
+    if(open > .03) { g.save(); g.translate(x, -10); g.scale(1, open); g.beginPath(); g.arc(0, 0, 11, 0, Math.PI); g.fill(); g.restore(); }
+    g.beginPath(); g.moveTo(x - 14, -10); g.quadraticCurveTo(x, -10 + 12 * shut, x + 14, -10); g.stroke();
+  }
+  g.lineWidth = 5; g.beginPath(); g.moveTo(-10, 24); g.quadraticCurveTo(0, 30, 10, 24); g.stroke();
+}
+// Tomorrow is a note on the nightstand. It keeps until morning, so the lamp goes down.
+function orbLamp(g, s, c) {
+  const light = 1 - .86 * softly(s.sure), breath = 1 + Math.sin(s.t * .7) * .04;
+  nightGlow(g, -28, -24, 150, c.ink, .5 * light * breath);
+  g.fillStyle = ofRgb(c.near); g.fillRect(-240, 58, 480, 200);
+  g.strokeStyle = ofRgb(mixRgb(c.ink, c.sky, .5)); g.lineWidth = 6; g.beginPath(); g.moveTo(-28, -10); g.lineTo(-28, 54); g.moveTo(-48, 56); g.lineTo(-8, 56); g.stroke();
+  g.fillStyle = ofRgb(mixRgb(c.sky, c.ink, .34 + .62 * light)); g.beginPath(); g.moveTo(-46, -66); g.lineTo(-10, -66); g.lineTo(10, -12); g.lineTo(-66, -12); g.closePath(); g.fill();
+  g.save(); g.translate(46, 55); g.fillStyle = ofRgb(mixRgb(c.sky, c.ink, .42 + .4 * light)); g.beginPath(); g.moveTo(-22, 0); g.lineTo(-15, -34); g.lineTo(27, -34); g.lineTo(20, 0); g.closePath(); g.fill();
+  g.strokeStyle = ofRgb(c.near, .7); g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -23); g.lineTo(16, -23); g.moveTo(-10, -13); g.lineTo(6, -13); g.stroke(); g.restore();
+}
+const orbRest = (g, s, c) => drawLogoMic(g, 1, c.ink.map(Math.round));
+// A book that closes.
+function orbBook(g, s, c) {
+  const turn = softly(s.sure) * Math.PI + (1 - softly(s.sure)) * (.1 + .05 * Math.sin(s.t * .7)), wide = Math.cos(turn), lift = Math.sin(turn) * 15, page = mixRgb(c.ink, c.sky, .12), cover = mixRgb(c.ink, c.sky, .5);
+  nightGlow(g, 0, 0, 140, c.ink, .16);
+  g.scale(1.25, 1.25); g.translate(16.5 * (1 - wide), 2); // closed, it lies in the middle
+  const half = (k, color, inset, up) => { const w = 66 * k, t = 46 - inset; g.fillStyle = ofRgb(color); g.beginPath(); g.moveTo(0, -t); g.lineTo(w * (1 - inset / 66), -t - up); g.lineTo(w * (1 - inset / 66), t - up); g.lineTo(0, t); g.closePath(); g.fill(); };
+  const lines = (k, up) => { g.strokeStyle = ofRgb(c.sky, .42); g.lineWidth = 3; for(let i = 0; i < 4; i++) { const y = -24 + i * 15; g.beginPath(); g.moveTo(12 * k, y - up * .2); g.lineTo((i === 3 ? 34 : 50) * k, y - up * .8); g.stroke(); } };
+  half(-1, cover, 0, 0); half(-1, page, 5, 0); lines(-1, 0);
+  half(wide, cover, 0, lift);
+  if(wide > 0) { half(wide, page, 5, lift); lines(wide, lift); }
+  else { g.strokeStyle = ofRgb(c.ink, .5 * -wide); g.lineWidth = 3; g.beginPath(); g.arc(33 * wide, -lift * .5, 11, .9, 5.0); g.stroke(); } // a small moon on the cover
 }
 
 // Faces in a row. All the same size, weight and brightness, so none of them looks like the better answer.
@@ -5426,7 +5504,7 @@ function drawOrb(canvas, kind, rising, hello) {
   const css = getComputedStyle(canvas), light = getTheme() === "light";
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const sun = rgb(light ? "#e0661a" : "#f47b2a"), night = kind === "night";
-  const rest = rgb(css.getPropertyValue("--mic").trim()), active = rgb(css.getPropertyValue("--mic-on").trim());
+  const rest = rgb(css.getPropertyValue("--mic").trim()), active = night ? rest : rgb(css.getPropertyValue("--mic-on").trim()); // no bright blue at bedtime
   let born = performance.now();
   const face = FACE_TIMES[night ? "moon" : "sun"].mic; // when the letter starts turning into the mic
   const ink = css.getPropertyValue("--mic-ink").trim();
@@ -5434,7 +5512,7 @@ function drawOrb(canvas, kind, rising, hello) {
   // A pause is 3 quiet seconds after at least a second of talking. "Quiet" is measured against the room.
   // After 2 of them the answer is read. Talking on drops that guess, and the next pause reads the whole answer again.
   const ask = canvas.closest(".talk").querySelector(".talk-ask");
-  const art = kind === "morning" && ask ? orbArt(calm) : null; // in the morning the mic turns into a drawing for each question
+  const art = ask ? orbArt(calm, night) : null; // in a rundown the mic turns into a drawing for each question
   let room = 0, spoke = 0, quiet = 0, last = 0, asked = 0, guess = null;
   const forget = () => { guess?.stop(); guess = null; spoke = quiet = 0; };
   const listen = (level, now) => {
@@ -5474,7 +5552,7 @@ function drawOrb(canvas, kind, rising, hello) {
     const low = night ? 0 : sky;
     const turn = Math.max(0, Math.min(1, (age - 550) / 600)), mic = hello && !calm ? turn * turn * (3 - 2 * turn) : 1; // 0 = logo, 1 = mic
     const own = rest.map((v, i) => { const c = v + (active[i] - v) * heat, d = c + (sun[i] - c) * low; return Math.round([217,138,107][i] * (1 - mic) + d * mic); });
-    if(art) art.step(on ? ORB_ART[ask.about()] || "mic" : voice.mode === "working" ? "" : "mic", ask, loud, Math.min(.05, (now - before) / 1000), own);
+    if(art) art.step(on ? art.names[ask.about()] || "mic" : voice.mode === "working" ? "" : "mic", ask, loud, Math.min(.05, (now - before) / 1000), own);
     before = now;
     const colour = (art ? art.fill : own).map(Math.round).join(","), around = (art ? art.ring : own).map(Math.round).join(","), alive = art && art.art === "feeling" ? 1 - .8 * art.sure * art.in : 1;
     const t = calm ? 0 : now / 1000;
@@ -5483,12 +5561,12 @@ function drawOrb(canvas, kind, rising, hello) {
     if(sky) { g.globalAlpha = sky; drawSky(g, night, age, 1 - sky); }
     g.globalAlpha = 1 - sky;
     for(let layer = 0; layer < 3; layer++) {
-      const base = 138 + (art ? art.pop * 7 + art.open * 30 : 0) + layer * 16 + loud * (art ? 22 + layer * 24 : 40 + layer * 24) + (voice.mode === "working" ? Math.sin(t * 4 + layer) * 6 : Math.sin(t * 1.2 + layer) * 3);
+      const base = 138 + (art ? art.pop * 7 + art.open * 30 : 0) + layer * 16 + loud * (art ? night ? 8 + layer * 10 : 22 + layer * 24 : 40 + layer * 24) + (voice.mode === "working" ? Math.sin(t * 4 + layer) * 6 : Math.sin(t * 1.2 + layer) * 3);
       g.beginPath();
       for(let i = 0; i <= 120; i++) {
         const a = i / 120 * Math.PI * 2;
         const wob = Math.sin(a * 3 + t * (1.1 + layer * .4)) + Math.sin(a * 5 - t * (1.6 - layer * .3)) * .6;
-        const rad = base + wob * (3 + loud * (18 - (art ? art.open * 13 : 0))); // a drawing should not get bent
+        const rad = base + wob * (3 + loud * (night ? 4 : 18 - (art ? art.open * 13 : 0))); // a drawing should not get bent
         g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
       }
       g.closePath();

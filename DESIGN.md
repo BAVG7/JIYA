@@ -110,7 +110,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 - **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
 - Quotes are exact, and checked in the original book before they go in. The author and the book are named under it, as a thank-you to them, and so anyone can pick it up.
 - **The character says a few words** once they are ready, with the person's name: "Let's set sail, Jimmy." Soft ones on a slow or rough morning: "Slow is fine today."
-- **The mic becomes the question.** While someone talks through their morning, the mic turns into the drawing from the written morning: the moon over the bed, the light with a face, a sunrise, a pen that writes along, lanterns on the water. It listens first, and moves once it has understood the answer.
+- **The mic becomes the question.** While someone talks through their morning, the mic turns into the drawing from the written morning: the moon over the bed, the light with a face, a sunrise, a pen that writes along, lanterns on the water. It listens first, and moves once it has understood the answer. At night each picture is a step closer to sleep: the last light goes down, a lake goes still, stars come out, the moon closes its eyes, the lamp dims over a note for tomorrow, a book closes. All in one lavender, slow, and never a mood or a score.
 - Only a rundown finished for the first time today ends this way. Changing an old one just closes.
 
 ## Never lose what someone said
