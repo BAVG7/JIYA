@@ -37,7 +37,7 @@ This follows what is known as calm technology: people can only hold about four t
 - "Jiya" sits under the logo on the journal pages.
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
 - In the morning the mic rises like the sun. At night it sets into lavender. First they have a face, then the face becomes the J, then the J becomes the mic, all in one colour.
-- **The sun smiles:** the smile is drawn in, the eyes close happily for a moment, and one end of the smile grows into the stem of the J. The other eye stays behind as light. **The moon is sleepy:** closed eyes, one small yawn, then the same.
+- **The sun smiles:** the smile is drawn in, the eyes close happily for a moment, and one end of the smile grows into the stem of the J. The other eye stays behind as light. **The moon is tired:** a real yawn, slow to open, with squeezed eyes, lifted brows, the head tipping back and a tear, then a sleepy smile and the same change. The mouth starts as a small round "o", because opening from a wide smile looks like laughing.
 - What makes the face kind: two even, level eyes and a wide smile centred under them. People notice when a face is slightly off, so check it frame by frame after any change. The logo itself has no face.
 - Words and buttons wait until the J turns into the mic. Tapping to talk brings them at once.
 

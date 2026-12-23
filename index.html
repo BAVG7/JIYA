@@ -195,7 +195,7 @@ html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .rise h1,.rise .talk-lead,.rise .talk-ask,.rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation:words .8s var(--late) ease-out both}
 /* The words wait until the letter turns into the mic (FACE_TIMES), so nothing competes with the face. Starting to talk brings them at once. */
 .rise{--late:2.6s}
-.night.rise{--late:3.4s}
+.night.rise{--late:4.2s}
 .rise.ready{--late:-1s}
 .rise .talk-ask{animation-delay:calc(var(--late) + .25s)}
 .rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation-delay:calc(var(--late) + .55s)}
@@ -3669,7 +3669,7 @@ function openTalk(kind, date, enter) {
   document.body.appendChild(screen);
   updateTalk();
   drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
-  setTimeout(() => screen.classList.remove("rise", "hello", "ready"), 5000);
+  setTimeout(() => screen.classList.remove("rise", "hello", "ready"), 6000);
   if(enter === "slide") { screen.getBoundingClientRect(); screen.style.transform = ""; }
   return screen;
 }
@@ -3807,12 +3807,14 @@ function onSwipe(el, dir, {ok, move, end}) {
 const SKY_LOGO = {sun:[[150,72,28], [150,72,28]], moon:[[104,94,166], [104,94,166]]}; // one colour from smile to letter to mic
 // The face of the sun and the moon. The sun smiles, the moon yawns, then the smile grows a stem and is the J of the logo.
 // Two eyes, level and even, over a wide smile right between them: that is what makes it kind instead of odd.
-const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:2500, mic:3250}};
+const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:3300, mic:4050}};
+const glide = (age, from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * (3 - 2 * t); };
+const yawnAt = age => glide(age, 950, 900) * (1 - glide(age, 2350, 500)); // slow to open, a long hold, then it lets go
 function drawFace(g, night, age, p) {
-  const ease = (from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * (3 - 2 * t); };
+  const ease = (from, ms) => glide(age, from, ms);
   const times = FACE_TIMES[night ? "moon" : "sun"], [ink] = SKY_LOGO[night ? "moon" : "sun"];
   const k = ease(times.letter, 600), mix = (a, b, t = k) => a + (b - a) * t;
-  const yawn = night ? ease(1050, 450) * (1 - ease(1850, 400)) : 0;
+  const yawn = night ? yawnAt(age) : 0;
   g.save();
   g.globalAlpha *= night ? mix(.8, .55) : mix(.85, .65);
   if(p > 0) drawLogoMic(g, p, ink, ink, ink);
@@ -3827,23 +3829,43 @@ function drawFace(g, night, age, p) {
       const wide = night ? 34 : 56, deep = night ? 20 : 44, top = night ? 26 : 14;
       const x = mix(-4 + Math.cos(a) * wide, (j[0] - 84) * 1.4), y = mix(top + Math.sin(a) * deep, (j[1] - 88) * 1.4);
       const o = Math.PI * s;
-      lower.push([mix(x, -4 + Math.cos(o) * 19, yawn), mix(y, 46 + Math.sin(o) * 27, yawn)]);
-      upper.push([mix(x, -4 + Math.cos(o) * 19, yawn), mix(y, 46 - Math.sin(o) * 27, yawn)]);
+      // First a small round "o", then the jaw drops. Opening from a wide smile looks like laughing instead.
+      const round = Math.min(1, yawn * 5), ox = -4 + Math.cos(o) * (9 + yawn * 28);
+      lower.push([mix(x, ox, round), mix(y, 38 + Math.sin(o) * (4 + yawn * 54), round)]);
+      upper.push([mix(x, ox, round), mix(y, 38 - Math.sin(o) * (4 + yawn * 30), round)]);
     }
     g.fillStyle = g.strokeStyle = "rgb(" + ink + ")"; g.lineCap = g.lineJoin = "round"; g.lineWidth = mix(night ? 11 : 15, 26);
     if(from < 1) {
       g.beginPath(); lower.forEach(q => g.lineTo(...q));
-      if(yawn) { upper.reverse().forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); }
+      if(yawn) {
+        upper.reverse().forEach(q => g.lineTo(...q)); g.closePath();
+        g.save(); g.globalAlpha = 1; g.fillStyle = "#564c92"; g.fill();
+        g.clip(); g.fillStyle = "#b58cc4"; g.beginPath(); g.ellipse(-4, 38 + yawn * 60, 30 * yawn, 28 * yawn, 0, 0, Math.PI * 2); g.fill(); // the tongue
+        g.restore();
+        g.beginPath(); lower.concat(upper).forEach(q => g.lineTo(...q)); g.closePath();
+      }
       g.stroke();
     }
     // An eye is a short line: with no length it is a dot, stretched and bent it is closed.
-    const shut = night ? 1 : ease(1080, 130) * (1 - ease(1330, 170)), y = mix(-34, -63), bend = night ? 9 + yawn * 3 : -11;
+    const shut = night ? 1 : ease(1080, 130) * (1 - ease(1330, 170)), y = mix(-34, -63) - yawn * 16;
+    const bend = night ? mix(9, -9, yawn) : -11, flat = Math.min(1, k * 3); // the yawn pushes the cheeks up and squeezes the eyes
     const eye = (x, size) => {
-      const half = mix(18 * shut, 0);
+      const half = mix((18 + yawn * 4) * shut, 0), side = x > 0 ? 1 : -1, droop = yawn * 6 * side; // outer corners sink
       g.lineWidth = mix(mix(size, 11, shut), 43);
-      g.beginPath(); g.moveTo(x - half, y - yawn * 5); g.quadraticCurveTo(x, y - yawn * 5 + mix(bend * 2 * shut, 0, Math.min(1, k * 3)), x + half + .01, y - yawn * 5); g.stroke();
+      g.beginPath(); g.moveTo(x - half, y - droop); g.quadraticCurveTo(x, y + mix(bend * 2 * shut, 0, flat), x + half + .01, y + droop); g.stroke();
+      if(!yawn) return;
+      g.save(); g.globalAlpha *= yawn * .7; g.lineWidth = 8; // tired brows, lifted in the middle
+      g.beginPath(); g.moveTo(x - 17 * side, y - 33); g.quadraticCurveTo(x + 2 * side, y - 35, x + 17 * side, y - 22); g.stroke(); g.restore();
     };
     eye(38, 30);
+    // A tear wells up while it yawns and slowly runs down.
+    const well = night ? ease(1750, 450) : 0, run = night ? ease(2350, 800) : 0;
+    if(well && run < 1) {
+      const x = 74 + run * 5, top = -40 + run * 50, size = 11 * well;
+      g.save(); g.globalAlpha = Math.min(1, (1 - run) * 2.5); g.fillStyle = "#6fa8ee";
+      g.beginPath(); g.moveTo(x, top - size * 1.7); g.quadraticCurveTo(x + size * 1.1, top - size * .3, x + size, top + size * .3); g.arc(x, top + size * .3, size, 0, Math.PI); g.quadraticCurveTo(x - size * 1.1, top - size * .3, x, top - size * 1.7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(x - size * .35, top + size * .3, size * .26, 0, Math.PI * 2); g.fill(); g.restore();
+    }
     g.globalAlpha *= 1 - k; eye(-46, 30);
   }
   g.restore();
@@ -3876,6 +3898,8 @@ function drawSky(g, night, age, p) {
   const pale = g.createRadialGradient(-40, -40, 20, 0, 0, 146);
   pale.addColorStop(0, "#fffdf2"); pale.addColorStop(1, "#cfcbea");
   g.save();
+  const breath = yawnAt(age); // it breathes in and its head tips back
+  g.translate(0, -8 * breath); g.rotate(-.09 * breath); g.scale(1 + .05 * breath, 1 + .07 * breath);
   g.beginPath(); g.arc(0, 0, 146, 0, Math.PI * 2); g.clip();
   g.fillStyle = pale; disc(0, 0, 146);
   g.fillStyle = "rgba(120,112,170,.17)";
