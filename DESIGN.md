@@ -39,6 +39,7 @@ This follows what is known as calm technology: people can only hold about four t
 - In the morning the mic rises like the sun. At night it sets into lavender. First they have a face, then the face becomes the J, then the J becomes the mic, all in one colour.
 - **The sun smiles:** the smile is drawn in, the eyes close happily for a moment, and one end of the smile grows into the stem of the J. The other eye stays behind as light. **The moon is tired:** heavy half-open eyes, then a real yawn. It opens slowly, the eyes squeeze shut into folds, the head tips back, and tears pool in the eyes until one rolls down. Then a sleepy smile and the same change. A little ugly is what makes it true, so don't make the yawn pretty. Tears stay attached to the eyes, because a drop beside the face looks like sweat. The mouth starts as a small round "o", because opening from a wide smile looks like laughing.
 - What makes the face kind: two even, level eyes and a wide smile centred under them. People notice when a face is slightly off, so check it frame by frame after any change. The logo itself has no face.
+- **Letting the day go:** at night, what is still open sits on soft blocks around the moon, slightly blurred. While it yawns they drift off and fade, because none of it matters at bedtime. Up to eight short things (six on a small phone): today's open goals, what they said matters, then the week and month. Heavy things never appear. Never in the morning, where nothing should compete with the question.
 - Words and buttons wait until the J turns into the mic. Tapping to talk brings them at once.
 
 ## Placement
@@ -72,6 +73,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Showing it was heard:** at a pause, up to two short tags in the person's own words appear under the question, such as "Slept well". Then the next question comes, and questions they already answered are skipped. The tags never judge or cheer, and something raw, such as grief, never becomes a tag.
 - **Writing:** one question per page. Tapping an answer moves on by itself. Everything can be skipped.
 - **Morning asks six things:** the kind of day, what's on your mind, mood, energy, sleep, bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
+- **Night asks up to seven:** how it went, goals to tap, whether the day matched the intent, a rating, mood, energy, and what matters tomorrow. Goals and the match only come up when there are some. Productivity, a lesson and the reasons are optional tags. Never show "0 of 5 done".
 - **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
 
 ## Never lose what someone said
@@ -87,7 +89,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 |---|---|---|
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
 | Morning rundown | One question at a time, spoken or written | Approved |
-| Night rundown | One question at a time, lavender | Opening and talking approved. Next: written form, one question per page |
+| Night rundown | One question at a time, lavender | Opening, talking and the drifting day approved. Written form: one question per page, waiting for approval |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
 | Today | Morning at the top, one thought at a time, night below | To review |
@@ -100,7 +102,3 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 ## How we work on it
 
 One screen at a time, shown in dark and light, with one question. Both journals always get the same change. Nothing goes live until every screen has been looked at.
-
-## Ideas to build next
-
-- **Letting the day go (Jimmy's idea, first mock-up seen, not built):** at night only, goals and things the person said sit in a slightly blurred ring around the moon. As it comes down and yawns, they drift outward and fade, because none of it matters at bedtime. Each one sits on its own soft block, so it feels like a real thing and not just a word. **Not in the morning:** there, nothing should compete with the question on the screen. Keep it to about eight short items, and leave out anything heavy. Next: show Jimmy the night version with blocks.

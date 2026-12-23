@@ -178,17 +178,30 @@ button{cursor:pointer;border:none;background:none;color:inherit}
   .talk-later{padding:6px 24px 8px}
 }
 /* The mic is the sun: it rises in the morning, and sets into lavender at night */
-.talk{--moon-text:#a9a1ee;--night-sky:#19152f;--say-green:#9ccfa6;--say-blue:#9fbbe6;--say-violet:#c3b2ee;--say-rose:#e6adbd;--say-teal:#8fd0c8}
-html[data-theme="light"] .talk{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
+.talk,.steps{--moon-text:#a9a1ee;--night-sky:#19152f;--say-green:#9ccfa6;--say-blue:#9fbbe6;--say-violet:#c3b2ee;--say-rose:#e6adbd;--say-teal:#8fd0c8}
+html[data-theme="light"] .talk,html[data-theme="light"] .steps{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
 .talk{--mic:var(--honey);--mic-ink:var(--honey-ink);--mic-on:#f5b13d}
 html[data-theme="light"] .talk{--mic-on:#d98a12}
 .talk.morning,.steps.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
 html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:255,158,112;--dawn:#fbd8c3;--dawn-text:#964a2a}
 .talk.morning{--caught:var(--dawn-text)}
 .talk.morning h1{color:var(--dawn-text)}
-.talk.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
-html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
+.talk.night,.steps.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
+html[data-theme="light"] .talk.night,html[data-theme="light"] .steps.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .talk.night h1{color:var(--moon-text)}
+.steps.night{--dawn-text:var(--moon-text)}
+/* What is still open circles the moon and drifts away while it yawns. */
+.letgo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.letgo span{position:absolute;left:0;top:0;max-width:154px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 14px;border-radius:13px;font-size:14.5px;font-weight:600;
+  color:color-mix(in srgb,var(--mic) 55%,var(--text));background:color-mix(in srgb,var(--mic) 24%,var(--bg));border:1px solid color-mix(in srgb,var(--mic) 38%,transparent);box-shadow:0 6px 18px rgba(20,14,50,.16);animation:letgo 3.7s var(--wait) both}
+@keyframes letgo{
+  0%{opacity:0;filter:blur(3px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x)*.97),calc(var(--y)*.97)) rotate(var(--lean))}
+  12%{opacity:.88;filter:blur(.9px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--lean))}
+  34%{opacity:.8;filter:blur(1.2px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x2)*1.04),calc(var(--y2)*1.04)) rotate(var(--lean));animation-timing-function:cubic-bezier(.45,0,.6,1)}
+  100%{opacity:0;filter:blur(11px);transform:translate(var(--mx),var(--my)) translate(-50%,-50%) translate(calc(var(--x2)*2.1),calc(var(--y2)*2.1)) rotate(calc(var(--lean)*4)) scale(.86)}
+}
+.rise.ready .letgo{opacity:0;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){.letgo{display:none}}
 .talk-face>*{position:relative;z-index:1}
 .talk-face>.talk-sync{position:absolute}
 .talk-face>.talk-orb{z-index:0}
@@ -263,6 +276,11 @@ html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .step .pill{color:var(--text);max-width:100%}
 .step .pill.add{background:none;border:1px dashed var(--border2);color:var(--text2)}
 .step .pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rate-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:30px}
+.rate-grid button{aspect-ratio:1;border-radius:50%;border:1.5px solid transparent;background:var(--soft);font-size:20px;font-weight:600;color:var(--text)}
+.rate-grid .on{border-color:var(--mic);background:color-mix(in srgb,var(--mic) 24%,transparent)}
+.opt.goal{text-align:left;padding:12px 20px;line-height:1.35}
+.opt.goal svg{opacity:.25}.opt.goal.on svg{opacity:1}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
 @media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
@@ -694,7 +712,6 @@ let state = {
   saveInd: false,
   saveIndTimer: null,
   // Nightly rundown step state
-  nightStep: 0,
   // ─── Feedback composer state ───
   feedbackDraft: "",
   feedbackTags: [],
@@ -1476,7 +1493,7 @@ function render() {
   const hour = new Date().getHours();
   document.documentElement.dataset.sky = hour >= 18 || hour < 4 ? "night" : "day"; // the colour of the light behind the page
   const app = document.getElementById("app");
-  const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.morning-form,.modal.keep-place"), scrolled = form ? form.scrollTop : 0;
+  const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
   const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
   shownPlace = place;
   app.classList.toggle("settled", settled); // the same page drawn again doesn't fade in again
@@ -1586,7 +1603,7 @@ function renderToday(wrap) {
   const tile = (cls, mark, title, onClick) => h("button", {className:"tile " + cls, onClick}, mark, h("strong", null, title));
 
   const m = d.morning, n = d.night;
-  const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = n.text || n.rating !== null;
+  const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = nightStarted(d);
   if(hasMorning) wrap.appendChild(panel("morning", "Morning rundown", m.loggedAt, renderMorningGlance(), renderMorningContent()));
   else if(editable) tiles.push(tile("morning", h("span", {className:"sky morning"}), "Morning", () => openTalk("morning", state.dayDate)));
   if(!hasNight && editable) tiles.push(tile("night", h("span", {className:"sky night"}), "Night", () => openTalk("night", state.dayDate)));
@@ -1830,7 +1847,6 @@ function openModal(cfg) {
   state.modalCats = draft.categories || [];
   state.modalWhere = draft.where || null;
   state.modalWith = draft.withWhom || null;
-  state.nightStep = 0;
   render();
   if(cfg.talk) return; // reading first, so no keyboard
   setTimeout(() => {
@@ -2005,274 +2021,7 @@ function renderModal() {
 
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
 
-  else if(state.modal.type === "morning") renderMorningSteps(modal);
-
-  else if(state.modal.type === "night" && state.modal.talk) renderNightReview(modal);
-
-  else if(state.modal.type === "night") {
-    const n = state.day.night;
-    const totalSteps = 7;
-    const step = state.nightStep || 0;
-
-    // ─── Header ───
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "Night rundown"),
-      h("button", {className:"modal-close", onClick:()=>{
-        if(!n.loggedAt) n.loggedAt = nowISO();
-        save(); state.nightStep = 0; closeModal();
-      }}, "×")
-    ));
-
-    // ─── Progress dots (tappable for free navigation) ───
-    const dots = h("div", {style:{display:"flex",justifyContent:"center",gap:"8px",margin:"6px 0 20px"}});
-    for(let i=0; i<totalSteps; i++) {
-      const isCurrent = i === step;
-      dots.appendChild(h("button", {
-        style:{
-          width: isCurrent ? "22px" : "8px",
-          height:"8px", borderRadius:"4px",
-          background: isCurrent ? "var(--purple)" : (i < step ? "var(--text3)" : "var(--border2)"),
-          transition:"all .25s", padding:"0", border:"none"
-        },
-        onClick: () => { state.nightStep = i; render(); }
-      }));
-    }
-    modal.appendChild(dots);
-
-    // ─── Step content ───
-    const stepWrap = h("div");
-
-    if(step === 0) {
-      // STEP 1: Today's recap
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 1 — Your day at a glance"));
-      const counts = {};
-      state.day.moments.forEach(mo => counts[mo.type] = (counts[mo.type]||0) + 1);
-      const totalMoments = state.day.moments.length;
-      // Big number
-      stepWrap.appendChild(h("div", {style:{textAlign:"center",padding:"20px 0"}},
-        h("div", {style:{fontSize:"48px",fontWeight:"700",color:"var(--gold)",lineHeight:"1"}}, String(totalMoments)),
-        h("div", {style:{fontSize:"14px",color:"var(--text2)",marginTop:"6px"}}, "Moments today")
-      ));
-      if(Object.keys(counts).length) {
-        const list = h("div", {style:{display:"flex",flexWrap:"wrap",gap:"8px",justifyContent:"center",marginBottom:"16px"}});
-        MOMENT_TYPES.filter(t => counts[t.id]).forEach(t =>
-          list.appendChild(h("span", {style:{padding:"6px 12px",background:"var(--bg3)",borderRadius:"var(--radius-pill)",fontSize:"14px",color:t.color,fontWeight:"600",border:"1px solid var(--border)"}},
-            withIcon(t.icon, t.label)
-          ))
-        );
-        stepWrap.appendChild(list);
-      }
-      // Morning context if available
-      const m = state.day.morning;
-      if(m.mood !== null || m.energy !== null || m.sleep !== null) {
-        const ctx = h("div", {style:{padding:"14px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginTop:"8px"}});
-        ctx.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"8px"}}, "This morning you felt"));
-        const row = h("div", {style:{display:"flex",gap:"14px",fontSize:"14px",color:"var(--text2)",flexWrap:"wrap"}});
-        if(m.mood !== null) row.appendChild(withIcon("mood" + m.mood, MOODS[m.mood].l));
-        if(m.energy !== null) row.appendChild(withIcon("bolt", ENERGY[m.energy]));
-        if(m.sleep !== null) row.appendChild(withIcon("moon", SLEEP[m.sleep]));
-        ctx.appendChild(row);
-        stepWrap.appendChild(ctx);
-      }
-
-      // ─── Intent match ───
-      if(state.day.morning.intent && state.day.morning.intent.trim()) {
-        const intentCard = h("div", {style:{marginTop:"16px",padding:"14px",background:"var(--gold-soft-bg)",borderRadius:"var(--radius-sm)"}});
-        intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--gold)",fontWeight:"700",marginBottom:"6px"}}, "This morning you set"));
-        intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text)",fontStyle:"italic",marginBottom:"12px",lineHeight:"1.5"}},
-          "\"" + state.day.morning.intent.trim() + "\""
-        ));
-        intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"10px"}},
-          "Did today match that intent?"
-        ));
-        intentCard.appendChild(renderPills(
-          MATCH,
-          n.intentMatch,
-          v => { n.intentMatch = v; if(!n.loggedAt) n.loggedAt = nowISO(); save(); render(); },
-          false, "var(--gold)"
-        ));
-        if(n.intentMatch !== null) {
-          intentCard.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px"}}, "Want to add a thought? (optional)"));
-          intentCard.appendChild(autoTextarea(
-            () => n.intentMatchWhy,
-            v => { n.intentMatchWhy = v; if(!n.loggedAt) n.loggedAt = nowISO(); },
-            "What made it match or not match?",
-            2
-          ));
-        }
-        stepWrap.appendChild(intentCard);
-      } else {
-        // No intent was set this morning — mention it so the pattern "no intent day" becomes data
-        stepWrap.appendChild(h("div", {style:{marginTop:"14px",padding:"10px 12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--text2)",lineHeight:"1.5"}},
-          "No intent set this morning. Try setting one tomorrow — it helps Jiya correlate posture against outcome."
-        ));
-      }
-
-      stepWrap.appendChild(h("div", {style:{textAlign:"center",fontSize:"14px",color:"var(--text2)",marginTop:"16px",lineHeight:"1.5"}},
-        "Take a breath. Next, let's check on your goals."
-      ));
-    }
-
-    else if(step === 1) {
-      // STEP 2: Goals check
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 2 — Goals check"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"14px",lineHeight:"1.5"}},
-        "Done, keep for tomorrow, or drop it. Dropped goals stop showing up."
-      ));
-
-      const cd = state.dayDate, cw = weekOf(cd), cm = monthOf(cd);
-      const dailyList = (state.dG[cd] || []).filter(g => !g.killed);
-      const weeklyList = (state.wG[cw] || []).filter(g => !g.killed);
-      const monthlyList = (state.mG[cm] || []).filter(g => !g.killed);
-
-      const renderGoalRow = (g, scope) => {
-        const streak = scope === "daily" ? dailyGoalStreak(g) : 1;
-        const row = h("div", {style:{padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginBottom:"8px"}});
-        row.appendChild(h("div", {style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"10px"}},
-          h("div", {style:{flex:"1"}},
-            h("div", {style:{fontSize:"14px",color:g.done?"var(--text3)":"var(--text)",textDecoration:g.done?"line-through":"none",lineHeight:"1.4"}}, g.text),
-            (scope === "daily" && streak > 1) ? h("div", {style:{fontSize:"14px",color:"var(--orange)",fontWeight:"600",marginTop:"3px"}}, "Day " + streak) : null
-          )
-        ));
-        const btnRow = h("div", {style:{display:"flex",gap:"6px"}});
-        // Done
-        btnRow.appendChild(h("button", {
-          style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid",borderColor: g.done ? "var(--green)" : "var(--border)",background: g.done ? "var(--green)" : "transparent",color: g.done ? "var(--bg)" : "var(--text2)"},
-          onClick: () => { g.done = true; saveGoals(); render(); }
-        }, "Done"));
-        // Roll forward (daily only meaningful action; for weekly/monthly we leave un-done)
-        if(scope === "daily") {
-          btnRow.appendChild(h("button", {
-            style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
-            onClick: () => { g.done = false; saveGoals(); toast("Will roll to tomorrow"); render(); }
-          }, "Tomorrow"));
-        } else {
-          btnRow.appendChild(h("button", {
-            style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
-            onClick: () => { g.done = false; saveGoals(); render(); }
-          }, "Not yet"));
-        }
-        // Kill
-        btnRow.appendChild(h("button", {
-          style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--red)"},
-          onClick: () => {
-            if(scope === "daily") {
-              Object.values(state.dG).forEach(list => {
-                const found = list.find(x => x.id === g.id);
-                if(found) found.killed = true;
-              });
-            } else if(scope === "weekly") {
-              killGoal(state.wG, g.id);
-            } else {
-              killGoal(state.mG, g.id);
-            }
-            saveGoals(); render();
-          }
-        }, "Drop"));
-        row.appendChild(btnRow);
-        return row;
-      };
-
-      const section = (label, list, scope, color) => {
-        if(!list.length) return;
-        stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:color,fontWeight:"600",margin:"14px 0 8px"}}, label));
-        list.forEach(g => stepWrap.appendChild(renderGoalRow(g, scope)));
-      };
-      section("Daily (" + dailyList.length + ")", dailyList, "daily", "var(--orange)");
-      section("Weekly (" + weeklyList.length + ")", weeklyList, "weekly", "var(--gold)");
-      section("Monthly (" + monthlyList.length + ")", monthlyList, "monthly", "var(--purple)");
-
-      if(!dailyList.length && !weeklyList.length && !monthlyList.length) {
-        stepWrap.appendChild(h("div", {style:{padding:"30px 12px",textAlign:"center",color:"var(--text2)",fontSize:"14px",lineHeight:"1.5"}},
-          "No active goals. Set some on the Goals tab when you're ready."
-        ));
-      }
-    }
-
-    else if(step === 2) {
-      // STEP 3: Rating + why
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 3 — Rate the day (1–10)"));
-      stepWrap.appendChild(renderPills(["1","2","3","4","5","6","7","8","9","10"], n.rating, v=>{ n.rating=v; if(!n.loggedAt) n.loggedAt=nowISO(); save(); render(); }, false, "var(--yellow)"));
-      if(n.rating !== null) {
-        stepWrap.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, "Why a " + (n.rating+1) + "/10?"));
-        stepWrap.appendChild(autoTextarea(() => n.ratingWhy, v=>{ n.ratingWhy=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "What made it that way?", 3));
-      }
-    }
-
-    else if(step === 3) {
-      // STEP 4: End-of-day mood + energy
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 4 — How are you ending the day?"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
-        "Quick read of your current mood and energy. Comparing this to your morning gives Jiya the daily delta."
-      ));
-      stepWrap.appendChild(h("div", {className:"rundown-label", style:{marginTop:"6px"}}, "Mood right now"));
-      stepWrap.appendChild(renderMoodPills(n.endMood, v=>{ n.endMood=v; if(!n.loggedAt) n.loggedAt=nowISO(); save(); render(); }));
-      stepWrap.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, "Energy right now"));
-      stepWrap.appendChild(renderPills(ENERGY, n.endEnergy, v=>{ n.endEnergy=v; if(!n.loggedAt) n.loggedAt=nowISO(); save(); render(); }, false, "var(--orange)"));
-      // Show morning comparison if available
-      const m = state.day.morning;
-      if(m.mood !== null || m.energy !== null) {
-        stepWrap.appendChild(h("div", {style:{marginTop:"18px",padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--text2)",lineHeight:"1.5"}},
-          h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"6px"}}, "This morning"),
-          [m.mood !== null ? MOODS[m.mood].l : "", m.energy !== null ? ENERGY[m.energy] + " energy" : ""].filter(Boolean).join(" · ")
-        ));
-      }
-    }
-
-    else if(step === 4) {
-      // STEP 5: Productivity
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 5 — How productive did the day feel?"));
-      stepWrap.appendChild(renderPills(PROD, n.productivity, v=>{ n.productivity=v; if(!n.loggedAt) n.loggedAt=nowISO(); save(); render(); }));
-      stepWrap.appendChild(h("div", {className:"rundown-label", style:{marginTop:"20px"}}, "Nightly thoughts (optional)"));
-      stepWrap.appendChild(autoTextarea(() => n.text, v=>{ n.text=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "What worked? What didn't? What's on your mind?", 4));
-    }
-
-    else if(step === 5) {
-      // STEP 6: Tomorrow's intent
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 6 — What matters tomorrow?"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
-        "One sentence. The thing that, if you do it, makes tomorrow a win."
-      ));
-      stepWrap.appendChild(autoTextarea(() => n.tomorrowIntent, v=>{ n.tomorrowIntent=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "Tomorrow I will...", 3));
-    }
-
-    else if(step === 6) {
-      // STEP 7: Lessons (optional)
-      stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 7 — Any lesson worth keeping? (optional)"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
-        "Skip this if nothing comes to mind. Forced lessons are noise."
-      ));
-      stepWrap.appendChild(autoTextarea(() => n.lessons, v=>{ n.lessons=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "Lesson, insight, realization...", 3));
-    }
-
-    modal.appendChild(stepWrap);
-
-    // ─── Step navigation ───
-    const navRow = h("div", {style:{display:"flex",gap:"10px",marginTop:"24px"}});
-    if(step > 0) {
-      navRow.appendChild(h("button", {
-        className:"btn btn-ghost", style:{flex:"1"},
-        onClick: () => { state.nightStep = step - 1; render(); }
-      }, "Back"));
-    }
-    if(step < totalSteps - 1) {
-      navRow.appendChild(h("button", {
-        className:"btn btn-gold", style:{flex:"2", background:"var(--purple)"},
-        onClick: () => { state.nightStep = step + 1; render(); }
-      }, "Next"));
-    } else {
-      navRow.appendChild(h("button", {
-        className:"btn btn-gold", style:{flex:"2", background:"var(--purple)"},
-        onClick: () => {
-          if(!n.loggedAt) n.loggedAt = nowISO();
-          if(save()) toast("Night saved");
-          state.nightStep = 0;
-          closeModal();
-        }
-      }, "Finish"));
-    }
-    modal.appendChild(navRow);
-  }
+  else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
 
   else if(state.modal.type === "confirm") {
     modal.appendChild(h("div", {className:"modal-head"},
@@ -2356,7 +2105,7 @@ function renderModal() {
   return bg;
 }
 
-// ─── The morning rundown in writing: one question at a time ───
+// ─── The rundowns in writing: one question at a time ───
 // The first six are asked. The rest are only shown when a spoken rundown or an older form filled them in.
 const MORNING_ASKS = ["intent","text","mood","energy","sleep","bedtime"];
 const MORNING_STEPS = {
@@ -2372,26 +2121,53 @@ const MORNING_STEPS = {
   anticipation:{q:"Anything to look forward to?", say:"Big or small", rows:3},
 };
 
-function renderMorningSteps(modal) {
-  const m = state.day.morning, form = state.modal;
+// The night asks up to seven: goals only when there are some, and the match only when the morning had an intent.
+// Productivity, a lesson and the reasons are never asked, but each has a tag to add it.
+const goalsOn = date => [...(state.dG[date] || []), ...(state.wG[weekOf(date)] || []), ...(state.mG[monthOf(date)] || [])].filter(g => !g.killed);
+const NIGHT_ASKS = ["text","goals","intentMatch","rating","endMood","endEnergy","tomorrowIntent"];
+function nightSteps() {
+  const n = state.day.night, intent = (state.day.morning.intent || "").trim(), goals = goalsOn(state.dayDate), rated = n.rating !== null, score = (n.rating === 7 ? "an " : "a ") + (n.rating + 1);
+  return {
+    text:{q:"How did today go?", hint:"Good, bad or in between", say:"Just write it", rows:5},
+    goals:goals.length ? {q:"What did you get done?", hint:"Tap what you did. The rest can wait.", goals, icon:"check"} : null,
+    intentMatch:intent ? {q:"Did today match what you wanted?", hint:"“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”", opts:MATCH, icon:() => "target", tone:"--mic", up:true, add:"Match", tag:x => "Matched: " + x} : null,
+    rating:{q:"What would you rate today?", scale:10, icon:() => "star", add:"Rating"},
+    ratingWhy:rated ? {q:"What made it " + score + "?", say:"Whatever comes to mind", rows:3, add:"Why " + score} : null,
+    endMood:{q:"How do you feel now?", opts:MOODS.map(x => x.l), icon:i => "mood" + i, tone:"--pink", add:"Mood"},
+    endEnergy:{q:"How much energy is left?", opts:ENERGY, icon:() => "bolt", tone:"--orange", up:true, add:"Energy", tag:x => x + " energy"},
+    tomorrowIntent:{q:"What matters most tomorrow?", hint:"One thing is enough", say:"Tomorrow I will...", rows:3, add:"Tomorrow", icon:"sun"},
+    productivity:{q:"How productive was today?", opts:PROD, icon:() => "bars", tone:"--mic", up:true, add:"Productivity"},
+    lessons:{q:"Anything you learned?", say:"Only if something comes to mind", rows:3, add:"Lesson"},
+    intentMatchWhy:n.intentMatchWhy ? {q:"Why did it match, or not?", rows:3} : null,
+  };
+}
+const WRITTEN = {
+  morning:{steps:() => MORNING_STEPS, asks:MORNING_ASKS, title:"Your morning", words:"Morning thoughts", started:() => morningStarted(state.day), bye:"Morning saved"},
+  night:{steps:nightSteps, asks:NIGHT_ASKS, title:"Your night", words:"How today went", started:() => nightStarted(state.day), bye:"Good night, " + CONFIG.userName},
+};
+
+function renderSteps(modal, kind) {
+  const m = state.day[kind], form = state.modal, written = WRITTEN[kind], STEPS = written.steps();
+  const isGap = k => k === "goals" ? STEPS.goals.goals.some(g => !g.done) : isBlank(m[k]);
   // Something is there already: one page with everything on it. After talking, only the gaps are asked.
   if(!form.steps) {
-    form.steps = form.talk ? ["review", ...MORNING_ASKS.filter(k => k !== "text" && isBlank(m[k]))] : morningStarted(state.day) ? ["review"] : MORNING_ASKS;
+    const asks = written.asks.filter(k => STEPS[k]);
+    form.steps = form.talk ? ["review", ...asks.filter(k => k !== "text" && isGap(k))] : written.started() ? ["review"] : asks;
     form.at = 0;
   }
-  const key = form.fix || form.steps[form.at], step = MORNING_STEPS[key], last = !form.fix && form.at === form.steps.length - 1;
+  const key = form.fix || form.steps[form.at], step = STEPS[key], last = !form.fix && form.at === form.steps.length - 1;
   const touch = () => { if(!m.loggedAt) m.loggedAt = nowISO(); };
   const go = change => {
     if(state.modal !== form) return;
     save(); change(); form.enter = true; render();
     document.querySelector(".steps textarea:not(.quiet)")?.focus(); // inside the tap, or the iPhone keyboard stays down
   };
-  const finish = () => { const ok = save(); closeModal(); if(ok && morningStarted(state.day)) toast("Morning saved"); };
+  const finish = () => { const ok = save(); closeModal(); if(ok && written.started()) toast(written.bye); };
   const next = () => form.fix ? go(() => form.fix = null) : last ? finish() : go(() => form.at++);
   const forward = (label, answered) => h("button", {className:"btn " + (answered ? "btn-next" : "btn-skip"), onClick:next}, label);
   const label = answered => form.fix ? "Done" : !answered ? "Skip" : last ? "Done" : "Next";
 
-  modal.classList.add("morning-form", "steps", "morning");
+  modal.classList.add("keep-place", "steps", kind);
   const back = form.fix || form.at > 0;
   modal.appendChild(h("div", {className:"steps-top"},
     back ? h("button", {"aria-label":"Back", onClick:() => go(() => { if(form.fix) form.fix = null; else form.at--; })}, ico("left")) : h("span", {className:"blank"}),
@@ -2404,33 +2180,50 @@ function renderMorningSteps(modal) {
   if(key === "review") {
     const fix = k => go(() => form.fix = k);
     const tag = k => {
-      const s = MORNING_STEPS[k], v = m[k];
+      const s = STEPS[k], v = m[k];
+      if(k === "goals") {
+        const done = s.goals.filter(g => g.done).length; // never "0 of 5": nobody needs to hear that at night
+        return h("button", {className:"pill" + (done ? "" : " add"), onClick:() => fix(k)}, done ? withIcon("check", done + " of " + s.goals.length + " done") : "+ Goals");
+      }
       if(isBlank(v)) return s.add ? h("button", {className:"pill add", onClick:() => fix(k)}, "+ " + s.add) : null;
-      const text = s.opts ? (s.tag || String)(s.opts[v]) : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
+      const text = s.opts ? (s.tag || String)(s.opts[v]) : s.scale ? v + 1 + " out of " + s.scale : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
       const mark = typeof s.icon === "function" ? s.icon(v) : s.icon;
       return h("button", {className:"pill", onClick:() => fix(k)}, mark ? withIcon(mark, text) : h("span", null, text));
     };
-    const words = autoTextarea(() => m.text, v => { m.text = v; touch(); }, "Morning thoughts", 5);
+    const words = autoTextarea(() => m.text, v => { m.text = v; touch(); }, written.words, 5);
     words.classList.add("quiet");
-    page.append(h("h2", null, "Your morning"), renderTalkNotes(m), words,
-      h("div", {className:"pills"}, ...Object.keys(MORNING_STEPS).filter(k => k !== "text").map(tag).filter(Boolean)),
-      forward(last ? "Done" : "Next", true));
+    page.append(h("h2", null, written.title), renderTalkNotes(m), words,
+      h("div", {className:"pills"}, ...Object.keys(STEPS).filter(k => k !== "text" && STEPS[k]).map(tag).filter(Boolean)));
+    // After a spoken night, one quick question about someone new.
+    if(kind === "night" && form.talk) {
+      if(form.who === undefined) form.who = askAbout(nextToAsk(state.dayDate));
+      if(form.who) page.append(h("div", {className:"rundown-label", style:{marginTop:"22px"}}, "One quick question"),
+        renderWho(form.who, render, () => { form.who = null; render(); }, (old, name) => { m.text = m.text.split(old).join(name); save(); }));
+    }
+    page.append(forward(last ? "Done" : "Next", true));
     return;
   }
 
   page.appendChild(h("h2", null, step.q));
   if(step.hint) page.appendChild(h("span", {className:"ask-hint"}, step.hint));
-  if(step.opts) {
+  const pick = i => {
+    if(form.moving) return;
+    form.moving = true;
+    m[key] = i; touch(); save(); render();
+    setTimeout(() => { form.moving = false; if(state.modal === form) next(); }, 380); // long enough to see what was picked
+  };
+  if(step.goals) {
+    page.append(h("div", {className:"opts", style:"--tone:var(--mic)"}, ...step.goals.map(g =>
+      h("button", {className:"opt goal" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), onClick:() => { g.done = !g.done; saveGoals(); render(); }}, ico("check"), g.text))), forward(label(true), true));
+  } else if(step.scale) {
+    page.append(h("div", {className:"rate-grid"}, ...Array.from({length:step.scale}, (_, i) =>
+      h("button", {className:m[key] === i ? "on" : "", "aria-label":i + 1 + " out of " + step.scale, "aria-pressed":String(m[key] === i), onClick:() => pick(i)}, String(i + 1)))), forward(label(m[key] !== null), m[key] !== null));
+  } else if(step.opts) {
     // Best at the top for every question. The stored numbers keep their own order.
     const order = step.opts.map((_, i) => i);
     if(step.up) order.reverse();
     page.appendChild(h("div", {className:"opts", style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
-      h("button", {className:"opt" + (m[key] === i ? " on" : ""), "aria-pressed":String(m[key] === i), onClick:() => {
-        if(form.moving) return;
-        form.moving = true;
-        m[key] = i; touch(); save(); render();
-        setTimeout(() => { form.moving = false; if(state.modal === form) next(); }, 380); // long enough to see what was picked
-      }}, ico(step.icon(i)), step.opts[i]))));
+      h("button", {className:"opt" + (m[key] === i ? " on" : ""), "aria-pressed":String(m[key] === i), onClick:() => pick(i)}, ico(step.icon(i)), step.opts[i]))));
     page.appendChild(forward(label(m[key] !== null), m[key] !== null));
   } else if(key === "bedtime") {
     const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around"});
@@ -2449,16 +2242,6 @@ function renderMorningSteps(modal) {
       button.className = "btn " + (isBlank(v) ? "btn-skip" : "btn-next");
     }, step.say, step.rows), button);
   }
-}
-
-function renderMoodPills(val, onChange) {
-  return h("div", {className:"pills"}, ...MOODS.map((m,i) => {
-    const on = val === i;
-    return h("button", {
-      className:"pill"+(on?" on":""),
-      onClick:()=>onChange(i)
-    }, withIcon("mood" + i, m.l));
-  }));
 }
 
 function renderPills(opts, val, onChange, multi, accent) {
@@ -3496,34 +3279,6 @@ function nightRundownAt(date) {
 const clockOf = iso => { const t = new Date(iso); return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); };
 const clockText = hhmm => fmtTime("2026-01-01T" + hhmm + ":00");
 
-// After talking at night: everything on one page, instead of the seven steps.
-function renderNightReview(modal) {
-  const n = state.day.night, intent = (state.day.morning.intent || "").trim();
-  modal.classList.add("keep-place");
-  const label = (text, k) => h("div", {className:"rundown-label", style:{marginTop:"18px"}}, k ? askIfMissing(text, n, k) : text);
-  const set = k => v => { n[k] = v; save(); render(); };
-  const box = (k, hint, rows) => autoTextarea(() => n[k] || "", v => { n[k] = v; }, hint, rows);
-  modal.appendChild(h("div", {className:"modal-head"},
-    h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "Night rundown"),
-    h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
-  modal.append(renderTalkNotes(n), h("div", {className:"rundown-label"}, "Your day"), box("text", "How did today go?", 6),
-    label("Rate the day", "rating"), renderPills(["1","2","3","4","5","6","7","8","9","10"], n.rating, set("rating"), false, "var(--yellow)"));
-  if(n.rating !== null) modal.append(label("Why a " + (n.rating + 1) + "/10?"), box("ratingWhy", "What made it that way?", 2));
-  if(intent) modal.append(label("Did today match “" + intent + "”?", "intentMatch"), renderPills(MATCH, n.intentMatch, set("intentMatch"), false, "var(--gold)"));
-  modal.append(label("How productive?", "productivity"), renderPills(PROD, n.productivity, set("productivity")),
-    label("Mood now", "endMood"), renderMoodPills(n.endMood, set("endMood")),
-    label("Energy now", "endEnergy"), renderPills(ENERGY, n.endEnergy, set("endEnergy"), false, "var(--orange)"),
-    label("What matters tomorrow", "tomorrowIntent"), box("tomorrowIntent", "Tomorrow I will...", 2),
-    label("Lesson (optional)"), box("lessons", "Only if something comes to mind", 2));
-  const goals = [...(state.dG[state.dayDate] || []), ...(state.wG[weekOf(state.dayDate)] || []), ...(state.mG[monthOf(state.dayDate)] || [])].filter(g => !g.killed);
-  if(goals.length) modal.append(label("Goals: tap the ones you did"), h("div", {className:"pills"}, ...goals.map(g =>
-    h("button", {className:"pill" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), style:{whiteSpace:"normal",textAlign:"left"}, onClick:() => { g.done = !g.done; saveGoals(); render(); }}, g.text))));
-  const cfg = state.modal;
-  if(cfg.who === undefined) cfg.who = askAbout(nextToAsk(state.dayDate)); // one question a night
-  if(cfg.who) modal.append(label("One quick question"), renderWho(cfg.who, render, () => { cfg.who = null; render(); }, (old, name) => { n.text = n.text.split(old).join(name); save(); }));
-  modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"22px",background:"var(--purple)"}, onClick:() => { closeModal(); toast("Good night, " + CONFIG.userName + ""); }}, "Done"));
-}
-
 // ─── Talk page ───
 // The app is two pages side by side: talking on the left, the journal on the right.
 // It sits outside #app, so render() can't interrupt a recording.
@@ -3612,6 +3367,33 @@ function renderAsk(questions) {
 
 // kind: "morning" or "night" (the rundowns) or "day" (anything on your mind).
 // enter: "slide" | "drag" | nothing. A rundown opened without either gets its sunrise or sunset.
+// At night, up to eight open things circle the moon and drift away: none of it matters at bedtime. Never in the morning,
+// where nothing should compete with the question. Heavy things stay out.
+const HEAVY = /\b(funeral|memorial|die[ds]?|dying|death|dead|grie\w*|mourn\w*|hospital|surgery|chemo\w*|cancer|biops\w*|diagnos\w*|miscarr\w*|suicid\w*|kill\w*|hurt\w*|abuse\w*|assault\w*|divorce\w*|custody|court|police|rehab|relapse\w*|overdos\w*|evict\w*)\b/i;
+function thingsToLetGo(date) {
+  const open = list => (list || []).filter(g => !g.done && !g.killed).map(g => g.text), seen = new Set();
+  return [...open(state.dG[date]), state.days[addDays(date, -1)]?.night?.tomorrowIntent, state.days[date]?.night?.tomorrowIntent, ...open(state.wG[weekOf(date)]), ...open(state.mG[monthOf(date)])]
+    .map(x => (x || "").trim().replace(/[.!]+$/, "")).filter(x => x && !HEAVY.test(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 8)
+    .map(x => x.length <= 18 ? x : (x.slice(0, 18).replace(/\s+\S*$/, "") || x.slice(0, 17)) + "…");
+}
+function letGo(screen, date) {
+  const orb = screen.querySelector(".talk-orb"), w = screen.clientWidth, things = thingsToLetGo(date).slice(0, w < 360 ? 6 : 8);
+  if(!things.length) return;
+  let my = orb.offsetHeight / 2;
+  for(let el = orb; el && el !== screen; el = el.offsetParent) my += el.offsetTop;
+  // Evenly around the moon. The shortest go left and right, where there is the least room.
+  const slots = things.map((_, i) => (i / things.length * 2 - .5) * Math.PI).sort((a, b) => Math.abs(Math.cos(b)) - Math.abs(Math.cos(a)));
+  const layer = h("div", {className:"letgo", "aria-hidden":"true"}, ...things.sort((a, b) => a.length - b.length).map((text, i) => {
+    const at = (a, k) => k + ":" + Math.round(Math.cos(a) * w * .335) + "px;" + k.replace("x", "y") + ":" + Math.round(Math.sin(a) * w * .43) + "px;";
+    return h("span", {style:"--mx:" + w / 2 + "px;--my:" + my + "px;" + at(slots[i], "--x") + at(slots[i] + .1, "--x2") + "--lean:" + [-2, 3, -3, 2][i % 4] + "deg;--wait:" + i * .05 + "s"}, text);
+  }));
+  screen.prepend(layer);
+  [...layer.children].forEach((el, i) => {
+    const room = w / 2 - el.offsetWidth / 2 - 8, x = Math.cos(slots[i]) * w * .335;
+    if(Math.abs(x) > room) el.style.setProperty("--x", Math.sign(x) * room + "px"); // keep it on the screen until it drifts off
+  });
+  setTimeout(() => layer.remove(), 6000);
+}
 function openTalk(kind, date, enter) {
   date = date || today();
   if(!isDateEditable(date)) { toast("This day is read-only"); return; }
@@ -3647,6 +3429,7 @@ function openTalk(kind, date, enter) {
   if(enter && enter !== "open") screen.style.transform = "translateX(-100%)";
   document.body.appendChild(screen);
   updateTalk();
+  if(kind === "night" && screen.classList.contains("rise")) letGo(screen, date);
   drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
   setTimeout(() => screen.classList.remove("rise", "hello", "ready"), 6000);
   if(enter === "slide") { screen.getBoundingClientRect(); screen.style.transform = ""; }
@@ -4050,7 +3833,6 @@ function renderTalkNotes(m) {
   return wrap;
 }
 // After talking, point out what wasn't mentioned.
-const askIfMissing = (label, m, k) => (m.talks || []).length && isBlank(m[k]) ? [label, h("span", {style:{color:"var(--orange)",textTransform:"none",}}, " · you didn't say")] : label;
 
 function renderVoiceCard() {
   const field = (key, label, attrs, tag) => {
