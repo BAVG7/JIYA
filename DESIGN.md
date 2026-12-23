@@ -95,7 +95,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 
 ## How a rundown ends
 
-- **Morning:** two short lines that are honest about how they feel and point at one next step, never an excuse and never a pep talk. Then a quote. Then "Start my day", and a character carries them into the journal. Who it is stays a surprise until then, and a tap skips it.
+- **Morning:** two very short lines, about seven words together, that are honest about how they feel and point at one next step, never an excuse and never a pep talk. They are the big part of the page. Below them, small: a quote next to a little drawing of its book. Then "Start my day", and a character carries them into the journal. Who it is stays a surprise until then, and a tap skips it.
 - **Night:** it should make you sleepy, not excited. Someone yawns, puts their things away and goes to sleep under the moon, with one line such as "Even superheroes go to bed." Then a slow breath, and the screen stays dark on "Sleep well" and the name. Touching it asks "It's bedtime. Do you want to go back into your journal?", with "Stay asleep" first. No quote.
 - **Colour is for the morning.** Each character has their own bold colours and a glow. At night everything is one flat lavender, because colour wakes the brain up.
 - **The characters are our own.** Shape of the hair, the pose, what they carry and the colours can remind someone of a hero they love. Never copy a costume, symbol, scar, name or team logo.
@@ -108,7 +108,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 - **A companion for the day.** Whoever says good morning stays all day and does something each time they log. It is a small thank-you, never a score: no streak pressure, no guilt, nothing to lose, and a struggle gets as much warmth as a win.
 - **Everything a character does makes sense for them.** In the morning you watch them get ready, so you feel ready too: the captain reaches for his hat, the player catches a pass and shoots. The log shows what you did (they eat, they train, their crew gathers for family). At night they put it all away.
 - **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
-- Quotes are exact, and checked in the original book before they go in. The author and the book are named under it, as a thank-you to them, and so anyone can pick it up.
+- Quotes are exact, and checked in the original book before they go in. The book stands next to it with its title on the cover, and the author is named under the quote, as a thank-you to them. Holding the book for 3 seconds opens it on Google: a small secret, and never on a tap.
 - **The character says a few words** once they are ready, with the person's name: "Let's set sail, Jimmy." Soft ones on a slow or rough morning: "Slow is fine today."
 - **The mic becomes the question.** While someone talks through their morning, the mic turns into the drawing from the written morning: the moon over the bed, the light with a face, a sunrise, a pen that writes along, lanterns on the water. It listens first, and moves once it has understood the answer. At night each picture is a step closer to sleep: the last light goes down, a lake goes still, stars come out, the moon closes its eyes, the lamp dims over a note for tomorrow, a book closes. All in one lavender, slow, and never a mood or a score.
 - Only a rundown finished for the first time today ends this way. Changing an old one just closes.

@@ -330,9 +330,19 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 @keyframes bye-in{from{opacity:0;transform:translateY(8px)}}
 .bye-next{margin:12px auto 0;max-width:310px;font-size:18px;line-height:1.5;color:var(--text)}
 .bye-next.line{font-family:var(--serif);font-size:23px;line-height:1.3}
-.bye-quote{margin:30px auto 0;max-width:300px;font-family:var(--serif);font-size:21px;font-style:italic;line-height:1.35;color:var(--text2)}
-.bye-quote>span{display:block;margin-top:8px;font-family:var(--sans,inherit);font-size:15px;font-style:normal}
-.bye-quote>.book{margin-top:3px;color:var(--dawn-text)}.bye-quote .book svg{width:17px;height:17px}
+/* What Jiya says is the big part. The quote and its book stay small below it. */
+.bye.morning.brief .step > h2{font-size:46px;line-height:1.05}.brief .bye-next{font-size:22px;margin-top:16px}
+.bye-quote{display:flex;align-items:center;gap:18px;margin:64px auto 0;max-width:290px;text-align:left}
+.bye-quote p{flex:1;margin:0;font-family:var(--serif);font-size:18px;font-style:italic;line-height:1.3;color:var(--text2)}
+.bye-quote p span{display:block;margin-top:6px;font-family:"DM Sans",sans-serif;font-size:14px;font-style:normal}
+/* The book: a page behind, the cloth cover in front. The cover swings open while it is held. */
+.tome{position:relative;flex:none;width:76px;height:106px;perspective:420px;border-radius:2px 5px 5px 2px;background:repeating-linear-gradient(90deg,#efe3cc 0 1px,#dccbaa 1px 2px);box-shadow:0 8px 16px rgba(20,8,4,.3);transform:rotate(-3deg);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tome *{pointer-events:none}
+.page{position:absolute;inset:2px 3px 2px 0;display:grid;place-items:center;border-radius:2px 4px 4px 2px;background:#f6ecd8;color:#8a4a24}.page .ico{width:26px;height:26px;opacity:0;transform:scale(.6);transition:.3s}.open .page .ico{opacity:1;transform:none}
+.front{position:absolute;inset:0 3px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:7px 3px 7px 9px;border-radius:2px 4px 4px 2px;text-align:center;color:#f6dfb2;background:linear-gradient(90deg,rgba(0,0,0,.3) 0 4px,rgba(255,255,255,.12) 5px 6px,transparent 8px),var(--cloth);transform-origin:left;transition:transform .45s ease-out}
+.holding .front{transform:rotateY(-102deg);transition:transform var(--hold) cubic-bezier(.3,.1,.6,1)}
+.front b{white-space:pre-line;font-family:var(--serif);font-size:12px;font-weight:700;line-height:1.05}
+.foil svg{display:block;width:36px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bye .step .btn{margin-top:auto}
 .bye.morning .step{justify-content:center}.bye.morning .step > h2{font-size:36px;margin-top:auto}.bye.morning .step > *{flex-shrink:0}
 .dim{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in backwards;transition:opacity 1.2s}.dim.leaving{opacity:0;pointer-events:none}
@@ -525,7 +535,8 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .breath span{position:absolute;inset:0;animation:breath-in 10s ease-in-out infinite}.breath span + span{animation-name:breath-out}
 @keyframes breath-in{0%,44%,100%{opacity:0}8%,34%{opacity:1}}
 @keyframes breath-out{0%,42%,98%{opacity:0}52%,88%{opacity:1}}
-@media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:18px;font-size:19px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.front{transition:none!important}.holding:not(.open) .front{transform:none}}
+@media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:34px}.bye.morning.brief .step > h2{font-size:38px}.brief .bye-next{font-size:19px;margin-top:10px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){.scene .x-stay{opacity:1}.visit{animation:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
 @media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.step h2.then{margin-top:22px}.living{height:100px}.living.sleep{height:140px}.rate-says.word{height:48px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
@@ -1693,6 +1704,7 @@ function h(tag, attrs, ...children) {
 // Thin line drawings on a 24 x 24 grid. They take the colour of the text around them.
 const FACE = '<circle cx="12" cy="12" r="9"/><path d="M9 9.6v.4M15 9.6v.4"/>';
 const ICONS = {
+  arrow:'<path d="M7 17L17 7M9 7h8v8"/>',
   book:'<path d="M12 6.5C10 5 7.300 4.500 4 4.500v13.500c3.300 0 6 .5 8 2 2-1.500 4.700-2 8-2V4.500c-3.300 0-6 .5-8 2z"/><path d="M12 6.500V20"/>',
   page:'<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
   clock:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/><path d="M12 8v4.3l2.8 1.7"/>',
@@ -2459,22 +2471,59 @@ const QUOTES = {
   steady:[["I am large, I contain multitudes.", "Walt Whitman", "Leaves of Grass"], ["Only that day dawns to which we are awake.", "Henry David Thoreau", "Walden"], ["The journey of a thousand li commenced with a single step.", "Lao Tzu", "Tao Te Ching"]],
   bright:[["Nothing great was ever achieved without enthusiasm.", "Ralph Waldo Emerson", "Essays: First Series"], ["Only that day dawns to which we are awake.", "Henry David Thoreau", "Walden"], ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson", "Poems"]],
 };
+// The book a quote is from, standing next to it: [cloth, drawing]. Our own covers, never the real ones.
+const COVERS = {
+  "Tao Te Ching":["#8a4630", "M5 34L19 12l8 12 5-7 11 17M20 34c6-3-4-6 3-10"],
+  "North of Boston":["#42566b", "M14 35V8M7 19l7-11 7 11M7 28l7-11 7 11M34 35V15M28 24l6-9 6 9M28 31l6-9 6 9"],
+  "Poems":["#5e4468", "M11 35C15 20 24 9 39 5c0 15-9 23-22 25M11 35c6-9 12-16 20-22"],
+  "Little Women":["#8c4a55", "M24 5v23M24 7c8 4 12 11 13 18H24M21 11c-5 4-8 9-9 14h9M8 30h32c-3 5-7 6-16 6S11 35 8 30z"],
+  "Ballads and Other Poems":["#45507a", "M14 34h20a7 7 0 0 0 1-14 10 10 0 0 0-19-2 8 8 0 0 0-2 16zM33 5v4M41 9l-3 3M44 17h-4"],
+  "Prometheus Unbound, with Other Poems":["#35595c", "M24 36V14M24 27c-7 0-10-4-11-9 6 0 10 3 11 9zM24 20c1-7 5-10 11-11 0 7-4 11-11 11z"],
+  "Leaves of Grass":["#525b35", "M24 36C23 24 24 14 28 5M18 36C17 27 13 19 7 15M30 36c1-9 4-15 11-20M21 36c-1-10-3-18-6-26"],
+  "Walden":["#3c5846", "M16 20a8 8 0 0 1 16 0M5 20h38M11 26h26M17 32h14"],
+  "Essays: First Series":["#94562a", "M24 4l3.500 12.500L40 20l-12.500 3.500L24 36l-3.500-12.500L8 20l12.500-3.500z"],
+};
+// A small secret: hold the book for 3 seconds and it opens on Google. A tap does nothing, so nobody leaves the journal by accident.
+// The cover swings open while they hold. The page opens when the finger lifts, because an iPhone only allows it from a touch.
+const HOLD_BOOK = 3000;
+function bookOf([, author, title]) {
+  const [cloth, drawing] = COVERS[title], art = h("span", {className:"foil"});
+  art.innerHTML = '<svg viewBox="0 0 48 40"><path d="' + drawing + '"/></svg>';
+  const visit = () => h("a", {href:"https://www.google.com/search?q=" + encodeURIComponent(title + " by " + author + " book"), target:"_blank", rel:"noopener noreferrer"}).click();
+  let since = 0, x = 0, y = 0, timer = 0;
+  const book = h("button", {className:"tome", style:"--cloth:" + cloth + ";--hold:" + HOLD_BOOK + "ms", "aria-label":title + " by " + author + ". Hold for 3 seconds to look it up on Google."},
+    h("span", {className:"page"}, ico("arrow")), h("span", {className:"front"}, h("b", null, title.replace(": ", ":\n")), art));
+  const stop = () => { since = 0; clearTimeout(timer); book.classList.remove("holding", "open"); };
+  const lift = () => { const long = since && performance.now() - since >= HOLD_BOOK; stop(); if(long) visit(); };
+  book.addEventListener("pointerdown", e => {
+    if(e.button) return;
+    since = performance.now(); x = e.clientX; y = e.clientY;
+    book.classList.add("holding"); timer = setTimeout(() => book.classList.add("open"), HOLD_BOOK);
+  });
+  book.addEventListener("pointermove", e => { if(since && Math.hypot(e.clientX - x, e.clientY - y) > 14) stop(); });
+  book.addEventListener("pointerup", e => { if(e.pointerType !== "touch") lift(); });
+  book.addEventListener("touchend", lift);
+  book.addEventListener("pointercancel", stop);
+  book.addEventListener("contextmenu", e => e.preventDefault());
+  book.addEventListener("click", e => { if(!e.detail) visit(); }); // from a keyboard it can't be an accident
+  return book;
+}
 const dayNumber = date => Math.round(new Date(date + "T12:00:00").getTime() / 864e5), turnOf = (list, date) => list[dayNumber(date) % list.length];
 function morningWords(m, date) {
   const said = [m.text, m.intent, m.stressor].join(" "), late = /^0[0-4]:/.test(m.bedtime || "");
   const has = v => !isBlank(v), tired = has(m.energy) && m.energy <= 1, strong = has(m.energy) && m.energy >= 3, slept = has(m.sleep) && m.sleep >= 3, short = has(m.sleep) && m.sleep <= 1, bad = has(m.mood) && m.mood >= 3, good = has(m.mood) && m.mood <= 1;
   if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to carry it alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
   if(HEAVY.test(said)) return {mood:"low", quiet:true, see:"That's a lot to carry.", next:"Be gentle with yourself today. One thing at a time is enough."};
-  if(short && strong) return {mood:"bright", see:"Not much sleep, and you still showed up with energy.", next:"Do the big thing first, while it's here."};
-  if(late && tired) return {mood:"low", see:"A late night, and not much in the tank.", next:"You still started your day here. Pick one thing and give it your best hour."};
-  if(short && tired) return {mood:"low", see:"A hard night and low energy.", next:turnOf(["Start with the smallest thing. The next one gets easier.", "Pick the one thing that matters and let it be enough."], date)};
-  if(bad) return {mood:"rough", see:"A rough start.", next:turnOf(["The morning doesn't get to decide the rest of your day. You do.", "You've had mornings like this before, and you're still here. One good thing before noon."], date)};
-  if(slept && tired) return {mood:"low", see:"You slept well. Your energy just hasn't caught up yet.", next:"Get some light, move a little, then begin."};
-  if(tired) return {mood:"low", see:"Low energy this morning.", next:"Then today is about one thing, done well."};
-  if(good && strong) return {mood:"bright", see:"You feel good, and you have the energy to match.", next:"Use it early, on the thing that matters most."};
-  if(good) return {mood:"bright", see:"You're starting from a good place.", next:"Take it with you into the first thing you do."};
-  if(strong) return {mood:"bright", see:"There's a lot of energy in you today.", next:"Point it at one thing and go."};
-  return {mood:"steady", see:"You showed up for yourself this morning.", next:turnOf(["Good days are built on mornings like this one.", "Now take the first small step."], date)};
+  if(short && strong) return {mood:"bright", see:"Short night, strong start.", next:"Do the big thing first."};
+  if(late && tired) return {mood:"low", see:"A late night.", next:"Pick one thing today."};
+  if(short && tired) return {mood:"low", see:"A hard night.", next:turnOf(["Start with the smallest thing.", "One thing is enough today."], date)};
+  if(bad) return {mood:"rough", see:"A rough start.", next:turnOf(["It doesn't decide your day.", "One good thing before noon."], date)};
+  if(slept && tired) return {mood:"low", see:"You slept well.", next:"Get some light, then begin."};
+  if(tired) return {mood:"low", see:"Low energy today.", next:"One thing, done well."};
+  if(good && strong) return {mood:"bright", see:"You feel good.", next:"Use it early."};
+  if(good) return {mood:"bright", see:"A good start.", next:"Take it with you."};
+  if(strong) return {mood:"bright", see:"Lots of energy.", next:"Point it at one thing."};
+  return {mood:"steady", see:"You showed up.", next:turnOf(["That's how good days start.", "Now the first small step."], date)};
 }
 function nightWords(n) {
   const said = [n.text, n.ratingWhy, n.lessons, n.tomorrowIntent].join(" "), tomorrow = (n.tomorrowIntent || "").trim().replace(/[.!]+$/, "");
@@ -3436,7 +3485,7 @@ function renderCastCard() {
 function renderGoodbye(modal, kind) {
   const form = state.modal, night = kind === "night", words = night ? nightWords(state.day.night) : morningWords(state.day.morning, state.dayDate);
   const quote = !night && !words.quiet && !words.crisis ? turnOf(QUOTES[words.mood], state.dayDate) : null;
-  modal.classList.add("steps", "bye", kind);
+  modal.classList.add("steps", "bye", kind); if(quote) modal.classList.add("brief");
   const sleeper = night && !words.crisis ? sleeperOf(words, state.dayDate) : "";
   const bedtime = sleeper !== "cat" && night && !words.quiet && !words.crisis ? (form.bedtime || sleeper) : null;
   const picture = night && !words.crisis && (form.bedtime || sleeper) ? h("div", {className:"scene", "aria-hidden":"true"}) : null;
@@ -3449,7 +3498,7 @@ function renderGoodbye(modal, kind) {
       h("h2", null, words.see || "Good night, " + CONFIG.userName),
       bedtime ? h("p", {className:"bye-next line"}, bedtime.line) : null,
       h("p", {className:"bye-next"}, words.next),
-      quote ? h("p", {className:"bye-quote"}, "“" + quote[0] + "”", h("span", null, quote[1]), h("span", {className:"book"}, withIcon("book", quote[2]))) : null,
+      quote ? h("div", {className:"bye-quote"}, bookOf(quote), h("p", null, "“" + quote[0] + "”", h("span", null, quote[1]))) : null,
       night && !words.crisis ? h("p", {className:"breath", "aria-label":"Breathe in slowly, and out even slower"}, h("span", null, "Breathe in"), h("span", null, "and slowly out")) : null,
       h("button", {className:"btn btn-next", onClick:start}, night || words.crisis ? "Done" : "Start my day")));
 }
