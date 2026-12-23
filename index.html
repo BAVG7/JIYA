@@ -38,11 +38,11 @@
   --bg:#0f0d0b;--bg2:#13110f;--bg3:#1a1714;--border:#2a2520;--border2:#3a3530;
   --gold:#c9a87c;--gold-dim:#c9a87c40;--text:#e8e4df;--text2:#8a8279;--text3:#665e54;--text4:#3a3530;
   --green:#7ec87e;--red:#c87e7e;--blue:#7e9cc8;--purple:#8a7ec8;--orange:#e8a854;--teal:#7ec8b8;--yellow:#e8c854;--pink:#c87ea8;--brown:#b8926a;
-  --gold-soft-bg:var(--gold-soft-bg);
-  --gold-soft-bg-strong:var(--gold-soft-bg-strong);
-  --red-soft-bg:var(--red-soft-bg);
-  --orange-soft-bg:var(--orange-soft-bg);
-  --orange-soft-border:var(--orange-soft-border);
+  --gold-soft-bg:rgba(201,168,124,.1);
+  --gold-soft-bg-strong:rgba(201,168,124,.18);
+  --red-soft-bg:rgba(200,126,126,.1);
+  --orange-soft-bg:rgba(232,168,84,.12);
+  --orange-soft-border:rgba(232,168,84,.35);
 }
 /* ─── Light theme (warm parchment) ─── */
 html[data-theme="light"]{
@@ -77,7 +77,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .sync-dot.sync-synced{background:var(--green);box-shadow:0 0 6px rgba(126,200,126,.5)}
 .sync-dot.sync-error{background:var(--red);box-shadow:0 0 6px rgba(200,126,126,.5)}
 .sync-dot.sync-offline{background:var(--orange)}
-.sync-dot.sync-needsAuth{background:var(--orange);box-shadow:0 0 6px rgba(232,168,84,.5);animation:pulse 1.5s infinite}
+.sync-dot.sync-needsAuth,.sync-dot.sync-paused{background:var(--orange);box-shadow:0 0 6px rgba(232,168,84,.5);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
 .content{padding:20px;display:flex;flex-direction:column;gap:16px}
@@ -389,12 +389,14 @@ let state = {
     tokenClient: null,   // GIS token client
     accessToken: null,   // current bearer token (cached in localStorage)
     tokenExpiresAt: 0,   // ms timestamp
-    status: "idle",      // idle | syncing | synced | error | offline | needsAuth
+    status: "idle",      // idle | syncing | synced | error | offline | needsAuth | paused
     lastSyncAt: null,    // ISO timestamp
     lastError: null,
     syncTimer: null,     // debounce timer
     userEmail: null,
     pendingTouchedDay: null, // which past day got edited and needs its dated file resynced
+    conflict: null,      // set while sync is paused, see findBackupConflict()
+    safeVersions: {},    // file name -> modifiedTime this device can safely overwrite
     silentAttempted: false, // have we tried silent refresh this session?
   },
 };
@@ -423,6 +425,8 @@ initDay();
 // ─── Daily-goals rollover ───
 // On every app load, any prior daily goals that aren't done and aren't killed roll to today.
 // `firstSeen` is preserved so the streak counter can compute "Day N".
+// Rolling copies a goal, so the same id can sit under several dates. Once any past copy is
+// done or killed the goal is finished, even though its older copies still say done:false.
 function rolloverDailyGoals() {
   const todayStr = today();
   if(!state.dG[todayStr]) state.dG[todayStr] = [];
@@ -430,11 +434,15 @@ function rolloverDailyGoals() {
   const todayIds = new Set(todayList.map(g => g.id));
   // Walk all past daily-goal dates. If any unfinished + not killed, pull into today.
   const dates = Object.keys(state.dG).filter(d => d < todayStr).sort();
+  const finishedIds = new Set();
+  dates.forEach(date => (state.dG[date] || []).forEach(g => {
+    if(g.done || g.killed) finishedIds.add(g.id);
+  }));
   let movedAny = false;
   dates.forEach(date => {
     const list = state.dG[date] || [];
     list.forEach(g => {
-      if(!g.done && !g.killed && !todayIds.has(g.id)) {
+      if(!finishedIds.has(g.id) && !todayIds.has(g.id)) {
         todayList.push({...g}); // preserves firstSeen
         todayIds.add(g.id);
         movedAny = true;
@@ -495,6 +503,7 @@ function setDriveStatus(status, error) {
                 status === "error" ? ("Sync error: " + (error||"unknown")) :
                 status === "offline" ? "Offline — changes saved locally" :
                 status === "needsAuth" ? "Tap to reconnect Drive" :
+                status === "paused" ? "Backup paused: tap to fix" :
                 "Not signed in to Drive";
   }
 }
@@ -598,6 +607,8 @@ function driveSignOut() {
   state.drive.signedIn = false;
   state.drive.userEmail = null;
   state.drive.silentAttempted = false;
+  state.drive.conflict = null;
+  state.drive.safeVersions = {};
   DB.set("driveSignedIn", {flag: false});
   setDriveStatus("idle");
   render();
@@ -678,8 +689,8 @@ async function driveUpload(name, content, existingId) {
     content + close;
 
   const url = existingId
-    ? `${DRIVE_UPLOAD}/files/${existingId}?uploadType=multipart`
-    : `${DRIVE_UPLOAD}/files?uploadType=multipart`;
+    ? `${DRIVE_UPLOAD}/files/${existingId}?uploadType=multipart&fields=id,modifiedTime`
+    : `${DRIVE_UPLOAD}/files?uploadType=multipart&fields=id,modifiedTime`;
 
   const res = await fetch(url, {
     method: existingId ? "PATCH" : "POST",
@@ -717,6 +728,158 @@ function buildSyncPayload() {
   }, null, 2);
 }
 
+// ─── Backup guard ───
+// Sync only uploads, so a new or cleared device could replace a full backup with
+// an empty journal. Before overwriting a Drive file we check that this device has
+// everything in it. If not, sync pauses until the user restores or starts fresh.
+const isBlank = v => v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+function dayHasContent(day) {
+  if(!day) return false;
+  if((day.moments || []).length) return true;
+  return [day.morning, day.night].some(part =>
+    Object.entries(part || {}).some(([k,v]) => k !== "loggedAt" && !isBlank(v)));
+}
+// Counts what `backup` has that `local` doesn't. A day recreated from blank on
+// this device has a different createdAt, so it doesn't count as the same day.
+function missingFromLocal(backup, local) {
+  const days = Object.entries(backup.days || {}).filter(([date, day]) =>
+    dayHasContent(day) && !(local.days[date] && local.days[date].createdAt === day.createdAt)).map(([date]) => date);
+  const goals = [];
+  [["dailyGoals","dG"],["weeklyGoals","wG"],["monthlyGoals","mG"]].forEach(([remoteKey, localKey]) => {
+    const have = new Set(Object.values(local[localKey]).flat().map(g => g.id));
+    Object.values(backup[remoteKey] || {}).flat().forEach(g => { if(!have.has(g.id)) goals.push(g.id); });
+  });
+  return {days, goals};
+}
+
+async function driveDownload(id) {
+  const res = await fetch(`${DRIVE_API}/files/${id}?alt=media`, {
+    headers: {Authorization: "Bearer " + state.drive.accessToken},
+    cache: "no-store",
+  });
+  if(!res.ok) throw new Error("Drive download " + res.status + ": " + await res.text());
+  return res.text();
+}
+
+// Returns null if it's safe to overwrite these files, otherwise what would be lost.
+async function findBackupConflict(files, local, safeVersions) {
+  const backups = [];
+  const days = new Set(), goals = new Set();
+  await Promise.all(files.map(async file => {
+    if(safeVersions[file.name] === file.modifiedTime) return; // already checked, or written by us
+    const raw = await driveDownload(file.id);
+    let data;
+    try { data = JSON.parse(raw); } catch { data = null; }
+    if(!data || typeof data !== "object") throw new Error("Can't read the backup " + file.name + ", so it was not overwritten. Rename it in Drive to continue.");
+    const missing = missingFromLocal(data, local);
+    if(!missing.days.length && !missing.goals.length) { safeVersions[file.name] = file.modifiedTime; return; }
+    missing.days.forEach(x => days.add(x));
+    missing.goals.forEach(x => goals.add(x));
+    backups.push({name: file.name, modifiedTime: file.modifiedTime, raw, data});
+  }));
+  return backups.length ? {days: days.size, goals: goals.size, backups} : null;
+}
+
+// Combine two versions of one day without dropping anything the user wrote.
+function mergeDay(local, remote) {
+  if(!dayHasContent(remote)) return local || remote;
+  if(!dayHasContent(local)) return remote;
+  const localNewer = (local.lastModified || "") >= (remote.lastModified || "");
+  const newer = localNewer ? local : remote, older = localNewer ? remote : local;
+  const out = JSON.parse(JSON.stringify(newer));
+  if(local.createdAt !== remote.createdAt) {
+    // Written separately on two devices: fill gaps, and keep both texts where they differ.
+    ["morning","night"].forEach(part => {
+      out[part] = out[part] || {};
+      Object.entries(older[part] || {}).forEach(([k, old]) => {
+        const cur = out[part][k];
+        if(isBlank(cur)) out[part][k] = old;
+        else if(k !== "loggedAt" && typeof old === "string" && typeof cur === "string" && old && !cur.includes(old)) {
+          out[part][k] = old.includes(cur) ? old : old + (k === "text" || k === "lessons" ? "\n\n" : " · ") + cur;
+        }
+      });
+    });
+  }
+  const ids = new Set((out.moments || []).map(m => m.id));
+  out.moments = [...(out.moments || []), ...(older.moments || []).filter(m => !ids.has(m.id))]
+    .sort((a,b) => (a.at || "") < (b.at || "") ? -1 : 1);
+  out.createdAt = remote.createdAt;
+  return out;
+}
+
+function restoreFromDrive() {
+  const conflict = state.drive.conflict;
+  if(!conflict) return;
+  const copy = JSON.parse(JSON.stringify({days: state.days, dG: state.dG, wG: state.wG, mG: state.mG}));
+  conflict.backups.forEach(({data}) => {
+    Object.entries(data.days || {}).forEach(([date, day]) => { copy.days[date] = mergeDay(copy.days[date], day); });
+    [["dailyGoals","dG"],["weeklyGoals","wG"],["monthlyGoals","mG"]].forEach(([remoteKey, localKey]) => {
+      Object.entries(data[remoteKey] || {}).forEach(([period, list]) => {
+        const mine = copy[localKey][period] || (copy[localKey][period] = []);
+        const ids = new Set(mine.map(g => g.id));
+        list.forEach(g => { if(!ids.has(g.id)) mine.push(g); });
+      });
+    });
+  });
+  try {
+    DB.set("days", copy.days); DB.set("daily", copy.dG); DB.set("weekly", copy.wG); DB.set("monthly", copy.mG);
+  } catch(e) {
+    console.error("Restore failed:", e);
+    toast("Couldn't restore: this device's storage is full");
+    return;
+  }
+  Object.assign(state, copy);
+  state.drive.conflict = null;
+  initDay();
+  rolloverDailyGoals();
+  render();
+  toast("Restored from Drive ✓");
+  scheduleDriveSync(0);
+}
+
+// Leave the old backup in Drive under a new name, then let this device's journal take over.
+async function startFreshOnDrive() {
+  const conflict = state.drive.conflict;
+  if(!conflict || conflict.busy) return;
+  conflict.busy = true;
+  try {
+    await ensureFreshToken();
+    const stamp = nowISO().replace(/[:.]/g, "-");
+    for(const b of conflict.backups) await driveUpload(b.name.replace(/\.json$/, `-kept-${stamp}.json`), b.raw);
+    conflict.backups.forEach(b => { state.drive.safeVersions[b.name] = b.modifiedTime; });
+    state.drive.conflict = null;
+    render();
+    await performDriveSync();
+    render();
+  } catch(e) {
+    console.error("Keeping old backup failed:", e);
+    conflict.busy = false;
+    toast("Couldn't reach Drive. Nothing was changed.");
+  }
+}
+
+function renderBackupConflict() {
+  const c = state.drive.conflict;
+  const parts = [c.days ? c.days + (c.days === 1 ? " day" : " days") : null, c.goals ? c.goals + (c.goals === 1 ? " goal" : " goals") : null].filter(Boolean);
+  return h("div", {style:{padding:"12px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",marginBottom:"12px"}},
+    h("div", {style:{fontSize:"13px",color:"var(--text)",lineHeight:"1.6",marginBottom:"12px"}},
+      "Your Drive backup has " + parts.join(" and ") + " that this device doesn't. Nothing has been overwritten, but new entries here won't be backed up until you choose:"),
+    h("button", {
+      className:"btn",
+      style:{background:"var(--orange)",color:"var(--bg)",fontWeight:"600",width:"100%",padding:"14px",marginBottom:"10px"},
+      onClick: restoreFromDrive
+    }, "⬇️ Restore from Drive"),
+    h("div", {style:{fontSize:"11px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"12px"}}, "Adds what's missing and keeps what you've written here."),
+    h("button", {
+      className:"btn btn-ghost",
+      style:{width:"100%",fontSize:"12px"},
+      onClick: () => {
+        if(confirm("Back up only what's on this device from now on? A copy of the old backup stays in your Drive folder.")) startFreshOnDrive();
+      }
+    }, "Start fresh, keep the old backup in Drive")
+  );
+}
+
 async function performDriveSync() {
   if(!state.drive.signedIn) return;
   if(!navigator.onLine) { setDriveStatus("offline"); return; }
@@ -724,6 +887,9 @@ async function performDriveSync() {
   try {
     await ensureFreshToken();
     const payload = buildSyncPayload();
+    // Hold on to these: a reset mid-sync swaps in new objects.
+    const local = {days: state.days, dG: state.dG, wG: state.wG, mG: state.mG};
+    const safeVersions = state.drive.safeVersions;
     // Write today's snapshot file always. Additionally, if the user has been
     // editing a past day in this sync window, write to that day's file too,
     // so per-day snapshots stay accurate after backfill edits.
@@ -736,7 +902,19 @@ async function performDriveSync() {
     state.drive.pendingTouchedDay = null;
     const names = Array.from(filesToWrite);
     const existings = await Promise.all(names.map(n => driveFindFile(n)));
-    await Promise.all(names.map((n, i) => driveUpload(n, payload, existings[i]?.id)));
+    const conflict = await findBackupConflict(existings.filter(Boolean), local, safeVersions);
+    if(safeVersions !== state.drive.safeVersions) { scheduleDriveSync(0); return; } // reset or signed out while checking
+    if(conflict) {
+      const firstTime = !state.drive.conflict;
+      state.drive.conflict = conflict;
+      if(!state.drive.pendingTouchedDay) state.drive.pendingTouchedDay = touchedDay;
+      setDriveStatus("paused");
+      if(firstTime) { render(); toast("Backup paused: tap the orange dot"); }
+      return;
+    }
+    state.drive.conflict = null;
+    const written = await Promise.all(names.map((n, i) => driveUpload(n, payload, existings[i]?.id)));
+    names.forEach((n, i) => { safeVersions[n] = written[i].modifiedTime; });
     setDriveStatus("synced");
   } catch(e) {
     if(e.message === "NEEDS_AUTH") {
@@ -894,6 +1072,7 @@ function renderHeader() {
         h("button", {
           className:"sync-dot sync-" + state.drive.status,
           title: state.drive.status === "needsAuth" ? "Tap to reconnect Drive"
+               : state.drive.status === "paused" ? "Backup paused: tap to fix"
                : state.drive.signedIn
                  ? (state.drive.status === "synced" && state.drive.lastSyncAt ? "Synced " + new Date(state.drive.lastSyncAt).toLocaleTimeString() : state.drive.status)
                  : "Tap to set up Drive sync",
@@ -1967,7 +2146,8 @@ function renderSummary(wrap) {
   );
   grid.appendChild(stat("Moments", String(stats.totalMoments)));
   grid.appendChild(stat("Days active", stats.daysActive + "/" + dates.length));
-  if(stats.avgMood !== null) grid.appendChild(stat("Avg mood", MOODS[Math.round(4-stats.avgMood)] ? MOODS[Math.round(4-stats.avgMood)].e : "—", "var(--text)"));
+  // MOODS runs best to worst (0 = On Fire), so the average is already the right index.
+  if(stats.avgMood !== null) grid.appendChild(stat("Avg mood", MOODS[Math.round(stats.avgMood)]?.e || "—", "var(--text)"));
   if(stats.avgEnergy !== null) grid.appendChild(stat("Avg energy", ENERGY[Math.round(stats.avgEnergy)] || "—", "var(--orange)"));
   if(stats.avgSleep !== null) grid.appendChild(stat("Avg sleep", SLEEP[Math.round(stats.avgSleep)] || "—", "var(--blue)"));
   if(stats.avgRating !== null) grid.appendChild(stat("Avg day rating", (stats.avgRating + 1).toFixed(1) + "/10", "var(--gold)"));
@@ -2438,12 +2618,13 @@ function renderSync(wrap) {
     const statusText = d.status === "synced" ? "✓ All changes saved to Drive"
                      : d.status === "syncing" ? "↻ Syncing now…"
                      : d.status === "error" ? "⚠️ Sync error"
+                     : d.status === "paused" ? "⏸️ Backup paused"
                      : d.status === "offline" ? "📴 Offline — will sync when reconnected"
                      : "Signed in, idle";
     const statusColor = d.status === "synced" ? "var(--green)"
                       : d.status === "syncing" ? "var(--yellow)"
                       : d.status === "error" ? "var(--red)"
-                      : d.status === "offline" ? "var(--orange)"
+                      : d.status === "offline" || d.status === "paused" ? "var(--orange)"
                       : "var(--text2)";
     driveCard.appendChild(h("div", {style:{padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",marginBottom:"12px"}},
       h("div", {style:{fontSize:"13px",color:statusColor,fontWeight:"600",marginBottom:"4px"}}, statusText),
@@ -2451,6 +2632,7 @@ function renderSync(wrap) {
       d.lastSyncAt ? h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, "Last sync: " + new Date(d.lastSyncAt).toLocaleString()) : null,
       d.lastError && d.status === "error" ? h("div", {style:{fontSize:"11px",color:"var(--red)",marginTop:"6px",lineHeight:"1.4"}}, d.lastError) : null
     ));
+    if(d.conflict) driveCard.appendChild(renderBackupConflict());
 
     driveCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginBottom:"12px"}},
       h("button", {
@@ -2570,7 +2752,7 @@ function renderSync(wrap) {
     h("span", {className:"icon"}, "⚠️"), "Reset Data"
   ));
   resetCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",lineHeight:"1.6",marginBottom:"12px"}},
-    "Deletes all local data. Drive backups stay intact and can be re-imported manually. Export first if you want a local copy."
+    "Deletes all local data. Your Drive backup is kept, and you can restore from it after your next entry syncs. Export first if you want a local copy."
   ));
   resetCard.appendChild(h("button", {
     className:"btn",
@@ -2584,6 +2766,7 @@ function renderSync(wrap) {
           localStorage.removeItem("jiya-monthly");
           localStorage.removeItem("jiya-sundayDismissed");
           localStorage.removeItem("jiya-monthDismissed");
+          state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
           state.days = {}; state.dG = {}; state.wG = {}; state.mG = {};
           state.dayDate = today(); initDay();
           toast("Local data cleared");
