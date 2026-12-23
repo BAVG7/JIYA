@@ -2866,9 +2866,11 @@ const SIGNATURE = {
 const PAPER = '<path d="M160 114L154 141M190 114L196 141"/><path style="fill:#fff8ea" d="M154 58H196V114H154Z"/>' + [70, 85, 100].map((y, i) => '<path class="soft" d="M176 ' + y + 'H190"/>' + fx("stay", line("#4fa86a", "M159 " + y + "l3 4 6-8", 3), .5 + i * .65)).join("");
 // Who can really hang in the air, who runs when they work out, and who rolls because wheels stay on the floor.
 const FLIERS = ["flyer", "inventor", "android", "scarlet", "wings", "magnet", "air", "bison", "lemur", "thunder"], RUNNERS = ["runner", "sprint", "football"], WHEELS = ["professor", "cabbages"];
+// What flies off around someone. Never water: drops around a face look like tears.
+const bit = (own, c) => SHAPES[own.shape === "drop" ? "star" : own.shape](c);
 const SHARED = {
-  power:(c, own) => ["grow", burst(() => SHAPES[own.shape](c), 8), POWERS[own.power](c)],
-  cheer:(c, own) => ["jump", confetti(c) + burst(() => SHAPES[own.shape](c), 5, 60, 50), ""],
+  power:(c, own) => ["grow", burst(() => bit(own, c), 8), POWERS[own.power](c)],
+  cheer:(c, own) => ["jump", confetti(c) + burst(() => bit(own, c), 5, 60, 50), ""],
   love:() => ["sway", rise(SHAPES.heart), ""],
   focus:() => ["bob", stay(PAPER), ""],
   think:(c, own) => ["tilt", stay('<circle class="fill" cx="146" cy="38" r="4"/><circle class="fill" cx="158" cy="26" r="6"/><path class="fill" d="M162 6Q158-14 178-16Q196-24 206-10Q220-4 210 10Q204 22 188 18Q168 22 162 6Z"/>') + place(187, 1, stay('<g transform="scale(1.200)">' + SHAPES[own.shape](c) + '</g>', .6)), ""],
@@ -3384,8 +3386,9 @@ function getReady(svg, who, mood) {
   }
   // Only they hop, never the ground they stand on.
   if(!plan) { const own = [...root.children].slice(2).filter(el => !/\b(gust|soft|sea|steam)\b/.test(el.getAttribute("class") || "")); if(own.length) hands.wrap(own, "readied").style.setProperty("--at", done + "s"); }
+  // Something flies off at the end, but never water: drops around a face look like tears.
   const c = (svg.innerHTML.match(/stop-color="(#\w+)"/) || [])[1], from = who === "hoops" ? 3.5 : plan ? done - .8 : done - .3;
-  surround(svg, plan, 0, burst(() => SHAPES[OWN[who].shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s"));
+  surround(svg, plan, 0, OWN[who].shape === "drop" ? "" : burst(() => SHAPES[OWN[who].shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s"));
   return done;
 }
 // What they say once they are ready, on a good or a calm morning. The name comes after it, so it is a few words without a full stop.
