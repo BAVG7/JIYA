@@ -103,4 +103,4 @@ One screen at a time, shown in dark and light, with one question. Both journals 
 
 ## Ideas to build next
 
-- **Letting the day go (Jimmy's idea, mocked up, not built):** at night, goals and things the person said sit in a slightly blurred ring around the moon. As it comes down and yawns, they drift outward and fade, because none of it matters at bedtime. In the morning the same things gather around the sun, then settle faintly at the top and bottom of the page, clear of the words. Keep it to about eight short items, and leave out anything heavy.
+- **Letting the day go (Jimmy's idea, first mock-up seen, not built):** at night only, goals and things the person said sit in a slightly blurred ring around the moon. As it comes down and yawns, they drift outward and fade, because none of it matters at bedtime. Each one sits on its own soft block, so it feels like a real thing and not just a word. **Not in the morning:** there, nothing should compete with the question on the screen. Keep it to about eight short items, and leave out anything heavy. Next: show Jimmy the night version with blocks.
