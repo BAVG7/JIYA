@@ -629,6 +629,30 @@ body{background:none}
 .goal-add{margin-top:18px}
 
 /* Settings, one open at a time */
+/* The small mic for words that go into a box */
+.note-talk{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 6px}
+.note-mic{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--honey);color:var(--honey-ink);transition:opacity .3s}
+.note-says{color:var(--text2);font-size:15px;font-variant-numeric:tabular-nums;text-align:center}
+.note-more{display:flex;gap:18px}.note-more:empty{display:none}
+.note-talk.on .note-mic{animation:note-glow 2.4s ease-in-out infinite}.note-talk.busy .note-mic{opacity:.5}
+@keyframes note-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--honey) 45%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--honey) 12%,transparent)}}
+@media(prefers-reduced-motion:reduce){.note-talk.on .note-mic{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 35%,transparent)}}
+/* Characters in Settings */
+.cast{--dawn-text:#f3bf9f}html[data-theme="light"] .cast{--dawn-text:#8a4023}
+.cast-says{margin:0 0 10px;color:var(--text2);font-size:16px;line-height:1.5}
+.cast-row{display:flex;align-items:center;gap:12px;min-height:72px}
+.cast-open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:4px 0;text-align:left;color:var(--text);font-size:17px;font-weight:600}
+.cast-open small{display:block;margin-top:2px;color:var(--text2);font-size:14px;font-weight:400}
+.cast-open .scene{flex:none;width:50px;margin:0;transition:opacity .3s}.cast-open .scene svg{height:64px;overflow:hidden;border-radius:14px}.cast-open .scene *{animation:none!important}
+.cast-row.off .scene{opacity:.35}
+.onoff{flex:none;width:54px;height:44px;display:flex;align-items:center}
+.onoff i{width:54px;height:32px;border-radius:16px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--text3);transition:background .25s;position:relative}
+.onoff i::after{content:"";position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;background:var(--text2);transition:transform .25s,background .25s}
+.onoff[aria-checked="true"] i{background:var(--honey);box-shadow:none}.onoff[aria-checked="true"] i::after{transform:translateX(22px);background:var(--honey-ink)}
+.cast-all{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.cast-one{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:18px;background:var(--soft);color:var(--text);font-size:15px;font-weight:600;overflow:hidden;transition:opacity .3s,filter .3s}
+.cast-one .scene{width:100%;margin:0}.cast-one .scene svg{overflow:hidden}
+.cast-one[aria-pressed="false"]{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *{animation-play-state:paused}
 .fold{margin:-22px 0}
 .fold>.card-title{width:100%;min-height:56px;margin:0;justify-content:space-between;text-align:left;font-size:22px}
 .fold>.card-title .ico{font-size:16px;color:var(--text3);transition:transform .2s}
@@ -676,6 +700,7 @@ const CONFIG = {
   userName: "Maya",
   loves: ["elements","hero","elements","pirates"], // which LIBRARIES the drawings come from. Named more often means shown more often
   driveFolderId: "1MDj5Hy0yQMAcloQqztAifFdn0B7uI6T4",
+  feedbackTo: "Jimmy", // who gets the feedback. Change the name here and it changes everywhere
   feedbackFolderId: "1NC8UKo1QYXgYeRM9dkY41SIP276S603g",
   clientId: "704893313229-pj27ucfuf82r0hvdj0bue8hf4ler3sr0.apps.googleusercontent.com",
   appTitle: "Maya's Journal",
@@ -857,7 +882,6 @@ let state = {
   saveIndTimer: null,
   // Nightly rundown step state
   // ─── Feedback composer state ───
-  feedbackDraft: "",
   feedbackTags: [],
   feedbackSending: false,
   // ─── Drive sync state ───
@@ -2448,53 +2472,53 @@ const LIBRARIES = {
 const CAPE_ON = '<path class="cape" d="M98 88Q74 104 66 136Q88 132 100 124Z"/>', CAPE_OFF = '<path d="M186 141V62M186 66h12"/><path class="cape" d="M196 66Q184 92 186 122Q198 116 208 122Q210 90 200 66Z"/>';
 const BEDTIMES = {
   anime:[
-    {line:"Even the strongest fighters sleep.", hair:TALL, off:'<path d="M182 140h26M184 133h22"/><circle class="cover" cx="184" cy="136" r="6"/><circle class="cover" cx="206" cy="136" r="6"/>'},
-    {line:"Rest is training too. Even rivals know that.", hair:PEAK, off:'<path class="cover" d="M172 141V118h11v13h9v10zM194 141V118h11v13h9v10z"/>'},
-    {line:"Power comes back overnight. That's how training works.", hair:SPIKY, on:'<path class="band" d="M91 54Q110 47 129 54"/><path d="M91 54l-13-3M91 55l-11 6"/>', off:'<path class="band" d="M166 104Q178 108 176 122"/><path d="M176 122l-5 10M176 122l5 9"/>'},
-    {line:"The big adventure starts again tomorrow.", hair:UPRIGHT, off:'<path d="M182 141L198 52"/><path class="soft" d="M198 52V116"/>'},
-    {line:"Even lightning has to recharge.", hair:FLUFFY, off:'<path class="cover" d="M178 139L192 82Q196 76 201 79Q205 82 203 88L189 141Q180 146 178 139Z"/><circle class="fill" cx="205" cy="96" r="4"/><circle class="fill" cx="197" cy="128" r="4"/>'},
+    {who:"powerUp", line:"Even the strongest fighters sleep.", hair:TALL, off:'<path d="M182 140h26M184 133h22"/><circle class="cover" cx="184" cy="136" r="6"/><circle class="cover" cx="206" cy="136" r="6"/>'},
+    {who:"rival", line:"Rest is training too. Even rivals know that.", hair:PEAK, off:'<path class="cover" d="M172 141V118h11v13h9v10zM194 141V118h11v13h9v10z"/>'},
+    {who:"runner", line:"Power comes back overnight. That's how training works.", hair:SPIKY, on:'<path class="band" d="M91 54Q110 47 129 54"/><path d="M91 54l-13-3M91 55l-11 6"/>', off:'<path class="band" d="M166 104Q178 108 176 122"/><path d="M176 122l-5 10M176 122l5 9"/>'},
+    {who:"fisher", line:"The big adventure starts again tomorrow.", hair:UPRIGHT, off:'<path d="M182 141L198 52"/><path class="soft" d="M198 52V116"/>'},
+    {who:"spark", line:"Even lightning has to recharge.", hair:FLUFFY, off:'<path class="cover" d="M178 139L192 82Q196 76 201 79Q205 82 203 88L189 141Q180 146 178 139Z"/><circle class="fill" cx="205" cy="96" r="4"/><circle class="fill" cx="197" cy="128" r="4"/>'},
   ],
   pirates:[
-    {line:"You can't be king of anything without sleep.", hair:MOP, hat:true, on:SAILOR_HAT, off:'<g transform="translate(78 78) rotate(-8 110 50)">' + SAILOR_HAT + '</g>'},
-    {line:"The best swordsmen never skip a nap.", hair:CROPPED, off:'<path d="M176 141L182 82M188 141L190 80M200 141L198 82M174 106h12M183 104h12M193 106h12"/>'},
-    {line:"The kitchen is closed. Sleep well.", hair:SWEPT, off:'<path class="cover" d="M174 122h30v12q0 7-7 7h-16q-7 0-7-7z"/><path d="M170 122h38M189 122v-6"/>'},
-    {line:"Clear skies tonight. It's safe to sleep.", back:LONG_BACK, hair:LONG_FRONT, off:'<circle class="cover" cx="180" cy="133" r="8"/><circle class="cover" cx="197" cy="133" r="8"/><circle class="cover" cx="188" cy="119" r="8"/><path d="M188 111l5-4"/>'},
-    {line:"Close the book. The story will wait.", back:STRAIGHT_BACK, hair:BANGS, off:'<path class="cover" d="M172 130h36v11h-36zM177 119h28v11h-28z"/><path d="M180 130v11M184 119v11"/>'},
-    {line:"Even the bravest need their sleep.", hair:'<path class="skin" d="M111 64Q134 58 142 66Q134 73 111 69Z"/>' + CURLY, off:'<path d="M190 141V118L180 100M190 118L200 100"/><path class="soft" d="M180 100Q190 116 200 100"/>'},
-    {line:"Doctor's orders: go to bed.", hair:ANTLERS, on:FUR_HAT, off:'<g transform="translate(80 91)">' + FUR_HAT + '</g>'},
-    {line:"A super day starts with a good night.", hair:QUIFF, off:'<path class="cover" d="M172 120h38v21h-38z"/><path d="M182 120v-8h18v8M172 129h38"/>'},
-    {line:"That was the last song. Time to sleep.", back:AFRO, hair:"", on:ink("#26222c", "M92 8H128V3H121V-14H99V3H92Z"), off:'<path class="cover" d="M190 141q-13 0-11-11q4-4 1-9q0-9 10-9t10 9q-3 5 1 9q2 11-11 11z"/><path d="M190 112V84M185 84h10"/>'},
-    {line:"The sea is calm. Let the ship drift.", hair:TOPKNOT, off:'<circle cx="191" cy="120" r="14"/><path d="M191 100v40M171 120h40M177 106l28 28M205 106l-28 28"/>'},
+    {who:"sailor", line:"You can't be king of anything without sleep.", hair:MOP, hat:true, on:SAILOR_HAT, off:'<g transform="translate(78 78) rotate(-8 110 50)">' + SAILOR_HAT + '</g>'},
+    {who:"swordsman", line:"The best swordsmen never skip a nap.", hair:CROPPED, off:'<path d="M176 141L182 82M188 141L190 80M200 141L198 82M174 106h12M183 104h12M193 106h12"/>'},
+    {who:"cook", line:"The kitchen is closed. Sleep well.", hair:SWEPT, off:'<path class="cover" d="M174 122h30v12q0 7-7 7h-16q-7 0-7-7z"/><path d="M170 122h38M189 122v-6"/>'},
+    {who:"navigator", line:"Clear skies tonight. It's safe to sleep.", back:LONG_BACK, hair:LONG_FRONT, off:'<circle class="cover" cx="180" cy="133" r="8"/><circle class="cover" cx="197" cy="133" r="8"/><circle class="cover" cx="188" cy="119" r="8"/><path d="M188 111l5-4"/>'},
+    {who:"scholar", line:"Close the book. The story will wait.", back:STRAIGHT_BACK, hair:BANGS, off:'<path class="cover" d="M172 130h36v11h-36zM177 119h28v11h-28z"/><path d="M180 130v11M184 119v11"/>'},
+    {who:"sniper", line:"Even the bravest need their sleep.", hair:'<path class="skin" d="M111 64Q134 58 142 66Q134 73 111 69Z"/>' + CURLY, off:'<path d="M190 141V118L180 100M190 118L200 100"/><path class="soft" d="M180 100Q190 116 200 100"/>'},
+    {who:"doctor", line:"Doctor's orders: go to bed.", hair:ANTLERS, on:FUR_HAT, off:'<g transform="translate(80 91)">' + FUR_HAT + '</g>'},
+    {who:"builder", line:"A super day starts with a good night.", hair:QUIFF, off:'<path class="cover" d="M172 120h38v21h-38z"/><path d="M182 120v-8h18v8M172 129h38"/>'},
+    {who:"musician", line:"That was the last song. Time to sleep.", back:AFRO, hair:"", on:ink("#26222c", "M92 8H128V3H121V-14H99V3H92Z"), off:'<path class="cover" d="M190 141q-13 0-11-11q4-4 1-9q0-9 10-9t10 9q-3 5 1 9q2 11-11 11z"/><path d="M190 112V84M185 84h10"/>'},
+    {who:"helmsman", line:"The sea is calm. Let the ship drift.", hair:TOPKNOT, off:'<circle cx="191" cy="120" r="14"/><path d="M191 100v40M171 120h40M177 106l28 28M205 106l-28 28"/>'},
   ],
   hero:[
-    {line:"Even superheroes go to bed.", hair:TOUSLED, hat:true, on:HOOD + '<circle class="cover" cx="102" cy="46" r="5"/><circle class="cover" cx="118" cy="46" r="5"/>', off:'<path d="M190 0V92"/><path class="cover" d="M173 110Q172 92 190 92Q208 92 207 110Q203 127 190 127Q177 127 173 110Z"/><path class="fill" d="M178 107Q188 107 188 118Q178 118 178 107ZM202 107Q192 107 192 118Q202 118 202 107Z"/>'},
-    {line:"Even thunder goes quiet at night.", back:LONG_BACK, hair:LONG_FRONT, behind:CAPE_ON, off:'<path d="M190 141V108"/><path class="cover" d="M174 90h32v18h-32z"/>'},
-    {line:"The city is safe. You can rest now.", hair:PARTED, off:'<circle class="cover" cx="192" cy="117" r="23"/><circle class="fill" cx="192" cy="117" r="15"/><path class="cover" d="M192 126q-10-7-10-13q0-5 5-5q4 0 5 4q1-4 5-4q5 0 5 5q0 6-10 13z"/>'},
-    {line:"Every hero hangs up the cape at night.", back:LONG_BACK, hair:PARTED, behind:CAPE_ON, off:CAPE_OFF},
-    {line:"Even the biggest feelings get to rest.", hair:CROPPED, body:'<path d="M95 126v14M125 126v14"/><path class="suit" d="M80 130Q70 84 110 82Q150 84 140 130Z"/>', off:'<circle class="skin" cx="171" cy="108" r="7"/><circle class="skin" cx="174" cy="120" r="7"/><path class="cover" d="M170 141q-3-15 11-15h7v15zM193 141q-3-15 11-15h7v15z"/>'},
-    {line:"Power down. You'll be charged by morning.", hair:TOUSLED, hat:true, on:'<path class="cover" d="M89 56Q90 34 110 34Q130 34 131 56Q110 48 89 56Z"/><path d="M99 44h7M114 44h7"/>', off:'<circle class="cover" cx="190" cy="110" r="17"/><path class="fill" d="M179 104Q190 98 201 104L199 118Q190 126 181 118Z"/><path d="M184 110h4M192 110h4M190 127v14M182 141h16"/>'},
-    {line:"The magic can wait until morning.", back:LONG_BACK, hair:LONG_FRONT, behind:CAPE_ON, off:'<path d="M190 141V122M180 141h20"/><path class="cover" d="M190 122q-10-6-3-15q5-5 3-13q11 8 10 18q-1 8-10 10z"/>'},
-    {line:"Time to switch off for the night.", hair:'<circle class="cover" cx="110" cy="49" r="4"/><path d="M92 52Q97 44 104 42M128 52Q123 44 116 42"/>', behind:CAPE_ON, off:CAPE_OFF},
-    {line:"Big cats sleep for hours. So can you.", hair:EARS, off:'<path style="stroke-width:5" d="M164 124Q194 130 194 112Q193 99 182 104"/>'},
+    {who:"swinger", line:"Even superheroes go to bed.", hair:TOUSLED, hat:true, on:HOOD + '<circle class="cover" cx="102" cy="46" r="5"/><circle class="cover" cx="118" cy="46" r="5"/>', off:'<path d="M190 0V92"/><path class="cover" d="M173 110Q172 92 190 92Q208 92 207 110Q203 127 190 127Q177 127 173 110Z"/><path class="fill" d="M178 107Q188 107 188 118Q178 118 178 107ZM202 107Q192 107 192 118Q202 118 202 107Z"/>'},
+    {who:"thunder", line:"Even thunder goes quiet at night.", back:LONG_BACK, hair:LONG_FRONT, behind:CAPE_ON, off:'<path d="M190 141V108"/><path class="cover" d="M174 90h32v18h-32z"/>'},
+    {who:"guardian", line:"The city is safe. You can rest now.", hair:PARTED, off:'<circle class="cover" cx="192" cy="117" r="23"/><circle class="fill" cx="192" cy="117" r="15"/><path class="cover" d="M192 126q-10-7-10-13q0-5 5-5q4 0 5 4q1-4 5-4q5 0 5 5q0 6-10 13z"/>'},
+    {who:"flyer", line:"Every hero hangs up the cape at night.", back:LONG_BACK, hair:PARTED, behind:CAPE_ON, off:CAPE_OFF},
+    {who:"giant", line:"Even the biggest feelings get to rest.", hair:CROPPED, body:'<path d="M95 126v14M125 126v14"/><path class="suit" d="M80 130Q70 84 110 82Q150 84 140 130Z"/>', off:'<circle class="skin" cx="171" cy="108" r="7"/><circle class="skin" cx="174" cy="120" r="7"/><path class="cover" d="M170 141q-3-15 11-15h7v15zM193 141q-3-15 11-15h7v15z"/>'},
+    {who:"inventor", line:"Power down. You'll be charged by morning.", hair:TOUSLED, hat:true, on:'<path class="cover" d="M89 56Q90 34 110 34Q130 34 131 56Q110 48 89 56Z"/><path d="M99 44h7M114 44h7"/>', off:'<circle class="cover" cx="190" cy="110" r="17"/><path class="fill" d="M179 104Q190 98 201 104L199 118Q190 126 181 118Z"/><path d="M184 110h4M192 110h4M190 127v14M182 141h16"/>'},
+    {who:"scarlet", line:"The magic can wait until morning.", back:LONG_BACK, hair:LONG_FRONT, behind:CAPE_ON, off:'<path d="M190 141V122M180 141h20"/><path class="cover" d="M190 122q-10-6-3-15q5-5 3-13q11 8 10 18q-1 8-10 10z"/>'},
+    {who:"android", line:"Time to switch off for the night.", hair:'<circle class="cover" cx="110" cy="49" r="4"/><path d="M92 52Q97 44 104 42M128 52Q123 44 116 42"/>', behind:CAPE_ON, off:CAPE_OFF},
+    {who:"panther", line:"Big cats sleep for hours. So can you.", hair:EARS, off:'<path style="stroke-width:5" d="M164 124Q194 130 194 112Q193 99 182 104"/>'},
   ],
   elements:[
-    {line:"Even the one saving the world needs rest.", off:'<path d="M182 141L198 52"/><path class="cover" d="M197 55Q212 56 218 70Q206 72 194 70Z"/>'},
-    {line:"The moon is up. Let the tide carry you.", back:LONG_BACK, hair:LOOPS, off:'<path class="cover" d="M179 141Q166 122 183 114V106H197V114Q214 122 201 141Z"/><path d="M180 106h20M176 128q7-5 14 0t14 0"/>'},
-    {line:"A good night always comes back to you.", hair:WOLFTAIL, off:'<path class="cover" d="M172 114Q196 104 204 116Q208 126 200 141H188Q194 128 190 124Q186 122 175 126Z"/>'},
-    {line:"Feel the ground under you. You can let go.", hair:BUN, on:'<path class="band" d="M90 44Q110 36 130 44"/>', off:'<path class="cover" d="M172 141L176 128L198 126L206 141ZM180 126L185 115L197 115L200 126ZM186 115L190 107L196 115Z"/>'},
-    {line:"Let the fire burn low tonight.", hair:MOP, off:'<path d="M178 141L200 134M178 134L200 141"/><path class="cover" d="M189 134Q176 126 184 114Q188 120 191 118Q193 112 189 106Q204 118 199 128Q196 134 189 134Z"/>'},
-    {line:"Hold on tight. Dreams are a soft ride.", asleep:'<g class="breathes" transform="translate(0 12)">' + BISON('<path d="M36 86q4 3 8 0M66 86q4 3 8 0"/>') + '</g><g transform="translate(74 3) scale(.5)">' + LEMUR('<path d="M98 75q4 3 8 0M114 75q4 3 8 0"/>') + '</g>'},
-    {line:"One last cup of tea, and then bed.", hair:BEARD, off:'<path class="cover" d="M174 118H200Q206 133 196 141H178Q168 133 174 118ZM181 118Q187 110 193 118Z"/><path d="M202 123L212 115"/><path class="steam" d="M212 108q-4-5 0-9t0-9"/>'},
-    {line:"The cabbages are safe. You can sleep now.", hair:hairOf("M97 81Q110 98 123 81Q118 85 110 85Q102 85 97 81Z"), hat:true, on:ink("#b9a46a", "M84 52Q110 58 136 52L110 34Z"), off:LEAFY(180, 131) + LEAFY(200, 131) + LEAFY(190, 114)},
+    {who:"air", line:"Even the one saving the world needs rest.", off:'<path d="M182 141L198 52"/><path class="cover" d="M197 55Q212 56 218 70Q206 72 194 70Z"/>'},
+    {who:"tide", line:"The moon is up. Let the tide carry you.", back:LONG_BACK, hair:LOOPS, off:'<path class="cover" d="M179 141Q166 122 183 114V106H197V114Q214 122 201 141Z"/><path d="M180 106h20M176 128q7-5 14 0t14 0"/>'},
+    {who:"boomerang", line:"A good night always comes back to you.", hair:WOLFTAIL, off:'<path class="cover" d="M172 114Q196 104 204 116Q208 126 200 141H188Q194 128 190 124Q186 122 175 126Z"/>'},
+    {who:"earth", line:"Feel the ground under you. You can let go.", hair:BUN, on:'<path class="band" d="M90 44Q110 36 130 44"/>', off:'<path class="cover" d="M172 141L176 128L198 126L206 141ZM180 126L185 115L197 115L200 126ZM186 115L190 107L196 115Z"/>'},
+    {who:"ember", line:"Let the fire burn low tonight.", hair:MOP, off:'<path d="M178 141L200 134M178 134L200 141"/><path class="cover" d="M189 134Q176 126 184 114Q188 120 191 118Q193 112 189 106Q204 118 199 128Q196 134 189 134Z"/>'},
+    {who:"bison lemur", line:"Hold on tight. Dreams are a soft ride.", asleep:'<g class="breathes" transform="translate(0 12)">' + BISON('<path d="M36 86q4 3 8 0M66 86q4 3 8 0"/>') + '</g><g transform="translate(74 3) scale(.5)">' + LEMUR('<path d="M98 75q4 3 8 0M114 75q4 3 8 0"/>') + '</g>'},
+    {who:"tea", line:"One last cup of tea, and then bed.", hair:BEARD, off:'<path class="cover" d="M174 118H200Q206 133 196 141H178Q168 133 174 118ZM181 118Q187 110 193 118Z"/><path d="M202 123L212 115"/><path class="steam" d="M212 108q-4-5 0-9t0-9"/>'},
+    {who:"cabbages", line:"The cabbages are safe. You can sleep now.", hair:hairOf("M97 81Q110 98 123 81Q118 85 110 85Q102 85 97 81Z"), hat:true, on:ink("#b9a46a", "M84 52Q110 58 136 52L110 34Z"), off:LEAFY(180, 131) + LEAFY(200, 131) + LEAFY(190, 114)},
   ],
   sport:[
-    {line:"Even champions need to recharge.", hair:CROPPED, on:'<path class="band" d="M91 54Q110 48 129 54"/>', off:'<circle class="cover" cx="190" cy="129" r="11"/><path d="M179 129h22M190 118v22"/>'},
+    {who:"hoops", line:"Even champions need to recharge.", hair:CROPPED, on:'<path class="band" d="M91 54Q110 48 129 54"/>', off:'<circle class="cover" cx="190" cy="129" r="11"/><path d="M179 129h22M190 118v22"/>'},
   ],
   water:[
-    {line:"Even the tide goes out to rest.", back:LONG_BACK, hair:LONG_FRONT, hat:true, on:STRAW, off:'<path class="cover" d="M178 140Q170 122 190 116Q210 122 202 140Z"/><path d="M190 118v20M182 124l4 14M198 124l-4 14"/>'},
+    {who:"beach", line:"Even the tide goes out to rest.", back:LONG_BACK, hair:LONG_FRONT, hat:true, on:STRAW, off:'<path class="cover" d="M178 140Q170 122 190 116Q210 122 202 140Z"/><path d="M190 118v20M182 124l4 14M198 124l-4 14"/>'},
   ],
   food:[
-    {line:"Good things need time to rest, and so do you.", hair:TOUSLED, off:'<path class="fill" d="M178 122h18v14q0 4-4 4h-10q-4 0-4-4z"/><path d="M196 126q8 0 8 5t-8 4"/>'},
+    {who:"noodles", line:"Good things need time to rest, and so do you.", hair:TOUSLED, off:'<path class="fill" d="M178 122h18v14q0 4-4 4h-10q-4 0-4-4z"/><path d="M196 126q8 0 8 5t-8 4"/>'},
   ],
 };
 const bedtimeScene = x => painted({glow:"#8f86e0"}, '<g class="moonrest"><path class="moonpart" d="M38 3A17 17 0 1 0 53 29A14.500 14.500 0 1 1 38 3Z"/></g><path class="twinkle" d="M150 14v7M146.500 17.500h7"/><path class="twinkle b" d="M172 22v6M169 25h6"/><path class="twinkle c" d="M84 8v6M81 11h6"/>'
@@ -2516,18 +2540,35 @@ function drawnFor(list, date) {
   const day = dayNumber(date), at = mix(day);
   return list[at === mix(day - 1) ? (at + 1) % list.length : at];
 }
-// Which library today. Empty means the cat.
+// What people see in Settings. Plain names only, never the ones they may remind you of.
+const GROUPS = {anime:"Anime", pirates:"Pirate crew", hero:"Comic heroes", elements:"Benders", sport:"Sports", water:"By the water", food:"Good food", cat:"The cat"};
+const NAMES = {powerUp:"Golden fighter", rival:"Proud rival", runner:"Ninja runner", fisher:"Fishing kid", spark:"Lightning kid", sailor:"The captain", swordsman:"The swordsman", cook:"The cook", navigator:"The navigator", scholar:"The scholar", sniper:"The sharpshooter", doctor:"The doctor", builder:"The shipwright", musician:"The musician", helmsman:"The helmsman", thunder:"Thunder hero", swinger:"City swinger", guardian:"Shield hero", flyer:"Sky hero", giant:"Green giant", inventor:"The inventor", scarlet:"Red magic", android:"The android", panther:"The panther", air:"Air", tide:"Water", boomerang:"Boomerang", earth:"Earth", ember:"Fire", bison:"Flying bison", lemur:"The lemur", tea:"Tea uncle", cabbages:"Cabbage seller", hoops:"Basketball", beach:"Beach day", noodles:"Noodle bowl"};
+// Saved on this phone: `groups` holds only what someone switched themselves, `off` the single characters they turned off.
+const castChoice = () => ({groups:{}, off:[], ...DB.get("cast")});
+function castToday(date) {
+  const {groups, off} = castChoice(), loves = (CONFIG.loves || []).filter(k => LIBRARIES[k]), left = k => Object.keys(LIBRARIES[k]).some(n => !off.includes(n));
+  const first = [...loves.filter(k => groups[k] !== false), ...Object.keys(LIBRARIES).filter(k => !loves.includes(k) && groups[k])].filter(left);
+  return {first, learned:lovesOf(date).filter(k => !first.includes(k) && groups[k] !== false && left(k)), cat:groups.cat !== false, off};
+}
+// Which library today. "cat" is the cat, and empty means nobody, because they turned everyone off.
 function libraryOf(date) {
-  const day = dayNumber(date), first = (CONFIG.loves || []).filter(k => LIBRARIES[k]), learned = lovesOf(date).filter(k => !first.includes(k));
-  if(day % 6 === 0 || !first.length && !learned.length) return "";
+  const day = dayNumber(date), {first, learned, cat} = castToday(date);
+  if(cat && (day % 6 === 0 || !first.length && !learned.length)) return "cat";
   const from = learned.length && (day % 3 === 1 || !first.length) ? learned : first;
-  return from[day % from.length];
+  return from.length ? from[day % from.length] : "";
 }
 function sceneOf(words, date) {
-  const library = words.quiet ? "" : libraryOf(date);
-  if(!library) return THE_CAT[words.quiet ? "low" : words.mood];
-  const all = Object.keys(LIBRARIES[library]), fits = all.filter(k => !SUITS[k] || SUITS[k].includes(words.mood)), names = fits.length ? fits : all;
+  const {cat, off} = castToday(date), library = words.quiet ? cat ? "cat" : "" : libraryOf(date);
+  if(!library) return "";
+  if(library === "cat") return THE_CAT[words.quiet ? "low" : words.mood];
+  const all = Object.keys(LIBRARIES[library]).filter(k => !off.includes(k)), fits = all.filter(k => !SUITS[k] || SUITS[k].includes(words.mood)), names = fits.length ? fits : all;
   return LIBRARIES[library][drawnFor(names, date)];
+}
+// The one asleep tonight, "" for nobody.
+function sleeperOf(words, date) {
+  const {cat, off} = castToday(date), library = words.quiet ? cat ? "cat" : "" : libraryOf(date);
+  if(!library || library === "cat") return library;
+  return drawnFor(BEDTIMES[library].filter(x => x.who.split(" ").some(n => !off.includes(n))), date);
 }
 // The way into the day: someone they love shows up, does their thing, and the journal opens around them. A tap skips it.
 function carryIntoDay(scene) {
@@ -2549,15 +2590,55 @@ function dimToSleep(close) {
   const timer = setTimeout(leave, 3200);
   over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
 }
+// Settings: who shows up after a rundown. A switch for each group, and inside it every character to tap on or off.
+function renderCastCard() {
+  const paint = [], repaint = () => paint.forEach(f => f());
+  const picture = (drawing, view) => { const el = h("div", {className:"scene", "aria-hidden":"true"}); el.innerHTML = '<svg viewBox="' + view + '">' + drawing + "</svg>"; return el; };
+  const isOn = k => { const now = castToday(today()); return k === "cat" ? now.cat : now.first.includes(k) || now.learned.includes(k); };
+  const change = (k, on, off) => {
+    const now = castChoice(), mine = k === "cat" ? [] : Object.keys(LIBRARIES[k]);
+    DB.set("cast", {groups:{...now.groups, [k]:on}, off:[...now.off.filter(n => !mine.includes(n)), ...off]}); repaint();
+  };
+  const groupRow = k => {
+    const cat = k === "cat", all = cat ? [] : Object.keys(LIBRARIES[k]), open = state.castOpen === k, says = h("small"), row = h("div", {className:"cast-row"});
+    const face = picture(cat ? THE_CAT.bright : LIBRARIES[k][{pirates:"sailor", hero:"guardian"}[k] || all[0]], "58 8 104 136"), label = h("span", null, GROUPS[k], says);
+    const flip = h("button", {className:"onoff", role:"switch", "aria-label":GROUPS[k], onClick:() => change(k, !isOn(k), [])}, h("i"));
+    row.append(cat ? h("div", {className:"cast-open"}, face, label) : h("button", {className:"cast-open", "aria-expanded":String(open), onClick:() => { state.castOpen = open ? null : k; render(); }}, face, label), flip);
+    paint.push(() => {
+      const on = isOn(k), here = all.filter(n => !castChoice().off.includes(n)).length;
+      flip.setAttribute("aria-checked", String(on)); row.classList.toggle("off", !on);
+      says.textContent = !on ? "Off" : cat ? "Now and then, and on hard days" : here === all.length ? all.length === 1 ? "On" : "All " + here : here + " of " + all.length;
+    });
+    if(cat || !open) return row;
+    return h("div", null, row, h("div", {className:"cast-all"}, ...all.map(n => {
+      const shown = () => isOn(k) && !castChoice().off.includes(n);
+      const one = h("button", {className:"cast-one", onClick:() => {
+        const off = castChoice().off.filter(x => all.includes(x));
+        if(!isOn(k)) change(k, true, all.filter(x => x !== n)); // picking one from a group that is off brings just that one
+        else if(!shown()) change(k, true, off.filter(x => x !== n));
+        else if(off.length + 1 >= all.length) change(k, false, []);
+        else change(k, true, [...off, n]);
+      }}, picture(LIBRARIES[k][n], "0 -16 220 164"), h("span", null, NAMES[n]));
+      paint.push(() => { one.setAttribute("aria-pressed", String(shown())); });
+      return one;
+    })));
+  };
+  const nobody = h("p", {className:"cast-says", role:"status"});
+  paint.push(() => { const now = castToday(today()); nobody.textContent = now.cat || now.first.length || now.learned.length ? "Someone shows up after each rundown. Tap a group to meet them, and tap anyone to turn them off." : "Everyone is off, so a rundown goes straight to your journal."; });
+  const card = h("div", {className:"card cast"}, h("div", {className:"card-title"}, "Characters"), nobody, ...Object.keys(GROUPS).map(groupRow));
+  repaint();
+  return card;
+}
 function renderGoodbye(modal, kind) {
   const form = state.modal, night = kind === "night", words = night ? nightWords(state.day.night) : morningWords(state.day.morning, state.dayDate);
   const quote = !night && !words.quiet && !words.crisis ? turnOf(QUOTES[words.mood], state.dayDate) : null;
   modal.classList.add("steps", "bye", kind);
-  const bedtime = night && !words.quiet && !words.crisis ? (form.bedtime || drawnFor(BEDTIMES[libraryOf(state.dayDate)] || [null], state.dayDate)) : null; // asleep: the one they love, or the cat
-  const picture = night && !words.crisis ? h("div", {className:"scene", "aria-hidden":"true"}) : null;
+  const sleeper = night && !words.crisis ? sleeperOf(words, state.dayDate) : "";
+  const bedtime = sleeper !== "cat" && night && !words.quiet && !words.crisis ? (form.bedtime || sleeper) : null;
+  const picture = night && !words.crisis && (form.bedtime || sleeper) ? h("div", {className:"scene", "aria-hidden":"true"}) : null;
   if(picture) picture.innerHTML = '<svg viewBox="0 0 220 150">' + (bedtime ? bedtimeScene(bedtime) : THE_CAT.night) + "</svg>";
   const close = () => { if(state.modal === form) closeModal(); };
-  const start = () => { if(night && !words.crisis) return dimToSleep(close); if(!words.crisis) carryIntoDay(form.scene || sceneOf(words, state.dayDate)); close(); };
+  const start = () => { if(night && !words.crisis) return dimToSleep(close); const scene = words.crisis ? "" : form.scene || sceneOf(words, state.dayDate); if(scene) carryIntoDay(scene); close(); };
   modal.append(airOf(night ? "stars" : "lanterns"), h("div", {className:"steps-top"}, h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")),
     h("div", {className:"step"},
       picture,
@@ -3122,7 +3203,7 @@ async function startTalking() {
     r.analyser.fftSize = 1024;
     const source = r.ctx.createMediaStreamSource(r.stream);
     source.connect(r.analyser);
-    if(r.kind !== "day" && s.groqKey) startTape(r, source);
+    if(r.kind !== "day" && r.kind !== "note" && s.groqKey) startTape(r, source);
     r.recorder = new MediaRecorder(r.stream, {audioBitsPerSecond:64000});
     r.recorder.ondataavailable = e => { if(e.data.size) r.chunks.push(e.data); };
     r.recorder.onstop = () => finishTalking(r);
@@ -3173,18 +3254,18 @@ async function finishTalking(r) {
 // Turns every waiting recording into text, oldest first.
 async function writeDownWaiting() {
   voice.mode = "working"; voice.problem = ""; updateTalk();
-  let talk = null, saved = 0;
+  let talk = null, saved = 0, note = false;
   try {
     for(const r of [...voice.waiting]) {
       const out = await writeDown(r);
-      if(r.kind === "day") { addResult(out); saved += out.ids.length; } else talk = out;
+      if(r.kind === "day") { addResult(out); saved += out.ids.length; } else if(r.kind === "note") note = true; else talk = out;
     }
   } catch(e) {
     console.warn("Writing down failed:", e);
     voice.problem = e instanceof TypeError ? "No connection." : e.message;
   }
   voice.mode = "idle"; voice.ask = null;
-  const here = !!document.querySelector(".talk:not(.leaving)");
+  const here = !!document.querySelector(".talk:not(.leaving)"), noteHere = !!document.querySelector(".note-talk");
   if(voice.problem) voice.result = null; // the page has to show the recording that is still waiting
   if(talk && !voice.problem && here && voice.kind === talk.kind && talk.date === state.dayDate) {
     closeTalk(true);
@@ -3194,7 +3275,8 @@ async function writeDownWaiting() {
   updateTalk();
   if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
   else if(saved && (!here || voice.problem)) toast("Saved " + saved + (saved === 1 ? " thing" : " things"));
-  else if(voice.problem && !here) toast("Couldn't write that down yet. Tap Talk to try again.");
+  else if(note && !noteHere) toast("Added to your feedback. Send it from Settings when you're ready.");
+  else if(voice.problem && !here && !noteHere) toast("Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
 }
 
@@ -3879,7 +3961,7 @@ function addGoal(text, when) {
 
 async function writeDown(r) {
   const s = voiceSettings();
-  const names = knownNames(s);
+  const names = r.kind === "note" ? [] : knownNames(s);
   const jobs = [["Groq Whisper", hearGroq, s.groqKey], ["Deepgram", hearDeepgram, s.deepgramKey]].filter(j => j[2]);
   if(!jobs.length) throw new Error("Voice needs a one-time setup first.");
   let wav;
@@ -3894,6 +3976,7 @@ async function writeDown(r) {
     await dropRecording(r);
     throw new Error("I couldn't make out any words. Try again.");
   }
+  if(r.kind === "note") { keepNote(heard[heard.length - 1].text); await dropRecording(r); return; }
   let c = null;
   if(s.groqKey) try { c = await (r.kind === "day" ? sortTalk(heard, names, s, r.ask) : understand(heard, names, s, r)); } catch(e) { console.warn("Couldn't tidy up:", e); }
   const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, c);
@@ -4100,6 +4183,7 @@ function letGo(screen, date) {
 function openTalk(kind, date, enter) {
   date = date || today();
   if(!isDateEditable(date)) { toast("This day is read-only"); return; }
+  if(voice.rec?.kind === "note") { toast("Finish your feedback first"); return; }
   document.querySelector(".talk")?.remove();
   if(state.dayDate !== date && enter !== "drag") { state.dayDate = date; initDay(); render(); }
   Object.assign(voice, {kind, date});
@@ -4158,6 +4242,7 @@ function skipRundown() {
 }
 
 function updateTalk() {
+  document.querySelector(".note-talk")?.update();
   const screen = document.querySelector(".talk:not(.leaving)");
   if(!screen) return;
   const mode = voice.mode, waiting = mode === "idle" ? voice.waiting.length : 0;
@@ -4537,6 +4622,47 @@ function renderTalkNotes(m) {
 }
 // After talking, point out what wasn't mentioned.
 
+// ─── Talking into a box ───
+// For words that aren't a journal entry, such as feedback. They only land in the box, so they can be read and changed before anything is sent.
+// Kept under "note" on this phone until then. Nothing personal goes along: no names, no world, and no tidying.
+const noteText = () => DB.get("note").text || "";
+function keepNote(text) {
+  const before = noteText().trim();
+  if(!DB.set("note", {text:before ? before + "\n\n" + text : text})) throw new Error("This phone is out of room.");
+}
+function renderNoteTalk(changed) {
+  const mic = h("button", {className:"note-mic"}, ico("mic")), says = h("div", {className:"note-says", role:"status"}), more = h("div", {className:"note-more"});
+  const el = h("div", {className:"note-talk"}, mic, says, more), waiting = () => voice.waiting.filter(r => r.kind === "note");
+  let heard = noteText();
+  mic.addEventListener("click", () => {
+    if(voice.mode === "recording") return stopTalking();
+    if(voice.mode !== "idle") return;
+    Object.assign(voice, {kind:"note", date:today(), ask:null});
+    startTalking();
+    const watch = setInterval(() => { // leaving the page keeps what was said
+      if(voice.mode === "starting") return;
+      if(voice.mode !== "recording" || voice.rec.kind !== "note") return clearInterval(watch);
+      if(!document.querySelector(".note-talk") || performance.now() - voice.rec.startedAt > VOICE_MAX_SECONDS * 1000) stopTalking(); else updateTalk();
+    }, 500);
+  });
+  el.update = () => {
+    const mode = voice.mode, seconds = mode === "recording" ? Math.floor((performance.now() - voice.rec.startedAt) / 1000) : 0, left = mode === "idle" ? waiting() : [];
+    el.classList.toggle("on", mode === "recording"); el.classList.toggle("busy", mode === "working" || mode === "starting");
+    mic.setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Talk instead of writing");
+    says.textContent = mode === "recording" ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") + " · tap when you're done"
+      : mode === "starting" ? "Starting…" : mode === "working" ? "Writing it down…"
+      : left.length ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
+      : voice.kind === "note" && voice.problem ? voice.problem : noteText().trim() ? "Tap to add more, or send it" : "Tap to talk, or write below";
+    const button = (label, onClick) => h("button", {className:"link", onClick}, label);
+    if(more.childElementCount !== (mode === "recording" ? 1 : left.length ? 2 : 0)) more.replaceChildren(...(
+      mode === "recording" ? [button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
+      : left.length ? [button("Try again", writeDownWaiting), button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) Promise.all(waiting().map(dropRecording)).then(() => { voice.problem = ""; updateTalk(); }); })] : []));
+    if(noteText() !== heard) { heard = noteText(); changed(heard); }
+  };
+  el.update();
+  return el;
+}
+
 function renderVoiceCard() {
   const field = (key, label, attrs, tag) => {
     const el = h(tag || "input", {style:{marginTop:"6px"}, ...attrs});
@@ -4548,7 +4674,7 @@ function renderVoiceCard() {
   return h("div", {className:"card voice-card"},
     h("div", {className:"card-title"}, "Voice setup"),
     h("details", {className:"more-info"}, h("summary", null, "What gets sent"),
-      "When you talk, the recording, the names below and the names you confirmed in Your world go to Groq and Deepgram to be turned into text. During a rundown, each answer also goes to Groq by itself when you pause, so Jiya can show what it caught. The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown. So does anything you type and choose to have sorted. Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls. Keys stay on this device and are never in your backup. The names and what you write about yourself are."),
+      "When you talk, the recording, the names below and the names you confirmed in Your world go to Groq and Deepgram to be turned into text. During a rundown, each answer also goes to Groq by itself when you pause, so Jiya can show what it caught. The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown. So does anything you type and choose to have sorted. " + (CONFIG.feedbackTo ? "Feedback you say out loud goes to the same two services only to be written down, without any names. " : "") + "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls. Keys stay on this device and are never in your backup. The names and what you write about yourself are."),
     field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}),
     field("deepgramKey", "Deepgram key", secret),
     field("names", "Names and words it should know, separated by commas", {rows:2}, "textarea"),
@@ -4643,7 +4769,7 @@ const FEEDBACK_TAGS = [
 ];
 
 async function sendFeedback() {
-  const text = (state.feedbackDraft || "").trim();
+  const text = noteText().trim();
   if(!text) { toast("Write something first"); return; }
   if(!state.drive.signedIn) {
     toast("Sign in to Drive first (Sync tab)");
@@ -4701,10 +4827,10 @@ async function sendFeedback() {
     history.unshift({sentAt: ts, tags: payload.tags, text: payload.text});
     DB.set("feedbackHistory", {list: history.slice(0, 50)});
     // Clear composer
-    state.feedbackDraft = "";
+    DB.set("note", {text:""});
     state.feedbackTags = [];
     state.feedbackSending = false;
-    toast("Sent to Jimmy");
+    toast("Sent to " + CONFIG.feedbackTo);
     render();
   } catch(e) {
     console.error("Feedback send failed:", e);
@@ -4843,6 +4969,7 @@ function renderSettings(wrap) {
   });
   themeCard.appendChild(themeRow);
   wrap.appendChild(themeCard);
+  wrap.appendChild(renderCastCard());
   wrap.appendChild(renderVoiceCard());
 
   // ═══════════════════════════════════════════════
@@ -4850,12 +4977,12 @@ function renderSettings(wrap) {
   // ═══════════════════════════════════════════════
   const fbIntro = h("div", {className:"card"});
   fbIntro.appendChild(h("div", {className:"card-title", style:{color:"var(--gold)"}},
-    "Send feedback to Jimmy"
+    "Send feedback to " + CONFIG.feedbackTo
   ));
   fbIntro.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6"}},
-    "This goes to a folder Jimmy can see — ",
-    h("strong", {style:{color:"var(--text)"}}, "only the text you write here, the tags you pick and the time."),
-    " Your journal entries, moods, goals, and everything else stay private in your own Drive."
+    CONFIG.feedbackTo + " gets ",
+    h("strong", {style:{color:"var(--text)"}}, "only the words in the box, the tags and the time."),
+    " Never the recording, and nothing from your journal."
   ));
 
   const ta = h("textarea", {
@@ -4863,9 +4990,9 @@ function renderSettings(wrap) {
     rows: 5,
     style:{minHeight:"110px",marginTop:"14px"}
   });
-  ta.value = state.feedbackDraft || "";
-  ta.addEventListener("input", e => { state.feedbackDraft = e.target.value; });
-  fbIntro.appendChild(ta);
+  ta.value = noteText();
+  ta.addEventListener("input", () => { DB.set("note", {text:ta.value}); updateTalk(); readySend(); });
+  fbIntro.append(renderNoteTalk(text => { if(ta.value !== text) ta.value = text; readySend(); }), ta);
 
   fbIntro.appendChild(h("div", {className:"rundown-label", style:{marginTop:"12px"}},
     "Tags",
@@ -4886,19 +5013,11 @@ function renderSettings(wrap) {
   });
   fbIntro.appendChild(tagWrap);
 
-  const canSend = (state.feedbackDraft || "").trim().length > 0 && !state.feedbackSending && d.signedIn;
-  fbIntro.appendChild(h("button", {
-    className: "btn btn-gold",
-    style: {
-      marginTop: "14px",
-      width: "100%",
-      padding: "14px",
-      fontWeight: "600",
-      opacity: canSend ? 1 : 0.5,
-      background: state.feedbackSending ? "var(--text3)" : "var(--gold)",
-    },
-    onClick: canSend ? sendFeedback : null
-  }, state.feedbackSending ? "Sending…" : (d.signedIn ? "Send to Jimmy" : "Sign in to Drive above first")));
+  const send = h("button", {className:"btn btn-gold", style:{marginTop:"14px",width:"100%",padding:"14px",fontWeight:"600"}, onClick:sendFeedback},
+    state.feedbackSending ? "Sending…" : d.signedIn ? "Send to " + CONFIG.feedbackTo : "Sign in to Drive above first");
+  function readySend() { send.disabled = !noteText().trim() || state.feedbackSending || !d.signedIn; send.style.opacity = send.disabled ? .5 : 1; }
+  readySend();
+  fbIntro.appendChild(send);
   wrap.appendChild(fbIntro);
 
   // Feedback history
@@ -4941,8 +5060,8 @@ function renderSettings(wrap) {
     "Your privacy"
   ));
   privCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.7"}},
-    h("div", {style:{marginBottom:"8px"}}, "• Your journal data lives in ", h("strong",{style:{color:"var(--text)"}},"your"), " Drive folder. Jimmy has no access."),
-    h("div", {style:{marginBottom:"8px"}}, "• Feedback goes to a separate folder in Jimmy's Drive — only what you type above, the tags you pick and the time you sent it."),
+    h("div", {style:{marginBottom:"8px"}}, "• Your journal data lives in ", h("strong",{style:{color:"var(--text)"}},"your"), " Drive folder. " + CONFIG.feedbackTo + " has no access."),
+    h("div", {style:{marginBottom:"8px"}}, "• Feedback goes to a separate folder in " + CONFIG.feedbackTo + "'s Drive: only the words you send, the tags you pick and the time."),
     h("div", {style:{marginBottom:"8px"}}, "• You can see every message you've sent in the list above."),
     h("div", {style:{marginBottom:"8px"}}, "• If you talk instead of typing, the recording and its text go to Deepgram and Groq to be written down. Typing never does. See Voice setup."),
     h("div", null, "• Feedback is never sent automatically. You control what you share.")
