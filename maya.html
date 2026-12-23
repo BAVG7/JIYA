@@ -418,6 +418,28 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 @keyframes s-covers{0%,100%{opacity:0;transform:rotate(30deg)}30%,64%{opacity:1;transform:none}}
 @keyframes s-moon{0%,100%{transform:scale(.94)}40%{transform:scale(1.03)}}
 @keyframes s-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.scene .joins{animation:joins .9s var(--d) cubic-bezier(.3,1.1,.5,1) both}@keyframes joins{0%{opacity:0;transform:translateX(var(--from))}30%{opacity:1}65%{transform:translate(0,-16px)}100%{transform:none}}
+/* Getting ready in the morning */
+.scene .gear{animation:.8s var(--at) cubic-bezier(.3,.9,.4,1) both}
+.scene .before{opacity:0;animation:g-before .3s var(--at) backwards}
+.scene .readied{transform-box:view-box;transform-origin:110px 140px;animation:g-ready .8s var(--at) ease-in-out}
+.scene .gear-drop{animation-name:g-drop}.scene .gear-hat{animation-name:g-hat;animation-duration:1s}.scene .gear-pick{animation-name:g-pick;animation-duration:.95s}.scene .gear-left{animation-name:g-left}.scene .gear-right{animation-name:g-right}.scene .gear-rise{animation-name:g-rise}.scene .gear-pop{animation-name:g-pop;animation-duration:.6s}.scene .gear-fade{animation-name:g-fade}
+.scene .gear-unfold{animation-name:g-unfold}.scene .gear-open{animation-name:g-open;transform-origin:50% 100%}.scene .gear-heave{animation-name:g-heave;animation-duration:1.5s}.scene .gear-swell{animation-name:g-swell;animation-duration:1.4s;transform-origin:50% 100%}.scene .gear-stretch{animation-name:g-stretch;animation-duration:1.7s;transform-origin:50% 100%}
+@keyframes g-before{from{opacity:1}}
+@keyframes g-ready{0%,100%{transform:none}20%{transform:scale(1.05,.92)}50%{transform:translateY(-14px)}78%{transform:scale(1.03,.96)}}
+@keyframes g-drop{0%{opacity:0;transform:translateY(-120px)}20%{opacity:1}62%{transform:translateY(4px)}78%{transform:translateY(-7px)}100%{transform:none}}
+@keyframes g-hat{0%{opacity:0;transform:translate(74px,64px) rotate(50deg)}15%{opacity:1}60%{transform:translate(12px,-44px) rotate(-14deg)}82%{transform:translateY(3px)}100%{transform:none}}
+@keyframes g-pick{0%{opacity:0;transform:translate(16px,46px) rotate(76deg)}15%,35%{opacity:1;transform:translate(16px,46px) rotate(76deg)}75%{transform:translateY(-12px) rotate(-10deg)}100%{transform:none}}
+@keyframes g-left{0%{opacity:0;transform:translateX(-190px) rotate(-16deg)}25%{opacity:1}75%{transform:translateX(5px)}100%{transform:none}}
+@keyframes g-right{0%{opacity:0;transform:translateX(190px) rotate(16deg)}25%{opacity:1}75%{transform:translateX(-5px)}100%{transform:none}}
+@keyframes g-rise{0%{opacity:0;transform:translateY(56px)}70%{opacity:1;transform:translateY(-5px)}}
+@keyframes g-pop{0%{opacity:0;transform:scale(.1)}65%{opacity:1;transform:scale(1.2)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-unfold{0%{opacity:0;transform:scale(.12,.5)}65%{opacity:1;transform:scale(1.08,1.05)}100%{transform:none}}
+@keyframes g-open{0%{transform:scaleY(.12)}70%{transform:scaleY(1.06)}100%{transform:none}}
+@keyframes g-heave{0%,18%{transform:translateY(92px) scaleY(.6)}45%{transform:translateY(46px) scaleY(.8)}58%{transform:translateY(52px) scaleY(.78)}88%{transform:translateY(-4px)}100%{transform:none}}
+@keyframes g-swell{0%,12%{transform:scale(.5)}40%{transform:scale(.68,.66)}52%{transform:scale(.62)}86%{transform:scale(1.07)}100%{transform:none}}
+@keyframes g-stretch{0%,100%{transform:none}25%,45%{transform:scale(1.18,.78)}72%{transform:scale(.92,1.14)}}
 /* The companion of the day, after a log */
 .care{font-size:18px;line-height:1.6;color:var(--text)}
 .friend{width:100%;pointer-events:none;--dawn-text:#f3bf9f;text-align:center}html[data-theme="light"] .friend{--dawn-text:#8a4023}
@@ -2674,12 +2696,14 @@ function drawnFor(list, date) {
 // What people see in Settings. Plain names only, never the ones they may remind you of.
 const GROUPS = {anime:"Anime", pirates:"Pirate crew", hero:"Comic heroes", elements:"Benders", sport:"Sports", water:"By the water", food:"Good food", cat:"The cat"};
 const NAMES = {powerUp:"Golden fighter", rival:"Proud rival", runner:"Ninja runner", fisher:"Fishing kid", spark:"Lightning kid", sailor:"The captain", swordsman:"The swordsman", cook:"The cook", navigator:"The navigator", scholar:"The scholar", sniper:"The sharpshooter", doctor:"The doctor", builder:"The shipwright", musician:"The musician", helmsman:"The helmsman", thunder:"Thunder hero", swinger:"City swinger", guardian:"Shield hero", flyer:"Sky hero", giant:"Green giant", inventor:"The inventor", scarlet:"Red magic", android:"The android", panther:"The panther", air:"Air", tide:"Water", boomerang:"Boomerang", earth:"Earth", ember:"Fire", bison:"Flying bison", lemur:"The lemur", tea:"Tea uncle", cabbages:"Cabbage seller", hoops:"Basketball", beach:"Beach day", noodles:"Noodle bowl", wings:"Winged hero", silverArm:"Silver arm", claws:"The claws", magnet:"Magnet master", professor:"The professor", spy:"The spy", sister:"Little sister", archer:"The archer", tiny:"Tiny hero", soccer:"Soccer", football:"Football", sprint:"Sprint", lift:"Weightlifting", crab:"The crab", turtle:"Sea turtle", surfer:"Surfing", tacos:"Tacos", joumou:"Soup joumou", griot:"Griot and plantains", soul:"Soul food", boil:"Crab boil", oysters:"Oysters", jollof:"Jollof rice", dumplings:"Dumplings", curry:"Curry and naan"};
+// Drawn, but nobody meets them for now: they are not characters who can do things. Empty this to bring them back.
+const ON_ICE = ["water", "food"];
 // When the cat shows up, for its page in Settings.
 const CAT_DAYS = {bright:"Good mornings", steady:"Calm mornings", low:"Slow mornings", rough:"Rough mornings", night:"Bedtime"};
 // Saved on this phone: `groups` holds only what someone switched themselves, `off` the single characters they turned off.
 const castChoice = () => ({groups:{}, off:[], ...DB.get("cast")});
 function castToday(date) {
-  const {groups, off} = castChoice(), loves = (CONFIG.loves || []).filter(k => LIBRARIES[k]), left = k => Object.keys(LIBRARIES[k]).some(n => !off.includes(n));
+  const {groups, off} = castChoice(), loves = (CONFIG.loves || []).filter(k => LIBRARIES[k]), left = k => !ON_ICE.includes(k) && Object.keys(LIBRARIES[k]).some(n => !off.includes(n));
   const first = [...loves.filter(k => groups[k] !== false), ...Object.keys(LIBRARIES).filter(k => !loves.includes(k) && groups[k])].filter(left);
   return {first, learned:lovesOf(date).filter(k => !first.includes(k) && groups[k] !== false && left(k)), cat:groups.cat !== false, off};
 }
@@ -2698,10 +2722,10 @@ function whoFor(words, date) {
   return drawnFor(fits.length ? fits : all, date);
 }
 // Today's is the companion, so whoever says good morning stays for the day. After a heavy morning that is the cat.
-function sceneOf(words, date) {
+function whoToday(words, date) {
   const who = date !== today() ? whoFor(words, date) : words.quiet ? whoFor(words, date) : companionOf(words).who;
   if(words.quiet && who && date === today()) DB.set("companion", {date, who, logs:0, last:""});
-  return drawingOf(who, words.quiet ? "low" : words.mood);
+  return who;
 }
 // The one asleep tonight, "" for nobody.
 function sleeperOf(words, date) {
@@ -2742,7 +2766,7 @@ const OWN = Object.fromEntries(("powerUp flame star,rival flame spark,runner win
   + "air wind leaf,tide water drop,boomerang wind drop,earth rock rock,ember flame flame,bison wind puff,lemur wind leaf,tea bloom leaf,cabbages dust leaf,hoops dust star,soccer wind star,football dust star,sprint wind star,lift dust spark,beach water drop,crab water bubble,turtle water bubble,surfer water drop,"
   + "noodles shine heart,tacos shine star,joumou shine heart,griot shine star,soul shine heart,boil shine bubble,oysters water bubble,jollof flame star,dumplings shine heart,curry flame leaf,cat bloom heart").split(",").map(x => { const [who, power, shape] = x.split(" "); return [who, {power, shape}]; }));
 const arm = (c, angle, d) => fx("reach", '<g transform="rotate(' + angle + ' 122 94)"><path style="stroke-width:15" d="M122 94H206"/>' + line(c, "M122 94H206", 9) + '<circle style="fill:' + c + '" cx="210" cy="94" r="12"/></g>', d);
-const fish = '<g transform="scale(2.400)">' + item("#ff8a5c", "M-10 0q10-10 20 0q-10 10-20 0zM-10 0l-8-6v12z") + '</g>', ball = '<circle style="fill:#ee8434" r="11"/><path d="M-11 0h22M0-11v22"/>', shield = '<circle style="fill:#d93a3a" r="20"/><circle style="fill:#f4ecd8" r="13"/><circle style="fill:#2b4a9b" r="8"/>', arrow = line("#c9ccd6", "M-22 0H20M12-7L22 0L12 7"), hoop = '<path style="stroke-width:5" d="M196 142V14"/><path style="fill:#fff" d="M186-6H200V36H186Z"/>' + line("#ee6a34", "M148 30H186", 5) + '<path class="soft" d="M152 32l6 22h16l6-22M162 32v22M172 32v22"/>', net = '<path style="fill:none;stroke-width:4" d="M176 142V66H214V142"/><path class="soft" d="M176 84h38M176 104h38M176 124h38M190 66v76M202 66v76"/>';
+const fish = '<g transform="scale(2.400)">' + item("#ff8a5c", "M-10 0q10-10 20 0q-10 10-20 0zM-10 0l-8-6v12z") + '</g>', ball = '<circle style="fill:#ee8434" r="11"/><path d="M-11 0h22M0-11v22"/>', shield = '<circle style="fill:#d93a3a" r="20"/><circle style="fill:#f4ecd8" r="13"/><circle style="fill:#2b4a9b" r="8"/>', FOOTBALL = item("#9a5a34", "M-20 0Q0-18 20 0Q0 18-20 0Z") + line("#fff", "M-7 0H7", 2.5), arrow = line("#c9ccd6", "M-22 0H20M12-7L22 0L12 7"), hoop = '<path style="stroke-width:5" d="M196 142V14"/><path style="fill:#fff" d="M186-6H200V36H186Z"/>' + line("#ee6a34", "M148 30H186", 5) + '<path class="soft" d="M152 32l6 22h16l6-22M162 32v22M172 32v22"/>', net = '<path style="fill:none;stroke-width:4" d="M176 142V66H214V142"/><path class="soft" d="M176 84h38M176 104h38M176 124h38M190 66v76M202 66v76"/>';
 const cloud = '<path style="fill:#dfe6f2" d="M60 22Q42 22 46 6Q50-8 66-4Q74-20 94-14Q114-26 130-12Q150-18 158-2Q176 0 172 14Q168 24 154 22Z"/>', bitsOf = (...colors) => burst(i => SHAPES.bit(colors[i % colors.length]), 12, 92, 76);
 // [how they move, what is in front, what is behind]. `c` is their colour and `d` their own drawing.
 const SIGNATURE = {
@@ -2763,7 +2787,7 @@ const SIGNATURE = {
   earth:() => ["slam", dust() + rise(() => '<g transform="scale(1.700)">' + SHAPES.rock() + '</g>', 6), ""], ember:() => ["strike", fx("reach", '<path style="fill:#ff8a2b" d="M126 74Q160 40 216 52Q200 70 218 84Q196 90 204 108Q160 112 126 74Z"/><path style="fill:#ffd24a" d="M130 74Q160 58 192 66Q182 78 190 88Q156 92 130 74Z"/>') + burst(SHAPES.flame, 7), ""],
   bison:() => ["loop", burst(SHAPES.puff, 9, 96), swirl("#a9dcf5")], lemur:() => ["flip", burst(SHAPES.leaf, 8) + shoot('<circle style="fill:#ffb27a" r="8"/>', 40, 130, 180, 130, 0, 100), ""], tea:() => ["float", rise(SHAPES.leaf), swirl("#e9b36a") + rings("#ffd9a0")],
   cabbages:() => ["shake", [[20, 90], [60, 130], [110, 100], [160, 134], [200, 96]].map(([x, h], i) => shoot(LEAFY(0, 0), 145, 100, x, 136, i * .1, h)).join(""), ""], hoops:() => ["jump", show(hoop) + shoot(ball, 150, 90, 167, 44, .3, 70), ""], soccer:() => ["strike", show(net) + shoot(SOCCER(0, 0), 140, 128, 194, 96, .4, 34) + burst(() => SHAPES.star("#ffd166"), 7), ""],
-  football:() => ["slam", confetti("#4fb8c9") + dust(), ""], sprint:() => ["dash", confetti("#ff8f6b"), swirl("#ff8f6b")], lift:() => ["grow", dust() + burst(() => SHAPES.spark("#ff9db5"), 8), rings("#ff9db5")], beach:() => ["sway", wave("#58bbe8"), fx("ring", '<circle style="stroke:#ffc53d" cx="46" cy="38" r="60"/>')],
+  football:() => ["slam", shoot(FOOTBALL, 150, 30, 176, 134, .3) + confetti("#4fb8c9") + dust(), ""], sprint:() => ["dash", confetti("#ff8f6b"), swirl("#ff8f6b")], lift:() => ["grow", dust() + burst(() => SHAPES.spark("#ff9db5"), 8), rings("#ff9db5")], beach:() => ["sway", wave("#58bbe8"), fx("ring", '<circle style="stroke:#ffc53d" cx="46" cy="38" r="60"/>')],
   crab:() => ["scuttle", rise(SHAPES.bubble), ""], turtle:() => ["loop", rise(SHAPES.bubble) + burst(SHAPES.bubble, 7), ""], surfer:() => ["swoop", wave("#58bbe8") + burst(SHAPES.drop, 8), ""],
   noodles:() => ["shake", rise(SHAPES.heart), swirl("#ffe39a")], tacos:() => ["jump", bitsOf("#6fbf5a", "#e2503c", "#f3bd55"), ""], joumou:() => ["sway", rise(SHAPES.heart), rings("#ff9a3c")], griot:() => ["jump", burst(i => i % 2 ? '<circle style="fill:#f2c14e" r="8"/>' : SHAPES.bit("#ef7f32"), 10), ""], soul:() => ["bob", rise(SHAPES.heart) + bitsOf("#f5bd3d", "#3f8049"), ""],
   boil:() => ["shake", rise(SHAPES.bubble) + bitsOf("#ea5b43", "#f7cf45"), ""], oysters:() => ["bob", burst(() => SHAPES.star("#fffaf4"), 10), rings("#cfe6f5", 100)], jollof:() => ["jump", bitsOf("#ff8a4a", "#f2c14e", "#e4572e"), rings("#ff7a45")], dumplings:() => ["jump", burst(SHAPES.puff, 9), ""], curry:() => ["sway", rise(SHAPES.leaf), swirl("#ffb02e")],
@@ -2779,13 +2803,21 @@ const SHARED = {
   warm:c => ["float", rise(() => SHAPES.star("#ffe08a"), 5), rings(c)],
   here:() => ["lean", place(150, 70, stay('<g transform="scale(1.300)">' + SHAPES.heart() + '</g>', .9)), ""],
   lean:() => ["lean", "", ""],
+  eat:(c, own, who) => ["bob", place(110, 126, stay('<g transform="scale(1.500)">' + MEALS[EATS[who] || "burger"] + '</g>')) + rise(SHAPES.heart, 4), ""],
+  train:(c, own) => SHARED.power(c, own),
+  // Their own crew gathers around them. The character of the day stands in front.
+  gather:(c, own, who) => {
+    const group = Object.keys(LIBRARIES).find(k => LIBRARIES[k][who]), {off} = castChoice(), all = group ? Object.keys(LIBRARIES[group]) : [], at = all.indexOf(who), wide = ["giant", "tiny", "sailor", "bison"].includes(who) ? 26 : 0;
+    const crew = all.slice(at + 1).concat(all.slice(0, at)).filter(n => !off.includes(n)).slice(0, 6);
+    return crew.length ? ["bob", rise(SHAPES.heart, 4), crew.map((n, i) => { const side = i % 2 ? 1 : -1, row = i >> 1, size = .62 - row * .05; return [row, '<g transform="translate(' + (110 + side * (56 + wide + row * (wide ? 32 : 40)) - 110 * size) + ' ' + (136 - row * 5 - 141 * size) + ') scale(' + size + ')"><g class="joins" style="--from:' + side * 240 + 'px;--d:' + (.3 + i * .22) + 's">' + drawingOf(n, "bright").replace(BACKDROP, "").replace(/<path class="(gust|aura|flame|steam)[^>]*>/g, "") + '</g></g>']; }).sort((a, b) => b[0] - a[0]).map(x => x[1]).join("")] : SHARED.love(c, own);
+  },
 };
 const drawingOf = (who, mood) => who === "cat" ? THE_CAT[mood || "steady"] : Object.values(LIBRARIES).find(l => l[who])?.[who] || "";
 // The glow, the ground, the sea and the skyline stay where they are while someone flips or runs off.
 const BACKDROP = /<circle class="glow"[^>]*>|<path class="sea"[^>]*>|<path class="soft" d="M\d+ 14\d[^>]*>|<path style="stroke:#(4f9f6a|5fae5a)[^>]*>|<circle style="fill:#ffc53d"[^>]*>/g;
 function moveOf(who, move) {
   const d = drawingOf(who, move === "cheer" || move === "signature" ? "bright" : move === "heavy" ? "low" : "steady"), c = (d.match(/stop-color="(#\w+)"/) || [])[1] || "#ffc53d";
-  const [act, front, behind] = move === "signature" ? SIGNATURE[who](c, d) : (SHARED[move] || SHARED.lean)(c, OWN[who]);
+  const [act, front, behind] = move === "signature" ? SIGNATURE[who](c, d) : (SHARED[move] || SHARED.lean)(c, OWN[who], who);
   return (d.match(BACKDROP) || []).join("") + (behind || "") + '<g class="act ' + act.split(" ").map(a => "act-" + a).join(" ") + '">' + d.replace(BACKDROP, "") + '</g>' + (front || "");
 }
 // The same one all day, unless they turn it off.
@@ -2800,13 +2832,24 @@ function companionOf(words) {
 const HARD_FEELINGS = ["Tired","Stressed","Anxious","Overwhelmed","Frustrated","Angry","Sad","Disappointed","Guilty","Lonely"];
 // Everyday sayings that only sound heavy, such as "killed it on the basketball court".
 const JUST_SAYING = /\bkill(ed|ing)? (it|that|this|(my|the|that) (workout|set|run|game|day|presentation|interview))\b|\b(basketball|tennis|volleyball|pickleball|food) courts?\b|\bdead ?lift\w*/gi;
+// Eating and working out are part of looking after yourself, so they get to do it too. Never when the words sound like
+// worry about food or weight, or like it didn't happen.
+const WORKED_OUT = /\b(gym|work(ed|ing)? ?out|workouts?|(leg|arm|chest|back|push|pull) day|squat\w*|bench ?press\w*|dead ?lift\w*|lift(ed|ing) weights|push-?ups?|pull-?ups?|sit-?ups?|cardio|yoga|pilates|treadmill|exercis(e|ed|ing)|jog(ged|ging)|(went for|did) an? (morning |evening |quick |long )?(run|swim))\b/i;
+const ATE = /\b(ate|eaten|eating|breakfast|brunch|lunch|dinner|snack(ed)?|(cooked|made|had|grabbed|tried) (some |a |an |the |my |our )?(food|meal|tacos?|pizza|burgers?|ramen|noodles|rice|soup|chicken|pasta|sushi|salad|pancakes|eggs))\b/i;
+const NOT_THIS = /\b(skip\w*|miss(ed|ing)|forgot|barely|too much|over-?(eat|ate)\w*|binge\w*|purg\w*|calori\w*|diet\w*|weigh\w*|fat|starv\w*|thr[eo]w(ing)? up|sick|poison\w*|guilty|hurt|injur\w*|(did|could|have|has|can|do|was|is)(n'?t| not)|not (eating|eaten)|no (appetite|gym|workout|lunch|dinner|breakfast))\b/i;
+// Something nice about family or friends brings their whole crew together. Anything hard was already caught before this.
+const FAMILY = /\b(famil(y|ies)|friends?|mom|mum|dad|mother|father|parents|sister|brother|siblings?|cousins?|aunt|uncle|nephew|niece|grand(ma|pa|mother|father|parents)|wife|husband|son|daughter|kids)\b/i;
+// Family is not always good news. With any of these words the crew stays home and one quiet companion comes.
+const NOT_NICE = /\b(argu\w*|fight\w*|fought|mad at|upset\w*|angry|cr(y|ied|ying)|sick|ill|unwell|miss(es|ed|ing)? (my|him|her|them|our)|worr\w*|scared|afraid|broke up|break-?up|split up|separat\w*|left me|leaving me|yell\w*|scream\w*|hate\w*|lied|lying to|ignor\w*|sad|alone|lonely|gone|struggl\w*|difficult|stress\w*|toxic|estranged|not (talking|speaking)|(isn|aren|wasn|won|doesn|don|didn)'?t (talk\w*|speak\w*|call\w*|care|show|come|visit\w*)|ghosted|cheat\w*|disappoint\w*|hurt)\b/i;
 // What the log is about: "crisis", "heavy", "hard", or the moves that fit, best first.
 function aboutLog(list) {
   const said = list.map(m => m.text).join(" "), has = (...ids) => list.some(m => ids.includes(m.type) || (m.categories || []).some(c => ids.includes(c)) || ids.includes(m.feeling));
   if(IN_CRISIS.test(said)) return "crisis";
   if(HEAVY.test(said.replace(JUST_SAYING, " "))) return "heavy";
   if(has("loss", "struggle", "rant", ...HARD_FEELINGS)) return "hard";
-  return [has("health") && "power", has("relationships", "gratitude", "Loved", "Grateful") && "love", has("win", "Proud", "Excited") && "cheer", has("career", "finance", "growth") && "focus", has("Happy", "Calm", "Hopeful") && "warm", has("thought", "mental") && "think", "warm"].filter(Boolean);
+  if(list.some(m => ((m.categories || []).includes("relationships") || FAMILY.test(m.text)) && NOT_NICE.test(m.text))) return "hard";
+  const did = (words, move) => list.some(m => words.test(m.text) && !NOT_THIS.test(m.text)) && move, care = list.some(m => ATE.test(m.text) && NOT_THIS.test(m.text));
+  return [did(WORKED_OUT, "train"), did(ATE, "eat"), (has("relationships") || list.some(m => FAMILY.test(m.text))) && "gather", has("health") && !care && "power", has("relationships", "gratitude", "Loved", "Grateful") && "love", has("win", "Proud", "Excited") && "cheer", has("career", "finance", "growth") && "focus", has("Happy", "Calm", "Hopeful") && "warm", has("thought", "mental") && "think", "warm"].filter(Boolean);
 }
 // Who shows up for this log, or null for nobody. Calm after 9 pm: no colour and nothing exciting.
 function friendFor(list) {
@@ -2816,13 +2859,15 @@ function friendFor(list) {
   if(about === "heavy") return castToday(today()).cat ? drawFriend("cat", "heavy", hush) : null;
   const now = companionOf({mood:about === "hard" ? "low" : "steady"});
   if(!now.who) return null;
-  const move = about === "hard" ? "here" : hush ? "lean" : !now.logs ? "signature" : about.find(k => k !== now.last) || "signature";
+  const move = about === "hard" ? "here" : hush ? "lean" : !now.logs ? about.find(k => ["train", "eat", "gather"].includes(k)) || "signature" : about.find(k => k !== now.last) || "signature";
   DB.set("companion", {...now, logs:now.logs + 1, last:move});
   return drawFriend(now.who, move, hush, !now.logs && about !== "hard");
 }
 function drawFriend(who, move, hush, meet) {
+  const plan = doing(who, move);
   const scene = h("div", {className:"scene" + (hush ? " hush" : ""), "aria-hidden":"true"});
-  scene.innerHTML = '<svg viewBox="0 -24 220 188">' + moveOf(who, move) + "</svg>";
+  scene.innerHTML = '<svg viewBox="0 -24 220 188">' + (plan ? drawingOf(who, "steady") : moveOf(who, move)) + "</svg>";
+  if(plan) requestAnimationFrame(() => { if(scene.isConnected) useHands(scene.firstChild, plan).go(); });
   return h("div", {className:"friend"}, scene, meet ? h("div", {className:"talk-sub"}, "With you today: " + (NAMES[who] || GROUPS.cat)) : null);
 }
 // In a crisis there is no character, only the help.
@@ -2836,17 +2881,227 @@ function visit(list) {
   if(!friend) return;
   const over = h("div", {className:"visit"}, friend);
   document.body.append(over);
-  setTimeout(() => over.classList.add("leaving"), 3300);
-  setTimeout(() => over.remove(), 4000);
+  setTimeout(() => over.classList.add("leaving"), 4100);
+  setTimeout(() => over.remove(), 4800);
 }
-// The way into the day: someone they love shows up, does their thing, and the journal opens around them. A tap skips it.
-function carryIntoDay(scene) {
+// ─── Getting ready for the day ───
+// In the morning they do what that character would really do to get ready, with their own hands.
+// READY is what arrives by itself, as "path:how@seconds". A path counts children inside the drawing, so "3.7-8" is
+// parts 7 and 8 of part 3. A second value is what is there before, such as hair under a helmet, and a third what covers it.
+const BARE = (hair, skin) => '<g style="' + (hair ? "--hair:" + hair[0] + ";" : "") + (skin ? "--skin:" + skin : "") + '">';
+const READY = {
+  powerUp:"2-4:rise@1.7", rival:"2-4:rise@1.8", runner:"5.2.1:pop@1.6", fisher:"7:fade@1.8", spark:"4-6:fade@1.7",
+  sailor:["", BARE(["#1f1b20"]) + TOUSLED + '</g>', "3.7"], swordsman:"", cook:"4.1:pop@1.8", navigator:"8-9:pop@1.8", scholar:"12-13:rise@1.4", sniper:"7:fade@3.2", doctor:"",
+  builder:["", '<path class="face" d="M103 59v3M117 59v3"/>', "9.0"], musician:"11-13:fade@3.2", helmsman:"",
+  thunder:"3-4:fade@1.4", swinger:["", BARE(["#5a3b28"], "#f2cba4") + '<g transform="translate(-4 4)">' + HEAD() + TOUSLED + '</g></g>', "3.1.4"], guardian:"2:fade@1.8", flyer:"5.0.0:left 2-3:fade@.9", giant:"",
+  inventor:["2.1:rise 2.2.0:left@.2 2.2.1-3:right@.4 2.2.5:pop@.7 2.2.6-9:drop@.9 2.0:pop@1.4 2.2.4:fade@1.5", BARE(["#3a2a22"], "#f0c9a2") + '<g transform="translate(0 -6)">' + LEGS + '<path style="fill:#3c4453" d="M94 128Q91 86 110 84Q129 86 126 128Z"/><path d="M96 98L78 112M124 98L150 84"/>' + HEAD() + TOUSLED + '</g></g>', "2.0"],
+  scarlet:"3.8:pop@2 3.9:pop@2.1 4-5:fade@2.4", android:"3.0.8:pop@1.5 3.0.9:fade@1.8", panther:["4.4:pop@1.7 3:fade@1.9", '<circle class="skin" cx="110" cy="62" r="20"/>' + BARE(["#1c1716"]) + CROPPED + '</g>', "4.5"],
+  wings:"4.0:unfold", silverArm:"", claws:"9.1:pop@1.8", magnet:["12-13:rise@1.9", BARE(["#dcd9d4"]) + SMOOTH + '</g>', "10"], professor:"5-16:left 2-3:fade@2.2", spy:"8.2:fade@1.8",
+  sister:"", archer:"", tiny:["4.5:drop", BARE(["#4a3326"]) + TOUSLED + '</g>', "4.5.6"],
+  air:"5.0:pop@2", tide:"3:rise@.8 4-5:fade@1.6", boomerang:"12:fade@1.8", earth:"11:rise@2.3 12:rise@2.4", ember:"7:pop@1.2", bison:"4:left 2-3:fade@.7", lemur:"3.6-7:drop", tea:"", cabbages:"4-16:drop@1.6",
+  hoops:"", soccer:"", football:["", BARE(["#1c1716"]) + CROPPED + '</g>', "5.8"], sprint:"", lift:"6:heave",
+  beach:["2:rise", LONG_FRONT, "9"], crab:"4:rise 5:pop@.8", turtle:"7:left 3-5:fade@.8", surfer:"3-4:right@1.4",
+  noodles:"3.4:drop 3.5-6:drop@.3 3.7:drop@.5 3.2:right@.8 3.0-1:fade@1.2", tacos:"3.1:drop 3.2:drop@.4 3.5-6:right@.8", joumou:"3.3-4:drop 3.5:drop@.25 3.6-7:drop@.45 3.11-13:right@.8 3.0-1:fade@1.2", griot:"3.0:drop 3.1-3:drop@.35 3.4-6:drop@.7", soul:"3.2-3:drop 3.4-5:drop@.35 3.6-8:drop@.7 3.0-1:fade@1.2",
+  boil:"3.2:drop 3.3-4:drop@.35 3.5-6:drop@.65 3.0-1:fade@1.2", oysters:"3.0-1:open 3.3-4:pop@.6 3.6:right@.9", jollof:"3.3-4:drop 3.5-6:drop@.5 3.7:drop@.8 3.0-1:fade@1.2", dumplings:"3.2:drop 3.3-5:drop@.4 3.0-1:fade@1.1", curry:"3.4.1:pop 3.4.2:drop@.4 3.2-3:right@.6 3.0-1:fade@1.2",
+  "cat bright":"2:rise 4:stretch", "cat steady":"3-6:stretch 7:fade@.9", "cat rough":"5:rise 10:drop@.4",
+};
+// HANDS is what they do with their arms.
+//   arms: the lines in the drawing that are arms. bones: arms to add before part `at`, for someone drawn without them.
+//   take: [hand, part, grip, from, start, length, how]. The hand goes to the part where it lies (`from`: x, y and turn away
+//     from where it belongs) and puts it in place. Grip 0 is the hand's own resting spot. how: "stay" keeps hold of it,
+//     "held" already has it in hand at the start. "LR" is both hands, with a grip each.
+//   L, R: extra stops for a hand, [second, x, y] or [second] for its resting spot.
+//   down: what they put away when a log has them eat or work out. with: what is always on a hand, such as a glove.
+//   move: a part that moves by itself, with stops [second, x, y, turn, size, opacity, how high it arcs].
+const HANDS = {
+  powerUp:{arms:"10", take:[["LR", "9", [96, 113, 124, 113], [0, 22], .4, 1.2]]},
+  rival:{arms:"8", take:[["L", "10", 0, [-38, 28], .3, 1.3, "stay"], ["R", "9", 0, [38, 28], .5, 1.3, "stay"]], worn:{L:"10", R:"9"}},
+  runner:{arms:"5.2.0", take:[["LR", "5.2.6-7", [91, 56, 129, 54], [0, 46], .5, 1, "held"]]},
+  fisher:{down:"6,7", mouth:[102, 66], bones:"M92 90L98 104L113 92M112 90L128 98L124 83", at:"6", take:[["R", "6", 0, [14, 26, 62], .3, 1.4, "stay"]]},
+  spark:{arms:"7.3.2", take:[["R", "7.0-2", [140, 131], [14, -30, -78], .5, 1.1, "held"]]},
+  sailor:{bones:"M122 96L136 104L130 112", at:"3.4", fist:7, take:[["R", "3.7-8", [143, 58], [164, 4, 26], .3, 2.3, "far"]]},
+  swordsman:{down:"8.0-1,13", arms:"7", take:[["L", "13", [90, 74], [-14, 48, -64], .3, 1.3], ["L", "8.0", 0, [-8, 26, -40], 2, 1, "stay"], ["R", "8.1", 0, [8, 26, 40], 2.1, 1, "stay"]]},
+  cook:{down:"8-11", left:true, arms:"7", take:[["L", "8-11", 0, [-26, 38], .3, 1.4, "stay"]]},
+  navigator:{down:"7-9", arms:"6", take:[["R", "7", 0, [16, 38, 64], .3, 1.4, "stay"]]},
+  scholar:{down:"9-14", bones:"M97 98L80 104L84 113M123 98L140 104L136 113", at:"9", take:[["LR", "9-11", [84, 113, 136, 113], [0, 22], .4, .9, "held"]]},
+  sniper:{down:"6-9", arms:"5", take:[["LR", "14-16", [91, 50, 129, 46], [0, 50], .4, 1, "held"], ["R", "6", 0, [14, 34, 60], 1.9, 1.2, "stay"]]},
+  doctor:{arms:"6.3", take:[["LR", "6.9-10", [85, 50, 135, 50], [0, 60], .5, 1.1, "held"]]},
+  builder:{arms:"7.0", with:{L:"7.1,7.3", R:"7.2,7.4"}, take:[["R", "9.0", [134, 60], [16, 42], .5, 1.2, "held"]]},
+  musician:{down:"9,11", arms:"8,10", take:[["R", "7.2", [127, 5], [34, 122], .3, 1.6], ["R", "9", 0, [30, 26, 50], 2.2, 1.1, "stay"]]},
+  helmsman:{arms:"2.6", R:[[0, 136, 122], [.4, 136, 122], [.8], [1.3, 150, 82], [1.8, 148, 112], [2.3]], move:[["3", [168, 98], [.8, 0, 0, 0], [1.3, 0, 0, -50], [1.8, 0, 0, 60], [2.3, 0, 0, 0]]]},
+  thunder:{down:"14.1-2", arms:"9,14.0", R:[[0, 132, 118], [.3, 132, 118], [.8], [1.4], [1.5, 143, 82], [1.8]], move:[["14.1-2", [146, 60], [0, 130, 30, -640], [.6, 130, 30, -640], [1.4, 0, 0, 0], [1.5, -3, 10, 0], [1.8, 0, 0, 0]]]},
+  swinger:{left:true, arms:"3.1.3", take:[["L", "3.1.4-5", [89, 72], [-8, 40], .5, 1.2, "held"]]},
+  guardian:{down:"12", arms:"8", bones:"M124 98L138 104L144 106", at:"12", take:[["R", "12", 0, [34, 12, 40], .3, 1.4, "stay"]]},
+  flyer:{arms:"5.0.3,5.0.4", R:[[0, 128, 112], [.7, 128, 112], [1]]},
+  giant:{add:'<g style="--hair:#3a2a22;--skin:#f0c9a2">' + LEGS + '<path style="fill:#6b4a9a" d="M94 128L93 112H127L126 128Z"/><path style="fill:#d8d2c4" d="M93 113Q92 86 110 84Q128 86 127 113Z"/><path d="M96 98L84 112L92 122M124 98L136 112L128 122"/>' + HEAD() + TOUSLED + '</g>', at:"3",
+    move:[["+", [110, 141], [0, 0, 0], [.6, 0, 0], [.7, -3, 0], [.8, 3, 0], [.9, -3, 0, 0, 1.03], [1, 3, 0, 0, 1.08], [1.1, -4, 0, 0, 1.14], [1.2, 4, 0, 0, 1.2], [1.3, 0, 0, 0, 1.3], [1.45, 0, 0, 0, 1.4, 0]], ["3", [110, 141], [0, 0, 0, 0, .5, 0], [1.25, 0, 0, 0, .62, 0], [1.4, 0, 0, 0, .75, 1], [1.9, 0, 0, 0, 1.08, 1], [2.2, 0, 0, 0, 1, 1]]]},
+  scarlet:{arms:"3.4", add:'<path style="fill:#7a1f2c" d="M78 98Q94 92 110 99Q126 92 142 98V124Q126 118 110 125Q94 118 78 124Z"/><path style="fill:#f4e3c8" d="M83 97Q97 92 110 99Q123 92 137 97V118Q123 113 110 120Q97 113 83 118Z"/><path class="soft" d="M110 99V120M90 103q7-2 13 1M90 109q7-2 13 1M117 104q7-3 13-1M117 110q7-3 13-1"/>', at:"4",
+    L:[[0, 98, 122], [.4, 98, 122], [1, 80, 112], [1.6, 80, 112], [2.1]], R:[[0, 122, 122], [.4, 122, 122], [1, 140, 112], [1.6, 140, 112], [2.1]], move:[["+", [110, 110], [0, 0, 16, 0, .35], [.4, 0, 16, 0, .35], [1, 0, 0], [1.6, 0, 0], [2.2, 0, 4]]]},
+  android:{arms:"3.0.4", take:[["LR", "3.0.0", [84, 106, 136, 106], [0, -44], .4, 1, "held"]]},
+  panther:{down:"4.4", arms:"4.3", take:[["LR", "4.5-6", [90, 72, 130, 72], [0, 42], .5, 1, "held"]]},
+  wings:{down:"4.10-13", arms:"4.5", take:[["LR", "4.9", [91, 51, 129, 50], [0, 48], .8, 1, "held"], ["R", "4.10-13", 0, [26, 26, 40], 2.2, 1.1, "stay"]]},
+  silverArm:{left:true, arms:"7", take:[["L", "8", [130, 99], [-16, 26, 50], .5, 1.2, "held"]]},
+  claws:{down:"9.1", worn:{L:"9.2", R:"9.3"}, arms:"9.0", take:[["L", "9.2", 0, [8, 40], .3, 1.2, "stay"], ["R", "9.3", 0, [-8, 40], .5, 1.2, "stay"]]},
+  magnet:{arms:"7", L:[[0, 88, 114], [.3, 88, 114], [.9, 78, 52], [1.3, 78, 52], [2]], R:[[0, 132, 114], [.3, 132, 114], [.9, 142, 52], [1.3, 142, 52], [2]], move:[["10-11", [110, 60], [0, 0, -240], [.3, 0, -240], [1.1, 0, -46], [1.4, 0, -46], [2, 0, 0]]]},
+  professor:{arms:"14", R:[[0, 138, 106], [1.6, 138, 106], [2.1]]},
+  spy:{down:"8.1-2", arms:"8.0", split:"8.1", take:[["L", "8.1.0", 0, [18, 14, -150], .4, 1.1, "stay"], ["R", "8.1.1", 0, [-18, 34, 150], .6, 1.1, "stay"]]},
+  sister:{arms:"7", take:[["L", "5-6", [97, 92], [-34, 12, -16], .5, 1.1, "held"]], R:[[0, 136, 116], [1.7, 136, 116], [2.2]]},
+  archer:{down:"8.1-3", arms:"8.0", take:[["R", "8.1-2", 0, [8, 30, 60], .3, 1.3, "stay"], ["L", "8.3", 0, [-50, -40, 70], 1.6, 1.2, "stay"]]},
+  tiny:{arms:"4.5.3", take:[["LR", "4.5.6-7", [90, 56, 130, 56], [0, 44], 1, 1, "held"]]},
+  air:{down:"5.1.0-1", arms:"5.1.5", take:[["R", "5.1.0-1", 0, [22, 6, 58], .3, 1.3, "stay"]], L:[[1.6], [1.9, 88, 122], [2.3, 70, 112], [2.7]], move:[["5.1", [110, 130], [0, 0, 22], [2, 0, 22], [2.5, 0, -6], [2.8, 0, 0]]]},
+  tide:{down:"3-5", arms:"10", L:[[0, 92, 122], [.3, 92, 122], [.7, 64, 126], [1.5]], R:[[0, 128, 122], [.3, 128, 122], [.7, 156, 126], [1.5]]},
+  boomerang:{down:"12-13", arms:"7", take:[["R", "13", [164, 82], [0, 50], .3, 1.2]]},
+  earth:{arms:"6", take:[["LR", "10", [91, 43, 129, 41], [0, 56], .4, 1, "held"]], L:[[2], [2.3, 80, 120], [2.8]], R:[[2], [2.3, 140, 120], [2.8]]},
+  ember:{down:"7", arms:"6", L:[[0, 104, 110], [.8, 104, 110], [1.1]], R:[[0, 116, 112], [.8, 116, 112], [1.1]]},
+  tea:{down:"10-14", arms:"9", bones:"M136 104L146 118L152 112", at:"12", take:[["L", "10-11", 0, [-6, 30], .3, 1.2, "stay"], ["R", "12-14", 0, [24, 24], .6, 1.4, "stay"]]},
+  cabbages:{arms:"3.2", take:[["LR", "3.6", [87, 51, 133, 51], [0, 46], .4, 1, "held"]]},
+  hoops:{arms:"5,10", hide:"11", add:ball, still:4.7, take:[["LR", "9", [90, 53, 130, 53], [0, 46], .3, .8, "held"]],
+    L:[[1.5], [1.75, 140, 108], [2, 140, 106], [2.25, 120, 108], [2.45, 120, 104], [2.85, 117, 46], [3, 122, 42], [3.6, 122, 42], [4]], R:[[1.5], [1.75, 146, 98], [2, 146, 97], [2.25, 134, 104], [2.45, 134, 100], [2.85, 128, 45], [3, 141, 33], [3.6, 141, 33], [4]],
+    move:[["3-10", [110, 141], [2, 0, 0], [2.2, 3, 0], [2.5, 0, 6], [2.87, 0, -14], [3.3, 0, 0]], ["+", [0, 0], [0, 270, 96], [1.4, 270, 96], [1.7, 212, 130, -120, 1, 1, -.1], [2, 154, 101, -240, 1, 1, -.1], [2.25, 127, 107, -240], [2.45, 128, 108, -240], [2.87, 123, 22, -240], [3.65, 189, 30, -700, 1, 1, 46], [4.05, 189, 130, -760, 1, 1, -.1], [4.4, 156, 107, -900, 1, 1, 14], [4.65, 156, 130, -900, 1, 1, -.1], [4.9, 156, 107, -900]]]},
+  soccer:{arms:"7", legs:"4", r:[[1.1], [1.3, 150, 124], [1.6]], move:[["11", [166, 128], [0, 96, 0, 520], [1.2, -6, 0, 0], [1.3, -4, -4, 0], [2.4, 0, 0, -360, 1, 1, 84]]]},
+  football:{down:"5.11", arms:"5.5,5.12", take:[["LR", "5.8-10", [88, 64, 132, 64], [0, 44], .4, 1, "held"]], R:[[1.8], [2.1, 150, 76], [2.4, 150, 76], [2.8]], move:[["5.11", [138, 108], [1.5, 130, -40, -420], [2.4, 12, -30, 0, 1, 1, 30], [2.8, 0, 0, 0]]]},
+  sprint:{arms:"7.2.0", move:[["7.0-2", [110, 130], [0, -200, 8, 22], [.5, -200, 8, 22], [1.9, 0, 0, 0]]]},
+  beach:{bones:"M97 100L86 112L90 120M123 100L134 112L130 120", at:"7", take:[["R", "9", [138, 57], [16, 70, 30], .4, 1.4]]},
+  surfer:{arms:"5.0.4", take:[["R", "5.0.0-1", [146, 132], [8, -36, -76], .5, 1, "held"]]},
+};
+// Food each of them would pick, held at its middle. Everyone else has a burger, and the sporty ones a banana.
+const MEALS = {
+  bowl:'<path style="fill:#f4ead6" d="M-19-7Q0-15 19-7Q16 9 0 10Q-16 9-19-7Z"/><path class="soft" d="M-19-7Q0 0 19-7"/><path style="stroke:#d8433f" d="M-15 1Q0 7 15 1"/>', bite:'<path style="stroke:#e9b93f" d="M-5-3q5-5 9 0t-3 8"/>',
+  meat:'<path style="stroke-width:7" d="M-20 0H20"/><path style="stroke:#fff6e6;stroke-width:4" d="M-20 0H20"/>' + item("#a8562f", "M-13 0Q-12-12 0-12Q13-12 13 0Q13 12 0 12Q-12 12-13 0Z"), rice:item("#fffaf0", "M0-13Q5-13 13 6Q14 12 7 12H-7Q-14 12-13 6Q-5-13 0-13Z") + item("#2f3a34", "M-5 3H5V12H-5Z"),
+  fish:'<g transform="scale(1.300)">' + item("#ff8a5c", "M-10 0q10-10 20 0q-10 10-20 0zM-10 0l-8-6v12z") + '</g>', bar:item("#6b3f26", "M-8-13H8V10H-8Z") + item("#d8433f", "M-9 0H9V13H-9Z"), fruit:'<circle style="fill:#f79a2e" r="10"/>' + item("#4fae5f", "M0-10q5-7 10-4q-3 6-10 4z"), greens:'<g transform="scale(1.200)">' + item("#8fcf6a", "M-10 0Q-10-10 0-10Q10-10 10 0Q10 10 0 10Q-10 10-10 0Z") + '<path class="soft" d="M-5 2q1-7 7-7"/></g>',
+  pie:item("#f0c36a", "M-13 6Q-12-8 0-9Q12-8 13 6Z") + item("#c98f4e", "M-15 5H15L11 11H-11Z"), candy:'<path style="stroke:#c98d60" d="M0 4V18"/>' + item("#f7a8c8", "M-10 4Q-17-3-9-9Q-6-18 3-14Q14-14 12-4Q14 5 4 6Z"), pizza:item("#f5c451", "M-13-9Q0-15 13-9L0 14Z") + item("#d8433f", "M-5-5h4v4h-4zM3-6h4v4h-4zM-1 3h4v4h-4z"), banana:item("#ffd84f", "M-12-6Q-8 9 10 6L12 9Q-12 18-15-5Z"),
+  burger:item("#e8a552", "M-13-2Q-12-13 0-13Q12-13 13-2Z") + item("#6fbf5a", "M-14-2H14V2H-14Z") + item("#7a4326", "M-13 2H13V6H-13Z") + item("#e8a552", "M-13 6H13Q12 11 8 11H-8Q-12 11-13 6Z"),
+};
+const EATS = {powerUp:"bowl", rival:"bowl", runner:"bowl", fisher:"fish", spark:"bar", sailor:"meat", swordsman:"rice", cook:"pie", navigator:"fruit", scholar:"pie", sniper:"fish", doctor:"candy", musician:"pie", helmsman:"rice", swinger:"pizza", guardian:"pie", thunder:"meat", giant:"bowl", inventor:"burger", panther:"bowl", wings:"bowl", silverArm:"fruit", claws:"meat", tiny:"fruit", air:"pie", tide:"bowl", boomerang:"meat", earth:"bowl", ember:"bowl", bison:"greens", lemur:"fruit", tea:"bowl", cabbages:"greens", hoops:"banana", soccer:"banana", football:"meat", sprint:"banana", lift:"bowl", cat:"fish"};
+// Eating and working out are done with their own arms. Someone without arms gets the drawn version in SHARED.
+const ARMLESS = {eat:["giant", "flyer", "lift", "bison", "lemur", "tiny", "cat"], train:["giant", "flyer", "lift", "bison", "lemur", "tiny", "cat", "cook", "silverArm", "swinger", "fisher", "runner", "sprint", "football"]};
+function doing(who, move) {
+  if(!ARMLESS[move] || ARMLESS[move].includes(who)) return null;
+  const own = who === "inventor" ? {arms:"2.2.1", worn:{L:"2.2.2", R:"2.2.3"}} : HANDS[who];
+  if(!own) return null;
+  const {arms, bones, at, fist, worn, down, left} = own, base = {arms, bones, at, fist, with:own.with || worn, hide:down, front:true};
+  if(move === "train") {
+    const lift = [[0, 128], [.35, 128], [.9, 92], [1.3, 20], [1.6, 20], [2, 88], [2.4, 20], [2.7, 20], [3.1, 88], [3.6, 128]], big = ["powerUp", "rival", "builder", "thunder"].includes(who) ? 1.35 : 1;
+    const plate = x => '<path style="fill:#3f7fc9" d="M' + (x - 5) + ' ' + -18 * big + 'h10v' + 36 * big + 'h-10z"/><path style="fill:#f2c43d" d="M' + (x + (x < 0 ? -13 : 5)) + ' ' + -11 * big + 'h8v' + 22 * big + 'h-8z"/>';
+    return {...base, add:'<path style="stroke:#c9d2de;stroke-width:5" d="M-70 0H70"/>' + plate(-56) + plate(56), move:[["+", [0, 0], ...lift.map(([t, y]) => [t, 110, y])]],
+      L:[[0, 86, 128], ...lift.slice(1).map(([t, y]) => [t, 86, y]), [3.75, 86, 128], [4.1]], R:[[0, 134, 128], ...lift.slice(1).map(([t, y]) => [t, 134, y]), [3.75, 134, 128], [4.1]]};
+  }
+  const meal = EATS[who] || "burger", bowl = meal === "bowl", [mx, my] = own.mouth || [110, 74], s = left ? -1 : 1, hand = left ? "L" : "R", low = bowl ? [mx + 4, 106] : [mx + 26 * s, 110], high = [mx + (bowl ? 6 : 9) * s, my + 3];
+  const path = [[0, ...low], [.5, ...low], ...[0, 1, 2].flatMap(i => [[.9 + i, ...high], [1.2 + i, ...high], [1.5 + i, ...low]])];
+  const food = path.map(([t, x, y], i) => [t, x - (bowl ? 4 : 3) * s, y - 5, 0, bowl ? 1 : [1, 1, 1, .8, .8, .8, .62, .62, .62, .3, .3][i] || .3, bowl ? (i % 3 === 1 || !i || i % 3 === 2 ? 1 : 0) : i > 8 ? 0 : 1]);
+  return {...base, add:bowl ? '<g>' + MEALS.bowl + '</g><g>' + MEALS.bite + '</g>' : '<g>' + MEALS[meal] + '</g>', move:bowl ? [["+0", [0, 0], [0, mx - 4, 114]], ["+1", [0, 0], ...food]] : [["+0", [0, 0], ...food]],
+    [hand]:[...path, [4]], ...(bowl ? {[left ? "R" : "L"]:[[0, mx - 21, 113], [3.6, mx - 21, 113], [4]]} : {})};
+}
+// Gets the arms moving. Gives back `find` for looking up other parts first, and `go` to start.
+function useHands(svg, plan) {
+  const NS = "http://www.w3.org/2000/svg", root = svg.firstElementChild.tagName === "g" ? svg.firstElementChild : svg, make = tag => document.createElementNS(NS, tag);
+  const find = path => { const [, up, from, to] = path.match(/^((?:\d+\.)*)(\d+)(?:-(\d+))?$/), box = up.split(".").filter(Boolean).reduce((el, i) => el.children[i], root); return [...box.children].slice(+from, +(to || from) + 1); };
+  const some = list => (list || "").split(",").filter(Boolean).flatMap(find), startX = d => parseFloat(d.slice(1)), cut = d => d.match(/M[^M]+/g).sort((a, b) => startX(a) - startX(b));
+  const tracks = {}, limbs = {}, moved = [], put = new Map();
+  const grow = (list, names, home, like) => list.forEach((d, i) => {
+    const name = list.length > 1 ? names[i] : names[startX(d) < 110 ? 0 : 1], p = make("path");
+    p.setAttribute("d", d);
+    if(like?.getAttribute("style")) p.setAttribute("style", like.getAttribute("style"));
+    home.append(p);
+    const long = p.getTotalLength(), at = n => { const q = p.getPointAtLength(n); return [q.x, q.y]; }, n = d.match(/^M([\d.-]+) ([\d.-]+)([LQ])([\d.-]+) ([\d.-]+)[L ]([\d.-]+) ([\d.-]+)$/);
+    limbs[name] = {p, d, name, from:at(0), to:at(long), mid:n ? [+n[4], +n[5]] : at(long / 2), curve:!!n && n[3] === "Q", long:Math.max(34, long)};
+  });
+  // The arms of the drawing are swapped one for one, so the paths still count right.
+  const swap = (els, names) => els.map(el => { const w = make("g"); el.before(w); el.remove(); grow(cut(el.getAttribute("d")), names, w, el); return w; });
+  if(plan.split) { const [el] = find(plan.split), w = make("g"); el.before(w); el.remove(); cut(el.getAttribute("d")).forEach(d => { const c = el.cloneNode(); c.setAttribute("d", d); w.append(c); }); }
+  const arms = swap(some(plan.arms), ["L", "R"]); swap(some(plan.legs), ["l", "r"]);
+  const spot = plan.at && find(plan.at)[0], hidden = some(plan.hide), held = Object.entries(plan.with || {}).map(([hand, list]) => [hand, some(list)]);
+  const takes = (plan.take || []).map(([hand, part, ...more]) => [hand, find(part), ...more]), moves = (plan.move || []).map(([part, ...more]) => { const els = part[0] === "+" ? null : find(part); return {part, els, home:els && els[0].parentNode, more}; });
+  // Wraps parts in a group. A part that was already wrapped is taken along with its wrapper.
+  const wrap = (els, cls, home = els[0].parentNode) => {
+    const g = make("g"), all = [...new Set(els.map(el => { while(el.parentNode !== home) el = el.parentNode; return el; }))];
+    if(cls) g.setAttribute("class", cls);
+    all[0].before(g); g.append(...all); return g;
+  };
+  const go = () => {
+    let extra = null, home = spot ? spot.parentNode : (arms[0] || root.firstElementChild).parentNode;
+    while(plan.front && home !== root && !home.querySelector(".face")) home = home.parentNode; // food goes in front of the face
+    if(plan.bones) { const w = make("g"); spot.before(w); grow(cut(plan.bones), ["L", "R"], w); if(plan.fist) { const f = limbs.R.fist = make("circle"); f.setAttribute("r", plan.fist); f.setAttribute("class", "skin"); w.append(f); } }
+    if(plan.add) { extra = make("g"); extra.innerHTML = plan.add; spot && !plan.front ? spot.before(extra) : home.append(extra); }
+    hidden.forEach(el => { el.style.display = "none"; });
+    const stop = (name, t, to, arc) => { if(limbs[name]) (tracks[name] = tracks[name] || []).push({t, v:to || limbs[name].to, arc}); };
+    takes.forEach(([hand, els, grip, from, at, long, how]) => {
+      const names = [...hand], far = how === "far", grips = grip || limbs[hand].to, land = at + long, lift = far ? at + .8 : at + .5, arc = far ? 34 : 10, on = i => [grips[i * 2], grips[i * 2 + 1]], off = i => [on(i)[0] + from[0], on(i)[1] + from[1]];
+      names.forEach((name, i) => {
+        if(how === "held") { stop(name, 0, off(i)); stop(name, at, off(i)); } else { stop(name, at); stop(name, lift - (far ? .25 : .1), off(i)); stop(name, lift, off(i)); }
+        stop(name, land, on(i), arc);
+        if(how !== "stay") { stop(name, land + (far ? .35 : .1), on(i)); stop(name, land + (far ? .85 : .5)); }
+      });
+      const g = wrap(els);
+      els.forEach(el => put.set(el, {g, land}));
+      moved.push({g, grip:names.length > 1 ? [(grips[0] + grips[2]) / 2, (grips[1] + grips[3]) / 2] : grips, keys:[{t:how === "held" ? at : lift, v:[from[0], from[1], from[2] || 0, 1, 1]}, {t:land, v:[0, 0, 0, 1, 1], arc}]});
+    });
+    moves.forEach(({part, els, home, more:[grip, ...keys]}) => {
+      const g = els ? wrap(els, "", home) : part.length > 1 ? extra.children[+part.slice(1)] : extra;
+      (els || []).forEach(el => { if(!put.has(el)) put.set(el, {g, land:keys[keys.length - 1][0]}); });
+      moved.push({g, grip, keys:keys.map(([t, x, y, turn, size = 1, seen = 1, arc]) => ({t, v:[x, y, turn || 0, size, seen], arc, fly:!!arc}))});
+    });
+    "LRlr".split("").forEach(name => (plan[name] || []).forEach(([t, x, y]) => stop(name, t, x === undefined ? null : [x, y])));
+    Object.values(tracks).forEach(track => track.sort((a, b) => a.t - b.t));
+    const where = (keys, t) => {
+      const i = keys.findIndex(k => k.t > t);
+      if(i <= 0) return keys[i ? keys.length - 1 : 0].v;
+      const a = keys[i - 1], b = keys[i], p = (t - a.t) / (b.t - a.t), s = b.fly ? p : p * p * (3 - 2 * p), v = a.v.map((n, j) => n + (b.v[j] - n) * s);
+      if(b.arc > 0) v[1] -= b.arc * 4 * s * (1 - s);
+      return v;
+    };
+    const draw = t => {
+      moved.forEach(({g, grip:[gx, gy], keys}) => { const [x, y, turn, size, seen] = where(keys, t); g.setAttribute("transform", "translate(" + (x + gx) + " " + (y + gy) + ") rotate(" + turn + ") scale(" + size + ") translate(" + -gx + " " + -gy + ")"); g.style.opacity = seen; });
+      Object.values(limbs).forEach(l => {
+        const [x, y] = tracks[l.name] ? where(tracks[l.name], t) : l.to, dx = x - l.to[0], dy = y - l.to[1], away = Math.min(1, Math.hypot(dx, dy) / 14);
+        held.filter(([hand]) => hand === l.name).forEach(([, els]) => els.forEach(el => el.setAttribute("transform", "translate(" + dx + " " + dy + ")")));
+        if(l.fist) { l.fist.setAttribute("cx", x); l.fist.setAttribute("cy", y); }
+        if(!away) return l.p.setAttribute("d", l.d);
+        // The elbow bends out and down, more when the hand is close.
+        const [sx, sy] = l.from, bend = Math.sqrt(Math.max(0, l.long ** 2 - (x - sx) ** 2 - (y - sy) ** 2)) / 2, side = l.name === "L" || l.name === "l" ? -.7 : .7;
+        const mx = l.mid[0] + ((sx + x) / 2 + side * bend - l.mid[0]) * away, my = l.mid[1] + ((sy + y) / 2 + .7 * bend - l.mid[1]) * away, n = v => v.toFixed(1);
+        l.p.setAttribute("d", "M" + n(sx) + " " + n(sy) + (l.curve ? "Q" : "L") + n(mx) + " " + n(my) + (l.curve ? " " : "L") + n(x) + " " + n(y));
+      });
+    };
+    const end = Math.max(0, ...Object.values(tracks).flat().map(k => k.t), ...moved.flatMap(m => m.keys.map(k => k.t)));
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) draw(end);
+    else { const start = performance.now(), step = () => { const t = (performance.now() - start) / 1000; draw(Math.min(t, end)); if(t < end && svg.isConnected) requestAnimationFrame(step); }; draw(0); requestAnimationFrame(step); }
+    return end;
+  };
+  return {find, wrap, put, go};
+}
+// Plays the morning on a drawing that is on the page. Gives back when they are ready, in seconds.
+function getReady(svg, who, mood) {
+  const [steps, before, under] = [].concat(READY[who === "cat" ? "cat " + mood : who] || ""), plan = HANDS[who];
+  if(!steps && !plan) return 1;
+  const root = svg.firstElementChild, make = () => document.createElementNS("http://www.w3.org/2000/svg", "g"), hands = useHands(svg, plan || {});
+  const parts = steps.split(" ").filter(Boolean).map(step => { const [, path, how, wait] = step.match(/^([\d.-]+):(\w+)(?:@([\d.]+))?$/); return {how, at:1 + +(wait || 0), els:hands.find(path)}; });
+  if(plan) parts.forEach(p => { p.at -= .4; }); // with hands there is no need to wait for the scene to settle
+  const spot = before && hands.find(under)[0], end = hands.go(), done = plan && plan.still || Math.max(end, ...parts.map(p => p.at + .8));
+  parts.forEach(p => hands.wrap(p.els, "gear gear-" + p.how).style.setProperty("--at", p.at + "s"));
+  if(spot) { // there until the hat, helmet or mask is on
+    const on = hands.put.get(spot), old = make();
+    old.setAttribute("class", "before"); old.innerHTML = before;
+    (on ? on.g : spot.closest(".gear")).before(old);
+    old.style.setProperty("--at", (on ? on.land - .1 : Math.max(...parts.filter(p => p.how === "drop").map(p => p.at)) + .5) + "s");
+  }
+  const own = OWN[who], c = (svg.innerHTML.match(/stop-color="(#\w+)"/) || [])[1], spark = make();
+  if(!plan || !plan.still) hands.wrap([...root.children].slice(2), "readied").style.setProperty("--at", done + "s");
+  const from = who === "hoops" ? 3.5 : done - .3;
+  spark.innerHTML = burst(() => SHAPES[own.shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s");
+  if(who === "hoops") spark.insertAdjacentHTML("afterbegin", '<g transform="translate(22 0)">' + stay(hoop, .2) + '</g>');
+  root.append(spark);
+  return done;
+}
+// The way into the day: someone they love shows up, gets ready, and the journal opens around them. A tap skips it.
+function carryIntoDay(who, mood) {
   const over = h("div", {className:"carry steps morning", "aria-hidden":"true"}), picture = h("div", {className:"scene"});
-  picture.innerHTML = '<svg viewBox="0 0 220 150">' + scene + "</svg>";
+  picture.innerHTML = '<svg viewBox="0 0 220 150">' + drawingOf(who, mood) + "</svg>";
   over.append(picture);
   document.body.append(over);
+  const ready = getReady(picture.firstChild, who, mood);
   const leave = () => { over.classList.add("leaving"); setTimeout(() => over.remove(), 1750); };
-  const timer = setTimeout(leave, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : 3900);
+  const timer = setTimeout(leave, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : Math.max(3400, ready * 1000 + 1500));
   over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
 }
 // At night the screen just goes dark for a moment. Nothing to look forward to, on purpose. A tap brings the journal back.
@@ -2899,7 +3154,7 @@ function renderCastCard() {
   };
   const nobody = h("p", {className:"cast-says", role:"status"});
   paint.push(() => { const now = castToday(today()); nobody.textContent = now.cat || now.first.length || now.learned.length ? "Someone shows up after each rundown. Tap a group to meet them, and tap anyone to turn them off." : "Everyone is off, so a rundown goes straight to your journal."; });
-  const card = h("div", {className:"card cast"}, h("div", {className:"card-title"}, "Characters"), nobody, ...Object.keys(GROUPS).map(groupRow));
+  const card = h("div", {className:"card cast"}, h("div", {className:"card-title"}, "Characters"), nobody, ...Object.keys(GROUPS).filter(k => !ON_ICE.includes(k)).map(groupRow));
   repaint();
   return card;
 }
@@ -2912,7 +3167,7 @@ function renderGoodbye(modal, kind) {
   const picture = night && !words.crisis && (form.bedtime || sleeper) ? h("div", {className:"scene", "aria-hidden":"true"}) : null;
   if(picture) picture.innerHTML = '<svg viewBox="0 0 220 150">' + (bedtime ? bedtimeScene(bedtime) : THE_CAT.night) + "</svg>";
   const close = () => { if(state.modal === form) closeModal(); };
-  const start = () => { if(night && !words.crisis) return dimToSleep(close); const scene = words.crisis ? "" : form.scene || sceneOf(words, state.dayDate); if(scene) carryIntoDay(scene); close(); };
+  const start = () => { if(night && !words.crisis) return dimToSleep(close); const who = words.crisis ? "" : whoToday(words, state.dayDate); if(who) carryIntoDay(who, words.quiet ? "low" : words.mood); close(); };
   modal.append(airOf(night ? "stars" : "lanterns"), h("div", {className:"steps-top"}, h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")),
     h("div", {className:"step"},
       picture,
@@ -4434,7 +4689,7 @@ function renderAsk(questions) {
 // enter: "slide" | "drag" | nothing. A rundown opened without either gets its sunrise or sunset.
 // At night, up to eight open things circle the moon and drift away: none of it matters at bedtime. Never in the morning,
 // where nothing should compete with the question. Heavy things stay out.
-const HEAVY = /\b(funeral|memorial|die[ds]?|dying|death|dead|grie\w*|mourn\w*|hospital|surgery|chemo\w*|cancer|biops\w*|diagnos\w*|miscarr\w*|suicid\w*|kill\w*|hurt\w*|abuse\w*|assault\w*|divorce\w*|custody|court|police|rehab|relapse\w*|overdos\w*|evict\w*)\b/i;
+const HEAVY = /\b(funeral|memorial|pass(ed|es|ing) away|(lost|losing|lose) (my|our|his|her|their|the) (\w+ )?(mom|mum|dad|mother|father|parents?|sister|brother|son|daughter|baby|child|wife|husband|partner|friend|cousin|aunt|uncle|nephew|niece|grand\w+|dog|cat|pet)|bur(y|ied|ial)|hospice|heart attack|tumou?r|terminal(ly)? ill|dementia|alzheimer\w*|put (him|her|them|my (dog|cat|pet)) down|die[ds]?|dying|death|dead|grie\w*|mourn\w*|hospital|surgery|chemo\w*|cancer|biops\w*|diagnos\w*|miscarr\w*|suicid\w*|kill\w*|hurt\w*|abuse\w*|assault\w*|divorce\w*|custody|court|police|rehab|relapse\w*|overdos\w*|evict\w*)\b/i;
 function thingsToLetGo(date) {
   const open = list => (list || []).filter(g => !g.done && !g.killed).map(g => g.text), seen = new Set();
   return [...open(state.dG[date]), state.days[addDays(date, -1)]?.night?.tomorrowIntent, state.days[date]?.night?.tomorrowIntent, ...open(state.wG[weekOf(date)]), ...open(state.mG[monthOf(date)])]
