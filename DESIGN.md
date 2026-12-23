@@ -36,7 +36,7 @@ This follows what is known as calm technology: people can only hold about four t
 - A plain, slightly thick **J with the sun on top**, on peach. No hooks, faces, leaves or moons.
 - "Jiya" sits under the logo on the journal pages.
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
-- In the morning the mic rises like the sun. At night it sets into lavender. Both carry a faint J, like a watermark, that turns into the mic. The sun's shine and one of the moon's craters settle beside the dot of the J, so for a moment it is a smiling face. Keep it quiet: the J never changes, and the logo itself has no face.
+- In the morning the mic rises like the sun. At night it sets into lavender. Both carry a faint J, like a watermark, that turns into the mic. The sun's shine and one of the moon's craters sit beside the dot of the J, so for a moment it is a smiling face. They are in place from the start and never move, because a moving shine looks like a moving eye. Keep it quiet: the J never changes, and the logo itself has no face.
 
 ## Placement
 

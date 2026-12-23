@@ -3718,12 +3718,10 @@ function drawSky(g, night, age, p) {
     const fire = g.createRadialGradient(-20, -26, 12, 0, 0, 146);
     fire.addColorStop(0, "#ffd976"); fire.addColorStop(.45, "#ffcb58"); fire.addColorStop(1, "#f58a2a");
     g.fillStyle = fire; disc(0, 0, 146);
-    // The shine drifts up and gathers beside the dot of the J. With the hook as a smile, the sun has a face.
-    const k = Math.max(0, Math.min(1, (age - 450) / 750)), settle = k * k * (3 - 2 * k), to = (a, b) => a + (b - a) * settle;
-    const x = to(-24, -46), y = to(-24, -63), size = to(74, 29);
-    const shine = g.createRadialGradient(x, y, 0, x, y, size);
-    shine.addColorStop(0, "rgba(255,250,228," + to(.75, .85) + ")"); shine.addColorStop(to(.1, .5), "rgba(255,250,228," + to(.6, .62) + ")"); shine.addColorStop(1, "rgba(255,250,228,0)");
-    g.fillStyle = shine; disc(x, y, size);
+    // The shine sits beside the dot of the J. With the hook as a smile, the sun has a face. It never moves: it is just light.
+    const shine = g.createRadialGradient(-46, -63, 0, -46, -63, 34);
+    shine.addColorStop(0, "rgba(255,250,228,.85)"); shine.addColorStop(.42, "rgba(255,250,228,.62)"); shine.addColorStop(1, "rgba(255,250,228,0)");
+    g.fillStyle = shine; disc(-46, -63, 34);
     faintLogo(g, night, p);
     return;
   }
