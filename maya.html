@@ -294,8 +294,8 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .living.sleep{height:176px}
 html[data-theme="light"] .rate-lights i:not(.on){background:color-mix(in srgb,var(--mic) 42%,transparent)}
 html:not([data-theme="light"]) .step input[type=time]{color-scheme:dark}
-.faces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;--rough:#8fb0d6;--neutral:#b3a8cb;--good:#93bd9f;--fire:#dba585}
-html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52;--fire:#bb5420}
+.faces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;--rough:#8fb0d6;--neutral:#b3a8cb;--good:#93bd9f;--fire:#d8c078}
+html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52;--fire:#ab7600}
 .faces button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0;font-size:16px;font-weight:600;color:var(--text);transition:opacity .35s}
 .faces .rough{--own:var(--rough)}.faces .neutral{--own:var(--neutral)}.faces .good{--own:var(--good)}.faces .fire{--own:var(--fire)}
 .faces span{width:66px;height:66px;border-radius:50%;color:var(--own);background:color-mix(in srgb,var(--own) 20%,transparent);transition:background .35s,color .35s}
@@ -313,13 +313,116 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 @media(prefers-reduced-motion:reduce){.faces *{animation:none!important}}
 /* On a page with two questions, only the next thing to tap is a solid button. */
 .step .btn-some{background:var(--soft);color:var(--text)}
-.step .around{align-self:center;margin-top:16px;min-height:50px;padding:8px 22px;border-radius:25px;font-size:17px;font-weight:600;border:1.5px solid var(--mic);background:color-mix(in srgb,var(--mic) 18%,transparent);transition:background .35s,color .35s}
-.step.half .around{background:var(--mic);color:var(--mic-ink)}
+.step .around{align-self:center;margin-top:16px;min-height:50px;padding:8px 22px;border-radius:25px;font-size:17px;font-weight:600;border:1.5px solid var(--moon-text);background:color-mix(in srgb,var(--moon-text) 16%,transparent);transition:background .35s,color .35s}
+.step.half .around{background:var(--moon-text);color:var(--bg)}
 .step .ask-hint.or{margin-top:12px}.step .ask-hint.or + input[type=time]{margin-top:8px}
 .step .ask-hint.asks{min-height:26px;transition:opacity .4s}.step .ask-hint.asks.hush{opacity:0}
 .step h2.then{margin-top:34px}.step h2.then + textarea{margin-top:16px}
 .opt.goal{text-align:left;padding:12px 20px;line-height:1.35}
 .opt.goal svg{opacity:.25}.opt.goal.on svg{opacity:1}
+.air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.modal.steps{position:relative}.steps-top,.step{position:relative}
+/* The last page of a rundown */
+.bye .step{margin-top:min(3vh,24px);text-align:center;flex:1}
+.bye .step > *{animation:bye-in 1.1s ease-out both}
+.bye .step > h2{animation-delay:.7s}.bye .step > .bye-next{animation-delay:1.6s}.bye .step > .bye-quote,.bye .step > .breath{animation-delay:2.8s}.bye .step > .btn{animation-delay:3.4s}
+@keyframes bye-in{from{opacity:0;transform:translateY(8px)}}
+.bye-next{margin:12px auto 0;max-width:310px;font-size:18px;line-height:1.5;color:var(--text)}
+.bye-next.line{font-family:var(--serif);font-size:23px;line-height:1.3}
+.bye-quote{margin:30px auto 0;max-width:300px;font-family:var(--serif);font-size:21px;font-style:italic;line-height:1.35;color:var(--text2)}
+.bye-quote span{display:block;margin-top:8px;font-family:var(--sans,inherit);font-size:15px;font-style:normal}
+.bye .step .btn{margin-top:auto}
+.bye.morning .step{justify-content:center}.bye.morning .step > h2{font-size:36px;margin-top:auto}.bye.morning .step > *{flex-shrink:0}
+.dim{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in both;transition:opacity 1.2s}.dim.leaving{opacity:0;pointer-events:none}
+.carry{position:fixed;inset:0;z-index:700;background-color:var(--bg)!important;display:flex;align-items:center;justify-content:center;clip-path:circle(150% at 50% 50%);animation:carry-in .5s ease-out both}
+.carry .scene{width:min(86vw,400px);margin:0;animation:carry-up .9s cubic-bezier(.2,1.2,.4,1) both}
+.carry.leaving{clip-path:circle(0% at 50% 50%);transition:clip-path .85s cubic-bezier(.6,0,.3,1);pointer-events:none}
+@keyframes carry-in{from{opacity:0}}
+@keyframes carry-up{from{opacity:0;transform:translateY(40px) scale(.86)}}
+@media(prefers-reduced-motion:reduce){.carry,.carry .scene{animation:none}}
+.scene{width:min(100%,310px);margin:0 auto 18px;color:var(--dawn-text)}
+.scene svg{display:block;width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.scene .fill{fill:color-mix(in srgb,currentColor 15%,var(--bg))}
+.scene .cover,.scene .moonpart{fill:color-mix(in srgb,currentColor 46%,var(--bg))}
+.scene .suit,.scene .blanket{fill:var(--suit)}.scene .cape{fill:var(--cape)}.scene .hairs{fill:var(--hair)}.scene .skin{fill:#c98d60}
+.scene .band{stroke:var(--band,currentColor)}.scene .bolt{stroke:var(--bolt,currentColor)}.scene .aura{stroke:var(--aura,currentColor)}.scene .flame{fill:var(--aura);stroke:none;opacity:.3;transform-origin:50% 100%;animation:s-flame .5s ease-in-out infinite alternate}
+.scene .whirl{animation:s-spin .8s linear infinite}.scene .reaches{transform-origin:100% 100%;animation:s-reach 2.6s ease-in-out infinite}.scene .sea{stroke:#4aa8d8}.scene .rain{stroke:#6fb1d6}
+.scene .face{stroke:#2a1a14}.scene .glow{stroke:none}.scene .tail{stroke:#e39a52}
+/* Colour is for the morning. At night everything is one quiet lavender. */
+.bye.night .scene :is(.suit,.blanket,.cape,.hairs,.cover,[style*=fill]){fill:color-mix(in srgb,currentColor 38%,var(--bg))!important}
+.bye.night .scene .skin{fill:color-mix(in srgb,currentColor 16%,var(--bg))}
+.bye.night .scene :is(.face,.band,.tail){stroke:currentColor}.bye.night .scene .glow{display:none}
+.scene .soft{opacity:.45;stroke-width:2.4}.scene .tail{stroke-width:7}.scene .band{stroke-width:5}
+.scene svg [class]{transform-box:fill-box;transform-origin:center}
+.scene .blinks{animation:blink 4.6s infinite}
+.scene .tail{transform-origin:0 100%;animation:s-turn 2.6s ease-in-out infinite;--by:9deg}
+.scene .breathes,.scene .sleeps > .fill:first-child{transform-origin:50% 100%;animation:s-breath 4.4s ease-in-out infinite}
+.scene .steam{animation:s-steam 3.2s ease-in-out infinite}.scene .steam.b,.scene .rain.b{animation-delay:-1.500s}
+.scene .rain{opacity:.55;animation:s-rain 1.3s linear infinite}
+.scene .sways,.scene .palm{transform-origin:50% 100%;animation:s-turn 3.6s ease-in-out infinite;--by:3deg}
+.scene .flies{transform-box:view-box;transform-origin:0 0;animation:s-fly 8s ease-in-out infinite}
+.scene .shines{animation:s-spin 24s linear infinite}
+.scene .hops{animation:s-hop 1.5s cubic-bezier(.3,0,.5,1) infinite}
+.scene .lifts{transform-origin:0 100%;animation:s-lift 3.4s ease-in-out infinite}
+.scene .cape{transform-origin:100% 0;animation:s-turn 2s ease-in-out infinite;--by:5deg}
+.scene .bolt{stroke-width:4;animation:s-bolt 3.4s infinite}.scene .bolt.b{animation-delay:.12s}
+.scene .ball{transform-box:view-box;transform-origin:156px 0;animation:s-ball .95s cubic-bezier(.33,0,.67,0) infinite alternate}
+.scene .dribbles{transform-origin:0 50%;animation:s-dribble .95s ease-in-out infinite alternate}
+.scene .aura{animation:s-aura 1.5s ease-out infinite}.scene .aura.b{animation-delay:-.75s}
+.scene .hair{transform-origin:50% 100%;animation:s-hair .75s ease-in-out infinite alternate}
+.scene .nods{animation:s-hop 2.6s ease-in-out infinite;--up:-3px}
+.scene .gust{opacity:.5;stroke-width:2.4;animation:s-gust 1.5s linear infinite}.scene .gust.b{animation-delay:-.75s}
+.scene .runs{animation:s-hop .55s ease-in-out infinite;--up:-4px}
+.scene .stride{transform-origin:100% 0;animation:s-stride .55s ease-in-out infinite alternate}.scene .stride.b{transform-origin:0 0;animation-direction:alternate-reverse}
+.scene .ties{transform-origin:100% 50%;animation:s-turn .7s ease-in-out infinite;--by:9deg}
+.scene .rocks{transform-origin:50% 100%;animation:s-turn 3.8s ease-in-out infinite;--by:3deg}
+.scene .casts{transform-origin:0 50%;animation:s-turn 4.4s ease-in-out infinite;--by:2deg}
+.scene .leaps{animation:s-leap 4.4s ease-in-out -1.4s infinite}
+.scene .swings{transform-box:view-box;transform-origin:110px -40px;animation:s-turn 3.4s ease-in-out infinite;--by:11deg}
+.scene .eyes-big{fill:var(--bg);stroke-width:2.2}
+.scene .guards{animation:s-hop 3s ease-in-out infinite;--up:-5px}
+.scene .flies-by{animation:s-glide 3.6s ease-in-out infinite}
+.scene .sea{animation:s-sea 3.4s linear infinite}
+.scene .moonrest{animation:s-moon 10s ease-in-out infinite}
+.scene .stays{animation:s-stays 1.2s 5.4s ease-in-out both}.scene .tucks{animation:s-tucks 1.6s 6s ease-in-out both}
+.scene .yawns{fill:#4a2320;animation:s-yawn 4.6s .7s ease-in-out both}
+.scene .droops{transform-origin:50% 100%;animation:s-droop 4.6s .7s ease-in-out both}
+.scene .covers{transform-origin:0 100%;animation:s-covers 4.6s .7s ease-in-out both}
+.scene .zed{animation:s-steam 4.6s ease-in-out infinite;opacity:0}.scene .zed.b{animation-delay:-2.2s}
+.scene .twinkle{animation:s-twinkle 3s ease-in-out infinite}.scene .twinkle.b{animation-delay:-1s}.scene .twinkle.c{animation-delay:-2s}
+@keyframes s-turn{0%,100%{transform:rotate(calc(var(--by)*-1))}50%{transform:rotate(var(--by))}}
+@keyframes s-breath{50%{transform:scaleY(1.05)}}
+@keyframes s-steam{0%{opacity:0;transform:translateY(6px)}45%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes s-rain{0%{opacity:0;transform:translateY(-10px)}30%{opacity:.6}100%{opacity:0;transform:translateY(18px)}}
+@keyframes s-fly{0%,100%{transform:translate(166px,52px)}25%{transform:translate(180px,30px) rotate(10deg)}50%{transform:translate(152px,24px) rotate(-12deg)}75%{transform:translate(172px,70px)}}
+@keyframes s-spin{to{transform:rotate(360deg)}}
+@keyframes s-hop{0%,45%,100%{transform:none}22%{transform:translateY(var(--up,-13px))}}
+@keyframes s-lift{0%,100%{transform:rotate(22deg)}40%,72%{transform:rotate(-6deg)}}
+@keyframes s-bolt{0%,40%,58%,100%{opacity:0}43%,46%{opacity:1}48%{opacity:.25}51%{opacity:1}}
+@keyframes s-ball{from{transform:translateY(98px)}to{transform:translateY(129px)}}
+@keyframes s-dribble{from{transform:rotate(-4deg)}to{transform:rotate(14deg)}}
+@keyframes s-aura{0%{opacity:0;transform:translateY(14px) scaleY(.5)}35%{opacity:.85}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes s-flame{to{transform:scale(.95,1.05)}}
+@keyframes s-reach{0%,100%{transform:scale(.55) rotate(-14deg)}40%,65%{transform:none}}
+@keyframes s-hair{to{transform:scaleY(1.07)}}
+@keyframes s-gust{0%{opacity:0;transform:translateX(26px)}40%{opacity:.55}100%{opacity:0;transform:translateX(-22px)}}
+@keyframes s-stride{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes s-leap{0%,50%,100%{opacity:0;transform:translateY(22px) rotate(-30deg)}60%{opacity:1}75%{opacity:1;transform:translateY(-30px)}92%{opacity:0;transform:translateY(20px) rotate(40deg)}}
+@keyframes s-glide{0%,100%{transform:translate(-3px,4px)}50%{transform:translate(5px,-7px) rotate(-3deg)}}
+@keyframes s-sea{to{transform:translateX(-40px)}}
+@keyframes s-stays{to{opacity:0;transform:translateY(6px)}}
+@keyframes s-tucks{from{opacity:0;transform:translateY(6px)}}
+@keyframes s-yawn{0%,100%{transform:scale(.55,.2)}35%,62%{transform:scale(1.5,1.55)}}
+@keyframes s-droop{0%{transform:none}40%,60%{transform:rotate(-5deg)}100%{transform:rotate(6deg) translateY(2px)}}
+@keyframes s-covers{0%,100%{opacity:0;transform:rotate(30deg)}30%,64%{opacity:1;transform:none}}
+@keyframes s-moon{0%,100%{transform:scale(.94)}40%{transform:scale(1.03)}}
+@keyframes s-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.breath{position:relative;height:34px;margin:34px 0 0;font-family:var(--serif);font-size:24px;color:var(--text2)}
+.breath span{position:absolute;inset:0;animation:breath-in 10s ease-in-out infinite}.breath span + span{animation-name:breath-out}
+@keyframes breath-in{0%,44%,100%{opacity:0}8%,34%{opacity:1}}
+@keyframes breath-out{0%,42%,98%{opacity:0}52%,88%{opacity:1}}
+@media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:18px;font-size:19px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
 @media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.step h2.then{margin-top:22px}.living{height:100px}.living.sleep{height:140px}.rate-says.word{height:48px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
@@ -570,6 +673,7 @@ body{background:none}
 // ─── Per-user config (change this block for each instance) ───
 const CONFIG = {
   userName: "Maya",
+  loves: ["hero"], // which LIBRARIES the morning drawing comes from first
   driveFolderId: "1MDj5Hy0yQMAcloQqztAifFdn0B7uI6T4",
   feedbackFolderId: "1NC8UKo1QYXgYeRM9dkY41SIP276S603g",
   clientId: "704893313229-pj27ucfuf82r0hvdj0bue8hf4ler3sr0.apps.googleusercontent.com",
@@ -2061,6 +2165,7 @@ function renderModal() {
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
 
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
+  else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
 
   else if(state.modal.type === "confirm") {
     modal.appendChild(h("div", {className:"modal-head"},
@@ -2205,6 +2310,183 @@ function slideOn(area, at, end) {
   area.addEventListener("pointercancel", () => { from = null; if(sliding) end(); });
 }
 
+// ─── After a rundown: Jiya says one kind thing ───
+// Everything here is worked out on the phone. Nothing is sent anywhere.
+// Never explain a bad night away and never point out what went wrong: say what is there, then give one next step.
+const IN_CRISIS = /\b(suicid\w*|kill(ing)? myself|end(ing)? my life|want(ed)? to die|wanna die|hurt(ing)? myself|self.?harm\w*|better off dead)\b/i;
+// Only lines that were checked in the book itself, all long out of copyright.
+const QUOTES = {
+  low:[["The journey of a thousand li commenced with a single step.", "Lao Tzu"], ["The best way out is always through.", "Robert Frost"], ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson"]],
+  rough:[["I'm not afraid of storms, for I'm learning how to sail my ship.", "Louisa May Alcott"], ["Behind the clouds is the sun still shining.", "Henry Wadsworth Longfellow"], ["If Winter comes, can Spring be far behind?", "Percy Bysshe Shelley"], ["The best way out is always through.", "Robert Frost"]],
+  steady:[["I am large, I contain multitudes.", "Walt Whitman"], ["Only that day dawns to which we are awake.", "Henry David Thoreau"], ["The journey of a thousand li commenced with a single step.", "Lao Tzu"]],
+  bright:[["Nothing great was ever achieved without enthusiasm.", "Ralph Waldo Emerson"], ["Only that day dawns to which we are awake.", "Henry David Thoreau"], ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson"]],
+};
+const dayNumber = date => Math.round(new Date(date + "T12:00:00").getTime() / 864e5), turnOf = (list, date) => list[dayNumber(date) % list.length];
+function morningWords(m, date) {
+  const said = [m.text, m.intent, m.stressor].join(" "), late = /^0[0-4]:/.test(m.bedtime || "");
+  const has = v => !isBlank(v), tired = has(m.energy) && m.energy <= 1, strong = has(m.energy) && m.energy >= 3, slept = has(m.sleep) && m.sleep >= 3, short = has(m.sleep) && m.sleep <= 1, bad = has(m.mood) && m.mood >= 3, good = has(m.mood) && m.mood <= 1;
+  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to carry it alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
+  if(HEAVY.test(said)) return {mood:"low", quiet:true, see:"That's a lot to carry.", next:"Be gentle with yourself today. One thing at a time is enough."};
+  if(short && strong) return {mood:"bright", see:"Not much sleep, and you still showed up with energy.", next:"Do the big thing first, while it's here."};
+  if(late && tired) return {mood:"low", see:"A late night, and not much in the tank.", next:"You still started your day here. Pick one thing and give it your best hour."};
+  if(short && tired) return {mood:"low", see:"A hard night and low energy.", next:turnOf(["Start with the smallest thing. The next one gets easier.", "Pick the one thing that matters and let it be enough."], date)};
+  if(bad) return {mood:"rough", see:"A rough start.", next:turnOf(["The morning doesn't get to decide the rest of your day. You do.", "You've had mornings like this before, and you're still here. One good thing before noon."], date)};
+  if(slept && tired) return {mood:"low", see:"You slept well. Your energy just hasn't caught up yet.", next:"Get some light, move a little, then begin."};
+  if(tired) return {mood:"low", see:"Low energy this morning.", next:"Then today is about one thing, done well."};
+  if(good && strong) return {mood:"bright", see:"You feel good, and you have the energy to match.", next:"Use it early, on the thing that matters most."};
+  if(good) return {mood:"bright", see:"You're starting from a good place.", next:"Take it with you into the first thing you do."};
+  if(strong) return {mood:"bright", see:"There's a lot of energy in you today.", next:"Point it at one thing and go."};
+  return {mood:"steady", see:"You showed up for yourself this morning.", next:turnOf(["Good days are built on mornings like this one.", "Now take the first small step."], date)};
+}
+function nightWords(n) {
+  const said = [n.text, n.ratingWhy, n.lessons, n.tomorrowIntent].join(" "), tomorrow = (n.tomorrowIntent || "").trim().replace(/[.!]+$/, "");
+  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to get through tonight alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
+  if(HEAVY.test(said)) return {quiet:true, next:"That was a lot for one day. You can put it down now."};
+  if(!isBlank(n.rating) && n.rating <= 3) return {next:"This day is over. Tomorrow starts clean."};
+  if(tomorrow && tomorrow.length <= 44) return {next:"“" + tomorrow + "” can wait until morning."};
+  if(!isBlank(n.rating) && n.rating >= 7) return {next:"That was a good one. Take it to sleep with you."};
+  return {next:"You did enough for today."};
+}
+// What someone loves decides who shows up. Read from Your world and the last two months, on the phone.
+const LOVES = {
+  hero:/\b(marvel|avengers?|superhero(es)?|comics?|dc universe|batman|superman|spider-?man|thor|iron man|captain america|x-?men)\b/i,
+  sport:/\b(basketball|nba|football|nfl|soccer|baseball|tennis|volleyball|hoops|lakers|warriors|world cup)\b/i,
+  anime:/\b(anime|manga|one piece|luffy|naruto|dragon ball|goku|demon slayer|jujutsu|bleach|studio ghibli)\b/i,
+  food:/\b(cook(ed|ing)|baking|baked|recipes?|ramen|noodles|sushi|foodie|bbq|adobo)\b/i,
+  water:/\b(islands?|beach|ocean|surf(ed|ing)?|hawaii|jamaica|haiti|puerto rico|dominican|trinidad|bahamas|philippines|samoa|tonga|guam|fiji|caribbean)\b/i,
+};
+function lovesOf(date) {
+  const since = addDays(date, -60), days = Object.keys(state.days).filter(d => d >= since && d <= date), named = myWorld().map(w => [w.name, ...(w.aliases || [])].join(" ")).join(" | ");
+  return Object.keys(LOVES).filter(k => LOVES[k].test(named) || days.filter(d => { const x = state.days[d]; return LOVES[k].test([...(x.moments || []).map(y => y.text), x.morning?.text, x.night?.text].join(" ")); }).length >= 2);
+}
+// Small line drawings in one hand. They are our own characters: never a real one, only the same spirit.
+// `painted` gives a drawing its own colours: suit, hair, cape, and the glow behind it.
+const painted = (colors, drawing) => {
+  const id = "glow" + colors.glow.slice(1);
+  return '<g style="' + Object.entries(colors).map(([k, v]) => "--" + k + ":" + v).join(";") + '"><radialGradient id="' + id + '"><stop offset="0" stop-color="' + colors.glow + '" stop-opacity=".5"/><stop offset="1" stop-color="' + colors.glow + '" stop-opacity="0"/></radialGradient><circle class="glow" cx="110" cy="80" r="112" fill="url(#' + id + ')"/>' + drawing + "</g>";
+};
+const HEAD = (eyes, ownMouth) => '<circle class="skin" cx="110" cy="62" r="20"/><g class="face">' + (eyes || '<g class="blinks"><path d="M103 59v3M117 59v3"/></g>') + (ownMouth ? "" : '<path d="M104 69q6 5 12 0"/>') + "</g>";
+const BODY = '<path d="M102 126v14M118 126v14"/><path class="suit" d="M94 128Q91 86 110 84Q129 86 126 128Z"/>', GROUND = '<path class="soft" d="M52 141h116"/>', HAPPY = '<path d="M99 62q3.500-4 7 0M114 62q3.500-4 7 0"/>';
+const CAT = (eyes, mouth) => '<path class="tail" d="M134 126C160 128 163 106 151 99"/><path class="suit" d="M84 140C78 102 92 84 110 84C128 84 142 102 136 140Z"/><path d="M101 140v-9M119 140v-9"/><g class="head"><path class="suit" d="M86 68L84 44L98 55Q110 51 122 55L136 44L134 68Q134 90 110 90Q86 90 86 68Z"/><g class="face">' + eyes + '<path d="M106 77' + (mouth || 'q2 3 4 0q2 3 4 0') + '"/></g><path class="soft" d="M83 72l-11-2M83 77l-11 2M137 72l11-2M137 77l11 2"/></g>';
+const CAT_EYES = '<g class="blinks"><path d="M100 67v4M120 67v4"/></g>', CAT_SMILE = '<path d="M96.500 70q3.500-4 7 0M116.500 70q3.500-4 7 0"/>', CAT_REST = '<path d="M96.500 68q3.500 3.500 7 0M116.500 68q3.500 3.500 7 0"/>';
+// ─── Libraries: who shows up, by what someone loves ───
+// To add a drawing, put it in a library. To add a library, give it a name here and, if Jiya should notice it by itself, words in LOVES.
+// CONFIG.loves says which libraries come first in this journal.
+const hairOf = d => '<path class="hairs" d="' + d + '"/>';
+const SPIKY = hairOf("M88 58L68 52L84 44L73 29L93 35L95 15L108 33L121 15L125 35L144 26L135 44L152 48L132 58Q110 41 88 58Z"), TALL = hairOf("M87 62L70 46L87 45L77 21L97 32L103 1L118 28L137 7L134 34L152 26L141 46L152 56L133 62Q122 47 110 48Q98 47 87 62Z"), UPRIGHT = hairOf("M88 57L76 32L91 39L91 12L104 33L112 3L121 32L136 11L131 39L146 32L132 57Q121 46 110 46Q99 46 88 57Z");
+const LONG_BACK = hairOf("M89 54Q88 39 110 39Q132 39 131 54Q143 78 136 96L124 86H96L84 96Q77 78 89 54Z"), LONG_FRONT = hairOf("M90 60Q93 42 110 42Q127 42 130 60Q120 50 108 51Q98 52 90 60Z");
+const SAILOR_HAT = '<path style="fill:#ecc04f" d="M74 54Q110 63 146 54Q135 47 128 47Q126 31 110 31Q94 31 92 47Q85 47 74 54Z"/>', HOOD = '<path style="fill:#e23b3b" d="M90 66Q86 38 110 38Q134 38 130 66Q124 50 110 50Q96 50 90 66Z"/>', WAVES = '<path class="sea" d="M0 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>';
+const LIBRARIES = {
+  anime:{
+    powerUp:painted({suit:"#3b4fc4", hair:"#ffcf33", aura:"#ffc21f", glow:"#ffc21f"}, '<path class="flame" d="M58 140Q34 104 56 66Q58 82 68 84Q60 40 92 8Q88 34 100 40Q108 14 128 2Q122 34 140 46Q156 30 154 14Q182 58 160 86Q172 84 174 70Q186 108 162 140Z"/><path class="aura" d="M66 134V96M54 124V92M154 134V96M166 124V92M78 60V34M142 60V34"/><path class="aura b" d="M60 84V56M160 84V56M72 118V104M148 118V104"/>' + GROUND + BODY + '<path d="M96 98L82 108L90 118M124 98L138 108L130 118"/>' + HEAD('<path d="M99 58l7 3M121 58l-7 3"/>') + '<g class="hair">' + TALL + '</g>'),
+    runner:painted({suit:"#f0782e", hair:"#5b3a26", band:"#2f7fc1", glow:"#ff9142"}, '<path class="gust" d="M20 70h26M10 96h30M28 118h20"/><path class="gust b" d="M34 48h20M18 84h16M8 128h28"/>' + GROUND + '<g class="runs"><path class="stride" d="M104 122L92 140"/><path class="stride b" d="M112 122L128 138"/><g transform="rotate(14 110 128)"><path d="M100 94L64 92M102 104L70 114"/><g class="whirl"><circle style="fill:#8fd3ff" cx="62" cy="114" r="9"/><path d="M56 114q6-7 10-1q-1 6-6 4"/></g><path class="suit" d="M94 128Q91 86 110 84Q129 86 126 128Z"/>' + HEAD() + SPIKY + '<path class="band" d="M91 56Q110 50 129 56"/><g class="ties"><path d="M91 56L70 50M91 58L72 64"/></g></g></g>'),
+    sailor:painted({suit:"#d93a3a", glow:"#4fb3e8"}, '<path class="gust" d="M14 34h24M178 22h26"/><g class="rocks"><path d="M154 112V26"/><path style="fill:#f4e6c8" d="M154 32Q196 52 154 94Z"/><path class="suit" d="M96 112Q93 82 110 82Q127 82 124 112Z"/><g class="reaches"><path d="M98 94Q62 88 50 50"/><circle class="skin" cx="49" cy="44" r="8"/></g>' + HEAD('<path d="M103 59v3M117 59v3"/><path style="fill:#fff" d="M99 67H121Q119 77 110 77Q101 77 99 67Z"/>', true) + '' + SAILOR_HAT + '<path style="fill:#9a5a34" d="M56 112H176L160 134H74Z"/></g>' + WAVES),
+    fisher:painted({suit:"#3fa35a", hair:"#26352e", glow:"#63c98a"}, '<path style="fill:#7b8086" d="M44 141Q50 112 78 110H122Q138 112 142 141Z"/><path d="M96 110V122M112 110V124"/><path class="suit" d="M88 112Q85 78 102 77Q119 78 116 112Z"/><g transform="translate(-8 -8)">' + HEAD() + UPRIGHT + '</g><g class="casts"><path d="M112 92L172 44"/><path class="soft" d="M172 44V122"/></g><g class="leaps"><path style="fill:#ff8a5c" d="M186 118q10-10 20 0q-10 10-20 0zM186 118l-8-6v12z"/></g><path class="sea" d="M140 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0"/>'),
+  },
+  hero:{
+    thunder:painted({suit:"#46607f", hair:"#f0c14b", cape:"#d93a3a", bolt:"#ffd23f", glow:"#6db4ff"}, GROUND + '<path class="bolt" d="M182 8l-13 20h11l-13 22"/><path class="bolt b" d="M52 20l-10 17h9l-11 19"/><path class="cape" d="M98 88Q70 104 58 136Q82 132 100 124Z"/>' + LONG_BACK + BODY + '<path d="M96 98Q84 106 90 116"/>' + HEAD() + LONG_FRONT + '<path d="M91 52Q110 44 129 52M90 52l-8-9M130 52l8-9"/><g class="lifts"><path d="M124 96L146 72"/><path d="M144 78L153 44"/><path style="fill:#aab4c0" d="M137 26l34 9-5 17-34-9z"/></g>'),
+    swinger:painted({suit:"#2f62c9", glow:"#ff5d5d"}, '<path class="soft" d="M14 141V74h32v67M26 88h8M26 104h8M178 141V56h30v85M188 72h9M188 90h9"/><g class="swings"><path d="M110 -40V88"/><g transform="translate(0 22)"><path d="M110 64L124 100"/><path d="M102 124Q90 132 100 142M118 122Q132 126 128 138"/><path class="suit" d="M94 126Q91 88 108 86Q127 88 124 126Z"/><path d="M97 98Q84 104 88 116"/><g class="ties"><path style="fill:#e23b3b" d="M94 84Q70 78 58 92Q76 96 96 92Z"/></g><circle class="skin" cx="106" cy="66" r="19"/><path style="fill:#e23b3b" d="M86 70Q82 42 106 42Q130 42 126 70Q120 54 106 54Q92 54 86 70Z"/><g class="face"><circle style="fill:#fff" cx="99" cy="66" r="5.500"/><circle style="fill:#fff" cx="113" cy="66" r="5.500"/><path d="M101 76q5 4 10 0"/></g></g></g>'),
+    guardian:painted({suit:"#2b4a9b", glow:"#6d93f0"}, '<g class="shines"><path d="M40 20v-7M40 48v7M26 34h-7M54 34h7M30 24l-5-5M50 44l5 5M30 44l-5 5M50 24l5-5"/></g>' + GROUND + BODY + '<path d="M96 98Q82 106 88 118"/>' + HEAD('<path style="fill:#f2efe6" d="M91 56Q110 50 129 56L128 64Q110 58 92 64Z"/><path d="M103 60v1M117 60v1"/>') + '<g class="guards"><circle style="fill:#d93a3a" cx="142" cy="106" r="24"/><circle style="fill:#f4ecd8" cx="142" cy="106" r="16"/><path style="fill:#d93a3a"  d="M142 115q-10-7-10-13q0-5 5-5q4 0 5 4q1-4 5-4q5 0 5 5q0 6-10 13z"/></g>'),
+    flyer:painted({suit:"#b7282e", cape:"#f7b52c", glow:"#ffb84d"}, '<path class="gust" d="M14 40h30M4 66h22M20 92h26"/><path class="gust b" d="M24 26h20M8 54h20M10 108h30"/><path class="soft" d="M6 141V122h20v19M30 141v-30h18v30M54 141v-14h22v14M82 141v-26h16v26M104 141v-16h24v16M134 141v-34h18v34M158 141v-20h20v20M184 141v-28h20v28"/><g class="flies-by"><g transform="rotate(62 110 92)"><path class="cape" d="M97 88Q84 122 92 156Q110 146 126 156Q134 122 123 88Z"/><path d="M103 126v18M117 126v18"/><path class="suit" d="M95 128Q92 86 110 84Q128 86 125 128Z"/><path d="M122 94L136 52"/><path d="M97 96L90 116"/></g><circle class="skin" cx="138" cy="74" r="19"/><g class="face"><path style="fill:#f7c948" d="M121 66Q138 58 157 68L156 76Q138 67 121 75Z"/><path d="M134 70v2M147 71v2M136 81q5 4 11 0"/></g></g>'),
+  },
+  sport:{
+    hoops:painted({suit:"#2a9d8f", band:"#f4ecd8", glow:"#ee8434"}, GROUND + BODY + '<path d="M96 98Q84 108 88 118"/>' + HEAD() + '<path class="band" d="M91 54Q110 48 129 54"/><path class="dribbles" d="M124 98Q138 98 150 94"/><g class="ball"><circle style="fill:#ee8434" cx="156" cy="0" r="11"/><path d="M145 0h22M156-11v22"/></g>'),
+  },
+  water:{
+    beach:painted({suit:"#ff7f6b", glow:"#ffc53d"}, '<circle style="fill:#ffc53d" cx="46" cy="38" r="13"/><path style="fill:#a0693f" d="M170 141Q160 104 174 72"/><g class="palm" style="stroke:#3fa866;stroke-width:5"><path d="M174 72Q158 52 140 64M174 72Q168 46 150 40M174 72Q186 46 204 52M174 72Q194 62 206 80"/></g><path class="suit" d="M94 128Q91 86 110 84Q129 86 126 128Z"/>' + HEAD(HAPPY) + '<path style="fill:#ffd166" d="M80 52Q110 60 140 52Q132 47 126 47Q124 32 110 32Q96 32 94 47Q88 47 80 52Z"/>' + WAVES),
+  },
+  food:{
+    noodles:painted({suit:"#f4ecd8", glow:"#ff8f5c"}, '<path class="steam" d="M92 36q-5-6 0-11t0-11"/><path class="steam b" d="M128 36q-5-6 0-11t0-11"/><g class="nods">' + HEAD(HAPPY) + '</g><path style="fill:#d8433f" d="M62 98H158Q154 138 126 140H94Q66 138 62 98Z"/><path class="band" style="stroke:#ffdf8e" d="M74 98q7-9 14 0t14 0 14 0 14 0 14 0"/><path d="M134 96L158 62M142 97L168 68"/>'),
+  },
+};
+// The same worlds at bedtime: slow, warm and sleepy. Someone yawns, puts their things away and goes to sleep under the moon.
+// `on` is what they wear, `off` is where it ends up next to the bed.
+const BEDTIMES = {
+  anime:[
+    {line:"You can't be king of anything without sleep.", hair:SPIKY, hat:true, on:SAILOR_HAT, off:'<g transform="translate(78 78) rotate(-8 110 50)">' + SAILOR_HAT + '</g>'},
+    {line:"Even the strongest fighters sleep.", hair:TALL, off:'<path d="M182 140h26M184 133h22"/><circle class="cover" cx="184" cy="136" r="6"/><circle class="cover" cx="206" cy="136" r="6"/>'},
+    {line:"Power comes back overnight. That's how training works.", hair:SPIKY, on:'<path class="band" d="M91 54Q110 47 129 54"/><path d="M91 54l-13-3M91 55l-11 6"/>', off:'<path class="band" d="M166 104Q178 108 176 122"/><path d="M176 122l-5 10M176 122l5 9"/>'},
+    {line:"The big adventure starts again tomorrow.", hair:UPRIGHT, off:'<path d="M182 141L198 52"/><path class="soft" d="M198 52V116"/>'},
+  ],
+  hero:[
+    {line:"Even superheroes go to bed.", on:HOOD + '<circle class="cover" cx="102" cy="61" r="5.500"/><circle class="cover" cx="118" cy="61" r="5.500"/>', off:'<path d="M190 0V84"/><g transform="translate(80 38)">' + HOOD + '</g>'},
+    {line:"Even thunder goes quiet at night.", back:LONG_BACK, hair:LONG_FRONT, behind:'<path class="cape" d="M98 88Q74 104 66 136Q88 132 100 124Z"/>', off:'<path d="M190 141V108"/><path class="cover" d="M174 90h32v18h-32z"/>'},
+    {line:"The city is safe. You can rest now.", on:'<path class="cover" d="M91 56Q110 50 129 56L128 64Q110 58 92 64Z"/>', off:'<circle class="cover" cx="192" cy="117" r="23"/><circle class="fill" cx="192" cy="117" r="15"/><path class="cover" d="M192 126q-10-7-10-13q0-5 5-5q4 0 5 4q1-4 5-4q5 0 5 5q0 6-10 13z"/>'},
+    {line:"Every hero hangs up the cape at night.", behind:'<path class="cape" d="M98 88Q74 104 66 136Q88 132 100 124Z"/>', off:'<path d="M186 141V62M186 66h12"/><path class="cape" d="M196 66Q184 92 186 122Q198 116 208 122Q210 90 200 66Z"/>'},
+  ],
+  sport:[
+    {line:"Even champions need to recharge.", on:'<path class="band" d="M91 54Q110 48 129 54"/>', off:'<circle class="cover" cx="190" cy="129" r="11"/><path d="M179 129h22M190 118v22"/>'},
+  ],
+  water:[
+    {line:"Even the tide goes out to rest.", on:SAILOR_HAT, off:'<path class="cover" d="M178 140Q170 122 190 116Q210 122 202 140Z"/><path d="M190 118v20M182 124l4 14M198 124l-4 14"/>'},
+  ],
+  food:[
+    {line:"Good things need time to rest, and so do you.", off:'<path class="fill" d="M178 122h18v14q0 4-4 4h-10q-4 0-4-4z"/><path d="M196 126q8 0 8 5t-8 4"/>'},
+  ],
+};
+const bedtimeScene = x => painted({glow:"#8f86e0"}, '<g class="moonrest"><path class="moonpart" d="M38 3A17 17 0 1 0 53 29A14.500 14.500 0 1 1 38 3Z"/></g><path class="twinkle" d="M150 14v7M146.500 17.500h7"/><path class="twinkle b" d="M172 22v6M169 25h6"/><path class="twinkle c" d="M84 8v6M81 11h6"/>'
+  + '<g class="stays">' + GROUND + (x.back || "") + (x.behind || "") + BODY + '<path d="M96 98Q86 108 90 118"/><g class="droops"><circle class="skin" cx="110" cy="62" r="20"/>' + (x.hat ? "" : x.hair || "") + '<g class="face"><path d="M99 60h7M114 60h7"/><ellipse class="yawns" cx="110" cy="72" rx="4" ry="5"/></g>' + (x.on || "") + '</g><g class="covers"><path d="M124 98Q134 92 120 78"/></g></g>'
+  + '<g class="tucks"><path d="M26 141V84M166 141V104M26 128H166"/><path class="fill" d="M34 112h44q6 0 6 8t-6 8H34z"/><g transform="translate(-46 40) rotate(-8 110 62)">' + (x.back || "") + '<circle class="skin" cx="110" cy="62" r="20"/>' + (x.hair || "") + '<g class="face"><path d="M99 61q3.500 3.500 7 0M114 61q3.500 3.500 7 0M107 71q3 2 6 0"/></g></g><path class="blanket breathes" d="M78 128Q76 106 100 102Q136 96 160 112Q166 118 166 128Z"/>' + x.off + '<path class="zed" d="M92 78h8l-8 9h8"/><path class="zed b" d="M104 62h10l-10 11h10"/></g>');
+// Which mornings a drawing suits. One without a line here can show up on any of them.
+const SUITS = {powerUp:"bright rough", runner:"bright steady", sailor:"steady low", fisher:"low rough", thunder:"bright rough", flyer:"bright steady", swinger:"steady low", guardian:"low rough"};
+// The cat shows up while Jiya is still getting to know someone, now and then after that, and on heavy days.
+const THE_CAT = {
+  low:painted({suit:"#e39a52", glow:"#e8a35c"}, GROUND + '<g class="breathes"><path class="suit" d="M58 140C52 108 82 94 112 95C148 96 168 112 164 140Z"/><path class="blanket" style="fill:#4f8fa8" d="M100 140C98 116 108 97 124 96C152 98 167 114 164 140Z"/></g><g transform="translate(-34 42)">' + '<path class="suit" d="M86 68L84 44L98 55Q110 51 122 55L136 44L134 68Q134 90 110 90Q86 90 86 68Z"/><g class="face">' + CAT_REST + '<path d="M106 77q2 3 4 0q2 3 4 0"/></g></g><path class="fill" d="M178 122h18v14q0 4-4 4h-10q-4 0-4-4z"/><path d="M196 126q8 0 8 5t-8 4"/><path class="steam" d="M183 114q-4-5 0-9t0-9"/><path class="steam b" d="M191 114q-4-5 0-9t0-9"/>'),
+  rough:painted({suit:"#e39a52", glow:"#5fb4c8"}, '<path class="rain" d="M44 40v9M176 34v9M190 74v9M34 84v9"/><path class="rain b" d="M52 72v9M182 54v9M40 112v9M196 108v9"/>' + GROUND + '<path d="M110 14V60"/>' + CAT(CAT_EYES) + '<g class="sways"><path style="fill:#3f9fb5" d="M54 42Q62 8 110 8Q158 8 166 42Q152 33 138 42Q124 33 110 42Q96 33 82 42Q68 33 54 42Z"/></g>'),
+  steady:painted({suit:"#e39a52", glow:"#a99af0"}, GROUND + CAT(CAT_EYES) + '<g class="flies"><path style="fill:#8f7ae0" d="M0 0Q-12-14-15-3Q-15 6 0 2Q15 6 15-3Q12-14 0 0Z"/></g>'),
+  bright:painted({suit:"#e39a52", glow:"#ffc53d"}, '<g class="shines"><circle style="fill:#ffc53d" cx="178" cy="34" r="11"/><path d="M178 14v-6M178 60v-6M158 34h-6M204 34h-6M164 20l-4-4M192 48l4 4M164 48l-4 4M192 20l4-4"/></g>' + GROUND + '<g class="hops">' + CAT(CAT_SMILE) + '</g>'),
+  night:painted({suit:"#e39a52", glow:"#8f86e0"}, '<g class="moonrest"><path class="moonpart" d="M128 10A64 64 0 1 0 176 110A54 54 0 1 1 128 10Z"/><g class="sleeps" transform="translate(28 -2)"><path class="suit" d="M66 122C62 98 84 88 104 90C126 92 134 108 126 122C112 132 80 132 66 122Z"/><path d="M126 118C120 132 92 134 80 126"/><path class="suit" d="M62 104L60 88L70 95Q78 92 86 95L96 88L94 104Q94 120 78 120Q62 120 62 104Z"/><path class="face" d="M69 105q2.500 2.500 5 0M82 105q2.500 2.500 5 0M76 111q2 2 4 0"/></g></g><path class="twinkle" d="M190 26v8M186 30h8"/><path class="twinkle b" d="M206 66v6M203 69h6"/><path class="twinkle c" d="M34 28v6M31 31h6"/>'),
+};
+// Which library today. Empty means the cat.
+function libraryOf(date) {
+  const day = dayNumber(date), first = (CONFIG.loves || []).filter(k => LIBRARIES[k]), learned = lovesOf(date).filter(k => !first.includes(k));
+  if(day % 6 === 0 || !first.length && !learned.length) return "";
+  const from = learned.length && (day % 3 === 1 || !first.length) ? learned : first;
+  return from[day % from.length];
+}
+function sceneOf(words, date) {
+  const library = words.quiet ? "" : libraryOf(date);
+  if(!library) return THE_CAT[words.quiet ? "low" : words.mood];
+  const all = Object.keys(LIBRARIES[library]), fits = all.filter(k => !SUITS[k] || SUITS[k].includes(words.mood)), names = fits.length ? fits : all;
+  return LIBRARIES[library][names[dayNumber(date) % names.length]];
+}
+// The way into the day: someone they love shows up, does their thing, and the journal opens around them. A tap skips it.
+function carryIntoDay(scene) {
+  const over = h("div", {className:"carry steps morning", "aria-hidden":"true"}), picture = h("div", {className:"scene"});
+  picture.innerHTML = '<svg viewBox="0 0 220 150">' + scene + "</svg>";
+  over.append(picture);
+  document.body.append(over);
+  const leave = () => { over.classList.add("leaving"); setTimeout(() => over.remove(), 900); };
+  const timer = setTimeout(leave, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : 3900);
+  over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
+}
+// At night the screen just goes dark for a moment. Nothing to look forward to, on purpose. A tap brings the journal back.
+function dimToSleep() {
+  const over = h("div", {className:"dim", "aria-hidden":"true"});
+  document.body.append(over);
+  const leave = () => { over.classList.add("leaving"); setTimeout(() => over.remove(), 1300); };
+  const timer = setTimeout(leave, 3200);
+  over.addEventListener("pointerdown", () => { clearTimeout(timer); leave(); }, {once:true});
+}
+function renderGoodbye(modal, kind) {
+  const form = state.modal, night = kind === "night", words = night ? nightWords(state.day.night) : morningWords(state.day.morning, state.dayDate);
+  const quote = !night && !words.quiet && !words.crisis ? turnOf(QUOTES[words.mood], state.dayDate) : null;
+  modal.classList.add("steps", "bye", kind);
+  const bedtime = night && !words.quiet && !words.crisis ? (form.bedtime || turnOf(BEDTIMES[libraryOf(state.dayDate)] || [null], state.dayDate)) : null; // asleep: the one they love, or the cat
+  const picture = night && !words.crisis ? h("div", {className:"scene", "aria-hidden":"true"}) : null;
+  if(picture) picture.innerHTML = '<svg viewBox="0 0 220 150">' + (bedtime ? bedtimeScene(bedtime) : THE_CAT.night) + "</svg>";
+  const start = () => { const scene = form.scene || sceneOf(words, state.dayDate); if(!night && !words.crisis) carryIntoDay(scene); else if(night && !words.crisis) dimToSleep(); closeModal(); };
+  modal.append(airOf(night ? "stars" : "lanterns"), h("div", {className:"steps-top"}, h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")),
+    h("div", {className:"step"},
+      picture,
+      h("h2", null, words.see || "Good night, " + CONFIG.userName),
+      bedtime ? h("p", {className:"bye-next line"}, bedtime.line) : null,
+      h("p", {className:"bye-next"}, words.next),
+      quote ? h("p", {className:"bye-quote"}, "“" + quote[0] + "”", h("span", null, quote[1])) : null,
+      night && !words.crisis ? h("p", {className:"breath", "aria-label":"Breathe in slowly, and out even slower"}, h("span", null, "Breathe in"), h("span", null, "and slowly out")) : null,
+      h("button", {className:"btn btn-next", onClick:start}, night || words.crisis ? "Done" : "Start my day")));
+}
+
 // A row of ten small lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
 function rateLine(value, set, name) {
   const lights = Array.from({length:10}, () => h("i")), says = h("div", {className:"rate-says"}), row = h("div", {className:"rate-lights"}, ...lights);
@@ -2226,6 +2508,52 @@ const arrowsOn = (box, move) => box.addEventListener("keydown", e => {
   if(by) { e.preventDefault(); move(by); }
 });
 
+// Draws `step(g, w, h, dt)` again and again until its canvas leaves the page.
+function alive(canvas, step) {
+  const g = canvas.getContext("2d");
+  let before = 0, seen = false;
+  const frame = now => {
+    if(!canvas.isConnected) { if(!seen) requestAnimationFrame(frame); return; } // the page has moved on
+    seen = true;
+    const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
+    before = now;
+    if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(tall * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, tall);
+    step(g, w, tall, dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return canvas;
+}
+// Something quiet in the empty space of a writing page. It should be felt more than seen.
+function airOf(kind) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, light = getTheme() === "light";
+  let t = 40;
+  const lanterns = (g, w, tall) => { for(let i = 0; i < 9; i++) {
+    const way = (t * (.017 + i % 4 * .004) + [.02,.55,.31,.83,.14,.67,.42,.93,.24][i]) % 1, x = w * [.12,.3,.82,.55,.93,.07,.68,.4,.2][i] + Math.sin(t * .35 + i * 2) * 12, y = tall * (1.03 - way * .55), r = 3 + i % 3 * 1.6;
+    const a = Math.sin(way * Math.PI) * (light ? .5 : .42) * (.8 + .2 * Math.sin(t * 1.3 + i * 3)), c = light ? [226,128,66] : [255,190,132];
+    const f = g.createRadialGradient(x, y, 0, x, y, r * 5); f.addColorStop(0, ofRgb(c, a * .55)); f.addColorStop(1, ofRgb(c, 0)); g.fillStyle = f; g.beginPath(); g.arc(x, y, r * 5, 0, 7); g.fill();
+    g.fillStyle = ofRgb(light ? c : [255,220,184], a); g.beginPath(); g.ellipse(x, y, r * .86, r * 1.15, 0, 0, 7); g.fill();
+  } };
+  const water = (g, w, tall) => { for(let i = 0; i < 3; i++) {
+    const c = light ? [58,150,190] : [92,176,212], base = tall * (.8 + i * .06);
+    g.beginPath(); g.moveTo(0, tall);
+    for(let x = 0; x <= w + 6; x += 6) g.lineTo(x, base + Math.sin(x * (.012 + i * .003) + t * (.42 - i * .08) + i * 2) * 8 + Math.sin(x * .027 - t * .3 + i) * 3);
+    g.lineTo(w, tall); g.closePath(); g.fillStyle = ofRgb(c, light ? .15 : .1); g.fill();
+    for(let n = 0; n < 5; n++) { // first light on the water
+      const x = w * ((n * .23 + i * .11 + .05) % 1) + Math.sin(t * .2 + n) * 10, a = Math.max(0, Math.sin(t * .6 + n * 1.9 + i * 2.6));
+      g.strokeStyle = ofRgb(light ? [255,255,255] : [255,200,164], a * (light ? .7 : .22)); g.lineWidth = 1.8; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 9, base + 15 + n % 3 * 5); g.lineTo(x + 9, base + 15 + n % 3 * 5); g.stroke();
+    }
+  } };
+  const stars = (g, w, tall) => { for(let i = 0; i < 16; i++) {
+    const x = w * ((i * .618 + .13) % 1), y = tall * (.56 + (i * .377) % .42) - (t * 1.1 + i * 9) % 26, a = Math.max(0, Math.sin(t * .5 + i * 2.1)) * Math.sin(((t * 1.1 + i * 9) % 26) / 26 * Math.PI);
+    g.fillStyle = ofRgb(light ? [110,96,190] : [200,192,255], a * .6); g.beginPath(); g.arc(x, y, 1 + i % 3 * .55, 0, 7); g.fill();
+  } };
+  const draw = {lanterns, water, stars}[kind];
+  return alive(h("canvas", {className:"air", "aria-hidden":"true"}), (g, w, tall, dt) => { if(!calm) t += dt; draw(g, w, tall); });
+}
+
 // ─── Two living answers ───
 // Both slide between five words, stored 0-4. `at` is where the finger is, so everything changes along the way and settles on a word.
 // Until it is touched the handle sways in the middle, greyed out, so it shows what to do without suggesting an answer.
@@ -2238,8 +2566,8 @@ function livingLine(value, set, step) {
     box.setAttribute("aria-valuetext", isBlank(value) ? "Not answered" : step.opts[value]);
     if(!isBlank(value)) box.setAttribute("aria-valuenow", String(value + 1));
   };
-  const s = {at:isBlank(value) ? top / 2 : value, sure:isBlank(value) ? 0 : 1, pop:0, t:0, flow:0}, g = canvas.getContext("2d");
-  let held = false, before = 0, seen = false;
+  const s = {at:isBlank(value) ? top / 2 : value, sure:isBlank(value) ? 0 : 1, pop:0, t:0, flow:0};
+  let held = false;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const choose = i => { i = Math.max(0, Math.min(top, i)); if(i !== value) { value = i; s.pop = 1; set(i); show(); } };
   slideOn(canvas, (x, moving) => {
@@ -2249,12 +2577,7 @@ function livingLine(value, set, step) {
     choose(Math.round(to));
   }, () => { held = false; save(); });
   arrowsOn(box, by => { choose(isBlank(value) ? top / 2 : value + by); save(); });
-  const frame = now => {
-    if(!canvas.isConnected) { if(!seen) requestAnimationFrame(frame); return; } // the page has moved on
-    seen = true;
-    const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
-    before = now;
-    if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(tall * dpr); }
+  alive(canvas, (g, w, tall, dt) => {
     const near = 1 - Math.exp(-dt * 11);
     if(!held && !isBlank(value)) s.at += (value - s.at) * (calm ? 1 : near);
     s.sure += ((isBlank(value) ? 0 : 1) - s.sure) * (calm ? 1 : near);
@@ -2264,13 +2587,9 @@ function livingLine(value, set, step) {
     else { s.t += dt; s.flow += dt * (1.1 + 5.5 * s.p); }
     s.sway = calm ? 0 : Math.sin(s.t * 1.9) * 13 * (1 - s.sure);
     s.x = edge + s.p * (w - edge * 2) + s.sway;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, tall);
     g.lineCap = g.lineJoin = "round";
     draw(g, s, w, tall, edge, getTheme() === "light");
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+  });
   show();
   return box;
 }
@@ -2284,7 +2603,7 @@ function slideArrows(g, s, x, y, r, color) {
   for(const side of [-1, 1]) { const at = x + side * (r + 15); g.beginPath(); g.moveTo(at - side * 4, y - 7); g.lineTo(at + side * 3, y); g.lineTo(at - side * 4, y + 7); g.stroke(); }
 }
 
-const ENERGY_RGB = {dark:[[132,190,238],[116,208,196],[240,216,122],[251,180,80],[255,140,62]], light:[[66,136,196],[36,146,136],[206,154,12],[228,130,16],[226,94,28]]};
+const ENERGY_RGB = {dark:[[132,190,238],[116,208,196],[240,216,122],[251,180,80],[255,140,62]], light:[[38,134,226],[0,164,150],[240,178,0],[255,146,0],[255,92,12]]};
 // A line that flows after the finger: almost still and blue when drained, up to a wild one that ends in a sun.
 function drawEnergy(g, s, w, tall, edge, light) {
   const list = ENERGY_RGB[light ? "light" : "dark"], idle = light ? [150,124,100] : [178,160,144], y = tall / 2, {p, t, x} = s, sure = s.sure;
@@ -2314,6 +2633,11 @@ function drawEnergy(g, s, w, tall, edge, light) {
   const glow = (r, a) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, ofRgb(color, a)); f.addColorStop(1, ofRgb(color, 0)); g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const drained = near(0), low = near(1), even = near(2), high = near(3), endless = near(4), beat = Math.sin(t * (1.2 + p * 3));
   const r = 17 + p * sure * 3 + beat * (.8 + p) + s.pop * 5 - drained * 2;
+  if(light && high + endless > 0) { // on a light page the sun needs its own warm light
+    const f = g.createRadialGradient(x, y, 6, x, y, 57), a = .4 * high + .85 * endless;
+    f.addColorStop(0, ofRgb([255,204,40], a)); f.addColorStop(.45, ofRgb([255,190,70], a * .6)); f.addColorStop(1, ofRgb([255,190,90], 0));
+    g.fillStyle = f; g.beginPath(); g.arc(x, y, 57, 0, 7); g.fill();
+  }
   glow(34 + 14 * p * sure + s.pop * 10, .32 + .2 * p * sure);
   const ring = (radius, a, width = 2) => { if(a > .01) { g.strokeStyle = ofRgb(color, a); g.lineWidth = width; g.beginPath(); g.arc(x, y, radius, 0, 7); g.stroke(); } };
   ring(r + (1 - s.pop) * 26, s.pop * .7 * sure, 3);
@@ -2329,13 +2653,13 @@ function drawEnergy(g, s, w, tall, edge, light) {
     for(let i = 0; i < n; i++) { const q = turn + i / n * Math.PI * 2, l = size(i); g.beginPath(); g.moveTo(x + Math.cos(q) * inner, y + Math.sin(q) * inner); g.lineTo(x + Math.cos(q) * (inner + l), y + Math.sin(q) * (inner + l)); g.stroke(); }
   };
   rays(8, r + 7, () => 5 + 2.5 * Math.sin(t * 5), 0, high, 3);
-  rays(12, r + 7, i => (i % 2 ? 6 : 11) + 3 * Math.sin(t * 6 + i * 1.7), t * .5, endless, 3.4);
+  rays(12, r + 7, i => (i % 2 ? 6 : 11) + 3 * Math.sin(t * 6 + i * 1.7), t * .5, endless, light ? 4 : 3.4);
   if(endless > 0) for(let i = 0; i < 7; i++) { // sparks
     const d = (t * .7 + i / 7) % 1, q = i * 2.4 + Math.floor(t * .7 + i / 7) * 1.3; g.fillStyle = ofRgb(mixRgb(color, list[2], .6), endless * (1 - d));
     g.beginPath(); g.arc(x + Math.cos(q) * (r + 10 + d * 24), y + Math.sin(q) * (r + 10 + d * 24), 2.4 * (1 - d) + .6, 0, 7); g.fill();
   }
   const ball = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-  ball.addColorStop(0, ofRgb(mixRgb(color, [255,255,255], .55))); ball.addColorStop(1, ofRgb(color));
+  ball.addColorStop(0, ofRgb(light ? mixRgb(color, mixRgb([255,255,255], [255,232,96], p), .62) : mixRgb(color, [255,255,255], .55))); ball.addColorStop(1, ofRgb(color));
   g.fillStyle = ball; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   slideArrows(g, s, x, y, r, light ? [110,64,40] : [240,200,176]);
 }
@@ -2343,24 +2667,29 @@ function drawEnergy(g, s, w, tall, edge, light) {
 // The moon rises over a bed. Low and thin after an awful night, with someone tossing about. High and full after an amazing one.
 function drawSleep(g, s, w, tall, edge, light) {
   const {p, t, x} = s, sure = s.sure, rest = .5 + (p - .5) * sure, toss = 1 - rest, k = tall / 176;
-  const ink = light ? [92,78,150] : [186,178,240], moon = mixRgb(light ? [150,140,170] : [170,164,190], light ? [142,130,212] : [232,226,255], sure);
+  const ink = light ? [92,78,150] : [186,178,240], moon = mixRgb(light ? [236,230,244] : [170,164,190], light ? [255,248,222] : [232,226,255], sure);
+  if(light) { // a soft cloud of dusk behind it, or nothing could glow on a light page
+    const a = .42 + .3 * rest * sure, sky = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    [[0, 1], [.3, .95], [.5, .8], [.7, .5], [.85, .2], [1, 0]].forEach(([at, k]) => sky.addColorStop(at, ofRgb([112,98,186], a * k)));
+    g.save(); g.translate(w / 2, tall * .44); g.scale(w * .66, tall * .44); g.fillStyle = sky; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
+  }
   const path = q => (110 - 66 * Math.sin(q * Math.PI / 2)) * k, y = path((x - edge) / (w - edge * 2)), r = 17 + s.pop * 3;
   const star = (sx, sy, size, a) => { g.fillStyle = ofRgb(moon, a); g.beginPath(); for(let i = 0; i < 8; i++) { const q = i * Math.PI / 4, l = i % 2 ? size * .34 : size; g.lineTo(sx + Math.cos(q) * l, sy + Math.sin(q) * l); } g.fill(); };
   // A better night has more stars
   [[.1,.1],[.24,.24],[.36,.06],[.47,.2],[.6,.05],[.7,.3],[.86,.42],[.93,.08],[.8,.1]].forEach(([sx, sy], i) => {
-    const far = Math.hypot(sx * w - x, sy * tall - y), a = Math.max(0, Math.min(1, rest * 9 - i * .9)) * (.45 + .4 * Math.sin(t * 1.4 + i * 2)) * Math.min(1, Math.max(0, (far - 30) / 20));
-    if(a > .01) star(sx * w, sy * tall, 3 + i % 3, a);
+    const far = Math.hypot(sx * w - x, (.14 + sy * .86) * tall - y), a = Math.max(0, Math.min(1, rest * 9 - i * .9)) * (light ? .75 + .25 * Math.sin(t * 1.4 + i * 2) : .55 + .4 * Math.sin(t * 1.4 + i * 2)) * Math.min(1, Math.max(0, (far - 30) / 20));
+    if(a > .01) star(sx * w, (.14 + sy * .86) * tall, 4 + i % 3 * 1.3, a);
   });
   // Where the moon can go
-  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(Math.abs(at - x) > r + 8) { g.fillStyle = ofRgb(ink, .6); g.beginPath(); g.arc(at, path(i / 4), 4, 0, 7); g.fill(); } }
-  const halo = g.createRadialGradient(x, y, r * .6, x, y, r * (1.8 + .7 * rest)); halo.addColorStop(0, ofRgb(moon, (light ? .1 : .16) + (light ? .18 : .3) * rest * sure)); halo.addColorStop(1, ofRgb(moon, 0));
+  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(Math.abs(at - x) > r + 8) { g.fillStyle = light ? "rgba(255,255,255,.85)" : ofRgb(ink, .6); g.beginPath(); g.arc(at, path(i / 4), 4, 0, 7); g.fill(); } }
+  const halo = g.createRadialGradient(x, y, r * .6, x, y, r * (1.8 + .7 * rest)); halo.addColorStop(0, ofRgb(moon, .16 + (light ? .5 : .34) * rest * sure)); halo.addColorStop(1, ofRgb(moon, 0));
   g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * (1.8 + .7 * rest), 0, 7); g.fill();
-  g.fillStyle = ofRgb(moon, light ? .28 : .2); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.fillStyle = ofRgb(moon, light ? .3 : .2); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   const lit = .16 + .84 * rest, bulge = r * Math.abs(1 - 2 * lit); // the lit part of the moon
   g.fillStyle = ofRgb(moon); g.beginPath(); g.arc(x, y, r, -Math.PI / 2, Math.PI / 2); g.ellipse(x, y, bulge, r, 0, Math.PI / 2, -Math.PI / 2, lit < .5); g.fill();
-  g.fillStyle = ofRgb(light ? [104,92,178] : [190,182,226], .75 * sure * Math.max(0, lit * 2 - 1)); // craters, once it is nearly full
+  g.fillStyle = ofRgb(light ? [226,208,168] : [190,182,226], .75 * sure * Math.max(0, lit * 2 - 1)); // craters, once it is nearly full
   for(const [cx, cy, size] of [[-.35,-.25,.2],[.3,.1,.26],[-.12,.48,.15],[.28,-.5,.12]]) { g.beginPath(); g.arc(x + cx * r, y + cy * r, size * r, 0, 7); g.fill(); }
-  slideArrows(g, s, x, y, r, light ? [92,78,150] : [214,208,246]);
+  slideArrows(g, s, x, y, r, light ? [255,255,255] : [214,208,246]);
   // The bed
   g.save(); g.translate(w / 2, tall - 6); g.scale(k, k);
   const turn = Math.sin(t * 1.7) * toss * toss * sure, breath = Math.sin(t * 1.25) * rest;
@@ -2414,6 +2743,7 @@ function renderSteps(modal, kind) {
   // Something is there already: one page with everything on it. After talking, only the gaps are asked.
   if(!form.steps) {
     const asks = written.asks.filter(k => STEPS[k]);
+    form.fresh = !!form.talk || !written.started();
     form.steps = form.talk ? ["review", ...asks.filter(k => k !== "text").flatMap(gaps)] : written.started() ? ["review"] : asks;
     form.at = 0;
   }
@@ -2424,7 +2754,13 @@ function renderSteps(modal, kind) {
     save(); change(); form.enter = true; render();
     document.querySelector(".steps textarea:not(.quiet)")?.focus(); // inside the tap, or the iPhone keyboard stays down
   };
-  const finish = () => { const ok = save(); closeModal(); if(ok && written.started()) toast(written.bye); };
+  const finish = () => {
+    const ok = save() && written.started(), now = kind === "night" ? currentNight() || today() : today();
+    // A few words at the end of a new rundown. Not after changing an old one.
+    if(ok && form.fresh && state.dayDate === now) { keepTyped(); state.modal = {type:"goodbye", kind}; render(); return; }
+    closeModal();
+    if(ok) toast(written.bye);
+  };
   const next = () => form.fix ? go(() => form.fix = null) : last ? finish() : go(() => form.at++);
   const forward = (label, answered) => h("button", {className:"btn " + (answered ? "btn-next" : "btn-skip"), onClick:next}, label);
   const label = answered => form.fix ? "Done" : !answered ? "Skip" : last ? "Done" : "Next";
@@ -2435,6 +2771,8 @@ function renderSteps(modal, kind) {
     back ? h("button", {"aria-label":"Back", onClick:() => go(() => { if(form.fix) form.fix = null; else form.at--; })}, ico("left")) : h("span", {className:"blank"}),
     form.steps.length > 1 && !form.fix ? h("span", {className:"ask-dots", role:"img", "aria-label":"Question " + (form.at + 1) + " of " + form.steps.length}, ...form.steps.map((_, i) => h("i", {className:i === form.at ? "on" : i < form.at ? "past" : ""}))) : null,
     h("button", {"aria-label":"Close", onClick:closeModal}, "×")));
+  const air = {intent:"lanterns", text:kind === "night" ? "stars" : "water", goals:"stars", intentMatch:"stars", close:"stars"}[key];
+  if(air) modal.prepend(airOf(air));
   const page = h("div", {className:"step" + (form.enter ? " enter" : "")});
   form.enter = false;
   modal.appendChild(page);

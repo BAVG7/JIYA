@@ -83,6 +83,9 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - `INVITES` are the fading lines under the everyday greeting. Keep them short, never in honey, and only invite what Jiya can really do (so no reminders until those exist).
 - While recording, "Write instead" stops and keeps what was said, and "Cancel" asks first after 3 seconds. Never add a way out of a recording that silently drops it.
 - Nobody picks a type before talking. An unsure entry has `maybeType`, one that couldn't be sorted has `unsorted`. Rant is retired: old entries keep it, new ones use `feeling`.
+- `renderGoodbye()` is the page after a rundown: `morningWords()` or `nightWords()`, then `carryIntoDay()` or `dimToSleep()`. `IN_CRISIS` is checked first. Keep it that way.
+- To add a character, add a drawing to `LIBRARIES` (220 by 150, wrapped in `painted({suit, hair, cape, glow}, ...)`) and a sleeper with its own line to `BEDTIMES`. `SUITS` says which mornings it fits. `CONFIG.loves` is what each person starts with, and `LOVES` finds the rest in their entries. Only original characters: no copied costumes, symbols, names or logos.
+- `airOf()` draws the quiet movement behind the rundown pages, on the shared loop `alive()`, which stops by itself when the page closes.
 - `morning.bedtime` is only set when the user says or confirms it. The night rundown time is just a hint.
 - **Your world** (`state.world`, storage key `world`): people, pets and things the user talks about. A bubble's `id` never changes and bubbles are marked `removed`, never deleted, because entries and the backup guard point to them.
 - Questions about who someone is: one per talk, at most once a day plus the night rundown, three tries, and never after "Don't ask". Don't make it ask more than that.

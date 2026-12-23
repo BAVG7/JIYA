@@ -84,6 +84,22 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Night text** is a step larger and brighter than elsewhere, including the grey hints. Aim for a contrast of at least 5 to 1.
 - **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
 
+## Small life in the empty space
+
+- Every rundown page has one very quiet movement in its empty lower part: lanterns rising on the first morning page and the closing words, blue water under "What's on your mind", a few stars at night. It never sits behind text someone has to read, and it stands still when the phone asks for less motion.
+- In light mode the sleep page gets a soft cloud of dusk behind the moon, because nothing can glow on cream.
+
+## How a rundown ends
+
+- **Morning:** two short lines that are honest about how they feel and point at one next step, never an excuse and never a pep talk. Then a quote. Then "Start my day", and a character carries them into the journal. Who it is stays a surprise until then, and a tap skips it.
+- **Night:** it should make you sleepy, not excited. Someone yawns, puts their things away and goes to sleep under the moon, with one line such as "Even superheroes go to bed." Then a slow breath and the screen dims. No quote.
+- **Colour is for the morning.** Each character has their own bold colours and a glow. At night everything is one flat lavender, because colour wakes the brain up.
+- **The characters are our own.** Shape of the hair, the pose, what they carry and the colours can remind someone of a hero they love. Never copy a costume, symbol, scar, name or team logo.
+- **They come in libraries** by what someone loves. Jiya also notices new loves from the journal, on the phone only. The cat fills in now and then.
+- **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
+- Quotes are exact, and checked in the original book before they go in.
+- Only a rundown finished for the first time today ends this way. Changing an old one just closes.
+
 ## Never lose what someone said
 
 - A phone call, or leaving the app, stops the recording and keeps it.
@@ -98,6 +114,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
 | Morning rundown | One question at a time, spoken or written | Approved |
 | Night rundown | One question at a time, lavender | Opening, talking and the drifting day approved. Written form approved |
+| Closing pages | A few words, then a character: awake in colour, asleep in lavender | To review |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
 | Today | Morning at the top, one thought at a time, night below | To review |
