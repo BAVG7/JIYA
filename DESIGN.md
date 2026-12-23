@@ -108,7 +108,9 @@ Wherever someone can write, they should be able to talk, also outside the journa
 - **A companion for the day.** Whoever says good morning stays all day and does something each time they log. It is a small thank-you, never a score: no streak pressure, no guilt, nothing to lose, and a struggle gets as much warmth as a win.
 - **Everything a character does makes sense for them.** In the morning you watch them get ready, so you feel ready too: the captain reaches for his hat, the player catches a pass and shoots. The log shows what you did (they eat, they train, their crew gathers for family). At night they put it all away.
 - **Heavy days** get gentle words and the cat, with no quote. If someone writes about not wanting to live, there is no drawing at all, only where to find help.
-- Quotes are exact, and checked in the original book before they go in.
+- Quotes are exact, and checked in the original book before they go in. The author and the book are named under it, as a thank-you to them, and so anyone can pick it up.
+- **The character says a few words** once they are ready, with the person's name: "Let's set sail, Jimmy." Soft ones on a slow or rough morning: "Slow is fine today."
+- **The mic becomes the question.** While someone talks through their morning, the mic turns into the drawing from the written morning: the moon over the bed, the light with a face, a sunrise, a pen that writes along, lanterns on the water. It listens first, and moves once it has understood the answer.
 - Only a rundown finished for the first time today ends this way. Changing an old one just closes.
 
 ## Never lose what someone said
