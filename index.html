@@ -195,7 +195,7 @@ html[data-theme="light"] .talk.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .rise h1,.rise .talk-lead,.rise .talk-ask,.rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation:words .8s var(--late) ease-out both}
 /* The words wait until the letter turns into the mic (FACE_TIMES), so nothing competes with the face. Starting to talk brings them at once. */
 .rise{--late:2.6s}
-.night.rise{--late:4.2s}
+.night.rise{--late:4.45s}
 .rise.ready{--late:-1s}
 .rise .talk-ask{animation-delay:calc(var(--late) + .25s)}
 .rise .talk-status,.rise .talk-note,.rise .talk-actions,.rise .talk-later{animation-delay:calc(var(--late) + .55s)}
@@ -3807,14 +3807,17 @@ function onSwipe(el, dir, {ok, move, end}) {
 const SKY_LOGO = {sun:[[150,72,28], [150,72,28]], moon:[[104,94,166], [104,94,166]]}; // one colour from smile to letter to mic
 // The face of the sun and the moon. The sun smiles, the moon yawns, then the smile grows a stem and is the J of the logo.
 // Two eyes, level and even, over a wide smile right between them: that is what makes it kind instead of odd.
-const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:3300, mic:4050}};
+const FACE_TIMES = {sun:{letter:1650, mic:2450}, moon:{letter:3550, mic:4300}};
 const glide = (age, from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * (3 - 2 * t); };
-const yawnAt = age => glide(age, 950, 900) * (1 - glide(age, 2350, 500)); // slow to open, a long hold, then it lets go
+const yawnAt = age => {
+  const soft = (from, ms) => { const t = Math.max(0, Math.min(1, (age - from) / ms)); return t * t * t * (t * (t * 6 - 15) + 10); };
+  return soft(850, 1200) * (1 - soft(2350, 950)); // slow to open, a hold, then it lets go
+};
 function drawFace(g, night, age, p) {
   const ease = (from, ms) => glide(age, from, ms);
   const times = FACE_TIMES[night ? "moon" : "sun"], [ink] = SKY_LOGO[night ? "moon" : "sun"];
   const k = ease(times.letter, 600), mix = (a, b, t = k) => a + (b - a) * t;
-  const yawn = night ? yawnAt(age) : 0;
+  const yawn = night ? yawnAt(age) : 0, awake = night ? 1 - ease(1000, 600) : 0; // awake: eyes still half open
   g.save();
   g.globalAlpha *= night ? mix(.8, .55) : mix(.85, .65);
   if(p > 0) drawLogoMic(g, p, ink, ink, ink);
@@ -3826,11 +3829,11 @@ function drawFace(g, night, age, p) {
     for(let i = 0; i <= 40; i++) {
       const s = from + (1 - from) * i / 40, a = (.05 + .9 * s) * Math.PI;
       const j = s < .26 ? [111, 77 + 29 * s / .26] : s < .63 ? curve([111,106],[111,125],[98,137],[81,137], (s - .26) / .37) : curve([81,137],[64,137],[53,126],[52,110], (s - .63) / .37);
-      const wide = night ? 34 : 56, deep = night ? 20 : 44, top = night ? 26 : 14;
+      const wide = night ? 34 - awake * 12 : 56, deep = night ? 20 - awake * 13 : 44, top = night ? 26 + awake * 8 : 14;
       const x = mix(-4 + Math.cos(a) * wide, (j[0] - 84) * 1.4), y = mix(top + Math.sin(a) * deep, (j[1] - 88) * 1.4);
       const o = Math.PI * s;
       // First a small round "o", then the jaw drops. Opening from a wide smile looks like laughing instead.
-      const round = Math.min(1, yawn * 5), ox = -4 + Math.cos(o) * (9 + yawn * 28);
+      const round = glide(yawn, 0, .22), ox = -4 + Math.cos(o) * (9 + yawn * 28) - Math.sin(o) * yawn * 5;
       lower.push([mix(x, ox, round), mix(y, 38 + Math.sin(o) * (4 + yawn * 54), round)]);
       upper.push([mix(x, ox, round), mix(y, 38 - Math.sin(o) * (4 + yawn * 30), round)]);
     }
@@ -3847,24 +3850,39 @@ function drawFace(g, night, age, p) {
       g.stroke();
     }
     // An eye is a short line: with no length it is a dot, stretched and bent it is closed.
-    const shut = night ? 1 : ease(1080, 130) * (1 - ease(1330, 170)), y = mix(-34, -63) - yawn * 16;
-    const bend = night ? mix(9, -9, yawn) : -11, flat = Math.min(1, k * 3); // the yawn pushes the cheeks up and squeezes the eyes
+    const shut = night ? 1 : ease(1080, 130) * (1 - ease(1330, 170)), y = mix(-34, -63) - yawn * 12;
+    const flat = 1 - Math.min(1, k * 3), bend = (night ? mix(mix(9, 1, awake), -2, yawn) : -11) * 2 * shut * flat;
+    const line = (width, alpha, ...q) => { g.save(); g.globalAlpha *= alpha; g.lineWidth = width; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); g.restore(); };
     const eye = (x, size) => {
-      const half = mix((18 + yawn * 4) * shut, 0), side = x > 0 ? 1 : -1, droop = yawn * 6 * side; // outer corners sink
+      const half = mix(18 * shut, 0), out = x > 0 ? 1 : -1, tilt = awake * 3 * (1 - yawn);
+      // The lid. The yawn squeezes it into a fold: the inner end stays put and the outer end splits up and down.
       g.lineWidth = mix(mix(size, 11, shut), 43);
-      g.beginPath(); g.moveTo(x - half, y - droop); g.quadraticCurveTo(x, y + mix(bend * 2 * shut, 0, flat), x + half + .01, y + droop); g.stroke();
+      g.beginPath(); g.moveTo(x + (half + .01) * out, y + tilt - yawn * 13);
+      g.quadraticCurveTo(x, y + bend - yawn * 5, x - half * out, y);
+      if(yawn) g.quadraticCurveTo(x, y + bend + yawn * 5, x + half * out, y + tilt + yawn * 11);
+      g.stroke();
+      if(!night || k) return;
+      if(awake) { g.save(); g.translate(x, y + 2); g.scale(1, awake); g.beginPath(); g.arc(0, 0, 12, 0, Math.PI); g.fill(); g.restore(); } // half an eye under a heavy lid
+      line(6, .32 * (1 - yawn) * (1 - ease(3150, 380)), x - 13 * out, y + 23 - yawn * 3, x + 2 * out, y + 31 - yawn * 4, x + 16 * out, y + 23 - yawn * 2); // the bag under it
       if(!yawn) return;
-      g.save(); g.globalAlpha *= yawn * .7; g.lineWidth = 8; // tired brows, lifted in the middle
-      g.beginPath(); g.moveTo(x - 17 * side, y - 33); g.quadraticCurveTo(x + 2 * side, y - 35, x + 17 * side, y - 22); g.stroke(); g.restore();
+      line(8, yawn * .6, x - 15 * out, y - 31, x + 2 * out, y - 38, x + 20 * out, y - 31); // the brow
+      line(6, yawn * .3, x + 24 * out, y + 62, x + 34 * out, y + 76, x + 25 * out, y + 94); // the cheek folds beside the mouth
     };
     eye(38, 30);
-    // A tear wells up while it yawns and slowly runs down.
-    const well = night ? ease(1750, 450) : 0, run = night ? ease(2350, 800) : 0;
-    if(well && run < 1) {
-      const x = 74 + run * 5, top = -40 + run * 50, size = 11 * well;
-      g.save(); g.globalAlpha = Math.min(1, (1 - run) * 2.5); g.fillStyle = "#6fa8ee";
-      g.beginPath(); g.moveTo(x, top - size * 1.7); g.quadraticCurveTo(x + size * 1.1, top - size * .3, x + size, top + size * .3); g.arc(x, top + size * .3, size, 0, Math.PI); g.quadraticCurveTo(x - size * 1.1, top - size * .3, x, top - size * 1.7); g.fill();
-      g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(x - size * .35, top + size * .3, size * .26, 0, Math.PI * 2); g.fill(); g.restore();
+    // Tears pool along the closed eyes while it yawns. One of them gets too heavy and rolls down.
+    const well = night ? ease(1650, 700) * (1 - ease(2900, 450)) : 0, run = night ? ease(2300, 1100) : 0;
+    if(well) for(const out of [-1, 1]) {
+      const x = -4 + 42 * out + 14 * out, base = y + mix(8, 18, yawn);
+      g.save(); g.globalAlpha = well * .95; g.fillStyle = "#8dbcf5";
+      g.beginPath(); g.ellipse(x, base, 9.5 * well, 6.5 * well, out * .3, 0, Math.PI * 2); g.fill();
+      if(out > 0 && run) {
+        const drop = base + run * 46;
+        g.globalAlpha = well * .35; g.strokeStyle = "#8dbcf5"; g.lineWidth = 6; g.beginPath(); g.moveTo(x, base); g.lineTo(x + run * 3, drop); g.stroke(); // the wet trail
+        g.globalAlpha = well * .95; g.beginPath(); g.ellipse(x + run * 3, drop, 6.5, 8.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(x + run * 3 - 1.5, drop + 1, 1.8, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 2.5, base - 1, 2 * well, 0, Math.PI * 2); g.fill();
+      g.restore();
     }
     g.globalAlpha *= 1 - k; eye(-46, 30);
   }
