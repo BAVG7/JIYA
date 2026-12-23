@@ -257,7 +257,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-bubble.small{font-size:9.5px;padding:0}
 .world-bubble.small span{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:94%}
 .world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--hair)}
-.modal.still{animation:none}
+.modal.still,.straight,.straight .modal{animation:none}
 
 /* A rundown in writing: one question on a quiet page. The answer sits high, so the keyboard doesn't cover it. */
 .modal.steps{overflow-x:hidden;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 12px) 24px calc(var(--safe-bot) + 20px)}
@@ -271,6 +271,9 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .step h2{font-family:var(--serif);font-size:32px;line-height:1.15;font-weight:700;color:var(--dawn-text);text-align:center;text-wrap:balance}
 .step .ask-hint{display:block;text-align:center;margin:8px 0 0}
 .step textarea{margin-top:22px;font-size:18px;padding:16px 18px;border-radius:22px;resize:none}
+/* The space under the words is border, so a line is never cut in half */
+.step textarea.quiet{padding-bottom:0;border-bottom-width:16px;min-height:0}.step textarea.quiet:focus{border-color:transparent;box-shadow:0 0 0 1px var(--gold)}
+.step textarea.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 76px),rgba(0,0,0,.12));mask-image:linear-gradient(#000 calc(100% - 76px),rgba(0,0,0,.12))}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:26px}
 .opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border-radius:27px;border:1.5px solid transparent;background:var(--soft);font-size:17px;font-weight:500;color:var(--text);transition:background .2s,border-color .2s}
 .opt svg{width:24px;height:24px;color:var(--tone);flex-shrink:0}
@@ -2132,7 +2135,8 @@ document.addEventListener("visibilitychange", () => { if(document.hidden) keepTy
 function closeModal() { keepTyped(); state.modal = null; entryOpen = null; render(); updateTalk(); }
 
 function renderModal() {
-  const bg = h("div", {className:"modal-bg", onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || state.modal.type === "goodbye" ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
   if(state.modal.type === "moment") {
@@ -2503,7 +2507,7 @@ const PEAK = hairOf("M89 60L82 40L90 44L86 22L97 31L99 6L109 24L115 2L120 24L131
 const MOP = hairOf("M87 67L79 59L87 53L79 42L91 42L92 29L103 36L112 26L119 36L132 30L131 43L143 45L134 54L141 62L132 67Q130 53 119 56L110 49L102 57Q90 53 87 67Z"), CROPPED = hairOf("M89 57Q87 40 97 39L101 32L106 38L111 31L116 38L123 33L124 40Q133 44 131 57Q121 47 110 47Q99 47 89 57Z"), TOUSLED = hairOf("M88 61Q83 40 100 38Q108 29 117 36Q135 36 132 60Q127 49 120 53L116 46L108 54L102 47Q92 50 88 61Z"), PARTED = hairOf("M89 59Q84 36 108 35Q136 33 131 59Q128 49 118 47Q106 52 96 46Q90 50 89 59Z");
 const SWEPT = hairOf("M89 63Q84 35 110 35Q136 35 131 63Q130 51 121 47Q114 64 91 75Q93 68 89 63Z"), CURLY = hairOf("M90 61Q77 62 80 50Q73 41 84 36Q86 23 98 28Q106 17 116 26Q129 19 133 32Q145 37 139 48Q145 60 130 61Q122 48 110 48Q98 48 90 61Z"), QUIFF = hairOf("M88 59Q84 41 98 40Q90 20 112 13Q138 6 144 24Q130 22 131 34Q137 43 132 59Q121 47 110 47Q99 47 88 59Z"), TOPKNOT = hairOf("M90 57Q87 40 104 40Q101 26 111 25Q121 26 116 40Q133 40 130 57Q120 47 110 47Q100 47 90 57Z"), AFRO = hairOf("M110 2C146 2 160 26 154 48C150 72 132 78 110 78C88 78 70 72 66 48C60 26 74 2 110 2Z");
 const LONG_BACK = hairOf("M89 54Q88 39 110 39Q132 39 131 54Q143 78 136 96L124 86H96L84 96Q77 78 89 54Z"), LONG_FRONT = hairOf("M90 60Q93 42 110 42Q127 42 130 60Q120 50 108 51Q98 52 90 60Z"), STRAIGHT_BACK = hairOf("M88 56Q86 38 110 38Q134 38 132 56L138 108L124 104L122 84H98L96 104L82 108Z"), BANGS = hairOf("M89 63Q88 41 110 41Q132 41 131 63L125 53L118 57L110 52L102 57L95 53Z");
-const STRAW = ink("#ecc04f", "M74 54Q110 63 146 54Q135 47 128 47Q126 31 110 31Q94 31 92 47Q85 47 74 54Z"), SAILOR_HAT = STRAW + ink("#d9312e", "M92 47L93 40Q110 45 127 40L128 47Q110 53 92 47Z"), HOOD = ink("#e23b3b", "M90 66Q86 38 110 38Q134 38 130 66Q124 50 110 50Q96 50 90 66Z"), WAVES = '<path class="sea" d="M0 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>';
+const STRAW = ink("#ecc04f", "M74 54Q110 63 146 54Q135 47 128 47Q126 31 110 31Q94 31 92 47Q85 47 74 54Z"), SAILOR_HAT = STRAW + ink("#d9312e", "M92 47L93 40Q110 45 127 40L128 47Q110 53 92 47Z"), HOOD = ink("#e23b3b", "M90 66Q86 38 110 38Q134 38 130 66Q124 50 110 50Q96 50 90 66Z"), WAVES = '<path class="sea" d="M-40 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>';
 const FUR_HAT = ink("#ea7ba3", "M83 50Q110 59 137 50Q133 44 128 44Q130 20 110 20Q90 20 92 44Q87 44 83 50Z") + ink("#fff", "M110 40q-8-5-8-10q0-4 4-4q3 0 4 3q1-3 4-3q4 0 4 4q0 5-8 10z"), ANTLERS = '<path d="M93 46L76 28M84 37L71 38M79 31L79 18M127 46L144 28M136 37L149 38M141 31L141 18"/><path class="skin" d="M90 60q-13-6-18 3q9 7 19 3M130 60q13-6 18 3q-9 7-19 3"/>', EARS = ink("#2a2833", "M92 56L90 32L103 42Q110 40 117 42L130 32L128 56Q119 47 110 47Q101 47 92 56Z");
 const TORSO = '<path class="suit" d="M94 128Q91 86 110 84Q129 86 126 128Z"/>', STERN = '<path d="M99 58l7 3M121 58l-7 3"/>', LEGS = '<path d="M102 126v14M118 126v14"/>';
 const sword = (place, grip) => '<g transform="' + place + '">' + ink("#e9eef4", "M0-3L46-4Q55-3 58 1L0 3Z") + '<path d="M0-7V7"/><path style="stroke:' + grip + ';stroke-width:6" d="M-4 0H-14"/></g>';
@@ -2545,7 +2549,7 @@ const LIBRARIES = {
     powerUp:painted({skin:"#f3cba2", suit:"#f9a51f", hair:"#ffcf33", aura:"#ffc21f", glow:"#ffc21f"}, '<path class="flame" d="M58 140Q34 104 56 66Q58 82 68 84Q60 40 92 8Q88 34 100 40Q108 14 128 2Q122 34 140 46Q156 30 154 14Q182 58 160 86Q172 84 174 70Q186 108 162 140Z"/><path class="aura" d="M66 134V96M54 124V92M154 134V96M166 124V92M78 60V34M142 60V34"/><path class="aura b" d="M60 84V56M160 84V56M72 118V104M148 118V104"/>' + GROUND + BODY + ink("#2f55b8", "M101 86L110 100L119 86Q110 82 101 86Z") + '<path style="stroke:#2f55b8;stroke-width:6" d="M95 113H125M106 116L102 126"/><path d="M96 98L82 108L90 118M124 98L138 108L130 118"/>' + HEAD(STERN) + '<g class="hair">' + TALL + '</g>'),
     rival:painted({skin:"#efc49c", suit:"#2747a8", hair:"#2b2933", aura:"#6fb2ff", glow:"#5f9dff"}, '<path class="flame" d="M58 140Q34 104 56 66Q58 82 68 84Q60 40 92 8Q88 34 100 40Q108 14 128 2Q122 34 140 46Q156 30 154 14Q182 58 160 86Q172 84 174 70Q186 108 162 140Z"/><path class="aura" d="M62 130V98M158 130V98"/><path class="aura b" d="M54 96V70M166 96V70"/>' + GROUND + BODY + '<path d="M95 96Q92 110 104 111L122 104M125 96Q128 110 116 111L98 104"/><circle style="fill:#fff" cx="98" cy="104" r="5"/><circle style="fill:#fff" cx="122" cy="104" r="5"/>' + HEAD(STERN + '<path d="M104 71q6 1 11-3"/>', true) + '<g class="hair">' + PEAK + '</g>'),
     runner:painted({skin:"#f1c391", suit:"#f0782e", hair:"#f9cf3f", band:"#2f7fc1", glow:"#ff9142"}, '<path class="gust" d="M20 70h26M10 96h30M28 118h20"/><path class="gust b" d="M34 48h20M18 84h16M8 128h28"/>' + GROUND + '<g class="runs"><path class="stride" d="M104 122L92 140"/><path class="stride b" d="M112 122L128 138"/><g transform="rotate(14 110 128)"><path d="M100 94L64 92M102 104L70 114"/><g class="whirl"><circle style="fill:#8fd3ff" cx="62" cy="114" r="9"/><path d="M56 114q6-7 10-1q-1 6-6 4"/></g>' + TORSO + HEAD() + SPIKY + '<path class="band" d="M91 56Q110 50 129 56"/><g class="ties"><path d="M91 56L70 50M91 58L72 64"/></g></g></g>'),
-    fisher:painted({skin:"#dfaa7a", suit:"#3fa35a", hair:"#26352e", glow:"#63c98a"}, '<path style="fill:#7b8086" d="M44 141Q50 112 78 110H122Q138 112 142 141Z"/><path d="M96 110V122M112 110V124"/><path class="suit" d="M88 112Q85 78 102 77Q119 78 116 112Z"/><g transform="translate(-8 -8)">' + HEAD() + UPRIGHT + '</g><g class="casts"><path d="M112 92L172 44"/><path class="soft" d="M172 44V122"/></g><g class="leaps"><path style="fill:#ff8a5c" d="M186 118q10-10 20 0q-10 10-20 0zM186 118l-8-6v12z"/></g><path class="sea" d="M140 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0"/>'),
+    fisher:painted({skin:"#dfaa7a", suit:"#3fa35a", hair:"#26352e", glow:"#63c98a"}, '<path style="fill:#7b8086" d="M44 141Q50 112 78 110H122Q138 112 142 141Z"/><path d="M96 110V122M112 110V124"/><path class="suit" d="M88 112Q85 78 102 77Q119 78 116 112Z"/><g transform="translate(-8 -8)">' + HEAD() + UPRIGHT + '</g><g class="casts"><path d="M112 92L172 44"/><path class="soft" d="M172 44V122"/></g><g class="leaps"><path style="fill:#ff8a5c" d="M186 118q10-10 20 0q-10 10-20 0zM186 118l-8-6v12z"/></g><path class="sea" d="M140 134q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>'),
     spark:painted({skin:"#f9e2cf", suit:"#6d7fd0", hair:"#eef1f8", bolt:"#7fd4ff", glow:"#7fc4ff"}, '<path class="gust" d="M18 74h26M8 100h28M24 124h22"/><path class="gust b" d="M30 52h20M14 88h18"/><path class="bolt" d="M176 26l-12 20h11l-13 22"/><path class="bolt b" d="M58 22l-10 16h9l-11 18"/><path class="bolt b" d="M182 84l-9 14h8l-9 15"/><g class="rocks">' + ink("#f6c945", "M70 128Q74 134 80 134H142Q148 134 152 128Q150 141 142 141H80Q72 141 70 128Z") + '<circle class="fill" cx="86" cy="144" r="4"/><circle class="fill" cx="136" cy="144" r="4"/><g transform="translate(0 -8)">' + LEGS + TORSO + '<path d="M96 98L85 110L97 118M124 98L135 110L123 118"/>' + HEAD() + FLUFFY + '</g></g>'),
   },
   // One ship, ten friends
@@ -2602,7 +2606,7 @@ const LIBRARIES = {
   },
   water:{
     beach:painted({skin:"#b27a4a", suit:"#ff7f6b", hair:"#4a2f22", glow:"#ffc53d"}, '<circle style="fill:#ffc53d" cx="46" cy="38" r="13"/><path style="fill:#a0693f" d="M170 141Q160 104 174 72"/><g class="palm" style="stroke:#3fa866;stroke-width:5"><path d="M174 72Q158 52 140 64M174 72Q168 46 150 40M174 72Q186 46 204 52M174 72Q194 62 206 80"/></g>' + LONG_BACK + TORSO + HEAD(HAPPY) + '<path style="fill:#ffd166" d="M80 52Q110 60 140 52Q132 47 126 47Q124 32 110 32Q96 32 94 47Q88 47 80 52Z"/>' + WAVES),
-    crab:painted({glow:"#ff8f6b"}, WAVES.replace("M0 134", "M0 112") + ink("#ecd29a", "M14 146Q50 122 110 122Q170 122 206 146Z") + '<g class="hops" style="--up:-7px"><g transform="translate(0 4)">' + CRAB() + '</g></g><path style="fill:#ffd9c2" d="M186 140q-9-3-7-12q8 1 7 12q0-12 8-12q1 9-8 12z"/>'),
+    crab:painted({glow:"#ff8f6b"}, WAVES.replace("M-40 134", "M-40 112") + ink("#ecd29a", "M14 146Q50 122 110 122Q170 122 206 146Z") + '<g class="hops" style="--up:-7px"><g transform="translate(0 4)">' + CRAB() + '</g></g><path style="fill:#ffd9c2" d="M186 140q-9-3-7-12q8 1 7 12q0-12 8-12q1 9-8 12z"/>'),
     turtle:painted({glow:"#5fc8d8"}, '<path style="stroke:#4f9f6a;stroke-width:5" d="M22 146Q14 128 24 112T20 82M36 146Q42 130 34 116"/><circle class="steam" cx="196" cy="58" r="5"/><circle class="steam b" cx="206" cy="40" r="3.500"/><circle class="steam" cx="186" cy="34" r="3"/><path class="sea" d="M0 18q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/><g class="flies-by">' + TURTLE() + '</g>'),
     surfer:painted({skin:"#9a6238", suit:"#f27f4b", hair:"#2f211c", glow:"#4fc0ea"}, '<circle style="fill:#ffc53d" cx="40" cy="30" r="12"/>' + ink("#58bbe8", "M4 148Q70 146 118 126Q160 106 160 70Q158 46 134 44Q164 18 194 48Q218 80 210 148Z") + '<path style="stroke:#e8f8ff;stroke-width:4" d="M134 44Q164 26 186 52M182 84Q182 116 164 134"/><g class="rocks"><g transform="translate(-28 -8) rotate(-8 110 130)">' + ink("#ffd166", "M56 138Q110 126 168 134Q152 148 110 147Q72 147 56 138Z") + '<path style="stroke:#e8433f;stroke-width:4" d="M76 139Q110 135 146 138"/><path d="M102 126L92 136M118 126L128 134"/>' + TORSO + '<path d="M97 98L72 88M123 98L148 84"/>' + HEAD(HAPPY) + TOUSLED + '</g></g>'),
   },
@@ -3703,6 +3707,10 @@ function renderSteps(modal, kind) {
     };
     const words = autoTextarea(() => m.text, v => { m.text = v; touch(); }, written.words, 5);
     words.classList.add("quiet");
+    // The box is as tall as what was said, up to what fits on this phone. Longer than that scrolls inside it, and fades out while there is more.
+    const more = () => words.classList.toggle("more", words.scrollHeight - words.scrollTop - words.clientHeight > 8);
+    words.addEventListener("scroll", more);
+    requestAnimationFrame(() => { const {lineHeight, paddingTop} = getComputedStyle(words); words.rows = Math.max(3, Math.min(innerHeight > 760 ? 9 : 5, Math.round((words.scrollHeight - parseFloat(paddingTop)) / parseFloat(lineHeight)))); more(); });
     page.append(h("h2", null, written.title), renderTalkNotes(m), words,
       h("div", {className:"pills"}, ...Object.keys(STEPS).filter(k => k !== "text" && STEPS[k]).map(tag).filter(Boolean)));
     // After a spoken night, one quick question about someone new.
@@ -4016,7 +4024,7 @@ async function writeDownWaiting() {
   if(voice.problem) voice.result = null; // the page has to show the recording that is still waiting
   if(talk && !voice.problem && here && voice.kind === talk.kind && talk.date === state.dayDate) {
     closeTalk(true);
-    openModal({type:talk.kind, talk});
+    openModal({type:talk.kind, talk, enter:true});
     return;
   }
   updateTalk();
@@ -5022,7 +5030,7 @@ function updateTalk() {
   screen.querySelector(".talk-orb").setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Start talking");
   screen.querySelector(".talk-later").style.visibility = mode === "recording" || mode === "starting" ? "hidden" : "";
   const button = (label, onClick) => h("button", {onClick}, label);
-  const write = kind !== "day" ? () => { closeTalk(true); openModal({type:kind}); } : () => openModal({type:"write"});
+  const write = kind !== "day" ? () => { closeTalk(true); openModal({type:kind, straight:true, enter:true}); } : () => openModal({type:"write"});
   const writeLabel = kind === "day" && Object.keys(DB.get("drafts")).length ? "Finish writing" : "Write instead";
   // At night the rundown and the everyday mic are one tap apart.
   const other = kind === "night" ? button("Just talk", () => { skipRundown(); openTalk("day"); })
