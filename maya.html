@@ -81,7 +81,6 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .header-btn:disabled{opacity:.25}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px}
 .brand-mark{width:42px;height:42px;border-radius:11px;display:block}
-.logo{font-family:var(--serif);font-size:23px;line-height:1;color:var(--gold);font-weight:700;letter-spacing:.03em}
 .streak{font-size:14px;color:var(--text2);padding:11px 0 0 8px;white-space:nowrap}
 .sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .sync-dot.sync-idle{background:var(--text4)}
@@ -98,6 +97,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .page-title p{font-size:15px;color:var(--text2);margin-top:4px}
 .day-nav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 -8px}
 .day-nav .page-title{flex:1}
+.day-nav h1{font-size:44px}.day-nav .page-title p{font-size:17px;margin-top:6px}
 .day-note{text-align:center;font-size:14px;line-height:1.5;color:var(--orange);margin-top:-16px}
 .day-note .link{display:block;margin:0 auto}
 .link{color:var(--gold);font-size:15px;font-weight:600;min-height:44px;padding:0 2px}
@@ -344,7 +344,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .tome .ico:last-child,.tome.open .ico{opacity:0}.tome.open .ico:last-child{opacity:1;color:var(--dawn-text)}
 .bye .step .btn{margin-top:auto}
 .bye.morning .step{justify-content:center}.bye.morning .step > h2{font-size:36px;margin-top:auto}.bye.morning .step > *{flex-shrink:0}
-.dim{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in backwards;transition:opacity 1.2s}.dim.leaving{opacity:0;pointer-events:none}
+.lights-out{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in backwards;transition:opacity 1.2s}.lights-out.leaving{opacity:0;pointer-events:none}
 .sleepwell{display:grid;place-items:center;outline:0;touch-action:none}.sleepwell>*{grid-area:1/1;transition:opacity 1.2s}
 .sleepwell p{margin:0;font-family:var(--serif);font-size:28px;font-weight:600;color:#a9a1ee;opacity:.4;animation:sleepwell 9s ease-in-out backwards}
 .wake{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(290px,82vw);text-align:center;color:#a9a1ee;opacity:0;visibility:hidden}.wake b{font-family:var(--serif);font-size:28px}.wake span{text-wrap:balance;font-size:16px;line-height:1.45;margin-bottom:18px;color:#918bb8}
@@ -605,7 +605,6 @@ button.tick::after{content:"";position:absolute;inset:-11px}
 
 .content{gap:44px}
 .switch{margin-top:-18px}
-.tiles.one .tile{flex-direction:row;align-items:center;justify-content:flex-start;min-height:64px}
 /* The sparkles sit behind the page, so the light is painted on html and body stays clear */
 html{background:radial-gradient(130% 440px at 50% -90px,rgba(var(--glow),var(--glow-strength)),transparent) no-repeat var(--bg)}
 body{background:none}
@@ -618,17 +617,23 @@ body{background:none}
 
 /* Rundowns at a glance */
 .sky-panel{border-radius:26px;padding:0;overflow:hidden}
-.sky-panel.morning,.tile.morning{background:linear-gradient(115deg,rgba(var(--sun),.2),rgba(var(--sun),.06))}
-.sky-panel.night,.tile.night{background:linear-gradient(115deg,rgba(var(--moon),.24),rgba(var(--moon),.08))}
-.panel-top{display:flex;align-items:flex-start;gap:14px;width:100%;padding:20px 18px;text-align:left}
-.panel-top .sky{margin-top:1px}
+.sky-panel.morning{background:linear-gradient(115deg,rgba(var(--sun),.2),rgba(var(--sun),.06))}
+.sky-panel.night{background:linear-gradient(115deg,rgba(var(--moon),.24),rgba(var(--moon),.08))}
+.panel-top{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px 12px;text-align:left}
+.panel-top strong{flex:1;font-family:var(--serif);font-size:22px;line-height:1.1}.panel-top time{font-size:14px;color:var(--text2)}
+/* Morning, night and your world: a symbol and its name, no boxes. A ring still has to be filled in, a full sun or moon opens what was said. */
+.marks{display:flex;justify-content:space-evenly;margin-top:auto}
+.content:has(.marks){min-height:calc(100vh - var(--safe-top) - var(--safe-bot) - 140px);min-height:calc(100dvh - var(--safe-top) - var(--safe-bot) - 140px);padding-bottom:22px}
+.content:has(.marks) .empty{margin:auto 0;font-family:var(--serif);font-size:23px;line-height:1.35}.content:has(.marks) .thought{min-height:clamp(210px,38dvh,350px);padding:26px}.content:has(.marks) .thought-text{font-size:21px;line-height:1.5;-webkit-line-clamp:5}.content:has(.marks) .thought-foot{font-size:14px}.content:has(.marks):has(.day-note) .thought{min-height:clamp(190px,28dvh,300px)}
+.mark{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-width:92px;min-height:74px;padding:8px 4px;font-size:15px;color:var(--text2)}
+.mark .ico{width:27px;height:27px;color:var(--gold)}
+.mark .sky.unlit{background:none;box-shadow:inset 0 0 0 2px var(--orange)}.mark .sky.night.unlit{box-shadow:inset 0 0 0 2px var(--purple)}
 .glance{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
 .glance.side{flex-direction:row;align-items:center;justify-content:space-between}
 .glance .quote{margin:0;color:var(--text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.open .glance .quote{-webkit-line-clamp:none}
+.open .glance{margin-bottom:16px}.open .glance .quote{-webkit-line-clamp:none}
 .big{font-family:var(--serif);font-size:46px;line-height:.9;font-weight:700;color:var(--purple);font-variant-numeric:lining-nums}
-.panel-more{padding:0 18px 12px 58px;animation:fadeIn .25s ease}
-.panel-more>.dim{font-size:14px;margin-bottom:8px}
+.panel-more{padding:4px 20px 12px;animation:fadeIn .25s ease}
 
 /* Rings */
 .rings{display:flex;gap:14px}
@@ -643,11 +648,6 @@ body{background:none}
 .trend .caption{margin:0 0 14px}
 
 /* Tiles */
-.tiles{display:flex;gap:12px}
-.tile{flex:1;min-height:92px;padding:16px;border-radius:24px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;text-align:left}
-.tile strong{font-family:var(--serif);font-size:20px;line-height:1.1}
-.tile>.ico{font-size:21px;color:var(--gold)}
-.tile.wide{flex-direction:row;align-items:center;justify-content:flex-start;min-height:62px}
 .goal-dots{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
 .goal-dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--text3)}
 .goal-dots i.on{background:var(--green);border-color:var(--green)}
@@ -1824,7 +1824,7 @@ function renderHeader() {
   const settings = open => { state.openSet = open || null; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
   return h("div", {className:"header"},
     h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null),
-    h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:""}), h("div", {className:"logo"}, "Jiya")),
+    h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:"Jiya"})),
     h("div", {className:"header-end"},
       // Only shows when the backup needs something (see .sync-btn). One tap reconnects when the Drive session is stale.
       h("button", {className:"header-btn sync-btn", "aria-label":"Backup: " + syncText, title:syncText, onClick:() => { if(sync.status === "needsAuth") driveSignIn(false); else settings("Backup"); }},
@@ -1874,23 +1874,21 @@ function renderToday(wrap) {
   if(!isToday) wrap.appendChild(h("div", {className:"day-note"}, editable ? null : "Read-only",
     h("button", {className:"link", onClick:() => goToDay(today())}, "Back to today")));
 
-  // ─── Rundowns: a glance when closed, everything when open ───
-  const panel = (kind, title, at, glance, more) => {
-    const open = state.openRundown === kind;
-    return h("section", {className:"panel sky-panel card " + kind + (open ? " open" : "")},
-      h("button", {className:"panel-top", "aria-expanded":String(open), "aria-label":title, onClick:() => { state.openRundown = open ? null : kind; render(); }},
-        h("span", {className:"sky " + kind}), glance),
-      open ? h("div", {className:"panel-more"}, at ? h("p", {className:"dim"}, title + ", " + fmtTime(at)) : null, more, rundownLinks(kind)) : null);
-  };
-  const tiles = [];
-  const tile = (cls, mark, title, onClick) => h("button", {className:"tile " + cls, onClick}, mark, h("strong", null, title));
-
+  // ─── Morning, night and your world: small, at the bottom. The day itself comes first. ───
   const m = d.morning, n = d.night;
   const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = nightStarted(d);
-  if(hasMorning) wrap.appendChild(panel("morning", "Morning rundown", m.loggedAt, renderMorningGlance(), renderMorningContent()));
-  else if(editable) tiles.push(tile("morning", h("span", {className:"sky morning"}), "Morning", () => openTalk("morning", state.dayDate)));
-  if(!hasNight && editable) tiles.push(tile("night", h("span", {className:"sky night"}), "Night", () => openTalk("night", state.dayDate)));
-  if(isToday) tiles.push(tile("world", ico("world"), "Your world", () => { state.view = "world"; state.worldSection = null; render(); scrollTo(0, 0); }));
+  const mark = (kind, name, done) => done || editable ? h("button", {className:"mark", ...(done ? {"aria-expanded":String(state.openRundown === kind), "aria-label":name + " rundown"} : {}), onClick:() => {
+    if(!done) return openTalk(kind, state.dayDate);
+    state.openRundown = state.openRundown === kind ? null : kind; render();
+    const box = document.querySelector("#app .sky-panel")?.getBoundingClientRect(); // brings it above the bottom bar
+    if(box) scrollBy({top:Math.min(box.top - 20, box.bottom + 210 - innerHeight), behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), name) : null;
+  const marks = [mark("morning", "Morning", hasMorning), mark("night", "Night", hasNight),
+    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
+  const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
+    h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase() + " rundown", onClick:() => { state.openRundown = null; render(); }},
+      h("span", {className:"sky " + kind}), h("strong", null, name), at ? h("time", null, fmtTime(at)) : null),
+    h("div", {className:"panel-more"}, glance, more, rundownLinks(kind)));
 
   // Today is one swipe away from the talk page. Earlier days get their own way in.
   if(editable && !isToday) wrap.appendChild(h("div", {className:"row"},
@@ -1902,16 +1900,9 @@ function renderToday(wrap) {
   wrap.appendChild(shown.length ? h("section", {className:"card"}, deck(shown.map(x => ({m:x, when:fmtTime(x.at), onClick:editable ? () => openModal({type:"entry", id:x.id}) : null}))))
     : empty(isToday ? "Tap the mic and say what's going on." : "Nothing that day."));
 
-  if(hasNight) wrap.appendChild(panel("night", "Night rundown", n.loggedAt, renderNightGlance(), renderNightContent()));
-  if(tiles.length) wrap.appendChild(h("div", {className:"tiles" + (tiles.length === 1 ? " one" : "")}, ...tiles));
-}
-
-function renderMorningGlance() {
-  const m = state.day.morning, line = (m.intent || "").trim();
-  const rings = [m.mood !== null ? ring("mood" + m.mood, moodShare(m.mood), "var(--pink)", "Mood", MOODS[m.mood].l) : null,
-    m.energy !== null ? ring("bolt", levelShare(m.energy), "var(--orange)", "Energy", ENERGY[m.energy]) : null,
-    m.sleep !== null ? ring("bed", levelShare(m.sleep), "var(--purple)", "Sleep", SLEEP[m.sleep]) : null].filter(Boolean);
-  return h("span", {className:"glance"}, line || !rings.length ? h("span", {className:"quote"}, line || m.text) : null, rings.length ? h("span", {className:"rings"}, ...rings) : null);
+  if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning", m.loggedAt, null, renderMorningContent()));
+  if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night", n.loggedAt, renderNightGlance(), renderNightContent()));
+  if(marks.length) wrap.appendChild(h("div", {className:"marks"}, ...marks));
 }
 
 function renderNightGlance() {
@@ -1921,10 +1912,11 @@ function renderNightGlance() {
 }
 
 function renderMorningContent() {
-  const m = state.day.morning;
+  const m = state.day.morning, intent = (m.intent || "").trim();
   const meta = [m.mood !== null ? withIcon("mood" + m.mood, MOODS[m.mood].l) : null, m.energy !== null ? withIcon("bolt", ENERGY[m.energy] + " energy") : null,
     m.sleep !== null ? withIcon("bed", SLEEP[m.sleep] + " sleep") : null, m.bedtime ? withIcon("moon", "In bed " + clockText(m.bedtime)) : null].filter(Boolean);
   return h("div", null,
+    intent ? h("p", {className:"quote"}, intent) : null,
     m.text ? h("p", {className:"body"}, m.text) : null,
     meta.length ? h("div", {className:"meta"}, ...meta) : null,
     m.plannedCategories && m.plannedCategories.length ? h("p", {className:"body dim"}, "Focus: " + m.plannedCategories.join(", ")) : null);
@@ -1933,7 +1925,7 @@ function renderMorningContent() {
 function renderNightContent() {
   const n = state.day.night, line = (label, text) => text ? h("p", {className:"body"}, h("span", {className:"dim"}, label + " "), text) : null;
   return h("div", null,
-    n.text ? h("p", {className:"body"}, n.text) : null,
+    n.text && n.ratingWhy ? h("p", {className:"body"}, n.text) : null,
     n.productivity !== null ? line("Got done:", PROD[n.productivity]) : null,
     line("Lesson:", n.lessons), line("Tomorrow:", n.tomorrowIntent));
 }
@@ -3423,7 +3415,7 @@ function carryIntoDay(who, mood, quiet) {
 const atBedtime = () => { const hour = new Date().getHours(); return hour >= 18 || hour < 4; };
 function dimToSleep(close) {
   if(atBedtime()) { DB.set("asleep", {at:Date.now()}); return sleepWell(close); }
-  const over = h("div", {className:"dim"}); // yesterday's night, written in the daytime: only a short dim
+  const over = h("div", {className:"lights-out"}); // yesterday's night, written in the daytime: only a short dim
   document.body.append(over);
   setTimeout(() => { close(); over.classList.add("leaving"); setTimeout(() => over.remove(), 1300); }, 1500);
 }
@@ -3444,7 +3436,7 @@ function sleepWell(close, asking) {
   const back = () => { if(!document.hidden) atBedtime() ? ask() : wake(); }; // in the morning nobody has to answer first
   // The touch that brings the question up must not answer it as well.
   const answer = (text, then) => h("button", {onClick:e => { e.stopPropagation(); if(Date.now() - askedAt > 500) then(); }}, text);
-  const over = h("div", {className:"dim sleepwell", role:"dialog", "aria-modal":"true", "aria-label":"Sleep well", tabindex:"-1"},
+  const over = h("div", {className:"lights-out sleepwell", role:"dialog", "aria-modal":"true", "aria-label":"Sleep well", tabindex:"-1"},
     h("p", null, "Sleep well, " + CONFIG.userName + "."),
     h("div", {className:"wake", role:"group", "aria-label":"It's bedtime"}, h("b", null, "It's bedtime."), h("span", null, "Do you want to go back into your journal?"), answer("Stay asleep", settle), answer("Open my journal", wake)));
   document.body.append(over); over.focus({preventScroll:true});

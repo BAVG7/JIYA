@@ -34,7 +34,7 @@ This follows what is known as calm technology: people can only hold about four t
 ## Logo and opening
 
 - A plain, slightly thick **J with the sun on top**, on peach. No hooks, faces, leaves or moons.
-- "Jiya" sits under the logo on the journal pages.
+- The logo stands alone on the journal pages, without the name under it. It already says it.
 - When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
 - In the morning the mic rises like the sun. At night it sets into lavender. First they have a face, then the face becomes the J, then the J becomes the mic, all in one colour.
 - **The sun smiles:** the smile is drawn in, the eyes close happily for a moment, and one end of the smile grows into the stem of the J. The other eye stays behind as light. **The moon is tired:** heavy half-open eyes, then a real yawn. It opens slowly, the eyes squeeze shut into folds, the head tips back, and tears pool in the eyes until one rolls down. Then a sleepy smile and the same change. A little ugly is what makes it true, so don't make the yawn pretty. Tears stay attached to the eyes, because a drop beside the face looks like sweat. The mouth starts as a small round "o", because opening from a wide smile looks like laughing.
@@ -130,7 +130,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | Closing pages | A few words, then a character: awake in colour, asleep in lavender | Approved, December 2026 |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
-| Today | Morning at the top, one thought at a time, night below | To review |
+| Today | The day itself: one thought at a time, big. Morning, night and your world are three small symbols with their names at the bottom. An empty ring is still open, a full sun or moon opens what was said | To review |
 | Summary | Floating shapes, each with its own texture, tap one to open | Texture not chosen |
 | History | One month of gold beads, brighter for better days | To review |
 | Goals | Today, week or month, one short list | To review |
