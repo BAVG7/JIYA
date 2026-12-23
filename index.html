@@ -274,6 +274,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:26px}
 .opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border-radius:27px;border:1.5px solid transparent;background:var(--soft);font-size:17px;font-weight:500;color:var(--text);transition:background .2s,border-color .2s}
 .opt svg{width:24px;height:24px;color:var(--tone);flex-shrink:0}
+.days .opt .ico{width:38px;height:38px;margin-left:-4px;flex-shrink:0}.days .opt svg{display:block;width:38px;height:38px;stroke-width:1.15}
 .opt.on{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 18%,transparent)}
 .step .btn{margin-top:20px}
 .step .btn-next{background:var(--mic);color:var(--mic-ink)}
@@ -284,15 +285,11 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .step .pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rate{margin-top:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;outline-offset:6px;border-radius:20px}
 .rate-says{display:flex;align-items:baseline;justify-content:center;gap:8px;height:60px;color:var(--text2);font-size:17px}
-.rate-says b{font-family:var(--serif);font-size:56px;line-height:60px;font-weight:700;color:var(--text)}
-.rate-says.word b{font-size:34px}
-.rate-lights{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;height:52px;cursor:pointer}
-.rate-lights i{justify-self:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--mic) 24%,transparent);transition:background .25s,transform .25s,box-shadow .25s}
-.rate-lights i.on{background:var(--mic);box-shadow:0 0 12px color-mix(in srgb,var(--mic) 45%,transparent)}
-.rate-lights i.at{transform:scale(1.35)}
+.rate-says b{font-size:46px;line-height:60px;font-weight:500;letter-spacing:-.02em;color:var(--text)} /* not the serif: its 1 looks like an I */
+.rate-says.word b{font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:0}
+.rate-lights{display:block;width:calc(100% + 48px);height:88px;margin:-14px -24px;cursor:pointer;touch-action:pan-y}
 .living{display:block;width:calc(100% + 48px);margin:0 -24px;height:116px;touch-action:pan-y;cursor:grab}
 .living.sleep{height:176px}
-html[data-theme="light"] .rate-lights i:not(.on){background:color-mix(in srgb,var(--mic) 42%,transparent)}
 html:not([data-theme="light"]) .step input[type=time]{color-scheme:dark}
 .faces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;--rough:#8fb0d6;--neutral:#b3a8cb;--good:#93bd9f;--fire:#d8c078}
 html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52;--fire:#ab7600}
@@ -1713,6 +1710,9 @@ const ICONS = {
   page:'<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
   clock:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/><path d="M12 8v4.3l2.8 1.7"/>',
   bars:'<path d="M5.5 19v-5M12 19V5M18.5 19v-9"/>',
+  // Two days: the outline is the one they wanted, the soft one the day it was. All the same size and weight, so no answer looks nicer.
+  match0:'<circle cx="6.2" cy="12" r="5.6"/><circle cx="17.8" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>', match2:'<circle cx="8.3" cy="12" r="5.6"/><circle cx="15.7" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>',
+  match3:'<circle cx="10.3" cy="12" r="5.6"/><circle cx="13.7" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>', match4:'<circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="5.6" fill="currentColor" fill-opacity=".42" stroke="none"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12h.01"/>',
   sliders:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
@@ -2430,7 +2430,7 @@ function nightSteps() {
   return {
     text:{q:"How did today go?", hint:"Good, bad or in between", say:"Just write it", rows:5},
     goals:goals.length ? {q:"What did you get done?", hint:"Tap what you did. The rest can wait.", goals, icon:"check"} : null,
-    intentMatch:intent ? {q:"Did today match what you wanted?", hint:"“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”", opts:MATCH_WORDS, order:[4,3,2,0], icon:() => "target", tone:"--mic", add:"Match", tags:MATCH_TAGS} : null,
+    intentMatch:intent ? {q:"Did today match what you wanted?", hint:"“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”", opts:MATCH_WORDS, order:[4,3,2,0], icon:i => "match" + (i === 1 ? 2 : i), tone:"--mic", add:"Match", tags:MATCH_TAGS} : null,
     close:{pair:["rating","tomorrowIntent"]},
     rating:{q:"What would you rate today?", scale:10, icon:() => "star", add:"Rating"},
     ratingWhy:rated ? {q:"What made it " + score + "?", say:"Whatever comes to mind", rows:3, add:"Why " + score} : null,
@@ -3442,19 +3442,40 @@ function renderGoodbye(modal, kind) {
       h("button", {className:"btn btn-next", onClick:start}, night || words.crisis ? "Done" : "Start my day")));
 }
 
-// A row of ten small lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
+// A row of ten soft lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
+// They have no hard edge: they breathe, swell under the finger, and stretch along when it moves.
 function rateLine(value, set, name) {
-  const lights = Array.from({length:10}, () => h("i")), says = h("div", {className:"rate-says"}), row = h("div", {className:"rate-lights"}, ...lights);
+  const says = h("div", {className:"rate-says"}), row = h("canvas", {className:"rate-lights", "aria-hidden":"true"});
   const box = h("div", {className:"rate", role:"slider", tabindex:"0", "aria-label":name, "aria-valuemin":"1", "aria-valuemax":"10"}, says, row);
   const show = () => {
-    lights.forEach((el, i) => el.className = isBlank(value) || i > value ? "" : i === value ? "on at" : "on");
     says.replaceChildren(...(isBlank(value) ? ["Tap or slide"] : [h("b", null, String(value + 1)), "out of 10"]));
     box.setAttribute("aria-valuetext", isBlank(value) ? "Not answered" : value + 1 + " out of 10");
     if(!isBlank(value)) box.setAttribute("aria-valuenow", String(value + 1));
   };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, s = {t:0, at:isBlank(value) ? -1 : value, sure:isBlank(value) ? 0 : 1, pull:0};
+  let finger = null, color = null;
   const choose = i => { i = Math.max(0, Math.min(9, i)); if(i !== value) { value = i; set(i); show(); } };
-  slideOn(row, x => { const r = row.getBoundingClientRect(); choose(Math.floor((x - r.left) / r.width * 10)); }, save);
+  // The canvas is 24 wider on both sides, so the glow is never cut off.
+  slideOn(row, (x, moving) => { const r = row.getBoundingClientRect(), to = (x - r.left - 24) / (r.width - 48) * 10; finger = moving ? Math.max(0, Math.min(9, to - .5)) : null; choose(Math.floor(to)); }, () => { finger = null; save(); });
   arrowsOn(box, by => { choose(isBlank(value) ? 4 : value + by); save(); });
+  alive(row, (g, w, tall, dt) => {
+    color = color || (hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)))(getComputedStyle(row).getPropertyValue("--mic").trim());
+    const goal = finger ?? (isBlank(value) ? -1 : value), before = s.at, near = k => calm ? 1 : 1 - Math.exp(-dt * k), step = (w - 48) / 10;
+    if(!calm) s.t += dt;
+    s.at += (goal - s.at) * near(9); s.sure += ((isBlank(value) ? 0 : 1) - s.sure) * near(5);
+    s.pull += ((dt && !calm ? Math.max(-1, Math.min(1, (s.at - before) / dt / 14)) : 0) - s.pull) * near(10); // how fast it is being slid
+    for(let i = 0; i < 10; i++) {
+      const lit = Math.max(0, Math.min(1, s.at - i + 1)), here = Math.max(0, 1 - Math.abs(s.at - i) / 1.5) * s.sure, breath = Math.sin(s.t * 1.1 - i * .55);
+      const r = 11.5 + lit * 1.8 + here * here * 5.5 + breath * (.5 + (1 - s.sure) * .9), x = 24 + step * (i + .5) + s.pull * here * 5, y = tall / 2 + Math.sin(s.t * .8 + i * 1.3) * 1.4;
+      const wide = 1 + Math.abs(s.pull) * here * .3, a = (getTheme() === "light" ? .4 : .26) + (.95 - (getTheme() === "light" ? .4 : .26)) * lit;
+      if(lit) { const f = g.createRadialGradient(x, y, 0, x, y, r * 1.9); f.addColorStop(0, ofRgb(color, .26 * lit)); f.addColorStop(1, ofRgb(color, 0)); g.fillStyle = f; g.beginPath(); g.arc(x, y, r * 1.9, 0, 7); g.fill(); }
+      g.save(); g.translate(x, y); g.scale(wide, 1 / wide);
+      const soft = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.08); soft.addColorStop(0, ofRgb(color, a)); soft.addColorStop(.58, ofRgb(color, a * .92)); soft.addColorStop(1, ofRgb(color, 0));
+      g.fillStyle = soft; g.beginPath();
+      for(let n = 0; n <= 28; n++) { const q = n / 28 * Math.PI * 2, wob = calm ? 1 : 1 + .055 * Math.sin(q * 2 + s.t * .9 + i * 1.7) + .04 * Math.sin(q * 3 - s.t * .7 + i); g.lineTo(Math.cos(q) * r * wob, Math.sin(q) * r * wob); }
+      g.fill(); g.restore();
+    }
+  });
   show();
   return box;
 }
@@ -3988,7 +4009,7 @@ function renderSteps(modal, kind) {
     // Best at the top for every question. The stored numbers keep their own order.
     const order = step.order || step.opts.map((_, i) => i), picked = i => m[key] === i || !!step.order && !order.includes(m[key]) && !isBlank(m[key]) && step.opts[m[key]] === step.opts[i];
     if(step.up) order.reverse();
-    page.appendChild(h("div", {className:"opts", style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
+    page.appendChild(h("div", {className:"opts" + (key === "intentMatch" ? " days" : ""), style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
       h("button", {className:"opt" + (picked(i) ? " on" : ""), "aria-pressed":String(picked(i)), onClick:() => pick(i)}, ico(step.icon(i)), step.opts[i]))));
     page.appendChild(forward(label(m[key] !== null), m[key] !== null));
   } else if(step.multi) {
