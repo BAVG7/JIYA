@@ -332,14 +332,13 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .bye-quote{display:flex;align-items:center;gap:16px;margin:64px auto 0;max-width:290px;text-align:left}
 .bye-quote p{flex:1;min-width:0;margin:0;font-family:var(--serif);font-size:18px;font-style:italic;line-height:1.3;color:var(--text2)}
 .bye-quote p span{display:block;margin-top:6px;font-family:"DM Sans",sans-serif;font-size:14px;font-style:normal}
-.holding+p span{font-size:0;line-height:0;margin-right:-20px;overflow:hidden}.holding+p span::after{content:attr(data-book);font-size:14px;line-height:1.3;white-space:nowrap}
-/* The book: a page behind, the cloth cover in front. Small and still. The cover only moves while it is held. */
-.tome{position:relative;flex:none;width:44px;height:60px;perspective:240px;border-radius:2px 4px 4px 2px;background:#e2d3b4;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.tome *{pointer-events:none}
-.page{position:absolute;inset:1px 2px 1px 0;display:grid;place-items:center;border-radius:1px 3px 3px 1px;background:#f6ecd8;color:#8a4a24}.page .ico{width:20px;height:20px;opacity:0;transition:opacity .3s}.open .page .ico{opacity:1}
-.front{position:absolute;inset:0 2px 0 0;display:grid;place-items:center;padding-left:4px;border-radius:2px 3px 3px 2px;color:#f6dfb2;background:linear-gradient(90deg,rgba(0,0,0,.28) 0 3px,transparent 4px),var(--cloth);transform-origin:left;transition:transform .45s ease-out}
-.holding .front{transform:rotateY(-102deg);transition:transform var(--hold) cubic-bezier(.3,.1,.6,1)}
-.foil svg{display:block;width:26px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.holding+p span{font-size:0;line-height:0;overflow:hidden}.holding+p span::after{content:attr(data-book);font-size:14px;line-height:1.3;white-space:nowrap}
+/* The book is one thin line, as quiet as the name of the author. It only does something while it is held. */
+.tome{position:relative;flex:none;width:44px;height:44px;margin:0 -9px;color:var(--text2);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tome .ico{position:absolute;inset:9px;width:26px;height:26px;pointer-events:none;opacity:.7;transition:opacity .3s}.tome svg{stroke-width:1.2}
+.tome .ink{color:var(--dawn-text);opacity:1}.ink path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .4s ease-out,opacity .4s}
+.holding .ink path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset var(--hold) linear,opacity .2s}
+.tome .ico:last-child,.tome.open .ico{opacity:0}.tome.open .ico:last-child{opacity:1;color:var(--dawn-text)}
 .bye .step .btn{margin-top:auto}
 .bye.morning .step{justify-content:center}.bye.morning .step > h2{font-size:36px;margin-top:auto}.bye.morning .step > *{flex-shrink:0}
 .dim{position:fixed;inset:0;z-index:700;background:#07060c;animation:carry-in 1.4s ease-in backwards;transition:opacity 1.2s}.dim.leaving{opacity:0;pointer-events:none}
@@ -532,7 +531,6 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .breath span{position:absolute;inset:0;animation:breath-in 10s ease-in-out infinite}.breath span + span{animation-name:breath-out}
 @keyframes breath-in{0%,44%,100%{opacity:0}8%,34%{opacity:1}}
 @keyframes breath-out{0%,42%,98%{opacity:0}52%,88%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.front{transition:none!important}.holding:not(.open) .front{transform:none}}
 @media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:34px}.bye.morning.brief .step > h2{font-size:38px}.brief .bye-next{font-size:19px;margin-top:10px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){.scene .x-stay{opacity:1}.visit{animation:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
@@ -2492,28 +2490,16 @@ const QUOTES = {
   steady:[["I am large, I contain multitudes.", "Walt Whitman", "Leaves of Grass"], ["Only that day dawns to which we are awake.", "Henry David Thoreau", "Walden"], ["The journey of a thousand li commenced with a single step.", "Lao Tzu", "Tao Te Ching"]],
   bright:[["Nothing great was ever achieved without enthusiasm.", "Ralph Waldo Emerson", "Essays: First Series"], ["Only that day dawns to which we are awake.", "Henry David Thoreau", "Walden"], ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson", "Poems"]],
 };
-// The book a quote is from, standing next to it: [cloth, drawing]. Our own covers, never the real ones.
-const COVERS = {
-  "Tao Te Ching":["#8a4630", "M5 34L19 12l8 12 5-7 11 17M20 34c6-3-4-6 3-10"],
-  "North of Boston":["#42566b", "M14 35V8M7 19l7-11 7 11M7 28l7-11 7 11M34 35V15M28 24l6-9 6 9M28 31l6-9 6 9"],
-  "Poems":["#5e4468", "M11 35C15 20 24 9 39 5c0 15-9 23-22 25M11 35c6-9 12-16 20-22"],
-  "Little Women":["#8c4a55", "M24 5v23M24 7c8 4 12 11 13 18H24M21 11c-5 4-8 9-9 14h9M8 30h32c-3 5-7 6-16 6S11 35 8 30z"],
-  "Ballads and Other Poems":["#45507a", "M14 34h20a7 7 0 0 0 1-14 10 10 0 0 0-19-2 8 8 0 0 0-2 16zM33 5v4M41 9l-3 3M44 17h-4"],
-  "Prometheus Unbound, with Other Poems":["#35595c", "M24 36V14M24 27c-7 0-10-4-11-9 6 0 10 3 11 9zM24 20c1-7 5-10 11-11 0 7-4 11-11 11z"],
-  "Leaves of Grass":["#525b35", "M24 36C23 24 24 14 28 5M18 36C17 27 13 19 7 15M30 36c1-9 4-15 11-20M21 36c-1-10-3-18-6-26"],
-  "Walden":["#3c5846", "M16 20a8 8 0 0 1 16 0M5 20h38M11 26h26M17 32h14"],
-  "Essays: First Series":["#94562a", "M24 4l3.500 12.500L40 20l-12.500 3.500L24 36l-3.500-12.500L8 20l12.500-3.500z"],
-};
-// A small secret: hold the book for 3 seconds and it opens on Google. A tap does nothing, so nobody leaves the journal by accident.
-// It never moves by itself: the character on the next page is the reward. While they hold, the cover swings open and its title takes the place of the author. The page opens when the finger lifts, because an iPhone only allows it from a touch.
+// The book a quote is from: only a thin outline, so nothing takes away from what Jiya says, or from the character on the next page.
+// A small secret: hold it for 3 seconds and it opens on Google. A tap does nothing, so nobody leaves the journal by accident.
+// While they hold, the outline draws itself in and the title takes the place of the author.
+// The page opens when the finger lifts, because an iPhone only allows it from a touch.
 const HOLD_BOOK = 3000;
 function bookOf([, author, title]) {
-  const [cloth, drawing] = COVERS[title], art = h("span", {className:"foil"});
-  art.innerHTML = '<svg viewBox="0 0 48 40"><path d="' + drawing + '"/></svg>';
   const visit = () => h("a", {href:"https://www.google.com/search?q=" + encodeURIComponent(title + " by " + author + " book"), target:"_blank", rel:"noopener noreferrer"}).click();
+  const ink = ico("book"); ink.classList.add("ink"); ink.querySelectorAll("path").forEach(p => p.setAttribute("pathLength", "1"));
   let since = 0, x = 0, y = 0, timer = 0;
-  const book = h("button", {className:"tome", style:"--cloth:" + cloth + ";--hold:" + HOLD_BOOK + "ms", "aria-label":title + " by " + author + ". Hold for 3 seconds to look it up on Google."},
-    h("span", {className:"page"}, ico("arrow")), h("span", {className:"front"}, art));
+  const book = h("button", {className:"tome", style:"--hold:" + HOLD_BOOK + "ms", "aria-label":title + " by " + author + ". Hold for 3 seconds to look it up on Google."}, ico("book"), ink, ico("arrow"));
   const stop = () => { since = 0; clearTimeout(timer); book.classList.remove("holding", "open"); };
   const lift = () => { const long = since && performance.now() - since >= HOLD_BOOK; stop(); if(long) visit(); };
   book.addEventListener("pointerdown", e => {
