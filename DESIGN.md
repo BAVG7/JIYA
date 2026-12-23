@@ -134,7 +134,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | Summary | Floating shapes, each with its own texture, tap one to open | Texture not chosen |
 | History | One month of gold beads, brighter for better days | To review |
 | Goals | Today, week or month, one short list | To review |
-| Your world | You in the middle, six parts of life around you | To review |
+| Your world | You in the middle and seven little worlds around you: a calm sea for the mind, two lights for love, houses with warm windows for family and friends, balloons for fun, a golden plant for money, a city for work, a runner over the hills for the body. Bigger means it came up more lately, and nothing else. "What each one means" is the legend | To review |
 | Settings | Rows that fold open | To review |
 
 ## How we work on it

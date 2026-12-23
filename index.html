@@ -242,18 +242,27 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .bubble-field{display:block;font-size:13px;color:var(--text2);margin-top:12px}
 /* Your world */
 .world-back{align-self:flex-start;color:var(--gold);font-size:15px;font-weight:600;padding:8px 12px 8px 0}
-.world-map{position:relative;aspect-ratio:330/400;margin:0 -14px}
-.world-map svg{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
-.world-me,.world-hub,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
-.world-me{left:50%;top:50%;width:21%;background:var(--honey);color:var(--honey-ink);font-weight:700;font-size:15px}
-.world-hub{border:2px solid;font-size:11.5px;font-weight:700;padding:4px;background:linear-gradient(color-mix(in srgb,currentColor 22%,transparent),color-mix(in srgb,currentColor 22%,transparent)),var(--bg2)}
-.world-hub.inside{font-size:14px;padding:6px}
-.world-hub.empty{border-style:dashed;opacity:.65}
-.world-bubble{background:var(--bg2);border:1.5px solid;font-size:12px;padding:0 2px}
-.world-bubble span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.world-bubble.long{font-size:10px}
-.world-bubble.small{font-size:9.5px;padding:0}
-.world-bubble.small span{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:94%}
+.world-map{position:relative;aspect-ratio:330/440;margin:0 auto;width:min(100% + 28px,(100svh - 330px)*.75);min-width:290px;left:50%;translate:-50% 0}
+.world-map>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world-map>.land-big{inset:auto;left:50%;top:50%;width:34%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
+@keyframes grow{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+.world-me,.land,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
+.world-me{left:50%;top:50%;width:25%;color:#3a2410;font-weight:700;font-size:19px;pointer-events:none}
+.land span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--text)}
+.land.fresh span{animation:appear-soft .7s ease-out both;animation-delay:inherit}
+.land:active,.world-bubble:active{opacity:.7}
+@keyframes appear-soft{from{opacity:0}}
+.world-bubble{padding:0 4px;font-size:14px;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 13%,transparent) 72%);animation:float 11s ease-in-out infinite;transform:none;translate:-50% -50%}
+.world-bubble span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--text)}
+.world-bubble.long{font-size:12px}
+.part-head p{text-align:center;text-wrap:balance;margin-top:6px;color:var(--text2);font-size:16px;line-height:1.4}
+.links.mid{justify-content:center}
+.content:has(.world-map),.content:has(.legend){gap:10px}.content:has(.world-map) .card{margin-top:22px}
+.legend-row{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;text-align:left;font-size:15px;line-height:1.35;color:var(--text2)}
+.legend-row strong{display:block;font-size:17px;color:var(--text)}
+.land-small{flex:none;width:50px;height:50px}
+.legend p{margin-top:14px;font-size:14px;line-height:1.5;color:var(--text2)}
+@media(prefers-reduced-motion:reduce){.world-bubble,.land.fresh span,.world-map>.land-big{animation:none}}
 .world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--hair)}
 .modal.still,.straight,.straight .modal{animation:none}
 
@@ -834,12 +843,14 @@ const ENERGY = ["Drained","Low","Moderate","High","Limitless"];
 const SLEEP = ["Awful","Poor","OK","Good","Amazing"];
 const PROD = ["Nothing Done","Barely","Some Progress","Solid","Crushed It"];
 
-// ─── Categories (6 core + user customs). Every moment must have at least one. ───
+// ─── Categories (8 core + user customs). Every moment must have at least one. ───
 const CORE_CATEGORIES = [
   {id:"health",       icon:"dumbbell", label:"Health",          desc:"Workouts, sleep, food, meal prep, doctor, hydration, recovery", color:"var(--green)"},
   {id:"finance",      icon:"coin", label:"Finance",         desc:"Spending, saving, investing, deals, budgeting, purchases",       color:"var(--yellow)"},
   {id:"career",       icon:"briefcase", label:"Career",          desc:"Work output, projects shipped, skills built, side hustles",      color:"var(--blue)"},
-  {id:"relationships",icon:"people", label:"Relationships",   desc:"Spouse, family, friends, meaningful conversations",              color:"var(--pink)"},
+  {id:"relationships",icon:"people", label:"Relationships",   desc:"Family, friends, meaningful conversations",                      color:"var(--orange)"},
+  {id:"love",         icon:"heart", label:"Love life",       desc:"Your partner, dating, time together",                            color:"var(--pink)"},
+  {id:"hobbies",      icon:"star", label:"Hobbies & Fun",   desc:"Music, games, sport for fun, travel, making things",             color:"var(--brown)"},
   {id:"growth",       icon:"sprout", label:"Personal Growth", desc:"Learning, reading, reflection, habits, mindset, new skills",     color:"var(--purple)"},
   {id:"mental",       icon:"waves", label:"Mental/Emotional",desc:"Mood, stress, therapy, meditation, processing hard stuff",       color:"var(--teal)"},
 ];
@@ -1927,7 +1938,7 @@ function renderToday(wrap) {
     if(box) scrollBy({top:Math.min(box.top - 20, box.bottom + 210 - innerHeight), behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), name) : null;
   const marks = [mark("morning", "Morning", hasMorning), mark("night", "Night", hasNight),
-    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
+    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; state.worldIn = state.worldLegend = false; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
     h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase() + " rundown", onClick:() => { state.openRundown = null; render(); }},
       h("span", {className:"sky " + kind}), h("strong", null, name), at ? h("time", null, fmtTime(at)) : null),
@@ -2957,9 +2968,9 @@ function aboutLog(list) {
   if(IN_CRISIS.test(said)) return "crisis";
   if(HEAVY.test(said.replace(JUST_SAYING, " "))) return "heavy";
   if(has("loss", "struggle", "rant", ...HARD_FEELINGS)) return "hard";
-  if(list.some(m => ((m.categories || []).includes("relationships") || FAMILY.test(m.text)) && NOT_NICE.test(m.text))) return "hard";
+  if(list.some(m => ((m.categories || []).some(c => c === "relationships" || c === "love") || FAMILY.test(m.text)) && NOT_NICE.test(m.text))) return "hard";
   const did = (words, move) => list.some(m => words.test(m.text) && !NOT_THIS.test(m.text)) && move, care = list.some(m => ATE.test(m.text) && NOT_THIS.test(m.text));
-  return [did(WORKED_OUT, "train"), did(ATE, "eat"), (has("relationships") || list.some(m => FAMILY.test(m.text))) && "gather", has("health") && !care && "power", has("relationships", "gratitude", "Loved", "Grateful") && "love", has("win", "Proud", "Excited") && "cheer", has("career", "finance", "growth") && "focus", has("Happy", "Calm", "Hopeful") && "warm", has("thought", "mental") && "think", "warm"].filter(Boolean);
+  return [did(WORKED_OUT, "train"), did(ATE, "eat"), (has("relationships") || list.some(m => FAMILY.test(m.text))) && "gather", has("health") && !care && "power", has("relationships", "love", "gratitude", "Loved", "Grateful") && "love", has("win", "Proud", "Excited") && "cheer", has("career", "finance", "growth") && "focus", has("Happy", "Calm", "Hopeful") && "warm", has("thought", "mental") && "think", "warm"].filter(Boolean);
 }
 // Who shows up for this log, or null for nobody. Calm after 9 pm: no colour and nothing exciting.
 function friendFor(list) {
@@ -4519,33 +4530,75 @@ const oneOf = values => ({type:"string", enum:[...new Set(values)]});
 // the `world` storage key and in the backup. A bubble's `id` never changes, even if it is renamed.
 // Bubbles are marked `removed`, never deleted: the backup guard needs them, and so they don't come back.
 const SECTIONS = [
-  {id:"people", label:"Friends & Family", color:"var(--pink)"},
-  {id:"career", label:"Career", color:"var(--blue)"},
-  {id:"money",  label:"Money", color:"var(--yellow)"},
-  {id:"love",   label:"Things You Love", color:"var(--purple)"},
-  {id:"goals",  label:"Big Goals", color:"var(--orange)"},
-  {id:"health", label:"Health", color:"var(--green)"},
+  {id:"mind",   label:"Mind",             color:"var(--teal)",   means:"Moods, stress, learning, and what gives you peace"},
+  {id:"love",   label:"Love life",        color:"var(--pink)",   means:"You and your partner"},
+  {id:"people", label:"Family & Friends", color:"var(--orange)", means:"The people around you, and your pets"},
+  {id:"fun",    label:"Hobbies & Fun",    color:"var(--purple)", means:"What you do just because you love it"},
+  {id:"money",  label:"Money",            color:"var(--yellow)", means:"Earning, saving and spending"},
+  {id:"work",   label:"Work",             color:"var(--blue)",   means:"Your job, your projects, and what you're building"},
+  {id:"body",   label:"Body",             color:"var(--green)",  means:"Exercise, sleep, food, and how your body feels"},
 ];
 const KINDS = [
+  {id:"partner",   label:"Partner",      section:"love",   person:true},
   {id:"family",    label:"Family",       section:"people", person:true},
   {id:"friend",    label:"Friend",       section:"people", person:true},
-  {id:"coworker",  label:"Coworker",     section:"career", person:true},
+  {id:"work",      label:"Work",         section:"work"},
+  {id:"coworker",  label:"Coworker",     section:"work",   person:true},
   {id:"person",    label:"Someone else", section:"people", person:true},
   {id:"pet",       label:"Pet",          section:"people", person:true},
-  {id:"work",      label:"Work",         section:"career"},
-  {id:"health",    label:"Health",       section:"health"},
+  {id:"health",    label:"Body",         section:"body"},
+  {id:"mind",      label:"Mind",         section:"mind"},
   {id:"money",     label:"Money",        section:"money"},
-  {id:"interest",  label:"Interest",     section:"love"},
-  {id:"aim",       label:"Big goal",     section:"goals"},
-  {id:"place",     label:"Place",        section:"love"},
+  {id:"interest",  label:"Hobby",        section:"fun"},
+  {id:"place",     label:"Place",        section:"fun"},
+  {id:"aim",       label:"Big goal",     section:"fun"}, // sits in the part of life it is about, see sectionOf()
 ];
-const kindOf = w => KINDS.find(k => k.id === w.kind) || KINDS[3];
-const sectionOf = w => SECTIONS.find(s => s.id === kindOf(w).section);
 const sameName = s => (s || "").trim().toLowerCase();
+const kindOf = w => KINDS.find(k => k.id === w.kind) || KINDS.find(k => k.id === "person");
+// A partner saved as family or "someone else" by an older version still belongs to Love life.
+const PARTNER = /^(my )?(wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|spouse)$/i, MY_PARTNER = /\bmy (wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|spouse)\b/i;
+const isPartner = w => w.kind === "partner" || (["family","friend","person"].includes(w.kind) && PARTNER.test((w.relation || (w.named ? "" : w.name)).trim()));
+const sectionOf = w => SECTIONS.find(s => s.id === (isPartner(w) ? "love" : w.kind === "aim" ? partOfWords(w.name) || "fun" : kindOf(w).section));
+// Which part of life a goal or a label of their own is about, when nobody said. First the names in their world, then plain words.
+const PART_WORDS = [
+  ["love", /\b(wife|husband|girlfriend|boyfriend|fianc[eé]e?|date night|anniversary|marriage|my partner)\b/i],
+  ["money", /\b(sav(e|ing)|pay|paid|bills?|budget|debt|invest\w*|tax(es)?|bank|rent|loan|credit|money|finance\w*|house|car)\b|\$\d/i],
+  ["body", /\b(gym|work ?out|exercise|(go|going|for a) (run|walk|swim)|running|jog\w*|stretch\w*|sleep|in bed|go to bed|eat|meals?|protein|water|doctor|dentist|weight|yoga|fitness|health\w*)\b/i],
+  ["people", /\b(famil(y|ies)|friends?|mom|mum|dad|mother|father|parents|sister|brother|siblings?|cousins?|aunt|uncle|grand\w+|kids?|son|daughter|birthday)\b/i],
+  ["mind", /\b(meditat\w*|therap\w*|journal\w*|read(ing)?|books?|pray\w*|breath\w*|learn\w*|study\w*|course|rest|calm|mind\w*)\b/i],
+  ["work", /\b(videos?|edit\w*|clients?|posts?|meetings?|emails?|projects?|work|job|business|launch|invoices?|website|app|career|boss|deadline)\b/i],
+  ["fun", /\b(play\w*|music|guitar|piano|paint\w*|draw\w*|trip|travel\w*|vacation|games?|gaming|movies?|concert|beach|hik\w*|fun|garden\w*|cook\w*|danc\w*|hobb\w*|creative|photo\w*)\b/i],
+];
+function partOfWords(text) {
+  const words = " " + sameName(text) + " ", known = myWorld().find(w => w.kind !== "aim" && w.name.length > 2 && words.includes(" " + sameName(w.name) + " "));
+  return known ? sectionOf(known).id : PART_WORDS.find(([, re]) => re.test(text))?.[0] || "";
+}
+const AREA_PART = {health:"body", mental:"mind", growth:"mind", love:"love", finance:"money", career:"work", hobbies:"fun"};
+const partOfGoal = g => AREA_PART[g.area] || partOfWords(g.text);
+// Which parts of life an entry is about: its areas, and the people and things in it.
+function partsOf(m) {
+  const about = (m.about || []).map(id => { const w = state.world.find(x => x.id === id); return w && !w.removed ? sectionOf(w).id : ""; }), out = new Set(about);
+  (m.categories || []).forEach(id => {
+    if(id !== "relationships") out.add(AREA_PART[id] || partOfWords(getCategoryById(id)?.label || ""));
+    else if(!out.has("love") && !out.has("people")) out.add(MY_PARTNER.test(m.text || "") ? "love" : "people");
+  });
+  out.delete("");
+  return out;
+}
+const lastWeeks = () => Array.from({length:28}, (_, i) => addDays(today(), -i));
+// How often each part came up in the last four weeks: entries, rundowns, and goals that got done. This is what they talk
+// about and do, not hours spent, so never call it time and never turn it into a score.
+function worldLately() {
+  const n = Object.fromEntries(SECTIONS.map(s => [s.id, 0])), add = x => partsOf(x).forEach(id => { n[id]++; }), days = lastWeeks(), done = new Map();
+  days.forEach(date => { const d = state.days[date]; if(d) [...(d.moments || []), ...(d.morning?.talks || []), ...(d.night?.talks || [])].forEach(add); });
+  [state.dG, state.wG, state.mG].forEach(store => Object.values(store).flat().forEach(g => { if(g.done && !g.killed && g.doneAt && dateKey(new Date(g.doneAt)) >= days[27]) done.set(g.id, g); }));
+  done.forEach(g => { const id = partOfGoal(g); if(id) n[id]++; });
+  return n;
+}
 const MENTIONS = `"mentions": the people and lasting things in the writer's life that they talked about: family, friends, coworkers, pets, their work and projects, health habits such as the gym, money matters, things they love, places that matter to them, and big long-term goals. Leave out the writer, celebrities, strangers, brands, and anything that only came up in passing. Often empty. For each:
 - "name": if it is in "their_world", exactly the name listed there, even when it was heard differently or only called by role. Otherwise the person's name as heard, or a short name such as "Gym". If they only used a role that can mean just one person, such as "my mom", "my boss" or "my cat", use the role: "Mom", "Boss", "Cat". Leave out other unnamed people. If "their_world" has exactly one with that role, they mean that one: use its listed name.
 - "named": false only when "name" is a role instead of a real name.
-- "kind": the closest group.
+- "kind": the closest group. "Partner" is only their wife, husband, girlfriend, boyfriend or someone they are dating. "Mind" is what they do for their head and heart, such as therapy or prayer.
 - "relation": what they are to the writer, in the writer's words without "my", such as "best friend" or "cat". Empty if not said.
 - "fact": one short, lasting thing the writer just told you about them that is worth remembering for years. Not today's events, and not a guess. Usually empty.`;
 const MENTIONS_SCHEMA = listOf({name:TEXT, named:YES_NO, kind:oneOf(KINDS.map(k => k.label)), relation:TEXT, fact:TEXT});
@@ -4579,7 +4632,7 @@ function whoIs(name) {
 function learn(mentions, at) {
   const ask = [];
   (mentions || []).forEach(x => {
-    const name = x.name.trim(), kind = KINDS.find(k => k.label === x.kind) || KINDS[3];
+    const name = x.name.trim(), kind = KINDS.find(k => k.label === x.kind) || kindOf({});
     if(!name || [sameName(CONFIG.userName), "me", "myself"].includes(sameName(name))) return;
     const relation = x.relation.trim().replace(/^my /i, "");
     const same = withRole(name);
@@ -4696,63 +4749,220 @@ function nextToAsk(date) {
 
 // The map: you in the middle, the sections of your life around you, and what belongs to each around it.
 // Tapping a section goes inside it. Positions are in a 330 x 400 box.
-function renderWorldMap(inSection, all, open) {
-  const map = h("div", {className:"world-map"}), lines = [];
-  const add = (cls, x, y, size, color, label, onClick, name) => map.appendChild(h("button", {className:cls, "aria-label":name || label, onClick, style:{
-    left:(165 + x) / 3.3 + "%", top:(200 + y) / 4 + "%", width:size / 3.3 + "%", borderColor:color, color}}, h("span", null, label)));
-  const line = (x1, y1, x2, y2, color) => lines.push(`<line x1="${165 + x1}" y1="${200 + y1}" x2="${165 + x2}" y2="${200 + y2}" style="stroke:${color}"/>`);
-  const at = (angle, rx, ry) => [Math.cos(angle) * rx, Math.sin(angle) * (ry || rx)];
-  const go = id => () => { state.worldSection = id; render(); };
-  if(inSection) {
-    const list = all.filter(w => sectionOf(w) === inSection), ring = (part, r, size, turn) => part.forEach((w, i) => {
-      const [x, y] = at(i / part.length * Math.PI * 2 - Math.PI / 2 + turn, r);
-      line(0, 0, x, y, inSection.color);
-      add("world-bubble" + (Math.max(...w.name.split(" ").map(s => s.length)) > 8 ? " long" : ""), x, y, size, inSection.color, w.name, () => open(w), w.name + ", " + kindOf(w).label);
+// ─── The little worlds ───
+// Every part of life is a small world of its own, and each moves the way that part feels. All of it is drawn in a circle
+// of size 1 around 0,0. Things only move for a reason: the runner runs because the hills pass by, balloons pull on their strings.
+const fillOf = (g, color, path) => { g.fillStyle = color; g.beginPath(); path(); g.fill(); };
+const discAt = (g, x, y, r, color) => fillOf(g, color, () => g.arc(x, y, Math.max(0, r), 0, 7));
+const groundAt = (x, y, high, wide, shift) => y - high * Math.sin(x * wide + shift);
+const groundOf = (g, color, ...how) => fillOf(g, color, () => { g.moveTo(-1.1, 1.1); for(let x = -1.1; x <= 1.15; x += .08) g.lineTo(x, groundAt(x, ...how)); g.lineTo(1.1, 1.1); });
+const glowAt = (g, x, y, r, rgb, much) => { const c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, `rgba(${rgb},${much})`); c.addColorStop(1, `rgba(${rgb},0)`); discAt(g, x, y, r, c); };
+const LANDS = {
+  // A small light that keeps running over the hills.
+  body:{sky:["#3d7a52","#a9d69a"], sway:t => [0, 0, 1 + .025 * Math.sin(t * 1.5)], draw(g, t) {
+    groundOf(g, "#4f9160", .18, .14, 2.1, t * .22);
+    const y = x => groundAt(x, .42, .15, 2.4, t * .5), stride = Math.abs(Math.sin(t * 4)) * .07;
+    groundOf(g, "#2f6343", .42, .15, 2.4, t * .5);
+    for(let i = 5; i; i--) discAt(g, -.05 - i * .09, y(-.05 - i * .09) - .08, .05 - i * .008, `rgba(255,246,208,${.3 - i * .05})`);
+    glowAt(g, 0, y(0) - .12 - stride, .34, "255,246,208", .55);
+    discAt(g, 0, y(0) - .12 - stride, .085, "#fff6d0");
+  }},
+  // A calm sea with one light over it.
+  mind:{sky:["#2f6f78","#9ad6cb"], sway:t => [0, 3 * Math.sin(t * .45), 1], draw(g, t) {
+    glowAt(g, 0, -.32, .5, "240,255,248", .5); discAt(g, 0, -.32, .17, "#f0fff8");
+    groundOf(g, "#5fb0ab", .12, .035, 5, t * .5); groundOf(g, "#3f8c90", .34, .045, 4.2, 2 - t * .4);
+    [.2, .3, .42].forEach((y, i) => fillOf(g, `rgba(240,255,248,${.5 - i * .12})`, () => g.ellipse(Math.sin(t * .6 + i * 2) * .04, y, .16 - i * .02, .016, 0, 0, 7)));
+    groundOf(g, "#266672", .62, .05, 3.4, t * .3);
+  }},
+  // Two lights that keep circling each other.
+  love:{sky:["#6f3557","#e39aa8"], sway:t => [2.5 * Math.sin(t * .5), 1.5 * Math.cos(t * .5), 1], draw(g, t) {
+    groundOf(g, "#8d4467", .62, .08, 2.2, 1);
+    glowAt(g, 0, -.08, .75, "255,214,205", .4 + .1 * Math.sin(t * .8));
+    [[0, "#ffe3dc", "255,227,220"], [Math.PI, "#ffd08f", "255,208,143"]].map(([a, c, rgb]) => ({x:Math.cos(t * .55 + a) * .25, y:-.08 + Math.sin(t * .55 + a) * .13, z:Math.sin(t * .55 + a), c, rgb}))
+      .sort((a, b) => a.z - b.z).forEach(o => { glowAt(g, o.x, o.y, .4, o.rgb, .5); discAt(g, o.x, o.y, .15 + .02 * o.z, o.c); });
+  }},
+  // Little houses close together, with the lights on.
+  people:{sky:["#87432a","#f0b06c"], sway:t => [0, Math.sin(t * .5), 1], draw(g, t) {
+    groundOf(g, "#a85c33", .3, .1, 2, .6);
+    [0, 1, 2].forEach(i => { const up = (t * .11 + i / 3) % 1; discAt(g, .15 + Math.sin(up * 5) * .05 + up * .1, -.31 - up * .42, .035 + up * .06, `rgba(255,236,214,${.5 * Math.min(1, up * 6) * (1 - up)})`); });
+    [[-.44, .34, .3, .27, "#7a3d25"], [.46, .36, .3, .24, "#7a3d25"], [.02, .4, .4, .4, "#5f2d1c"]].forEach(([x, y, w, tall, c], i) => {
+      if(i === 2) fillOf(g, c, () => g.rect(x + .09, y - tall - .3, .07, .2));
+      fillOf(g, c, () => g.rect(x - w / 2, y - tall, w, tall + .1));
+      fillOf(g, i === 2 ? "#4a2115" : "#5f2d1c", () => { g.moveTo(x - w * .62, y - tall); g.lineTo(x, y - tall - w * .55); g.lineTo(x + w * .62, y - tall); });
+      const warm = .85 + .15 * Math.sin(t * (1.1 + i * .3) + i * 2), mid = y - tall * .55;
+      glowAt(g, x, mid, .24, "255,224,150", .45 * warm);
+      fillOf(g, `rgba(255,228,160,${warm})`, () => g.rect(x - .055, mid - .06, .11, .12));
     });
-    ring(list.slice(0, 6), 88, 68, 0);
-    ring(list.slice(6, 17), 138, 54, .3);
-    add("world-hub inside", 0, 0, 84, inSection.color, inSection.label, go(null), "Back to all of your world");
-  } else {
-    SECTIONS.forEach((s, i) => {
-      const angle = i / SECTIONS.length * Math.PI * 2 - Math.PI / 2, [x, y] = at(angle, 95, 125), list = all.filter(w => sectionOf(w) === s);
-      line(0, 0, x, y, "var(--border2)");
-      const show = list.length > 3 ? list.slice(0, 2) : list, more = list.length - show.length, out = Math.atan2(y, x);
-      const spots = show.length + (more ? 1 : 0), turn = n => out + (n - (spots - 1) / 2) * 1.08;
-      show.forEach((w, n) => {
-        const [dx, dy] = at(turn(n), 54);
-        line(x, y, x + dx, y + dy, s.color);
-        add("world-bubble small", x + dx, y + dy, 38, s.color, w.name, () => open(w), w.name + ", " + kindOf(w).label);
+    groundOf(g, "#7d3f26", .52, .06, 2.6, 2.4);
+  }},
+  // A small city. One window after the other lights up, stays on, and then everyone goes home.
+  work:{sky:["#2c4470","#93b1dc"], sway:() => [0, 0, 1], draw(g, t) {
+    const at = t % 19, off = Math.max(0, Math.min(1, 19 - at));
+    let n = 0;
+    [[-.62, .5, .26, "#4c6a9c"], [.6, .62, .28, "#4c6a9c"], [-.3, .84, .3, "#34507f"], [.28, .7, .28, "#3b5888"], [0, 1.06, .28, "#263d66"]].forEach(([x, tall, w, c]) => {
+      fillOf(g, c, () => g.rect(x - w / 2, .58 - tall, w, tall + .6));
+      for(let y = .58 - tall + .12; y < .42; y += .19) [-1, 1].forEach(s => {
+        const k = n++ * 7 % 23, on = Math.max(0, Math.min(1, at - k * .5)) * off;
+        fillOf(g, `rgba(255,232,168,${.12 + .8 * on})`, () => g.rect(x + s * w * .23 - .03, y - .045, .06, .09));
       });
-      if(more) { const [dx, dy] = at(turn(spots - 1), 54); line(x, y, x + dx, y + dy, s.color); add("world-bubble small", x + dx, y + dy, 38, s.color, "+" + more, go(s.id), more + " more in " + s.label); }
-      add("world-hub" + (list.length ? "" : " empty"), x, y, 68, s.color, s.label, go(s.id));
     });
-    map.appendChild(h("div", {className:"world-me"}, CONFIG.userName));
+    groundOf(g, "#1d3054", .6, .02, 2, 0);
+  }},
+  // A small plant with golden leaves. It grows when the page opens, and then moves in the wind.
+  money:{sky:["#8a6a24","#ecd07a"], sway:t => [0, 1.5 * Math.sin(t * .4 + 1), 1], draw(g, t) {
+    const grown = Math.min(1, t / 7), tall = 1.0 * (1 - (1 - grown) ** 2), wind = up => Math.sin(t * .7) * .07 * up * up;
+    const on = up => [wind(up) + .05 * Math.sin(up * 4), .5 - tall * up];
+    groundOf(g, "#6d4f1e", .5, .08, 1.6, 1.5);
+    g.strokeStyle = "#55702f"; g.lineWidth = .05; g.lineCap = "round"; g.beginPath(); g.moveTo(0, .55);
+    for(let u = .1; u <= 1.01; u += .1) g.lineTo(...on(u));
+    g.stroke();
+    [.3, .45, .6, .75, .9, 1].forEach((up, i) => {
+      const big = Math.max(0, Math.min(1, (grown - up * .75) * 5)), side = i === 5 ? 0 : i % 2 ? 1 : -1, [x, y] = on(up), glint = Math.max(0, Math.sin(t * .8 - i * 1.1)) ** 8;
+      g.save(); g.translate(x, y); g.rotate(side * (1.05 + .08 * Math.sin(t * .9 + i))); g.scale(big, big);
+      fillOf(g, i % 2 ? "#ffe08a" : "#f6c95a", () => g.ellipse(0, -.15, .075, .15, 0, 0, 7));
+      fillOf(g, `rgba(255,255,240,${.7 * glint})`, () => g.ellipse(0, -.15, .045, .1, 0, 0, 7));
+      g.restore();
+    });
+  }},
+  // Three balloons that pull on their strings.
+  fun:{sky:["#4d4191","#b9a7e8"], sway:t => [4 * Math.sin(t * .6), 4 * Math.sin(t * .9), 1], draw(g, t) {
+    [[-.55, -.5, 0], [.6, -.62, 2], [.1, -.72, 4], [-.75, .05, 1], [.78, .0, 3]].forEach(([x, y, s]) => discAt(g, x, y, .02, `rgba(255,255,255,${.4 + .4 * Math.sin(t * 1.2 + s)})`));
+    groundOf(g, "#5a4a9c", .68, .07, 2.2, .5);
+    [[-.34, -.05, "#f4ab9c", 0], [.36, .0, "#8ed3c7", 2], [.02, -.3, "#f8d27c", 4]].forEach(([x, y, c, s]) => {
+      const bx = x + Math.sin(t * .7 + s) * .06, by = y + Math.sin(t * 1.1 + s) * .04, lean = Math.sin(t * .7 + s) * .12;
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .014; g.beginPath(); g.moveTo(0, .72); g.quadraticCurveTo(bx * .9, .5, bx - lean * .2, by + .25); g.stroke();
+      g.save(); g.translate(bx, by); g.rotate(lean);
+      fillOf(g, c, () => g.ellipse(0, 0, .17, .21, 0, 0, 7)); fillOf(g, c, () => { g.moveTo(0, .19); g.lineTo(-.035, .255); g.lineTo(.035, .255); });
+      fillOf(g, "rgba(255,255,255,.35)", () => g.ellipse(-.06, -.08, .035, .06, .4, 0, 7));
+      g.restore();
+    });
+  }},
+  // You: a warm world in the middle, with land and clouds that slowly pass by.
+  you:{sky:["#f7dca4","#d9964a"], sway:() => [0, 0, 1], draw(g, t) {
+    const pass = (list, speed, color, tall) => list.forEach(([a, y, w]) => {
+      const turn = (a + t * speed) % (Math.PI * 2), front = Math.cos(turn), wide = Math.sqrt(1 - y * y);
+      if(front > 0) fillOf(g, color, () => { g.ellipse(Math.sin(turn) * wide, y, w * front, w * tall, .15, 0, 7); g.ellipse(Math.sin(turn + w * .7) * wide, y + w * .3, w * .7 * front, w * tall * .75, -.2, 0, 7); });
+    });
+    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .09, "rgba(177,110,44,.34)", .5);
+    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .15, "rgba(255,250,236,.42)", .24);
+  }},
+};
+function drawLand(g, id, x, y, r, t) {
+  const land = LANDS[id];
+  if(r < 1) return;
+  g.save(); g.translate(x, y); g.scale(r, r);
+  g.save(); g.beginPath(); g.arc(0, 0, 1, 0, 7); g.clip();
+  const sky = g.createLinearGradient(0, -1, 0, 1); sky.addColorStop(0, land.sky[0]); sky.addColorStop(1, land.sky[1]);
+  g.fillStyle = sky; g.fillRect(-1.1, -1.1, 2.2, 2.2);
+  land.draw(g, t);
+  const edge = g.createRadialGradient(-.3, -.35, .2, 0, 0, 1.02); // a little light on one side makes it round
+  edge.addColorStop(0, "rgba(255,255,255,.2)"); edge.addColorStop(.5, "rgba(255,255,255,0)"); edge.addColorStop(1, "rgba(20,10,30,.3)");
+  g.fillStyle = edge; g.fillRect(-1.1, -1.1, 2.2, 2.2);
+  g.restore(); g.restore();
+}
+const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// One little world by itself.
+function landOf(id, cls) {
+  let t = stillness() ? 20 : 0; const still = t > 0;
+  return alive(h("canvas", {className:cls, "aria-hidden":"true"}), (g, w, tall, dt) => { if(!still) t += dt; drawLand(g, id, w / 2, tall / 2, w / 2 - 1, t); });
+}
+// Finds a place around the middle for every bubble, always in the same order, without any two touching.
+// Each needs {r, half}: its size, and half the width of the name under it. `name` is the height of that name.
+function placeAround(items, core, w, tall, name) {
+  for(let fit = 1; ; fit *= .95) {
+    const list = items.map((it, i) => { const a = i / items.length * Math.PI * 2 - (items.length > 2 ? Math.PI / 2 : 0); return {...it, r:it.r * fit, x:Math.cos(a) * w * .34, y:Math.sin(a) * tall * .34}; });
+    const middle = {x:0, y:0, r:core, half:0, fixed:true}, all = [middle, ...list];
+    let worst = 0;
+    const apart = (p, q, dx, dy, over) => { // moves two that touch away from each other, never the middle
+      if(over <= 0) return;
+      const d = Math.hypot(dx, dy) || 1, one = p.fixed || q.fixed ? over : over / 2;
+      worst = Math.max(worst, over);
+      if(!p.fixed) { p.x -= dx / d * one; p.y -= dy / d * one; }
+      if(!q.fixed) { q.x += dx / d * one; q.y += dy / d * one; }
+    };
+    const nameHits = (p, q) => { // the name under p against the circle of q
+      if(!name || p.fixed) return;
+      const top = p.y + p.r + 2, dx = q.x - Math.max(p.x - p.half, Math.min(p.x + p.half, q.x)), dy = q.y - Math.max(top, Math.min(top + name, q.y));
+      apart(p, q, dx || q.x - p.x, dy || q.y - p.y, q.r + 5 - Math.hypot(dx, dy));
+    };
+    for(let k = 0; k < 400; k++) {
+      worst = 0;
+      if(k < 200) list.forEach(p => { p.x *= .998; p.y *= .998; });
+      all.forEach((p, i) => all.slice(i + 1).forEach(q => {
+        apart(p, q, q.x - p.x, q.y - p.y, p.r + q.r + 7 - Math.hypot(q.x - p.x, q.y - p.y));
+        nameHits(p, q); nameHits(q, p);
+        const beside = p.half + q.half + 8 - Math.abs(q.x - p.x); // two names next to each other
+        if(name && !p.fixed && beside > 0 && Math.abs(q.y + q.r - p.y - p.r) < name + 2) apart(p, q, q.x - p.x || 1, 0, beside);
+      }));
+      list.forEach(p => {
+        const side = w / 2 - Math.max(p.r, p.half) - 3;
+        p.x = Math.max(-side, Math.min(side, p.x)); p.y = Math.max(-tall / 2 + p.r + 4, Math.min(tall / 2 - p.r - name - 4, p.y));
+      });
+    }
+    if(worst < 1.5 || fit < .55) return list;
   }
-  map.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 330 400" aria-hidden="true">' + lines.join("") + "</svg>");
-  return map;
+}
+// You in the middle, and seven worlds around you. The more a part came up lately, the bigger it is.
+function renderWorldMap(open) {
+  const W = 330, H = 440, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
+  const sure = sum / (sum + 6); // with little to go on they stay about the same size
+  const spots = placeAround(SECTIONS.map(s => ({id:s.id, r:27 + 30 * (sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .35), half:s.label.length * 3.3})), 45, W, H, 18);
+  const still = stillness(), fresh = !still && !state.worldIn, canvas = h("canvas", {"aria-hidden":"true"});
+  state.worldIn = true;
+  const buttons = spots.map((p, i) => h("button", {className:"land" + (fresh ? " fresh" : ""), "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
+    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:.75 + i * .14 + "s"}}, h("span", null, SECTIONS[i].label)));
+  let t = still ? 20 : fresh ? 0 : 8;
+  alive(canvas, (g, w, tall, dt) => {
+    if(!still) t += dt;
+    const k = w / W, out = i => { const p = Math.max(0, Math.min(1, (t - .35 - i * .14) / 1.3)); return 1 - (1 - p) ** 3; };
+    const you = fresh ? 1 - (1 - Math.min(1, t / .7)) ** 3 : 1;
+    glowAt(g, w / 2, tall / 2, 92 * k * you, "240,190,110", .3);
+    spots.forEach((p, i) => {
+      const o = fresh ? out(i) : 1, [dx, dy, grow] = LANDS[p.id].sway(t);
+      if(o) drawLand(g, p.id, w / 2 + (p.x * o + dx) * k, tall / 2 + (p.y * o + dy) * k, p.r * k * o * grow, t);
+      if(!still) buttons[i].style.transform = `translate(-50%,-50%) translate(${(dx * k).toFixed(1)}px,${(dy * k).toFixed(1)}px)`;
+    });
+    drawLand(g, "you", w / 2, tall / 2, 44 * k * you, t); // last, so the others come out from behind you
+  });
+  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me"}, CONFIG.userName));
+}
+// One part, opened: its world in the middle and what belongs to it around that.
+function renderPart(section, list, count, open) {
+  const W = 330, shown = list.slice(0, list.length > 8 ? 7 : 8), H = shown.length > 2 ? 330 : 170, most = Math.max(1, ...shown.map(count));
+  const spots = placeAround(shown.map(w => ({w, r:29 + 9 * Math.sqrt(count(w) / most), half:0})), 62, W, H, 0);
+  return h("div", {className:"world-map part", style:{aspectRatio:W + "/" + H}}, landOf(section.id, "land-big"),
+    ...spots.map((p, i) => h("button", {className:"world-bubble" + (Math.max(...p.w.name.split(" ").map(s => s.length)) > 8 ? " long" : ""), "aria-label":p.w.name + ", " + (p.w.relation || kindOf(p.w).label), onClick:() => open(p.w), style:{
+      left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", color:section.color, animationDelay:-i * 2.1 + "s"}}, h("span", null, p.w.name))));
 }
 function renderWorld(wrap) {
   const mentions = worldMentions(), count = w => (mentions.get(w.id) || []).length;
   const all = myWorld().sort((a, b) => count(b) - count(a)), section = SECTIONS.find(s => s.id === state.worldSection);
   const open = w => openModal({type:"bubble", id:w.id, draft:{name:w.name, relation:w.relation, kind:w.kind}});
-  wrap.appendChild(h("button", {className:"world-back", onClick:() => { if(section) state.worldSection = null; else state.view = "today"; render(); }}, ico("left"), section ? "All of your world" : "Today"));
-  const inside = section && all.filter(w => sectionOf(w) === section);
-  wrap.appendChild(h("div", {className:"card"},
-    h("div", {className:"card-title", style:section ? {color:section.color} : {}}, section ? section.label : "Your world"),
-    renderWorldMap(section, all, open),
-    h("div", {style:{fontSize:"14px",lineHeight:"1.5",color:"var(--text2)",textAlign:"center",margin:"10px 0 14px"}},
-      section ? (inside.length ? "Tap one to change it." : "Nothing here yet. It fills in as you talk.")
-      : all.length ? "Tap a big bubble to look inside." : "As you talk, the people and things that matter to you show up here."),
-    h("button", {className:"btn btn-ghost", onClick:() => openModal({type:"bubble", id:null, draft:{name:"", relation:"", kind:section ? KINDS.find(k => k.section === section.id).id : "friend"}})}, "+ Add someone or something")));
-  SECTIONS.filter(s => !section || s === section).forEach(s => {
-    const list = all.filter(w => sectionOf(w) === s);
-    if(!list.length) return;
-    wrap.appendChild(h("div", {className:"card"},
-      h("div", {className:"card-title", style:{color:s.color}}, s.label),
-      ...list.map(w => h("button", {className:"world-row", onClick:() => open(w)},
-        h("span", null, h("strong", null, w.name), w.relation && sameName(w.relation) !== sameName(w.name) ? " · " + w.relation : ""),
-        h("span", {style:{color:"var(--text2)",fontSize:"14px",flexShrink:"0"}}, count(w) ? count(w) + "×" : "")))));
-  });
+  const go = (id, legend) => () => { state.worldSection = id; state.worldLegend = !!legend; state.worldAll = false; render(); scrollTo(0, 0); };
+  const back = section || state.worldLegend;
+  wrap.appendChild(h("button", {className:"world-back", onClick:back ? go(null) : () => { state.view = "today"; render(); }}, ico("left"), back ? "Your world" : "Today"));
+  if(state.worldLegend) { // what every bubble stands for
+    wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
+      ...SECTIONS.map(s => h("button", {className:"legend-row", onClick:go(s.id)}, landOf(s.id, "land-small"), h("span", null, h("strong", null, s.label), s.means))),
+      h("p", null, "A bigger bubble came up more in the last four weeks. That's all it means. It's not a score.")));
+    return;
+  }
+  if(!section) {
+    wrap.append(pageTitle("Your world"), renderWorldMap(id => go(id)()), h("button", {className:"link more", onClick:go(null, true)}, "What each one means"));
+    return;
+  }
+  const inside = all.filter(w => sectionOf(w) === section), hidden = inside.length > 8;
+  wrap.append(h("div", {className:"part-head bloom"}, pageTitle(section.label), h("p", null, section.means)), renderPart(section, inside, count, open),
+    h("div", {className:"links mid"}, hidden ? h("button", {className:"link", onClick:() => { state.worldAll = !state.worldAll; render(); }}, state.worldAll ? "Show less" : "See all " + inside.length) : null,
+      h("button", {className:"link", onClick:() => openModal({type:"bubble", id:null, draft:{name:"", relation:"", kind:KINDS.find(k => k.section === section.id).id}})}, "+ Add")));
+  if(hidden && state.worldAll) wrap.appendChild(h("div", {className:"card"}, ...inside.map(w => h("button", {className:"world-row", onClick:() => open(w)},
+    h("span", null, h("strong", null, w.name), w.relation && sameName(w.relation) !== sameName(w.name) ? " · " + w.relation : "")))));
+  const goals = [...(state.dG[today()] || []), ...(state.wG[weekOf(today())] || []), ...(state.mG[monthOf(today())] || [])].filter(g => !g.done && !g.killed && partOfGoal(g) === section.id).slice(0, 3);
+  if(goals.length) wrap.appendChild(h("section", {className:"card"}, h("div", {className:"card-title"}, "Goals"),
+    ...goals.map(g => h("button", {className:"world-row", onClick:() => { state.view = "goals"; state.dayDate = today(); initDay(); render(); scrollTo(0, 0); }}, g.text))));
+  // What was said about it lately. Painful things stay where they were written.
+  const said = lastWeeks().flatMap(date => (state.days[date]?.moments || []).map(m => ({m, date}))).filter(({m}) => partsOf(m).has(section.id) && !isRaw(m.text)).sort((a, b) => a.m.at < b.m.at ? 1 : -1).slice(0, 12);
+  if(said.length) wrap.appendChild(h("section", {className:"card"}, h("div", {className:"card-title"}, "Lately"), deck(said.map(({m, date}) => ({m, when:fmtS(date), onClick:() => goToDay(date)})))));
 }
 function renderBubbleModal(modal) {
   const cfg = state.modal, w = state.world.find(x => x.id === cfg.id);
@@ -5022,7 +5232,7 @@ ${COMPARE}
 ${WORDS}
 - "type": "win" is something that went right or got done. "loss" is something that went wrong or that they didn't do. "struggle" is something that keeps being hard, or that they are stuck in now. "gratitude" is something they are thankful for. "thought" is everything else, such as ideas, plans, or how they feel with no event behind it.
 - "type_sure": false only when two types fit about equally well. Then "other_type" is the second one. Otherwise repeat the same type in "other_type".
-- "areas": the one or two areas of life it belongs to.
+- "areas": the one or two areas of life it belongs to. "Love life" is about their partner, "Relationships" is family and friends, "Hobbies & Fun" is what they do just because they enjoy it.
 - "feeling": how they felt, if they said it or their words make it plain. Otherwise "not said".
 - "where" and "with": only if they said it. Otherwise "not said".
 - "about": the names from "mentions" that this entry is about.
@@ -5033,7 +5243,7 @@ ${MENTIONS}
 
 ${COME_BACK}
 
-"goals": things they said they want or need to do and haven't done. "text" is a short to-do in their own words, such as "Call my mom". "when" is "today" unless they said or clearly meant longer. Leave out vague wishes. Usually empty.
+"goals": things they said they want or need to do and haven't done. "text" is a short to-do in their own words, such as "Call my mom". "when" is "today" unless they said or clearly meant longer. "area" is the area of life it belongs to. Leave out vague wishes. Usually empty.
 
 "question": one short follow-up question a close friend would ask, about something specific they said. It should bring out a detail they will be glad to have later, such as why it happened, what helped, or what comes next. If they mentioned a person, pet or thing they care about that "their_world" says little about, asking about that is good. Never ask what someone's name is. Never yes-or-no, never advice, never something they already answered. If they are very upset, ask only something gentle. Leave it empty if there is "answering", or if nothing is worth asking.
 
@@ -5049,7 +5259,7 @@ const sortSchema = () => strictObject({
   }),
   check:listOf({wrote:TEXT, maybe:TEXT}),
   mentions:MENTIONS_SCHEMA, ...COME_BACK_SCHEMA,
-  goals:listOf({text:TEXT, when:oneOf(GOAL_TIMES)}),
+  goals:listOf({text:TEXT, when:oneOf(GOAL_TIMES), area:oneOf(getAllCategories().map(c => c.label))}),
   question:TEXT,
 });
 
@@ -5086,7 +5296,7 @@ function saveEntries(r, heard, c) {
   }
   keepLoops(r, c, talk.ids, moments.map(m => m.text).join(" "));
   const known = [state.dG[today()], state.wG[weekOf(today())], state.mG[monthOf(today())]].flatMap(x => x || []).map(g => sameName(g.text));
-  const goals = sorted && r.date === today() ? c.goals.filter(g => g.text.trim() && !known.includes(sameName(g.text))).map(g => ({text:g.text.trim(), when:g.when})) : [];
+  const goals = sorted && r.date === today() ? c.goals.filter(g => g.text.trim() && !known.includes(sameName(g.text))).map(g => ({text:g.text.trim(), when:g.when, area:getAllCategories().find(x => x.label === g.area)?.id})) : [];
   return {date:r.date, ids:talk.ids, talks:[talk.at], sorted, people, goals, question:sorted && !r.ask && !people.length ? c.question.trim() : ""};
 }
 function addResult(out) {
@@ -5178,7 +5388,7 @@ function drawResult() {
   r.goals.forEach(g => parts.push(g.added
     ? card("", h("div", {className:"entry-ask"}, "“" + g.text + "” is in your goals for " + g.added + "."))
     : card("asks", h("div", {className:"entry-ask"}, "Make this a goal? “" + g.text + "”"),
-        row(...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when); g.added = when; drawResult(); })),
+        row(...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when, g.area); g.added = when; drawResult(); })),
           button("No", () => { r.goals = r.goals.filter(x => x !== g); drawResult(); })))));
   // One question per talk: who someone is, otherwise the follow-up. The rest can wait for another time.
   if(!r.person && r.people.length) { r.person = askAbout(r.people[0]); r.people = []; }
@@ -5192,9 +5402,9 @@ function drawResult() {
   parts.push(button("Done", () => { voice.result = null; entryOpen = null; updateTalk(); render(); }, "btn-gold talk-done"));
   box.replaceChildren(...parts.filter(Boolean));
 }
-function addGoal(text, when) {
+function addGoal(text, when, area) {
   const [store, key] = when === "today" ? [state.dG, today()] : when === "this week" ? [state.wG, weekOf(today())] : [state.mG, monthOf(today())];
-  (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO()});
+  (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO(), ...(area ? {area} : {})});
   saveGoals();
 }
 
@@ -6209,7 +6419,7 @@ function renderSync(wrap) {
           dropAllRecordings(); DB.set("drafts", {});
           state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
           state.days = {}; state.dG = {}; state.wG = {}; state.mG = {}; state.world = [];
-          DB.set("world", {}); voice.result = null;
+          DB.set("world", {}); state.loops = []; DB.set("loops", {}); voice.result = null;
           state.dayDate = today(); initDay();
           toast("Local data cleared");
           render();
