@@ -247,7 +247,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-map>.land-big{inset:auto;left:50%;top:50%;width:38%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
 @keyframes grow{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
 .world-me,.land,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
-.world-me{left:50%;top:50%;width:25%;color:#3a2410;font-weight:700;font-size:19px;pointer-events:none}
+.world-me{left:50%;top:50%;width:26%;color:#3a2006;font-family:var(--serif);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 10px rgba(255,240,205,.95),0 0 3px rgba(255,240,205,.7);pointer-events:none}
 .land span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--text)}
 .land.fresh span{animation:appear-soft .7s ease-out both;animation-delay:inherit}
 .land:active,.world-bubble:active{opacity:.7}
@@ -614,6 +614,11 @@ button.tick::after{content:"";position:absolute;inset:-11px}
 .switch{margin-top:-18px}
 /* The sparkles sit behind the page, so the light is painted on html and body stays clear */
 html{background:radial-gradient(130% 440px at 50% -90px,rgba(var(--glow),var(--glow-strength)),transparent) no-repeat var(--bg)}
+/* Your world: a calm teal, day and night, so it is gentle to look at whatever it shows */
+html[data-place="world"]{background:radial-gradient(150% 760px at 50% 38%,#17383a,transparent) no-repeat #0a1516}
+html[data-place="world"][data-theme="light"]{background:radial-gradient(150% 760px at 50% 38%,#f2f8f5,transparent) no-repeat #d3e4e1}
+html[data-place="world"] #app{--bg:#0d1b1c;--bg2:#112122;--bg3:#172a2b;--border:#213a3b;--border2:#2f4b4c;--text2:#9db3b0;--soft:rgba(200,232,228,.07);--hair:rgba(200,232,228,.12)}
+html[data-place="world"][data-theme="light"] #app{--bg:#e3eeeb;--bg2:#eff6f4;--bg3:#d2e2df;--border:#bcd2ce;--border2:#a2bdb8;--text2:#46605d;--soft:rgba(30,90,88,.08);--hair:rgba(30,90,88,.16)}
 body{background:none}
 #dust{position:absolute;top:0;left:0;width:100%;height:400px;z-index:-1;pointer-events:none}
 .settled .card{animation:none}
@@ -1830,6 +1835,9 @@ let shownPlace = "";
 function render() {
   const hour = new Date().getHours();
   document.documentElement.dataset.sky = hour >= 18 || hour < 4 ? "night" : "day"; // the colour of the light behind the page
+  const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
+  document.documentElement.dataset.place = calm ? "world" : "";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
   const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
@@ -4766,73 +4774,104 @@ function jointOf([ax, ay], [bx, by], long, side) {
   const dx = bx - ax, dy = by - ay, d = Math.max(.001, Math.hypot(dx, dy)), out = Math.sqrt(Math.max(0, long * long - d * d / 4));
   return [(ax + bx) / 2 + dy / d * out * side, (ay + by) / 2 - dx / d * out * side];
 }
-// The brain in the water, seen from the side and made of light like the people. Painted once, then the water bends it.
+// The shape of the brain in the water, seen from the side: where there is smoke, and where the folds let less of it through.
+// Painted once. The water shader turns it into smoke, so nobody ever sees this picture itself.
+const LOBES = [[0, -.12, .5, .36], [-.42, -.02, .24, .25], [-.28, -.28, .26, .22], [.02, -.38, .28, .2], [.32, -.27, .27, .22], [.5, -.04, .22, .22], [-.16, .17, .36, .17], [.2, .06, .4, .2]];
 function paintBrain(g) {
-  const light = "#e9fff6", fold = "#3c9a9f";
-  fillOf(g, "#b9ece0", () => { g.moveTo(.06, .2); g.bezierCurveTo(.12, .4, .12, .5, .16, .62); g.lineTo(.3, .6); g.bezierCurveTo(.28, .46, .3, .36, .32, .2); }); // stem
-  fillOf(g, "#c9f3e8", () => g.ellipse(.4, .3, .23, .15, -.15, 0, 7));
-  [-.06, 0, .06].forEach(y => { g.strokeStyle = fold; g.lineWidth = .022; g.beginPath(); g.moveTo(.22, .33 + y); g.quadraticCurveTo(.42, .34 + y, .6, .25 + y); g.stroke(); });
-  fillOf(g, light, () => { [[0, -.12, .5, .36], [-.42, -.02, .24, .25], [-.28, -.28, .26, .22], [.02, -.38, .28, .2], [.32, -.27, .27, .22], [.5, -.04, .22, .22], [-.16, .17, .36, .17], [.2, .06, .4, .2]].forEach(([x, y, w, tall]) => { g.moveTo(x + w, y); g.ellipse(x, y, w, tall, 0, 0, 7); }); });
-  g.strokeStyle = fold; g.lineWidth = .036; g.lineCap = "round";
-  [[-.62, .06, -.4, .14, -.16, -.02, .06, .06, .3, .12, .42, .02], [-.5, -.2, -.36, -.06, -.3, -.2, -.36, -.36], [-.14, -.52, -.2, -.36, -.02, -.34, -.08, -.14], [.14, -.54, .06, -.36, .26, -.34, .16, -.14], [.4, -.42, .3, -.28, .48, -.22, .36, -.08], [.68, -.12, .56, -.06, .56, -.2, .5, -.26], [-.36, .24, -.22, .16, -.1, .28, .06, .2], [-.24, -.1, -.14, -.22, -.2, -.28, -.26, -.24]].forEach(c => {
+  g.fillStyle = "#000"; g.fillRect(-1, -1, 2, 2);
+  fillOf(g, "#999", () => { g.moveTo(.06, .2); g.bezierCurveTo(.12, .4, .12, .5, .16, .66); g.lineTo(.3, .64); g.bezierCurveTo(.28, .46, .3, .36, .32, .2); }); // stem
+  fillOf(g, "#bbb", () => g.ellipse(.42, .31, .24, .15, -.15, 0, 7));
+  fillOf(g, "#fff", () => LOBES.forEach(([x, y, w, tall]) => { g.moveTo(x + w, y); g.ellipse(x, y, w, tall, 0, 0, 7); }));
+  g.strokeStyle = "#111"; g.lineWidth = .06; g.lineCap = "round";
+  [[-.62, .06, -.4, .14, -.16, -.02, .06, .06, .3, .12, .42, .02], [-.5, -.2, -.36, -.06, -.3, -.2, -.36, -.36], [-.14, -.52, -.2, -.36, -.02, -.34, -.08, -.14], [.14, -.54, .06, -.36, .26, -.34, .16, -.14], [.4, -.42, .3, -.28, .48, -.22, .36, -.08], [.24, .22, .4, .24, .52, .2, .62, .16]].forEach(c => {
     g.beginPath(); g.moveTo(c[0], c[1]); for(let i = 2; i < c.length; i += 6) g.bezierCurveTo(...(c.length - i >= 6 ? c.slice(i, i + 6) : [...c.slice(i), ...c.slice(-2)].slice(0, 6))); g.stroke();
   });
 }
+// Always the same "random" number between 0 and 1 for the same n.
+const chance = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+// The runner is made of sparks. Each has its own spot on one of ten bones, and `order` is when it fills in: feet first, more or less.
+const SPARKS = (() => {
+  const much = [16, 14, 32, 28, 96, 40, 34, 18, 16, 54], high = [[.8, .68], [.68, .72], [.46, .24], [.24, 0], [.46, .84], [.46, .24], [.24, 0], [.8, .68], [.68, .72], [.88, 1]];
+  return much.flatMap((n, bone) => Array.from({length:n}, (_, i) => {
+    const seed = bone * 101 + i, u = (i + chance(seed)) / n, [a, b] = high[bone];
+    return {bone, u, v:bone === 9 ? (i + .5) / n : chance(seed + .3) * 2 - 1, order:.42 * (a + (b - a) * u) + .58 * chance(seed + .6), late:chance(seed + .8), from:[.55 + .6 * chance(seed + .45), -.75 + 1.1 * chance(seed + .15)]};
+  }));
+})();
 const LANDS = {
   // Someone running over the hills. The feet decide how high the body is, and the hills pass by as fast as the feet push.
-  body:{sky:["#3d7a52","#a9d69a"], soft:.05, sway:t => [0, 0, 1 + .02 * Math.sin(t * 1.5)], draw(g, t) {
-    groundOf(g, "#5a9d6a", .2, .13, 2.1, t * .35); groundOf(g, "#457f57", .4, .08, 3, 2 + t * .7);
-    const road = x => groundAt(x, .58, .06, 2, t * .9), at = t * 5, thigh = .2, shin = .2, line = (color, wide, ...points) => { g.strokeStyle = color; g.lineWidth = wide; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); };
-    groundOf(g, "#2c5e40", .58, .06, 2, t * .9);
+  // They run into sparks and take them in, so they fill up the longer they run. There is always some room left: nobody is ever finished.
+  body:{sky:["#2f6647","#9fd094"], soft:.05, sway:t => [0, 0, 1 + .02 * Math.sin(t * 1.5)], draw(g, t) {
+    groundOf(g, "#4f9161", .2, .13, 2.1, t * .35); groundOf(g, "#3c764f", .4, .08, 3, 2 + t * .7);
+    const road = x => groundAt(x, .58, .06, 2, t * .9), at = t * 5, thigh = .2, shin = .2;
+    groundOf(g, "#25543a", .58, .06, 2, t * .9);
     const leg = a => { const up = .62 * Math.sin(a) + .12, bend = .22 + 1.15 * Math.max(0, Math.cos(a)), knee = [Math.sin(up) * thigh, Math.cos(up) * thigh]; return [knee, [knee[0] + Math.sin(up - bend) * shin, knee[1] + Math.cos(up - bend) * shin]]; };
-    const legs = [leg(at), leg(at + Math.PI)], hip = road(0) - Math.max(legs[0][1][1], legs[1][1][1]) - .02 - .025 * Math.abs(Math.sin(at)), neck = [.085, hip - .34];
+    const legs = [leg(at), leg(at + Math.PI)], y = road(0) - Math.max(legs[0][1][1], legs[1][1][1]) - .02 - .025 * Math.abs(Math.sin(at)), hip = [0, y], neck = [.085, y - .34];
     const arm = a => { const up = -.75 * Math.sin(a), elbow = [neck[0] + Math.sin(up) * .13, neck[1] + .04 + Math.cos(up) * .13]; return [[neck[0], neck[1] + .04], elbow, [elbow[0] + Math.sin(up + 1.5) * .12, elbow[1] + Math.cos(up + 1.5) * .12]]; };
-    g.lineCap = g.lineJoin = "round";
-    glowAt(g, .04, hip - .15, .6, "255,246,208", .4);
-    const far = "#d9cf9f", near = "#fff6d0";
-    line(far, .075, [0, hip], [legs[1][0][0], hip + legs[1][0][1]], [legs[1][1][0], hip + legs[1][1][1]]); line(far, .055, ...arm(at + Math.PI));
-    line(near, .125, [0, hip - .03], neck);
-    line(near, .08, [0, hip], [legs[0][0][0], hip + legs[0][0][1]], [legs[0][1][0], hip + legs[0][1][1]]); line("#e9dca8", .058, ...arm(at));
-    discAt(g, .13, hip - .49, .1, near);
+    const [far, near] = [arm(at + Math.PI), arm(at)], [front, behind] = legs.map(l => l.map(([x, down]) => [x, y + down])), head = [.13, y - .49];
+    const full = .28 + .54 * (1 - Math.exp(-t / 10)), bones = [[far[0], far[1], .055], [far[1], far[2], .055], [hip, behind[0], .08], [behind[0], behind[1], .07], [hip, neck, .15], [hip, front[0], .095], [front[0], front[1], .08], [near[0], near[1], .06], [near[1], near[2], .055], [head, head, .2]];
+    glowAt(g, .04, y - .15, .62, "255,246,208", .16 + .3 * full);
+    bones.forEach(([a, b, wide]) => limb(g, "rgba(255,246,208,.22)", wide, a, b)); // the room that is still open
+    const lots = {back:[], body:[], air:[]};
+    SPARKS.forEach(s => {
+      const grown = Math.max(0, Math.min(1, (full - s.order) * 14)); if(!grown) return;
+      const [a, b, wide] = bones[s.bone], long = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = s.v * 129.6;
+      const home = long ? [a[0] + (b[0] - a[0]) * s.u - (b[1] - a[1]) / long * s.v * wide * .36, a[1] + (b[1] - a[1]) * s.u + (b[0] - a[0]) / long * s.v * wide * .36] : [a[0] + Math.cos(turn) * Math.sqrt(s.v) * .09, a[1] + Math.sin(turn) * Math.sqrt(s.v) * .09];
+      const life = (t / 14 + s.late) % 1, gone = Math.min(1, (1 - life) * 14), r = (.0145 + .009 * s.late) * grown * gone;
+      if(life > .1) { lots[s.bone < 4 ? "back" : "body"].push([...home, r]); return; }
+      const p = life / .1, pull = p * p * (3 - 2 * p), bow = Math.sin(p * Math.PI) * .16 * (s.v > 0 ? 1 : -1);
+      lots.air.push([s.from[0] + (home[0] - s.from[0]) * pull, s.from[1] + (home[1] - s.from[1]) * pull + bow, .015 * Math.min(1, p * 5) + .003 * pull]);
+    });
+    [["back", "#e2d6a2"], ["body", LIT], ["air", "#fffdf2"]].forEach(([k, c]) => fillOf(g, c, () => lots[k].forEach(([x, up, r]) => { g.moveTo(x + r, up); g.arc(x, up, Math.max(0, r), 0, 7); })));
+    lots.air.forEach(([x, up]) => glowAt(g, x, up, .07, "255,240,170", .5));
   }},
   // A ball of water, see WATER. This flat sea is only for phones that can't draw it.
   mind:{sky:["#2f6f78","#9ad6cb"], soft:.07, sway:t => [0, 3 * Math.sin(t * .45), 1], draw(g, t) {
     glowAt(g, 0, -.32, .5, "240,255,248", .5); discAt(g, 0, -.32, .17, "#f0fff8");
     groundOf(g, "#5fb0ab", .12, .035, 5, t * .5); groundOf(g, "#3f8c90", .34, .045, 4.2, 2 - t * .4);
     [.2, .3, .42].forEach((y, i) => fillOf(g, `rgba(240,255,248,${.5 - i * .12})`, () => g.ellipse(Math.sin(t * .6 + i * 2) * .04, y, .16 - i * .02, .016, 0, 0, 7)));
-    g.save(); g.translate(0, .02 + .02 * Math.sin(t * .6)); g.scale(.72, .72); g.globalAlpha = .85; paintBrain(g); g.restore();
+    // Smoke in the shape of a brain, from soft puffs that drift around their own spot.
+    LOBES.forEach(([x, y, w, tall], i) => { for(let k = 0; k < 7; k++) { const a = k * .9 + i + t * .16 * (k % 2 ? 1 : -1), out = k ? .62 : 0; glowAt(g, (x + Math.cos(a) * w * out) * .72, (y + Math.sin(a) * tall * out) * .72 + .04 + .015 * Math.sin(t * .7 + i), .15 + .03 * Math.sin(t * .5 + k + i), "240,255,250", .3); } });
     groundOf(g, "#266672", .62, .05, 3.4, t * .3);
   }},
-  // Two lights that spin around each other, with their light trailing behind them.
-  love:{sky:["#5f2b4c","#dc8f9f"], soft:.075, sway:t => [2.5 * Math.sin(t * .5), 1.5 * Math.cos(t * .5), 1], draw(g, t) {
-    groundOf(g, "#8d4467", .7, .07, 2.2, 1);
+  // Two lights that spin around each other, with their light trailing behind them. Their colors are opposites on the color
+  // wheel, amber and blue: they complement each other, and where their light meets it turns white.
+  love:{sky:["#43203f","#c9788e"], soft:.075, sway:t => [2.5 * Math.sin(t * .5), 1.5 * Math.cos(t * .5), 1], draw(g, t) {
+    groundOf(g, "#6f3557", .7, .07, 2.2, 1);
     const at = (a, back) => { const turn = t * 1.25 + a - back; return {x:Math.cos(turn) * .33, y:-.04 + Math.sin(turn) * .2 + Math.cos(turn) * .05, z:Math.sin(turn)}; }, pulse = .5 + .5 * Math.sin(t * 1.6);
-    glowAt(g, 0, -.04, .95, "255,205,190", .42 + .14 * pulse);
-    const lights = [[0, "#fff0ea", "255,232,226"], [Math.PI, "#ffd58e", "255,205,130"]];
-    lights.forEach(([a, , rgb]) => { for(let i = 22; i; i--) { const p = at(a, i * .075); discAt(g, p.x, p.y, (.145 + .02 * p.z) * (1 - i / 26), `rgba(${rgb},${.17 * (1 - i / 24)})`); } });
-    lights.map(([a, c, rgb]) => ({...at(a, 0), c, rgb})).sort((a, b) => a.z - b.z).forEach(o => { glowAt(g, o.x, o.y, .46 + .05 * pulse, o.rgb, .72); discAt(g, o.x, o.y, .145 + .02 * o.z, o.c); glowAt(g, o.x, o.y, .13, "255,255,255", .8); });
+    glowAt(g, 0, -.04, .95, "255,214,196", .2 + .08 * pulse);
+    const lights = [[0, "#ffa62b", "255,150,35"], [Math.PI, "#62b4ff", "70,160,255"]];
+    g.globalCompositeOperation = "lighter"; // light on light
+    lights.forEach(([a, , rgb]) => { for(let i = 26; i; i--) { const p = at(a, i * .075); discAt(g, p.x, p.y, (.14 + .02 * p.z) * (1 - i / 30), `rgba(${rgb},${.1 * (1 - i / 28)})`); } });
+    lights.forEach(([a, , rgb]) => { const p = at(a, 0); glowAt(g, p.x, p.y, .42 + .04 * pulse, rgb, .55); });
+    glowAt(g, 0, -.04, .2 + .03 * pulse, "255,240,232", .3 + .15 * pulse);
+    g.globalCompositeOperation = "source-over";
+    lights.map(([a, c, rgb]) => ({...at(a, 0), c})).sort((a, b) => a.z - b.z).forEach(o => { const r = .15 + .02 * o.z; discAt(g, o.x, o.y, r, o.c); glowAt(g, o.x - r * .2, o.y - r * .2, r * 1.05, "255,255,255", .95); });
   }},
   // A circle of people holding hands, slowly walking around a fire. Two hands that hold each other are one point.
-  people:{sky:["#7e3d27","#efa964"], soft:.05, sway:t => [0, Math.sin(t * .5), 1], draw(g, t) {
-    groundOf(g, "#b86c3c", .12, .05, 2, .6); groundOf(g, "#8d4a2b", .3, .03, 2.4, 2.4);
+  // They are soft, round and glowing, like everything else here: bright where the fire shines on them, deeper from behind.
+  people:{sky:["#4e2230","#e08a4e"], soft:.05, sway:t => [0, Math.sin(t * .5), 1], draw(g, t) {
+    groundOf(g, "#a2573a", .12, .05, 2, .6); groundOf(g, "#6d3429", .3, .03, 2.4, 2.4);
     const flick = .85 + .1 * Math.sin(t * 7) + .05 * Math.sin(t * 11.3);
-    const folk = [.74, .5, .7, .62, .78, .46, .66].map((tall, i, all) => {
-      const a = t * .3 + i / all.length * Math.PI * 2, z = Math.sin(a), near = .86 + .14 * z, x = Math.cos(a) * .62, foot = .44 + z * .2, size = tall * near;
-      return {x, z, foot, size, a, i, near, neck:[x, foot - size * .7]};
+    const folk = [.78, .52, .72, .62, .82, .46, .7].map((tall, i, all) => {
+      const a = t * .3 + i / all.length * Math.PI * 2, z = Math.sin(a), s = tall * (.84 + .16 * z), step = t * 4 + i * 2, x = Math.cos(a) * .63, foot = .46 + z * .2;
+      return {x, z, foot, s, a, i, step, way:-Math.sin(a), top:foot - s * .7 - .012 * Math.abs(Math.sin(step))};
     });
-    const held = folk.map((p, i) => { const q = folk[(i + 1) % folk.length]; return [(p.neck[0] + q.neck[0]) / 2, (p.neck[1] + q.neck[1]) / 2 + .15 - .035 * Math.sin(t * 2 + i)]; });
+    const held = folk.map((p, i) => { const q = folk[(i + 1) % folk.length]; return [(p.x + q.x) / 2, (p.top + q.top) / 2 + .2 - .03 * Math.sin(t * 2 + i)]; });
     const person = p => {
-      const c = p.z > -.2 ? LIT : "#f3d29a", wide = p.size * .19, hip = [p.x, p.foot - p.size * .38], way = -Math.sin(p.a), step = t * 4 + p.i * 2;
-      [0, Math.PI].forEach(k => limb(g, c, wide * .62, hip, [p.x + (k ? 1 : -1) * wide * .28 + way * Math.cos(step + k) * p.size * .09, p.foot - Math.max(0, Math.sin(step + k)) * p.size * .06]));
-      limb(g, c, wide * 1.15, [p.neck[0], p.neck[1] + wide * .5], hip);
-      [held[p.i], held[(p.i + folk.length - 1) % folk.length]].forEach(h => limb(g, c, wide * .5, [p.neck[0], p.neck[1] + wide * .35], h));
-      discAt(g, p.neck[0], p.neck[1] - p.size * .15, p.size * .125, c);
+      const {x, s, top, foot} = p, lit = .5 - p.z * .5, tone = (from, to) => `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * lit))})`;
+      const shine = g.createLinearGradient(0, top - s * .3, 0, foot); shine.addColorStop(0, tone([255, 236, 178], [255, 251, 230])); shine.addColorStop(1, tone([246, 186, 92], [255, 212, 124]));
+      glowAt(g, x, top + s * .15, s * .62, "255,206,130", .3);
+      [0, Math.PI].forEach(k => limb(g, shine, s * .13, [x + (k ? 1 : -1) * s * .065, foot - s * .22], [x + (k ? 1 : -1) * s * .065 + p.way * Math.cos(p.step + k) * s * .07, foot - s * .05 - Math.max(0, Math.sin(p.step + k)) * s * .06]));
+      [held[p.i], held[(p.i + folk.length - 1) % folk.length]].forEach(([hx, hy]) => { const side = Math.sign(hx - x) || 1; g.strokeStyle = shine; g.lineWidth = s * .085; g.lineCap = "round"; g.beginPath(); g.moveTo(x + side * s * .07, top + s * .1); g.quadraticCurveTo(x + side * s * .16 + (hx - x) * .25, hy + s * .02, hx, hy); g.stroke(); });
+      fillOf(g, shine, () => { const w = s * .19, low = foot - s * .15; g.moveTo(x, top - s * .02); g.bezierCurveTo(x + w * .85, top - s * .02, x + w * .8, top + s * .2, x + w, low - s * .1); g.bezierCurveTo(x + w * 1.05, low + s * .05, x - w * 1.05, low + s * .05, x - w, low - s * .1); g.bezierCurveTo(x - w * .8, top + s * .2, x - w * .85, top - s * .02, x, top - s * .02); });
+      discAt(g, x + p.way * s * .02, top - s * .13, s * .155, shine);
     };
     const row = [...folk].sort((a, b) => a.z - b.z);
     row.filter(p => p.z < 0).forEach(person);
-    glowAt(g, 0, .36, .85, "255,208,120", .55 * flick);
-    limb(g, "#4d2415", .05, [-.12, .5], [.12, .44]); limb(g, "#5c2d1a", .05, [-.12, .44], [.12, .5]);
-    [["#ff9d3f", .11, .3], ["#ffd166", .07, .2], ["#fff3c4", .035, .11]].forEach(([c, w, tall], i) => fillOf(g, c, () => { const tip = Math.sin(t * 5 + i) * .025, top = .46 - tall * flick; g.moveTo(-w, .43); g.quadraticCurveTo(-w * 1.1, .3, tip, top); g.quadraticCurveTo(w * 1.1, .3, w, .43); g.quadraticCurveTo(0, .52, -w, .43); }));
+    glowAt(g, 0, .36, .9, "255,196,104", .6 * flick);
+    limb(g, "#41201a", .05, [-.12, .52], [.12, .46]); limb(g, "#52291c", .05, [-.12, .46], [.12, .52]);
+    [["#ff9d3f", .12, .34], ["#ffd166", .075, .23], ["#fff3c4", .04, .13]].forEach(([c, w, tall], i) => fillOf(g, c, () => { const tip = Math.sin(t * 5 + i) * .025, top = .48 - tall * flick; g.moveTo(-w, .45); g.quadraticCurveTo(-w * 1.1, .32, tip, top); g.quadraticCurveTo(w * 1.1, .32, w, .45); g.quadraticCurveTo(0, .54, -w, .45); }));
+    for(let i = 0; i < 7; i++) { const up = (t * (.16 + i * .013) + i * .37) % 1; discAt(g, Math.sin(up * 5 + i * 2) * (.04 + .16 * up), .22 - up * .95, .016 * (1 - up * .6), `rgba(255,214,130,${Math.min(1, up * 6) * (1 - up)})`); } // sparks of the fire
     row.filter(p => p.z >= 0).forEach(person);
   }},
   // Someone at their desk, late, with the city outside the window.
@@ -4909,8 +4948,8 @@ const LANDS = {
       const turn = (a + t * speed) % (Math.PI * 2), front = Math.cos(turn), wide = Math.sqrt(1 - y * y);
       if(front > 0) fillOf(g, color, () => { g.ellipse(Math.sin(turn) * wide, y, w * front, w * tall, .15, 0, 7); g.ellipse(Math.sin(turn + w * .7) * wide, y + w * .3, w * .7 * front, w * tall * .75, -.2, 0, 7); });
     });
-    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .09, "rgba(177,110,44,.34)", .5);
-    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .15, "rgba(255,250,236,.42)", .24);
+    pass([[0, -.42, .4], [2.2, .36, .46], [3.6, -.3, .34], [5, .48, .32], [1.2, .7, .2]], .15, "rgba(177,110,44,.34)", .5);
+    pass([[.8, -.64, .3], [3, .08, .3], [5.2, -.16, .34]], .24, "rgba(255,250,236,.42)", .24);
   }},
 };
 // ─── Water ───
@@ -4927,6 +4966,22 @@ float ripples(vec3 p) {
 }
 float ball(vec3 p) { vec3 n = normalize(p); return length(p) - .87 - .055 * waves(n); }
 float fine(vec3 p) { return ball(p) - .0042 * ripples(normalize(p)); }
+float speck(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(speck(i), speck(i + vec2(1., 0.)), f.x), mix(speck(i + vec2(0., 1.)), speck(i + vec2(1., 1.)), f.x), f.y); }
+float puffs(vec2 p) { return .52 * cloud(p) + .27 * cloud(p * 2.1 + 3.1) + .14 * cloud(p * 4.3 + 7.7) + .07 * cloud(p * 8.7 + 1.3); }
+// How much smoke there is here. It keeps the shape of the brain, but its edges curl away and it never holds still.
+float smoke(vec2 p) {
+  vec2 bend = vec2(puffs(p * 2.4 + vec2(0., -t * .16)), puffs(p * 2.4 + vec2(5.2, 1.3 - t * .13))) - .5;
+  vec2 curl = vec2(puffs(p * 3.6 + bend * 2.6 + vec2(t * .07, -t * .2)), puffs(p * 3.6 + bend * 2.6 + vec2(8.1, 2.7 + t * .09))) - .5;
+  float thick = 0.;
+  for(int i = 0; i < 5; i++) { // the same shape, carried further and further along: that is what trails off
+    float k = float(i);
+    thick += texture2D(brain, (p + bend * .07 + curl * (.035 + k * .1) - vec2(0., k * .026)) / 1.28 + .5, 3.1).r * (.42 - k * .085);
+  }
+  float strand = 1. - abs(2. * puffs(p * 3.1 + curl * 2.4 + vec2(t * .05, -t * .2)) - 1.), thin = 1. - abs(2. * puffs(p * 6.5 + curl * 4. + vec2(-t * .06, -t * .26)) - 1.);
+  float soft = smoothstep(.16, 1.15, thick);
+  return soft * (.27 + .46 * smoothstep(.25, .8, puffs(p * 3.4 + curl * 2.6 - vec2(0., t * .18))) + .36 * pow(strand, 4.) + .26 * pow(thin, 5.));
+}
 vec3 around(vec3 d) { return mix(vec3(.05, .24, .32), mix(vec3(.38, .74, .74), vec3(.93, 1., .97), smoothstep(.25, 1., d.y)), smoothstep(-.7, .55, d.y)); }
 void main() {
   vec2 uv = (gl_FragCoord.xy / size * 2. - 1.) * 1.1; vec3 p = vec3(uv, 1.1);
@@ -4943,11 +4998,11 @@ void main() {
   color += vec3(.42, .68, .6) * pow(max(0., 1. - net), 4.) * .55 * smoothstep(-.6, .7, p.y + .3);
   color += vec3(.5, .8, .74) * .22 * smoothstep(.35, 1.1, waves(normalize(p)));
   vec2 look = uv - n.xy * .2 + vec2(.0, .025 * sin(t * .7));
-  vec4 held = texture2D(brain, look / 1.28 + .5);
-  color += vec3(.4, .75, .68) * .42 * exp(-dot(look, look) * 4.);
-  color = mix(color, held.rgb * (.86 + .22 * n.y) + vec3(.2, .3, .28) * pow(max(0., 1. - net), 3.), held.a * .74);
+  color += vec3(.4, .75, .68) * .3 * exp(-dot(look, look) * 4.);
+  float much = smoke(look);
+  color = mix(color, mix(vec3(.66, .93, .92), vec3(1.), smoothstep(.2, .9, much)) * (.94 + .12 * n.y), smoothstep(0., .95, much) * .95);
   color = mix(color, around(reflect(vec3(0., 0., -1.), n)), .1 + .66 * rim);
-  color += vec3(1.) * (pow(max(dot(n, normalize(vec3(-.45, .75, .75))), 0.), 70.) * .95 + pow(max(dot(n, normalize(vec3(.6, -.35, .7))), 0.), 36.) * .2);
+  color += vec3(1.) * (pow(max(dot(n, normalize(vec3(-.45, .75, .75))), 0.), 70.) * .6 + pow(max(dot(n, normalize(vec3(.6, -.35, .7))), 0.), 36.) * .2);
   gl_FragColor = vec4(color * solid, solid);
 }`;
 let water = null; // {canvas, gl, t, size}, or false when this phone can't
@@ -4962,7 +5017,7 @@ function drawWater(px, t) {
     if(!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const art = document.createElement("canvas"), pen = art.getContext("2d"); // the brain, as a picture the water can bend
+    const art = document.createElement("canvas"), pen = art.getContext("2d"); // the shape the smoke keeps
     art.width = art.height = 512; pen.translate(256, 256); pen.scale(301, 301); paintBrain(pen);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art); gl.generateMipmap(gl.TEXTURE_2D);
@@ -4986,12 +5041,14 @@ function edgeOf(g, id, t) {
   }
   g.closePath();
 }
-function drawLand(g, id, x, y, r, t) {
+// `haze` is how much of the air in between shows over it, as with hills in the distance.
+function drawLand(g, id, x, y, r, t, haze = 0, air = "#000") {
   const land = LANDS[id];
   if(r < 1) return;
   g.save(); g.translate(x, y); g.scale(r, r);
   const wet = id === "mind" && drawWater(Math.abs(g.getTransform().a) * 2.2, t);
-  if(wet) { g.drawImage(wet, -1.1, -1.1, 2.2, 2.2); g.restore(); return; }
+  const mist = () => { if(haze) { g.globalAlpha = haze; g.fillStyle = air; g.fill(); g.globalAlpha = 1; } };
+  if(wet) { g.globalAlpha = 1 - haze; g.drawImage(wet, -1.1, -1.1, 2.2, 2.2); g.restore(); return; }
   g.save(); edgeOf(g, id, t); g.clip();
   const sky = g.createLinearGradient(0, -1, 0, 1); sky.addColorStop(0, land.sky[0]); sky.addColorStop(1, land.sky[1]);
   g.fillStyle = sky; g.fillRect(-1.2, -1.2, 2.4, 2.4);
@@ -4999,7 +5056,9 @@ function drawLand(g, id, x, y, r, t) {
   const edge = g.createRadialGradient(-.3, -.35, .2, 0, 0, 1.02); // a little light on one side makes it round
   edge.addColorStop(0, "rgba(255,255,255,.2)"); edge.addColorStop(.5, "rgba(255,255,255,0)"); edge.addColorStop(1, "rgba(20,10,30,.3)");
   g.fillStyle = edge; g.fillRect(-1.2, -1.2, 2.4, 2.4);
-  g.restore(); g.restore();
+  g.restore();
+  if(haze) { edgeOf(g, id, t); mist(); }
+  g.restore();
 }
 const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // One little world by itself.
@@ -5009,6 +5068,7 @@ function landOf(id, cls) {
 }
 // Finds a place around the middle for every bubble, always in the same order, without any two touching.
 // Each needs {r, half}: its size, and half the width of the name under it. `name` is the height of that name.
+// With `near` (0 to 1) the near ones settle right next to you and the far ones out at the edge.
 function placeAround(items, core, w, tall, name) {
   for(let fit = 1; ; fit *= .95) {
     const list = items.map((it, i) => { const a = i / items.length * Math.PI * 2 - (items.length > 2 ? Math.PI / 2 : 0); return {...it, r:it.r * fit, x:Math.cos(a) * w * .34, y:Math.sin(a) * tall * .34}; });
@@ -5028,7 +5088,7 @@ function placeAround(items, core, w, tall, name) {
     };
     for(let k = 0; k < 400; k++) {
       worst = 0;
-      if(k < 200) list.forEach(p => { p.x *= .998; p.y *= .998; });
+      if(k < 200) list.forEach(p => { const pull = p.near === undefined ? .998 : 1.012 - .02 * p.near; p.x *= pull; p.y *= pull; });
       all.forEach((p, i) => all.slice(i + 1).forEach(q => {
         apart(p, q, q.x - p.x, q.y - p.y, p.r + q.r + 10 - Math.hypot(q.x - p.x, q.y - p.y));
         nameHits(p, q); nameHits(q, p);
@@ -5043,29 +5103,38 @@ function placeAround(items, core, w, tall, name) {
     if(worst < 1.5 || fit < .55) return list;
   }
 }
-// You in the middle, and seven worlds around you. The more a part came up lately, the bigger it is.
+// You in the middle, and seven worlds around you, like a nucleus. The more a part came up lately, the closer it is: bigger,
+// clearer, right next to you, and it moves more when the view drifts. The others are further away, in the haze.
 function renderWorldMap(open) {
   const W = 330, H = 440, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
-  const sure = sum / (sum + 6); // with little to go on they stay about the same size
-  const spots = placeAround(SECTIONS.map(s => ({id:s.id, r:27 + 30 * (sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .35), half:s.label.length * 3.3})), 45, W, H, 18);
-  const still = stillness(), fresh = !still && !state.worldIn, canvas = h("canvas", {"aria-hidden":"true"});
+  const sure = sum / (sum + 6), css = getComputedStyle(document.documentElement); // with little to go on they stay about equally far
+  const spots = placeAround(SECTIONS.map(s => { const near = sure * Math.sqrt(lately[s.id] / most) + (1 - sure) * .45, size = Math.round(14 + 3 * near); return {id:s.id, color:css.getPropertyValue(s.color.slice(4, -1)).trim(), near, size, r:23 + 38 * near ** 1.3, half:s.label.length * size * .24}; }), 45, W, H, 19);
+  const still = stillness(), fresh = !still && !state.worldIn, canvas = h("canvas", {"aria-hidden":"true"}), air = getTheme() === "light" ? "#e4efec" : "#102526";
   state.worldIn = true;
+  const order = spots.map((p, i) => i).sort((a, b) => spots[a].near - spots[b].near); // far ones first, so near ones are in front
   const buttons = spots.map((p, i) => h("button", {className:"land" + (fresh ? " fresh" : ""), "aria-label":SECTIONS[i].label + ". " + SECTIONS[i].means, onClick:() => open(p.id), style:{
-    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:.75 + i * .14 + "s"}}, h("span", null, SECTIONS[i].label)));
+    left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", animationDelay:.75 + i * .14 + "s"}}, h("span", {style:{fontSize:p.size + "px", opacity:.72 + .28 * p.near}}, SECTIONS[i].label)));
   let t = still ? 20 : fresh ? 0 : 8;
   alive(canvas, (g, w, tall, dt) => {
     if(!still) t += dt;
     const k = w / W, out = i => { const p = Math.max(0, Math.min(1, (t - .35 - i * .14) / 1.3)); return 1 - (1 - p) ** 3; };
-    const you = fresh ? 1 - (1 - Math.min(1, t / .7)) ** 3 : 1;
+    const you = fresh ? 1 - (1 - Math.min(1, t / .7)) ** 3 : 1, view = [4.5 * Math.sin(t * .23), 3.5 * Math.sin(t * .31 + 1)];
     glowAt(g, w / 2, tall / 2, 92 * k * you, "240,190,110", .3);
+    // The path each one is on around you, brightest where it just came from.
     spots.forEach((p, i) => {
-      const o = fresh ? out(i) : 1, [dx, dy, grow] = LANDS[p.id].sway(t);
-      if(o) drawLand(g, p.id, w / 2 + (p.x * o + dx) * k, tall / 2 + (p.y * o + dy) * k, p.r * k * o * grow, t);
+      const o = fresh ? out(i) : 1, wide = Math.hypot(p.x, p.y / 1.22) * k, a = Math.atan2(p.y / 1.22, p.x);
+      g.strokeStyle = p.color; g.lineWidth = .8 + 1.2 * p.near;
+      for(let s = 0; s < 24; s++) { const edge = Math.min(tall / 2 - Math.abs(Math.sin(a - s * .075)) * wide * 1.22, w / 2 - Math.abs(Math.cos(a - s * .075)) * wide); g.globalAlpha = o * (.09 + .34 * (1 - s / 24) ** 1.6) * (.55 + .45 * p.near) * Math.max(0, Math.min(1, edge / 26)); g.beginPath(); g.ellipse(w / 2, tall / 2, wide, wide * 1.22, 0, a - (s + 1) * .075, a - s * .075); g.stroke(); }
+      g.globalAlpha = 1;
+    });
+    order.forEach(i => {
+      const p = spots[i], o = fresh ? out(i) : 1, [sx, sy, grow] = LANDS[p.id].sway(t), much = p.near * 1.5 - .5, dx = sx + view[0] * much, dy = sy + view[1] * much;
+      if(o) drawLand(g, p.id, w / 2 + (p.x * o + dx) * k, tall / 2 + (p.y * o + dy) * k, p.r * k * o * grow, t, .34 * (1 - p.near) ** 1.2, air);
       if(!still) buttons[i].style.transform = `translate(-50%,-50%) translate(${(dx * k).toFixed(1)}px,${(dy * k).toFixed(1)}px)`;
     });
     drawLand(g, "you", w / 2, tall / 2, 44 * k * you, t); // last, so the others come out from behind you
   });
-  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me"}, CONFIG.userName));
+  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", style:{fontSize:Math.min(30, 150 / CONFIG.userName.length) + "px"}}, CONFIG.userName));
 }
 // One part, opened: its world in the middle and what belongs to it around that.
 function renderPart(section, list, count, open) {
@@ -5085,7 +5154,7 @@ function renderWorld(wrap) {
   if(state.worldLegend) { // what every bubble stands for
     wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
       ...SECTIONS.map(s => h("button", {className:"legend-row", onClick:go(s.id)}, landOf(s.id, "land-small"), h("span", null, h("strong", null, s.label), s.means))),
-      h("p", null, "A bigger bubble came up more in the last four weeks. That's all it means. It's not a score.")));
+      h("p", null, "The more something came up in the last four weeks, the bigger and closer it is. That's all it means. It's not a score.")));
     return;
   }
   if(!section) {
@@ -6589,7 +6658,7 @@ render();
     if(!still.matches) clock += step;
     if(wide !== innerWidth) { wide = innerWidth; canvas.width = wide * sharp; canvas.height = HEIGHT * sharp; }
     const night = document.documentElement.dataset.sky === "night", light = getTheme() === "light";
-    const colour = night ? (light ? "122,110,205" : "205,198,255") : light ? "216,120,40" : "255,196,120";
+    const colour = document.documentElement.dataset.place === "world" ? (light ? "60,140,136" : "176,226,218") : night ? (light ? "122,110,205" : "205,198,255") : light ? "216,120,40" : "255,196,120";
     g.setTransform(sharp, 0, 0, sharp, 0, 0);
     g.clearRect(0, 0, wide, HEIGHT);
     dots.forEach(d => {
