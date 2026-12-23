@@ -189,7 +189,11 @@ html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{-
 .talk.night,.steps.night{--mic:#9b93e6;--mic-ink:var(--bg);--mic-on:#8fb8ff;--lamp:var(--moon);background:linear-gradient(var(--night-sky),var(--bg) 70%)}
 html[data-theme="light"] .talk.night,html[data-theme="light"] .steps.night{--mic:#6e66bf;--mic-on:#3f78c9}
 .talk.night h1{color:var(--moon-text)}
-.steps.night{--dawn-text:var(--moon-text)}
+.steps.night{--dawn-text:var(--moon-text);--mic:#b8b1f4;--text2:#c2bac9}
+html[data-theme="light"] .steps.night{--dawn-text:#4b4299;--mic:#574ea8;--text2:#4b4350}
+.steps.night .ask-hint,.steps.night .btn{font-size:17.5px}.steps.night .btn-next{font-weight:700}
+.steps.night .opt{font-size:18px;font-weight:600}
+.steps.night textarea::placeholder{color:var(--text2);opacity:1}
 /* What is still open circles the moon and drifts away while it yawns. */
 .letgo{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .letgo span{position:absolute;left:0;top:0;max-width:154px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 14px;border-radius:13px;font-size:14.5px;font-weight:600;
@@ -276,9 +280,14 @@ html[data-theme="light"] .talk.night,html[data-theme="light"] .steps.night{--mic
 .step .pill{color:var(--text);max-width:100%}
 .step .pill.add{background:none;border:1px dashed var(--border2);color:var(--text2)}
 .step .pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rate-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:30px}
-.rate-grid button{aspect-ratio:1;border-radius:50%;border:1.5px solid transparent;background:var(--soft);font-size:20px;font-weight:600;color:var(--text)}
-.rate-grid .on{border-color:var(--mic);background:color-mix(in srgb,var(--mic) 24%,transparent)}
+.rate{margin-top:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;outline-offset:6px;border-radius:20px}
+.rate-says{display:flex;align-items:baseline;justify-content:center;gap:8px;height:60px;color:var(--text2);font-size:17px}
+.rate-says b{font-family:var(--serif);font-size:56px;line-height:60px;font-weight:700;color:var(--text)}
+.rate-lights{display:grid;grid-template-columns:repeat(10,1fr);align-items:center;height:52px;cursor:pointer}
+.rate-lights i{justify-self:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--mic) 24%,transparent);transition:background .25s,transform .25s,box-shadow .25s}
+.rate-lights i.on{background:var(--mic);box-shadow:0 0 12px color-mix(in srgb,var(--mic) 45%,transparent)}
+.rate-lights i.at{transform:scale(1.35)}
+.step h2.then{margin-top:34px}.step h2.then + textarea{margin-top:16px}
 .opt.goal{text-align:left;padding:12px 20px;line-height:1.35}
 .opt.goal svg{opacity:.25}.opt.goal.on svg{opacity:1}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
@@ -2121,21 +2130,25 @@ const MORNING_STEPS = {
   anticipation:{q:"Anything to look forward to?", say:"Big or small", rows:3},
 };
 
-// The night asks up to seven: goals only when there are some, and the match only when the morning had an intent.
+// The night asks four at most: goals only when there are some, and the match only when the morning had an intent.
+// Mood and energy are for the morning: at night they only show when they were spoken or saved before.
 // Productivity, a lesson and the reasons are never asked, but each has a tag to add it.
 const goalsOn = date => [...(state.dG[date] || []), ...(state.wG[weekOf(date)] || []), ...(state.mG[monthOf(date)] || [])].filter(g => !g.killed);
-const NIGHT_ASKS = ["text","goals","intentMatch","rating","endMood","endEnergy","tomorrowIntent"];
+const NIGHT_ASKS = ["text","goals","intentMatch","close"];
+// How MATCH (0-4) reads on this page. 1 is no longer offered, but older days have it and it counts as "Partly".
+const MATCH_WORDS = ["Nope","Partly","Partly","Mostly","Beautifully"], MATCH_TAGS = ["A different day","Partly matched","Partly matched","Mostly matched","Matched beautifully"];
 function nightSteps() {
   const n = state.day.night, intent = (state.day.morning.intent || "").trim(), goals = goalsOn(state.dayDate), rated = n.rating !== null, score = (n.rating === 7 ? "an " : "a ") + (n.rating + 1);
   return {
     text:{q:"How did today go?", hint:"Good, bad or in between", say:"Just write it", rows:5},
     goals:goals.length ? {q:"What did you get done?", hint:"Tap what you did. The rest can wait.", goals, icon:"check"} : null,
-    intentMatch:intent ? {q:"Did today match what you wanted?", hint:"“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”", opts:MATCH, icon:() => "target", tone:"--mic", up:true, add:"Match", tag:x => "Matched: " + x} : null,
+    intentMatch:intent ? {q:"Did today match what you wanted?", hint:"“" + (intent.length > 60 ? intent.slice(0, 60).trimEnd() + "…" : intent) + "”", opts:MATCH_WORDS, order:[4,3,2,0], icon:() => "target", tone:"--mic", add:"Match", tags:MATCH_TAGS} : null,
+    close:{pair:["rating","tomorrowIntent"]},
     rating:{q:"What would you rate today?", scale:10, icon:() => "star", add:"Rating"},
     ratingWhy:rated ? {q:"What made it " + score + "?", say:"Whatever comes to mind", rows:3, add:"Why " + score} : null,
-    endMood:{q:"How do you feel now?", opts:MOODS.map(x => x.l), icon:i => "mood" + i, tone:"--pink", add:"Mood"},
-    endEnergy:{q:"How much energy is left?", opts:ENERGY, icon:() => "bolt", tone:"--orange", up:true, add:"Energy", tag:x => x + " energy"},
-    tomorrowIntent:{q:"What matters most tomorrow?", hint:"One thing is enough", say:"Tomorrow I will...", rows:3, add:"Tomorrow", icon:"sun"},
+    endMood:{q:"How do you feel now?", opts:MOODS.map(x => x.l), icon:i => "mood" + i, tone:"--pink"},
+    endEnergy:{q:"How much energy is left?", opts:ENERGY, icon:() => "bolt", tone:"--orange", up:true, tag:x => x + " energy"},
+    tomorrowIntent:{q:"What matters most tomorrow?", say:"One thing is enough", rows:2, add:"Tomorrow", icon:"sun"},
     productivity:{q:"How productive was today?", opts:PROD, icon:() => "bars", tone:"--mic", up:true, add:"Productivity"},
     lessons:{q:"Anything you learned?", say:"Only if something comes to mind", rows:3, add:"Lesson"},
     intentMatchWhy:n.intentMatchWhy ? {q:"Why did it match, or not?", rows:3} : null,
@@ -2146,13 +2159,44 @@ const WRITTEN = {
   night:{steps:nightSteps, asks:NIGHT_ASKS, title:"Your night", words:"How today went", started:() => nightStarted(state.day), bye:"Good night, " + CONFIG.userName},
 };
 
+// Ten small lights. Tap one or slide across, and the number shows above. Stored 0-9, shown 1-10.
+function rateLine(value, set) {
+  const lights = Array.from({length:10}, () => h("i")), says = h("div", {className:"rate-says"}), row = h("div", {className:"rate-lights"}, ...lights);
+  const box = h("div", {className:"rate", role:"slider", tabindex:"0", "aria-label":"Rate today", "aria-valuemin":"1", "aria-valuemax":"10"}, says, row);
+  const show = () => {
+    lights.forEach((el, i) => el.className = isBlank(value) || i > value ? "" : i === value ? "on at" : "on");
+    says.replaceChildren(...(isBlank(value) ? ["Tap or slide"] : [h("b", null, String(value + 1)), "out of 10"]));
+    box.setAttribute("aria-valuetext", isBlank(value) ? "Not rated" : value + 1 + " out of 10");
+    if(!isBlank(value)) box.setAttribute("aria-valuenow", String(value + 1));
+  };
+  const choose = i => { i = Math.max(0, Math.min(9, i)); if(i !== value) { value = i; set(i); show(); } };
+  const at = e => { const r = row.getBoundingClientRect(); choose(Math.floor((e.clientX - r.left) / r.width * 10)); };
+  let from = null, sliding = false; // a swipe up or down scrolls the page and must not rate the day
+  row.addEventListener("pointerdown", e => { from = e.clientX; sliding = false; });
+  row.addEventListener("pointermove", e => {
+    if(from === null || !sliding && Math.abs(e.clientX - from) < 6) return;
+    if(!sliding) { sliding = true; try { row.setPointerCapture(e.pointerId); } catch {} }
+    at(e);
+  });
+  row.addEventListener("pointerup", e => { if(from === null) return; from = null; at(e); save(); });
+  row.addEventListener("pointercancel", () => { from = null; if(sliding) save(); });
+  box.addEventListener("keydown", e => {
+    const by = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key];
+    if(!by) return;
+    e.preventDefault(); choose(isBlank(value) ? 4 : value + by); save();
+  });
+  show();
+  return box;
+}
+
 function renderSteps(modal, kind) {
   const m = state.day[kind], form = state.modal, written = WRITTEN[kind], STEPS = written.steps();
   const isGap = k => k === "goals" ? STEPS.goals.goals.some(g => !g.done) : isBlank(m[k]);
+  const gaps = k => STEPS[k].pair ? (STEPS[k].pair.every(isGap) ? [k] : STEPS[k].pair.filter(isGap)) : isGap(k) ? [k] : [];
   // Something is there already: one page with everything on it. After talking, only the gaps are asked.
   if(!form.steps) {
     const asks = written.asks.filter(k => STEPS[k]);
-    form.steps = form.talk ? ["review", ...asks.filter(k => k !== "text" && isGap(k))] : written.started() ? ["review"] : asks;
+    form.steps = form.talk ? ["review", ...asks.filter(k => k !== "text").flatMap(gaps)] : written.started() ? ["review"] : asks;
     form.at = 0;
   }
   const key = form.fix || form.steps[form.at], step = STEPS[key], last = !form.fix && form.at === form.steps.length - 1;
@@ -2181,12 +2225,13 @@ function renderSteps(modal, kind) {
     const fix = k => go(() => form.fix = k);
     const tag = k => {
       const s = STEPS[k], v = m[k];
+      if(s.pair) return null; // both have a tag of their own
       if(k === "goals") {
         const done = s.goals.filter(g => g.done).length; // never "0 of 5": nobody needs to hear that at night
         return h("button", {className:"pill" + (done ? "" : " add"), onClick:() => fix(k)}, done ? withIcon("check", done + " of " + s.goals.length + " done") : "+ Goals");
       }
       if(isBlank(v)) return s.add ? h("button", {className:"pill add", onClick:() => fix(k)}, "+ " + s.add) : null;
-      const text = s.opts ? (s.tag || String)(s.opts[v]) : s.scale ? v + 1 + " out of " + s.scale : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
+      const text = s.tags ? s.tags[v] : s.opts ? (s.tag || String)(s.opts[v]) : s.scale ? v + 1 + " out of " + s.scale : k === "bedtime" ? "In bed " + clockText(v) : s.multi ? v.join(", ") : v;
       const mark = typeof s.icon === "function" ? s.icon(v) : s.icon;
       return h("button", {className:"pill", onClick:() => fix(k)}, mark ? withIcon(mark, text) : h("span", null, text));
     };
@@ -2204,6 +2249,21 @@ function renderSteps(modal, kind) {
     return;
   }
 
+  if(step.pair) {
+    // Two small questions on the last page, with one button for both.
+    const [rate, then] = step.pair, button = forward("", false);
+    const update = () => {
+      const answered = step.pair.some(k => !isBlank(m[k]));
+      button.textContent = label(answered);
+      button.className = "btn " + (answered ? "btn-next" : "btn-skip");
+    };
+    const words = autoTextarea(() => m[then], v => { m[then] = v; touch(); update(); }, STEPS[then].say, STEPS[then].rows);
+    words.classList.add("quiet"); // no keyboard over the rating until they tap here
+    words.setAttribute("aria-label", STEPS[then].q);
+    update();
+    page.append(h("h2", null, STEPS[rate].q), rateLine(m[rate], v => { m[rate] = v; touch(); update(); }), h("h2", {className:"then"}, STEPS[then].q), words, button);
+    return;
+  }
   page.appendChild(h("h2", null, step.q));
   if(step.hint) page.appendChild(h("span", {className:"ask-hint"}, step.hint));
   const pick = i => {
@@ -2216,14 +2276,14 @@ function renderSteps(modal, kind) {
     page.append(h("div", {className:"opts", style:"--tone:var(--mic)"}, ...step.goals.map(g =>
       h("button", {className:"opt goal" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), onClick:() => { g.done = !g.done; saveGoals(); render(); }}, ico("check"), g.text))), forward(label(true), true));
   } else if(step.scale) {
-    page.append(h("div", {className:"rate-grid"}, ...Array.from({length:step.scale}, (_, i) =>
-      h("button", {className:m[key] === i ? "on" : "", "aria-label":i + 1 + " out of " + step.scale, "aria-pressed":String(m[key] === i), onClick:() => pick(i)}, String(i + 1)))), forward(label(m[key] !== null), m[key] !== null));
+    const button = forward(label(!isBlank(m[key])), !isBlank(m[key]));
+    page.append(rateLine(m[key], v => { m[key] = v; touch(); button.textContent = label(true); button.className = "btn btn-next"; }), button);
   } else if(step.opts) {
     // Best at the top for every question. The stored numbers keep their own order.
-    const order = step.opts.map((_, i) => i);
+    const order = step.order || step.opts.map((_, i) => i), picked = i => m[key] === i || !!step.order && !order.includes(m[key]) && !isBlank(m[key]) && step.opts[m[key]] === step.opts[i];
     if(step.up) order.reverse();
     page.appendChild(h("div", {className:"opts", style:"--tone:var(" + step.tone + ")"}, ...order.map(i =>
-      h("button", {className:"opt" + (m[key] === i ? " on" : ""), "aria-pressed":String(m[key] === i), onClick:() => pick(i)}, ico(step.icon(i)), step.opts[i]))));
+      h("button", {className:"opt" + (picked(i) ? " on" : ""), "aria-pressed":String(picked(i)), onClick:() => pick(i)}, ico(step.icon(i)), step.opts[i]))));
     page.appendChild(forward(label(m[key] !== null), m[key] !== null));
   } else if(key === "bedtime") {
     const at = nightRundownAt(state.dayDate), input = h("input", {type:"time", "aria-label":"Went to bed around"});

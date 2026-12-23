@@ -73,7 +73,10 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 - **Showing it was heard:** at a pause, up to two short tags in the person's own words appear under the question, such as "Slept well". Then the next question comes, and questions they already answered are skipped. The tags never judge or cheer, and something raw, such as grief, never becomes a tag.
 - **Writing:** one question per page. Tapping an answer moves on by itself. Everything can be skipped.
 - **Morning asks six things:** the kind of day, what's on your mind, mood, energy, sleep, bedtime. Focus areas and "external context" are no longer asked, because the long form stopped people from filling it in.
-- **Night asks up to seven:** how it went, goals to tap, whether the day matched the intent, a rating, mood, energy, and what matters tomorrow. Goals and the match only come up when there are some. Productivity, a lesson and the reasons are optional tags. Never show "0 of 5 done".
+- **Night has four pages at most:** how it went, goals to tap, whether the day matched the intent, then the rating and what matters tomorrow together. Goals and the match only come up when there are some. No mood or energy at bedtime: it sounds like they should still have some. Productivity, a lesson and the reasons are optional tags. Never show "0 of 5 done".
+- **Four answers at most at night.** The match reads Beautifully, Mostly, Partly, Nope.
+- **The rating** is ten small lights to tap or slide, with the number big above them. No changing faces: they invite playing instead of an honest number.
+- **Night text** is a step larger and brighter than elsewhere, including the grey hints. Aim for a contrast of at least 5 to 1.
 - **Changing it later:** one short page with everything as tags to tap, and a "+" tag for what is missing. After talking, only the gaps are asked.
 
 ## Never lose what someone said
