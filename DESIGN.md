@@ -127,7 +127,7 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
 | Morning rundown | One question at a time, spoken or written | Approved |
 | Night rundown | One question at a time, lavender | Opening, talking and the drifting day approved. Written form approved |
-| Closing pages | A few words, then a character: awake in colour, asleep in lavender | To review |
+| Closing pages | A few words, then a character: awake in colour, asleep in lavender | Approved, December 2026 |
 | After talking | What was saved, one card at a time | To review |
 | Writing | One box, then pick what it is | To review |
 | Today | Morning at the top, one thought at a time, night below | To review |
