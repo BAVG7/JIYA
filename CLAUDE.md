@@ -22,7 +22,7 @@ Every fix or feature goes into both files unless Jimmy says otherwise. The only 
 |---|---|---|
 | Storage prefix | `jiya-` (written out) | `STORAGE_PREFIX`, from `CONFIG.userName` |
 | Drive file names | `jiya-journal-*.json` | `maya-journal-*.json` |
-| Last tab | `sync` / `renderSync` | `settings` / `renderSettings` |
+| Settings page | `sync` / `renderSync` | `settings` / `renderSettings` |
 | Feedback form | no | yes, `sendFeedback` |
 | V1 data migration | yes | empty on purpose |
 
@@ -43,6 +43,26 @@ Both apps can run on the same device, so their storage keys must never overlap.
 - Closing a form or leaving the app calls `keepTyped()`. Unfinished quick logs go in the `drafts` storage key until they are saved or cancelled.
 - Colours come from CSS variables, defined for both the dark (default) and light themes. Check both.
 
+## Look and feel
+
+Read `DESIGN.md` first: it holds the philosophy, colours, words and the status of each screen. Update it when Jimmy approves or changes one. Jiya should feel like a breath of fresh air, never like a spreadsheet. **Show a glance, and let the user choose what to open.** Keep new screens in the same style:
+
+- One idea per page. Aim for a page that fits one phone screen, with about four things and 40 words in view. Clamp long text and open it on tap.
+- Prefer a symbol, colour or ring over a word. Every symbol still needs an `aria-label`.
+- Summary shows only floating bubbles until one is tapped (`state.sumOpen`). Bubble sizes are fixed on purpose: they must not hint at the balance of wins and losses.
+- Lists of thoughts are a `deck()`: one card at a time.
+- Motion is slow and small (5 seconds or longer), never carries information by itself, and stops with `prefers-reduced-motion`. The sparkles (`#dust`) pause when nobody can see them.
+
+- **No emojis anywhere in the interface.** Use the thin line icons in `ICONS` through `ico(name)` or `withIcon(name, text)`.
+- No boxes around sections. A `.card` is just space and a serif title. Use a tinted `.sky-panel`, `.tile` or `.thought` only for something to tap.
+- Headings, big numbers and quotes use `var(--serif)`. Everything else is DM Sans, 14px or larger (times under a thought are 13px, bottom bar labels 12px).
+- `--gold` is for words and lines. `--honey` with `--honey-ink` is for anything filled in, such as the mic and main buttons. The logo and app icon stay peach.
+- The light behind the page is warm by day and lavender from 6 pm to 4 am (`data-sky`).
+- The mic stays in the middle of the bottom bar on every page. The logo is on the journal pages. On the talk page it only appears for a second when Jiya opens for a quick log, then turns into the mic (`drawLogoMic`).
+- The backup dot in the header is hidden while everything is synced.
+- An entry is deleted from its "Change entry" form, not from the list.
+- Don't show win and loss counts side by side.
+
 ## Reading the saved data
 
 `mood` and `endMood` run **best to worst** (0 = On Fire, 4 = Terrible). `energy`, `sleep`, `productivity` and `intentMatch` run low to high (0 = worst). Anything that reads the data, including exports for an AI, must flip mood. Don't change the stored numbers without migrating every saved day, Drive backups included.
@@ -55,11 +75,13 @@ Both apps can run on the same device, so their storage keys must never overlap.
 - A recording goes to Groq Whisper and Deepgram. An open model on Groq compares both, then fills in the rundown or splits the words into entries. Results save straight into the day they were recorded for.
 - `day.talks`, `morning.talks` and `night.talks` keep the raw words of every recording. Never drop them. Voice never replaces something the user typed or picked.
 - The model answers with level names such as "Good", never numbers, because the mood scale runs backwards.
+- `INVITES` are the fading lines under the everyday greeting. Keep them short, never in honey, and only invite what Jiya can really do (so no reminders until those exist).
+- While recording, "Write instead" stops and keeps what was said, and "Cancel" asks first after 3 seconds. Never add a way out of a recording that silently drops it.
 - Nobody picks a type before talking. An unsure entry has `maybeType`, one that couldn't be sorted has `unsorted`. Rant is retired: old entries keep it, new ones use `feeling`.
 - `morning.bedtime` is only set when the user says or confirms it. The night rundown time is just a hint.
 - **Your world** (`state.world`, storage key `world`): people, pets and things the user talks about. A bubble's `id` never changes and bubbles are marked `removed`, never deleted, because entries and the backup guard point to them.
 - Questions about who someone is: one per talk, at most once a day plus the night rundown, three tries, and never after "Don't ask". Don't make it ask more than that.
-- Privacy: keep `mip_opt_out` and `redact_usage` on every Deepgram request. Voice keys live in the `voice` storage key and must never reach `buildSyncPayload()`. Recordings stay in IndexedDB only until they are written down. Names and relations from Your world go to the voice services, but what Jiya has learned about someone (`notes`) doesn't. The Voice setup card must say what is sent.
+- Privacy: keep `mip_opt_out` and `redact_usage` on every Deepgram request. Voice keys live in the `voice` storage key and must never reach `buildSyncPayload()`. Only its `names` and `about` go into the backup. Recordings stay in IndexedDB only until they are written down. Names and relations from Your world go to the voice services, but what Jiya has learned about someone (`notes`) doesn't. The Voice setup card must say what is sent.
 
 ## Drive sync
 

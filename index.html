@@ -30,14 +30,15 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --radius:14px;--radius-sm:10px;--radius-pill:20px;
+  --radius:20px;--radius-sm:16px;--radius-pill:20px;--serif:'Cormorant Garamond',Georgia,serif;
   --safe-top:env(safe-area-inset-top,20px);--safe-bot:env(safe-area-inset-bottom,20px);
 }
 /* ─── Dark theme (default) ─── */
 :root, html[data-theme="dark"]{
   --bg:#0f0d0b;--bg2:#13110f;--bg3:#1a1714;--border:#2a2520;--border2:#3a3530;
-  --gold:#c9a87c;--gold-dim:#c9a87c40;--text:#e8e4df;--text2:#8a8279;--text3:#665e54;--text4:#3a3530;
+  --gold:#ecc98a;--gold-dim:#ecc98a40;--honey:#e9bf76;--honey-ink:#0f0d0b;--honey-glow:rgba(233,191,118,.24);--text:#e8e4df;--text2:#a0968b;--text3:#7d7469;--text4:#3a3530;
   --green:#7ec87e;--red:#c87e7e;--blue:#7e9cc8;--purple:#8a7ec8;--orange:#e8a854;--teal:#7ec8b8;--yellow:#e8c854;--pink:#c87ea8;--brown:#b8926a;
+  --sun:244,123,42;--moon:155,147,230;--glow:var(--sun);--glow-strength:.2;--soft:rgba(232,220,205,.065);--hair:rgba(232,220,205,.1);
   --gold-soft-bg:rgba(201,168,124,.1);
   --gold-soft-bg-strong:rgba(201,168,124,.18);
   --red-soft-bg:rgba(200,126,126,.1);
@@ -47,87 +48,96 @@
 /* ─── Light theme (warm parchment) ─── */
 html[data-theme="light"]{
   --bg:#f5ede0;--bg2:#fbf6ec;--bg3:#ede2cf;--border:#d9ccb5;--border2:#c4b398;
-  --gold:#a08556;--gold-dim:#a0855640;--text:#2a2520;--text2:#5c5248;--text3:#8a7f73;--text4:#baa995;
+  --gold:#85570f;--gold-dim:#85570f40;--honey:#e3a63e;--honey-ink:#33200a;--honey-glow:rgba(227,160,52,.5);--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
   --green:#5a9e5a;--red:#b85555;--blue:#5a82b8;--purple:#6a5ca8;--orange:#c88834;--teal:#5a9e8a;--yellow:#b89824;--pink:#b05a88;--brown:#8a6a4a;
+  --sun:240,140,50;--moon:110,102,191;--glow:var(--sun);--glow-strength:.24;--soft:rgba(110,80,40,.075);--hair:rgba(90,65,35,.14);
   --gold-soft-bg:rgba(160,133,86,.1);
   --gold-soft-bg-strong:rgba(160,133,86,.18);
   --red-soft-bg:rgba(184,85,85,.1);
   --orange-soft-bg:rgba(200,136,52,.12);
   --orange-soft-border:rgba(200,136,52,.4);
 }
-html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
-body{padding-top:var(--safe-top);padding-bottom:calc(70px + var(--safe-bot))}
+html[data-sky="night"]{--glow:var(--moon)}
+html,body{color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body{padding-top:var(--safe-top);padding-bottom:calc(84px + var(--safe-bot))}
 input,textarea,button,select{font-family:inherit;font-size:inherit}
-input,textarea{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;outline:none;transition:border-color .2s}
+input,textarea{width:100%;padding:13px 16px;background:var(--soft);border:1px solid transparent;border-radius:var(--radius-sm);color:var(--text);font-size:16px;outline:none;transition:border-color .2s}
 input:focus,textarea:focus{border-color:var(--gold)}
 textarea{resize:vertical;min-height:60px;line-height:1.5}
 button{cursor:pointer;border:none;background:none;color:inherit}
 
-.header{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--bg3);padding:12px 20px 0}
-.header-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px}
-.logo{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);font-weight:700;letter-spacing:.06em}
-.logo-sub{font-size:9px;color:var(--text3);letter-spacing:.18em;margin-top:1px;text-transform:uppercase}
-.badges{display:flex;gap:6px;flex-wrap:wrap}
-.badge{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
-.badge-gold{background:var(--gold-soft-bg);color:var(--gold)}
-.badge-dim{background:var(--bg3);color:var(--text3)}
-.sync-dot{width:10px;height:10px;border-radius:50%;border:none;padding:0;cursor:pointer;transition:all .2s;display:inline-block}
+.ico{display:inline-flex;width:1.3em;height:1.3em;flex-shrink:0;vertical-align:-.28em}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.with-icon{display:inline-flex;align-items:center;gap:7px}
+
+/* The same soft light as the talk page: warm by day, lavender at night */
+.header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:10px 14px 0}
+.header-end{display:flex;justify-content:flex-end}
+.header-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:18px;color:var(--text2);flex-shrink:0}
+.header-btn.on{color:var(--gold)}
+.header-btn:disabled{opacity:.25}
+.brand{display:flex;flex-direction:column;align-items:center;gap:3px}
+.brand-mark{width:42px;height:42px;border-radius:11px;display:block}
+.logo{font-family:var(--serif);font-size:23px;line-height:1;color:var(--gold);font-weight:700;letter-spacing:.03em}
+.streak{font-size:14px;color:var(--text2);padding:11px 0 0 8px;white-space:nowrap}
+.sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .sync-dot.sync-idle{background:var(--text4)}
 .sync-dot.sync-syncing{background:var(--yellow);animation:pulse 1s infinite}
-.sync-dot.sync-synced{background:var(--green);box-shadow:0 0 6px rgba(126,200,126,.5)}
-.sync-dot.sync-error{background:var(--red);box-shadow:0 0 6px rgba(200,126,126,.5)}
+.sync-dot.sync-synced{background:var(--green)}
+.sync-dot.sync-error{background:var(--red)}
 .sync-dot.sync-offline{background:var(--orange)}
-.sync-dot.sync-needsAuth,.sync-dot.sync-paused{background:var(--orange);box-shadow:0 0 6px rgba(232,168,84,.5);animation:pulse 1.5s infinite}
+.sync-dot.sync-needsAuth,.sync-dot.sync-paused{background:var(--orange);box-shadow:0 0 8px var(--orange);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-.content{padding:20px;display:flex;flex-direction:column;gap:16px}
+.content{padding:14px 22px 34px;display:flex;flex-direction:column;gap:30px;max-width:560px;margin:0 auto}
+.page-title{text-align:center;padding-top:6px}
+.page-title h1{font-family:var(--serif);font-size:36px;line-height:1.1;font-weight:700;color:var(--gold)}
+.page-title p{font-size:15px;color:var(--text2);margin-top:4px}
+.day-nav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 -8px}
+.day-nav .page-title{flex:1}
+.day-note{text-align:center;font-size:14px;line-height:1.5;color:var(--orange);margin-top:-16px}
+.day-note .link{display:block;margin:0 auto}
+.link{color:var(--gold);font-size:15px;font-weight:600;min-height:44px;padding:0 2px}
+.links{display:flex;gap:26px;margin-top:4px}
+.row{display:flex;gap:10px}
 
-.card{background:var(--bg2);border-radius:var(--radius);padding:20px;border:1px solid var(--border);animation:fadeUp .3s ease both}
-.card-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:15px;font-weight:600;letter-spacing:.02em}
-.card-title .icon{font-size:18px}
+/* A section. No boxes: space and lettering hold the page together. */
+.card{animation:fadeUp .3s ease both}
+.card-title{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:700}
+.card-side{margin-left:auto;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:400;color:var(--text2)}
+.body{font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.body+.body,.meta+.body,.line+.body{margin-top:10px}
+.dim{color:var(--text2)}
+.quote{font-family:var(--serif);font-size:21px;line-height:1.35;font-weight:600;color:var(--gold);margin-bottom:10px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px;color:var(--text2)}
+.score{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;color:var(--text2);font-size:15px}
+.score strong{font-family:var(--serif);font-size:44px;line-height:1;color:var(--purple)}
+.empty{padding:14px 0;color:var(--text2);font-size:16px;line-height:1.5;text-align:center}
 
-/* Quick Log FAB */
-.quick-capture{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.quick-btn{padding:14px 6px;border-radius:var(--radius-sm);background:var(--bg3);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .15s;text-align:center}
-.quick-btn:active{transform:scale(.95);border-color:var(--gold)}
-.quick-btn-icon{font-size:22px}
-.quick-btn-label{font-size:10px;color:var(--text2);font-weight:600;letter-spacing:.04em}
+/* A little sun and moon, like the ones the rundowns open with */
+.sky{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 36% 32%,#ffd58a,#f08a3e 75%);box-shadow:0 0 18px rgba(var(--sun),.4)}
+.sky.night{background:radial-gradient(circle at 36% 32%,#e4e0ff,#9b93e6 80%);box-shadow:0 0 18px rgba(var(--moon),.45)}
 
-/* Moment entry modal */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
-.modal{width:100%;max-width:480px;background:var(--bg);border-top-left-radius:24px;border-top-right-radius:24px;padding:20px;padding-bottom:calc(20px + var(--safe-bot));max-height:85vh;overflow-y:auto;animation:slideUp .25s ease}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.modal-title{font-size:17px;font-weight:600;display:flex;gap:8px;align-items:center}
-.modal-close{font-size:24px;color:var(--text3);width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+/* Moments */
 
-/* Moment feed */
-.moment{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;animation:fadeUp .3s ease both;position:relative}
-.moment-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-.moment-type{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
-.moment-time{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
-.moment-text{font-size:14px;line-height:1.55;color:var(--text);word-wrap:break-word;white-space:pre-wrap}
-.moment-cats{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.moment-cat-chip{padding:2px 8px;border-radius:10px;border:1px solid;font-size:10px;font-weight:600;letter-spacing:.02em;background:transparent}
-.moment-del{position:absolute;top:10px;right:10px;color:var(--text4);font-size:16px;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center}
-.moment-del:active{background:var(--bg3);color:var(--red)}
+/* Pop-ups */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.modal{width:100%;max-width:520px;background:var(--bg);border-radius:30px 30px 0 0;padding:22px 22px calc(22px + var(--safe-bot));max-height:88vh;overflow-y:auto;animation:slideUp .25s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.modal-title{font-family:var(--serif);font-size:28px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.modal-close{font-size:26px;color:var(--text2);width:44px;height:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.panel{padding:16px;border-radius:20px;background:var(--soft)}
+.panel.gold{background:var(--gold-soft-bg)}
 
-/* Filter pills */
-.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -4px 4px;-webkit-overflow-scrolling:touch}
-.filter-row::-webkit-scrollbar{display:none}
-.filter-pill{padding:6px 12px;border-radius:var(--radius-pill);border:1px solid var(--border);background:var(--bg3);font-size:12px;color:var(--text2);white-space:nowrap;flex-shrink:0}
-.filter-pill.on{border-color:var(--gold);background:var(--gold-soft-bg);color:var(--gold)}
-
-/* Rundown sections */
 .rundown-section{margin-bottom:16px}
-.rundown-label{font-size:12px;color:var(--text3);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.rundown-label{font-size:15px;line-height:1.4;color:var(--text2);margin-bottom:9px;font-weight:500}
 
 /* Talk page: beside the journal, one swipe away */
 #app{touch-action:pan-y}
-.filter-row{touch-action:pan-x pan-y}
 .talk{position:fixed;inset:0;z-index:150;background:var(--bg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s ease-out;box-shadow:0 0 24px rgba(0,0,0,.35)}
 .talk input,.talk textarea{user-select:text;-webkit-user-select:text;font-size:16px}
 .talk [hidden]{display:none!important}
-.talk h1{font-family:'Cormorant Garamond',serif;font-size:34px;line-height:1.15;font-weight:700;color:var(--gold);max-width:340px}
+.talk h1{font-family:var(--serif);font-size:34px;line-height:1.15;font-weight:700;color:var(--gold);max-width:340px}
 .talk-face{position:relative;overflow:hidden;min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--safe-top) + 20px) 24px calc(var(--safe-bot) + 8px)}
 .talk-sync{position:absolute;top:calc(var(--safe-top) + 4px);right:8px;width:44px;height:44px}
 .talk-lead{margin-top:8px;font-size:16px!important}
@@ -149,8 +159,8 @@ button{cursor:pointer;border:none;background:none;color:inherit}
   .talk-later{padding:6px 24px 8px}
 }
 /* The mic is the sun: it rises in the morning, and sets into lavender at night */
-.talk{--sun:244,123,42;--moon:155,147,230;--moon-text:#a9a1ee;--night-sky:#19152f}
-html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#5f56b0;--night-sky:#ddd6ee}
+.talk{--moon-text:#a9a1ee;--night-sky:#19152f;--say-green:#9ccfa6;--say-blue:#9fbbe6;--say-violet:#c3b2ee;--say-rose:#e6adbd;--say-teal:#8fd0c8}
+html[data-theme="light"] .talk{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
 .talk.night{background:linear-gradient(var(--night-sky),var(--bg) 70%)}
 .talk.night h1{color:var(--moon-text)}
 .talk-face>*{position:relative;z-index:1}
@@ -178,11 +188,11 @@ html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#
 .talk-result{max-width:480px;margin:0 auto;padding:calc(var(--safe-top) + 24px) 20px calc(var(--safe-bot) + 20px);display:flex;flex-direction:column;gap:12px}
 .talk-result h1,.talk-result>.talk-sub{text-align:center;align-self:center}
 .talk-result>.talk-sub{margin-top:-6px}
-.entry{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:left}
+.entry{background:var(--soft);border:1px solid transparent;border-radius:var(--radius);padding:16px;text-align:left}
 .entry.unsure{background:var(--orange-soft-bg);border-color:var(--orange-soft-border)}
 .entry.asks{border-style:dashed;border-color:var(--border2)}
 .entry-chips{display:flex;gap:7px;flex-wrap:wrap}
-.entry-chip{padding:6px 12px;border:1px solid;border-radius:var(--radius-pill);font-size:13px;font-weight:600}
+.entry-chip{padding:8px 13px;background:color-mix(in srgb,currentColor 12%,transparent);border-radius:var(--radius-pill);font-size:13px;font-weight:600}
 .entry-text{display:block;width:100%;text-align:left;font-size:16px;line-height:1.5;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .entry-question{font-size:13px;line-height:1.4;color:var(--text2);margin-bottom:8px}
 .entry-ask{font-size:16px;line-height:1.4;font-weight:600;color:var(--gold)}
@@ -194,7 +204,7 @@ html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#
 .world-map{position:relative;aspect-ratio:330/400;margin:0 -14px}
 .world-map svg{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
 .world-me,.world-hub,.world-bubble{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:600}
-.world-me{left:50%;top:50%;width:21%;background:var(--gold);color:var(--bg);font-weight:700;font-size:15px}
+.world-me{left:50%;top:50%;width:21%;background:var(--honey);color:var(--honey-ink);font-weight:700;font-size:15px}
 .world-hub{border:2px solid;font-size:11.5px;font-weight:700;padding:4px;background:linear-gradient(color-mix(in srgb,currentColor 22%,transparent),color-mix(in srgb,currentColor 22%,transparent)),var(--bg2)}
 .world-hub.inside{font-size:14px;padding:6px}
 .world-hub.empty{border-style:dashed;opacity:.65}
@@ -203,7 +213,7 @@ html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#
 .world-bubble.long{font-size:10px}
 .world-bubble.small{font-size:9.5px;padding:0}
 .world-bubble.small span{display:block;white-space:nowrap;text-overflow:ellipsis;max-width:94%}
-.world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--border)}
+.world-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid var(--hair)}
 .modal.still{animation:none}
 
 /* No room left on the phone */
@@ -211,64 +221,222 @@ html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#
 .storage-full button{margin-top:10px;padding:11px 18px;border-radius:var(--radius-pill);background:var(--bg);color:var(--text);font-weight:600}
 
 /* Pills */
-.pills{display:flex;gap:6px;flex-wrap:wrap}
-.pill{padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--border);font-size:13px;color:var(--text2);background:var(--bg3);transition:all .2s;white-space:nowrap}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:21px;border:1px solid transparent;font-size:15px;color:var(--text2);background:var(--soft);transition:background .2s,color .2s}
 .pill.on{border-color:var(--gold);background:var(--gold-soft-bg);color:var(--gold)}
 
 /* Save indicator */
-.save-ind{position:fixed;top:calc(var(--safe-top) + 10px);right:20px;font-size:11px;color:var(--text3);opacity:0;transition:opacity .3s;z-index:50;background:var(--bg2);padding:4px 10px;border-radius:12px;border:1px solid var(--border)}
+.save-ind{position:fixed;top:calc(var(--safe-top) + 6px);left:50%;transform:translateX(-50%);font-size:13px;color:var(--text2);opacity:0;transition:opacity .3s;z-index:50;background:var(--bg3);padding:5px 14px;border-radius:14px;pointer-events:none}
 .save-ind.show{opacity:1}
 
 /* Buttons */
-.btn{padding:14px 24px;border-radius:12px;font-size:15px;font-weight:600;width:100%;letter-spacing:.01em;transition:opacity .2s}
-.btn-gold{background:var(--gold);color:var(--bg)}
+.btn{padding:14px 20px;border-radius:26px;font-size:16px;font-weight:600;width:100%;min-height:48px;transition:opacity .2s}
+.btn-gold{background:var(--honey);color:var(--honey-ink)}
 .btn-dim{background:var(--border);color:var(--gold)}
-.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
-.btn:active{opacity:.8}
+.btn-ghost{background:var(--soft);color:var(--text)}
+.btn-danger{color:var(--red)}
 
-/* Bottom nav */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--bg3);display:flex;padding-bottom:var(--safe-bot);z-index:100}
-.nav-btn{flex:1;padding:10px 0 8px;text-align:center;font-size:10px;font-weight:600;color:var(--text3);transition:color .2s}
-.nav-btn.active{color:var(--gold)}
-.nav-icon{font-size:20px;display:block;margin-bottom:2px}
+/* Bottom bar, with the mic in the middle */
+.bottom-nav{position:fixed;bottom:-2px;left:0;right:0;display:flex;align-items:flex-end;padding:26px 8px max(8px,calc(var(--safe-bot) - 10px));z-index:100;background:linear-gradient(transparent,var(--bg) 40%) no-repeat;pointer-events:none}
+.bottom-nav>*{pointer-events:auto}
+.nav-btn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--text2);transition:color .2s}
+.nav-btn .ico{width:24px;height:24px}
+.nav-btn.active{color:var(--gold);font-weight:600}
+.nav-talk{width:64px;height:64px;margin:0 6px 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;color:var(--honey-ink);background:var(--honey);box-shadow:0 0 0 6px var(--gold-soft-bg),0 0 30px rgba(var(--glow),.45);transition:transform .15s}
+.nav-talk:active{transform:scale(.94)}
 
 /* Toast */
-.toast{position:fixed;top:calc(var(--safe-top) + 60px);left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast{position:fixed;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);max-width:88vw;background:var(--text);color:var(--bg);padding:11px 22px;border-radius:24px;font-size:15px;font-weight:600;text-align:center;z-index:700;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
 
-/* Stat box */
-.stat-row{display:flex;gap:8px;margin-top:12px}
-.stat{flex:1;padding:12px;background:var(--bg3);border-radius:var(--radius-sm);text-align:center}
-.stat-val{font-size:20px;font-weight:700;color:var(--gold)}
-.stat-label{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
-
-/* Tabs */
-.tabs{display:flex;gap:0}
-.tab{flex:1;padding:10px 0;font-size:13px;font-weight:600;text-transform:capitalize;border-bottom:2px solid transparent;color:var(--text3);transition:all .2s}
-.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+/* Numbers */
+.talk h1,.quote,.score strong,.hist-date strong,.hist-score,.page-title h1,.card-title,.modal-title{font-variant-numeric:lining-nums}
 
 /* History */
-.hist-card{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:left;margin-bottom:10px}
-.hist-card:active{border-color:var(--text3)}
-.hist-summary{display:flex;gap:12px;font-size:11px;color:var(--text3);margin-top:8px;flex-wrap:wrap}
-.hist-summary span{display:flex;gap:3px;align-items:center}
 
-/* Goal */
-.goal{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
-.goal-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:12px;transition:all .2s}
-.goal-check.done{border-color:var(--green);background:rgba(126,200,126,.12);color:var(--green)}
-.goal-text{flex:1;font-size:14px;line-height:1.5}
-.goal-text.done{color:var(--text3);text-decoration:line-through}
-.goal-rm{color:var(--text4);font-size:16px}
+/* Summary */
+.switch{display:flex;align-self:center;padding:4px;border-radius:24px;background:var(--soft);margin-top:-12px}
+.switch button{min-width:104px;min-height:40px;border-radius:20px;font-size:15px;font-weight:600;color:var(--text2)}
+.switch button.on{background:var(--honey);color:var(--honey-ink)}
+.trend+.trend{margin-top:20px}
+.trend-head{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}
+.trend-bars,.trend-days{display:flex;gap:6px}
+.trend-bars{height:52px}
+.trend-bars.many{gap:3px}
+.trend-bars div{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.trend-bars i{width:min(100%,12px);height:4px;border-radius:6px;background:var(--border2)}
+.trend-days{margin-top:8px;font-size:13px;color:var(--text2)}
+.trend-days span{flex:1;text-align:center}
 
-/* Progress */
-.prog{margin-top:10px;font-size:12px;color:var(--text3)}
-.prog-bar{height:4px;background:var(--bg3);border-radius:4px;margin-top:6px;overflow:hidden}
-.prog-fill{height:100%;border-radius:4px;transition:width .3s}
+/* Goals */
+.goal{display:flex;gap:4px;align-items:flex-start;padding:7px 0}
+.tick{width:26px;height:26px;border-radius:50%;border:1.6px solid var(--text3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:var(--bg)}
+.tick.on{background:var(--green);border-color:var(--green)}
+button.tick{position:relative;margin:8px 10px 8px 0}
+button.tick::after{content:"";position:absolute;inset:-11px}
+.goal-text{flex:1;min-width:0;font-size:16px;line-height:1.5;padding:9px 0;overflow-wrap:anywhere}
+.goal-text.done{color:var(--text2);text-decoration:line-through}
+.carried{display:block;font-size:14px;color:var(--orange)}
+.goal-add{display:flex;align-items:center;border-bottom:1px solid var(--border2);margin-top:4px}
+.goal-add input{background:none;border:none;padding:12px 0;border-radius:0}
+.goal-add button{width:44px;height:44px;margin-right:-10px;font-size:18px;color:var(--gold);flex-shrink:0}
 
-/* Onboarding / guide */
-.guide-box{background:linear-gradient(180deg,var(--gold-soft-bg),transparent);border:1px solid var(--gold-dim);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.6;color:var(--text2)}
-.guide-box strong{color:var(--gold)}
+.content{gap:44px}
+.switch{margin-top:-18px}
+.tiles.one .tile{flex-direction:row;align-items:center;justify-content:flex-start;min-height:64px}
+/* The sparkles sit behind the page, so the light is painted on html and body stays clear */
+html{background:radial-gradient(130% 440px at 50% -90px,rgba(var(--glow),var(--glow-strength)),transparent) no-repeat var(--bg)}
+body{background:none}
+#dust{position:absolute;top:0;left:0;width:100%;height:400px;z-index:-1;pointer-events:none}
+.settled .card{animation:none}
+.sync-btn:has(.sync-synced),.sync-btn:has(.sync-syncing){visibility:hidden}
+.card-title.mid{justify-content:center;font-size:21px;color:var(--text2)}
+.link.more{display:block;margin:0 auto;min-width:88px}
+.caption{text-align:center;font-size:15px;color:var(--text2);margin-top:12px}
+
+/* Rundowns at a glance */
+.sky-panel{border-radius:26px;padding:0;overflow:hidden}
+.sky-panel.morning,.tile.morning{background:linear-gradient(115deg,rgba(var(--sun),.2),rgba(var(--sun),.06))}
+.sky-panel.night,.tile.night{background:linear-gradient(115deg,rgba(var(--moon),.24),rgba(var(--moon),.08))}
+.panel-top{display:flex;align-items:flex-start;gap:14px;width:100%;padding:20px 18px;text-align:left}
+.panel-top .sky{margin-top:1px}
+.glance{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.glance.side{flex-direction:row;align-items:center;justify-content:space-between}
+.glance .quote{margin:0;color:var(--text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.open .glance .quote{-webkit-line-clamp:none}
+.big{font-family:var(--serif);font-size:46px;line-height:.9;font-weight:700;color:var(--purple);font-variant-numeric:lining-nums}
+.panel-more{padding:0 18px 12px 58px;animation:fadeIn .25s ease}
+.panel-more>.dim{font-size:14px;margin-bottom:8px}
+
+/* Rings */
+.rings{display:flex;gap:14px}
+.ring{position:relative;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+.ring>svg circle:first-child{opacity:.18}
+.rings.wide{justify-content:space-around}
+.ring-btn{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;padding:4px 0;font-size:14px;color:var(--text2)}
+.ring-btn .ring{width:62px;height:62px;font-size:22px}
+.ring-btn.on{color:var(--text);font-weight:600}
+.trend{margin-top:18px}
+.trend .caption{margin:0 0 14px}
+
+/* Tiles */
+.tiles{display:flex;gap:12px}
+.tile{flex:1;min-height:92px;padding:16px;border-radius:24px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;text-align:left}
+.tile strong{font-family:var(--serif);font-size:20px;line-height:1.1}
+.tile>.ico{font-size:21px;color:var(--gold)}
+.tile.wide{flex-direction:row;align-items:center;justify-content:flex-start;min-height:62px}
+.goal-dots{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.goal-dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--text3)}
+.goal-dots i.on{background:var(--green);border-color:var(--green)}
+
+/* Days as circles */
+.beads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px;justify-items:center}
+.beads.letters{font-size:13px;color:var(--text3);margin-bottom:6px}
+.bead{width:44px;height:44px;max-width:100%;display:flex;align-items:center;justify-content:center}
+.bead i{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:transform .3s}
+.bead.has i{width:30px;height:30px;background:var(--soft)}
+.bead.today i{box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--gold)}
+.bead.on i{transform:scale(1.25)}
+.peek{display:flex;align-items:center;gap:14px;width:100%;margin-top:-18px;padding:14px 18px;min-height:64px;border-radius:24px;background:var(--soft);animation:fadeIn .3s ease}
+.peek strong{flex:1;text-align:left;font-family:var(--serif);font-size:21px;font-variant-numeric:lining-nums}
+.peek .ico{font-size:22px;display:flex}.peek>.ico{font-size:16px;color:var(--text3)}
+.peek .big{font-size:34px;color:var(--gold)}
+.scale{height:64px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--text2);font-size:17px;margin-top:-18px}
+.scale i{width:11px;height:11px;border-radius:50%}
+
+/* Parts of life */
+.areas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.area{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,currentColor 20%,transparent);transition:opacity .2s}
+.area.plus{width:46px;height:46px;font-size:15px;color:var(--text2);background:none;border:1.5px solid var(--border2)}
+.area.off{opacity:.4}
+.area.on{box-shadow:0 0 0 2px currentColor}
+
+/* One thought at a time */
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px;scroll-padding:0 22px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.deck::-webkit-scrollbar{display:none}
+.thought{flex:0 0 86%;scroll-snap-align:start;min-height:196px;padding:22px;border-radius:28px;text-align:left;display:flex;flex-direction:column;background:color-mix(in srgb,currentColor 10%,transparent)}
+.deck.one .thought{flex-basis:100%}
+.thought-top{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.thought-text{margin:0 0 24px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:17px;line-height:1.55;color:var(--text)}
+.thought-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
+.thought-areas{display:flex;gap:12px;font-size:14px;opacity:.8}
+
+/* Floating bubbles: pick what you want to see */
+.float-field{position:relative;height:clamp(330px,50vh,440px);margin:0 -8px}
+.float{position:absolute;aspect-ratio:1;margin:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:600;translate:-50% -50%;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 11%,transparent) 72%);animation:float 9s ease-in-out infinite}
+.float .ico{font-size:21px}
+.float span:last-child{color:var(--text)}
+.float:active{opacity:.7}
+@keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-5px)}50%{transform:translate(-2px,-8px)}75%{transform:translate(-5px,-2px)}}
+.bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes bloom{from{opacity:0;transform:scale(.88)}}
+.bloom-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px}
+.bloom-head h1{font-family:var(--serif);font-size:34px;line-height:1.1;font-weight:700}
+.bloom-head .art{width:64px;height:64px}.bloom-head>.ico{font-size:40px}
+.bloom .caption{margin-bottom:26px}
+.bloom .trend .letters{margin:10px 0 0;gap:6px}
+.content:has(.bloom){gap:14px}
+
+.thought-top+.thought-text{margin-top:16px}
+
+/* Slow drawings */
+.art{width:44px;height:44px;flex-shrink:0;display:block}
+.art svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.art svg *{transform-box:fill-box;transform-origin:center}
+.a-breathe{animation:a-breathe 5s ease-in-out infinite}
+.a-glint{animation:a-glint 5s ease-in-out infinite}.a-glint.late{animation-delay:2.4s}
+.a-ripple{animation:a-ripple 5s ease-out infinite}
+.a-climb{animation:a-climb 9s ease-in-out infinite alternate}
+.a-drift{animation:a-drift 7s ease-in-out infinite alternate}
+.a-rain path{animation:a-rain 3.4s ease-in infinite}.a-rain path:nth-child(2){animation-delay:1.1s}.a-rain path:nth-child(3){animation-delay:2.2s}
+.a-wind path{stroke-dasharray:100;animation:a-wind 6s ease-in-out infinite}.a-wind path:nth-child(2){animation-delay:.7s}.a-wind path:nth-child(3){animation-delay:1.4s}
+.a-dots circle{fill:currentColor;stroke:none;animation:a-dots 4.5s ease-in-out infinite}.a-dots circle:nth-child(2){animation-delay:.5s}.a-dots circle:nth-child(3){animation-delay:1s}
+@keyframes a-breathe{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
+@keyframes a-glint{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@keyframes a-ripple{0%{opacity:.5;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.4)}}
+@keyframes a-climb{from{transform:translateY(5px)}to{transform:translateY(-3px)}}
+@keyframes a-drift{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@keyframes a-rain{0%{opacity:0;transform:translateY(-3px)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@keyframes a-wind{0%{stroke-dashoffset:100;opacity:0}40%,65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes a-dots{0%,100%{opacity:.25}40%{opacity:1}}
+.sky{animation:a-breathe 7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.art *,.sky,.float,.bloom{animation:none!important}}
+.nav-btn:not(.active){opacity:.85}
+
+/* Settings: the long explanation waits until it is asked for */
+.more-info{font-size:14px;line-height:1.6;color:var(--text2);margin-bottom:12px}
+.more-info summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;list-style:none;cursor:pointer}
+.more-info summary::-webkit-details-marker{display:none}
+
+/* Goals, one list at a time */
+.goal-list>.goal-dots{justify-content:center;margin:0 0 18px}
+.goal{padding:10px 0}
+.goal-main{flex:1;min-width:0}
+.goal-main .goal-text{width:100%;text-align:left}
+.goal-add{margin-top:18px}
+
+/* Settings, one open at a time */
+.fold{margin:-22px 0}
+.fold>.card-title{width:100%;min-height:56px;margin:0;justify-content:space-between;text-align:left;font-size:22px}
+.fold>.card-title .ico{font-size:16px;color:var(--text3);transition:transform .2s}
+.fold.open>.card-title{color:var(--gold)}
+.fold.open>.card-title .ico{transform:rotate(90deg)}
+.fold.open{padding-bottom:28px}
+
+/* A soft lamp behind the everyday mic */
+.talk.day .talk-orb::before{content:"";position:absolute;inset:-55%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--honey-glow),color-mix(in srgb,var(--honey-glow) 30%,transparent) 60%,transparent)}
+
+/* One invitation at a time under the greeting. The words change while it is faded out. */
+.invite{display:block;font-weight:600;animation:invite 5.5s ease-in-out infinite backwards}
+@keyframes invite{0%,100%{opacity:0}16%,84%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.invite{animation:none}}
+
+/* Opening Jiya: the logo turns into the mic */
+.talk.hello h1,.talk.hello .talk-lead,.talk.hello .talk-status,.talk.hello .talk-note,.talk.hello .talk-actions,.talk.hello .talk-later{animation:appear .45s .95s ease-out both}
+.talk.hello .talk-orb::after{content:"Jiya";position:absolute;left:0;right:0;top:calc(100% - 4px);font-family:var(--serif);font-size:34px;font-weight:700;color:var(--gold);animation:hello 1.1s ease both}
+@keyframes hello{0%{opacity:0}25%,65%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.talk.hello *,.talk.hello .talk-orb::after{animation:none!important}.talk.hello .talk-orb::after{display:none}}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -277,6 +445,7 @@ html[data-theme="light"] .talk{--sun:240,140,50;--moon:110,102,191;--moon-text:#
 </head>
 <body>
 
+<canvas id="dust" aria-hidden="true"></canvas>
 <div id="app"></div>
 
 <script>
@@ -291,27 +460,27 @@ const VOICE_SETUP_VIEW = "sync"; // the tab with the voice keys
 
 // ─── Moment types ───
 const MOMENT_TYPES = [
-  {id:"win",      icon:"🏆", label:"Win",      color:"var(--green)"},
-  {id:"loss",     icon:"❌", label:"Loss",     color:"var(--red)"},
-  {id:"struggle", icon:"🧱", label:"Struggle", color:"var(--brown)"},
-  {id:"rant",     icon:"💨", label:"Rant",     color:"var(--orange)", retired:true}, // old entries only. `feeling` replaced it
-  {id:"thought",  icon:"💭", label:"Thought",  color:"var(--blue)"},
-  {id:"gratitude",icon:"🙏", label:"Gratitude",color:"var(--teal)"},
+  {id:"win",      icon:"star", label:"Win",      color:"var(--green)"},
+  {id:"loss",     icon:"rain", label:"Loss",     color:"var(--red)"},
+  {id:"struggle", icon:"hill", label:"Struggle", color:"var(--brown)"},
+  {id:"rant",     icon:"wind", label:"Rant",     color:"var(--orange)", retired:true}, // old entries only. `feeling` replaced it
+  {id:"thought",  icon:"bubble", label:"Thought",  color:"var(--blue)"},
+  {id:"gratitude",icon:"heart", label:"Gratitude",color:"var(--teal)"},
 ];
 
-const MOODS = [{e:"🔥",l:"On Fire"},{e:"😊",l:"Good"},{e:"😐",l:"Neutral"},{e:"😔",l:"Rough"},{e:"💀",l:"Terrible"}];
+const MOODS = [{l:"On Fire"},{l:"Good"},{l:"Neutral"},{l:"Rough"},{l:"Terrible"}]; // their faces are the icons mood0 to mood4
 const ENERGY = ["Drained","Low","Moderate","High","Limitless"];
 const SLEEP = ["Awful","Poor","OK","Good","Amazing"];
 const PROD = ["Nothing Done","Barely","Some Progress","Solid","Crushed It"];
 
 // ─── Categories (6 core + user customs). Every moment must have at least one. ───
 const CORE_CATEGORIES = [
-  {id:"health",       label:"Health",          desc:"Workouts, sleep, food, meal prep, doctor, hydration, recovery", color:"var(--green)"},
-  {id:"finance",      label:"Finance",         desc:"Spending, saving, investing, deals, budgeting, purchases",       color:"var(--yellow)"},
-  {id:"career",       label:"Career",          desc:"Work output, projects shipped, skills built, side hustles",      color:"var(--blue)"},
-  {id:"relationships",label:"Relationships",   desc:"Spouse, family, friends, meaningful conversations",              color:"var(--pink)"},
-  {id:"growth",       label:"Personal Growth", desc:"Learning, reading, reflection, habits, mindset, new skills",     color:"var(--purple)"},
-  {id:"mental",       label:"Mental/Emotional",desc:"Mood, stress, therapy, meditation, processing hard stuff",       color:"var(--teal)"},
+  {id:"health",       icon:"dumbbell", label:"Health",          desc:"Workouts, sleep, food, meal prep, doctor, hydration, recovery", color:"var(--green)"},
+  {id:"finance",      icon:"coin", label:"Finance",         desc:"Spending, saving, investing, deals, budgeting, purchases",       color:"var(--yellow)"},
+  {id:"career",       icon:"briefcase", label:"Career",          desc:"Work output, projects shipped, skills built, side hustles",      color:"var(--blue)"},
+  {id:"relationships",icon:"people", label:"Relationships",   desc:"Spouse, family, friends, meaningful conversations",              color:"var(--pink)"},
+  {id:"growth",       icon:"sprout", label:"Personal Growth", desc:"Learning, reading, reflection, habits, mindset, new skills",     color:"var(--purple)"},
+  {id:"mental",       icon:"waves", label:"Mental/Emotional",desc:"Mood, stress, therapy, meditation, processing hard stuff",       color:"var(--teal)"},
 ];
 function getAllCategories() {
   const customs = (DB.get("customCats").list || []).map(c => ({...c, custom:true}));
@@ -399,19 +568,19 @@ const blankDay = d => ({
 
 // ─── Where / Who With options (for moments) ───
 const WHERE_OPTIONS = [
-  {id:"home",   label:"Home",   icon:"🏠"},
-  {id:"work",   label:"Work",   icon:"💼"},
-  {id:"out",    label:"Out",    icon:"🚗"},
-  {id:"travel", label:"Travel", icon:"✈️"},
-  {id:"other",  label:"Other",  icon:"📍"},
+  {id:"home",   label:"Home"},
+  {id:"work",   label:"Work"},
+  {id:"out",    label:"Out"},
+  {id:"travel", label:"Travel"},
+  {id:"other",  label:"Other"},
 ];
 const WITH_OPTIONS = [
-  {id:"alone",     label:"Alone",       icon:"🧍"},
-  {id:"spouse",    label:"Spouse",      icon:"💑"},
-  {id:"family",    label:"Family",      icon:"👨‍👩‍👧"},
-  {id:"friends",   label:"Friends",     icon:"👥"},
-  {id:"coworkers", label:"Coworkers",   icon:"🧑‍💻"},
-  {id:"strangers", label:"Strangers",   icon:"🌐"},
+  {id:"alone",     label:"Alone"},
+  {id:"spouse",    label:"Spouse"},
+  {id:"family",    label:"Family"},
+  {id:"friends",   label:"Friends"},
+  {id:"coworkers", label:"Coworkers"},
+  {id:"strangers", label:"Strangers"},
 ];
 
 // Storage
@@ -447,7 +616,7 @@ function exportJournal() {
   const a = document.createElement("a");
   a.href = url; a.download = "jiya-journal-" + today() + ".json";
   a.click(); URL.revokeObjectURL(url);
-  toast("Exported ✓");
+  toast("Exported");
 }
 
 // ─── Migrate V1 → V2 if needed ───
@@ -610,7 +779,7 @@ function carriedLabel(g, period) {
   const weekly = period.length > 7;
   const n = weekly ? Math.round(daysBetween(g.firstSeen, period) / 7)
     : (period.slice(0,4) - g.firstSeen.slice(0,4)) * 12 + (period.slice(5) - g.firstSeen.slice(5));
-  return h("span", {style:{fontSize:"10px",color:"var(--orange)",letterSpacing:".05em",fontWeight:"600"}}, "↻ " + (weekly ? "Week " : "Month ") + (n + 1));
+  return h("span", {className:"carried"}, (weekly ? "Week " : "Month ") + (n + 1));
 }
 
 // A carried goal has a copy in each week or month, so mark them all.
@@ -883,6 +1052,7 @@ function buildSyncPayload() {
     weeklyGoals: state.wG,
     monthlyGoals: state.mG,
     world: state.world,
+    about: {names:voiceSettings().names, about:voiceSettings().about}, // never the voice keys
     meta: {
       totalDays: Object.keys(state.days).length,
       totalMoments: Object.values(state.days).reduce((s,d)=>s+(d.moments?.length||0),0),
@@ -996,8 +1166,11 @@ function restoreFromDrive() {
   const conflict = state.drive.conflict;
   if(!conflict) return;
   const copy = JSON.parse(JSON.stringify({days: state.days, dG: state.dG, wG: state.wG, mG: state.mG, world: state.world}));
+  const mine = voiceSettings();
   conflict.backups.forEach(({data}) => {
     mergeWorld(copy.world, data.world);
+    if(!mine.about) mine.about = data.about?.about || "";
+    if(!mine.names || mine.names === "Jiya") mine.names = data.about?.names || mine.names;
     Object.entries(data.days || {}).forEach(([date, day]) => { copy.days[date] = mergeDay(copy.days[date], day); });
     [["dailyGoals","dG"],["weeklyGoals","wG"],["monthlyGoals","mG"]].forEach(([remoteKey, localKey]) => {
       Object.entries(data[remoteKey] || {}).forEach(([period, list]) => {
@@ -1007,7 +1180,7 @@ function restoreFromDrive() {
       });
     });
   });
-  if(![DB.set("days", copy.days), DB.set("daily", copy.dG), DB.set("weekly", copy.wG), DB.set("monthly", copy.mG), DB.set("world", {list: copy.world})].every(Boolean)) {
+  if(![DB.set("days", copy.days), DB.set("daily", copy.dG), DB.set("weekly", copy.wG), DB.set("monthly", copy.mG), DB.set("world", {list: copy.world}), DB.set("voice", mine)].every(Boolean)) {
     toast("Couldn't restore: this device's storage is full");
     return;
   }
@@ -1016,7 +1189,7 @@ function restoreFromDrive() {
   initDay();
   rolloverGoals();
   render();
-  toast("Restored from Drive ✓");
+  toast("Restored from Drive");
   scheduleDriveSync(0);
 }
 
@@ -1045,18 +1218,18 @@ function renderBackupConflict() {
   const c = state.drive.conflict;
   const parts = [c.days ? c.days + (c.days === 1 ? " day" : " days") : null, c.goals ? c.goals + (c.goals === 1 ? " goal" : " goals") : null,
     c.world ? c.world + (c.world === 1 ? " person or thing" : " people and things") + " from your world" : null].filter(Boolean);
-  return h("div", {style:{padding:"12px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",marginBottom:"12px"}},
-    h("div", {style:{fontSize:"13px",color:"var(--text)",lineHeight:"1.6",marginBottom:"12px"}},
+  return h("div", {style:{padding:"12px",background:"var(--orange-soft-bg)",borderRadius:"var(--radius-sm)",marginBottom:"12px"}},
+    h("div", {style:{fontSize:"14px",color:"var(--text)",lineHeight:"1.6",marginBottom:"12px"}},
       "Your Drive backup has " + parts.join(" and ") + " that this device doesn't. Nothing has been overwritten, but new entries here won't be backed up until you choose:"),
     h("button", {
       className:"btn",
       style:{background:"var(--orange)",color:"var(--bg)",fontWeight:"600",width:"100%",padding:"14px",marginBottom:"10px"},
       onClick: restoreFromDrive
-    }, "⬇️ Restore from Drive"),
-    h("div", {style:{fontSize:"11px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"12px"}}, "Adds what's missing and keeps what you've written here."),
+    }, "Restore from Drive"),
+    h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"12px"}}, "Adds what's missing and keeps what you've written here."),
     h("button", {
       className:"btn btn-ghost",
-      style:{width:"100%",fontSize:"12px"},
+      style:{width:"100%",fontSize:"14px"},
       onClick: () => {
         if(confirm("Back up only what's on this device from now on? A copy of the old backup stays in your Drive folder.")) startFreshOnDrive();
       }
@@ -1191,6 +1364,49 @@ function h(tag, attrs, ...children) {
   return el;
 }
 
+// ─── Icons ───
+// Thin line drawings on a 24 x 24 grid. They take the colour of the text around them.
+const FACE = '<circle cx="12" cy="12" r="9"/><path d="M9 9.6v.4M15 9.6v.4"/>';
+const ICONS = {
+  page:'<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
+  clock:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/><path d="M12 8v4.3l2.8 1.7"/>',
+  bars:'<path d="M5.5 19v-5M12 19V5M18.5 19v-9"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12h.01"/>',
+  sliders:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
+  moon:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
+  world:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.7" fill="currentColor" stroke="none"/>',
+  flame:'<path d="M12 3.5c.6 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2 1.8 2.2-.3-2.8-.3-5.6 1.2-8z"/>',
+  pen:'<path d="M4.5 19.5l1-4L16 5a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/>',
+  left:'<path d="M14.5 5.5L8 12l6.5 6.5"/>', right:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  plus:'<path d="M12 5.5v13M5.5 12h13"/>', check:'<path d="M5.5 12.5l4.3 4.3L18.5 8"/>', close:'<path d="M7 7l10 10M17 7L7 17"/>',
+  bolt:'<path d="M13 3.5L6 13.5h5l-1 7 7-10h-5z"/>', bed:'<path d="M3.5 18.5v-12M3.5 15.5h17v3M20.5 15.5v-2.5a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="11.5" r="1.7"/>',
+  star:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.5-4.8-2.7L7.2 19l1-5.5-4-3.8 5.4-.7z"/>',
+  rain:'<path d="M7.5 14.5a3.7 3.7 0 0 1 .3-7.4 5 5 0 0 1 9.4 1.4 3 3 0 0 1-.4 6z"/><path d="M9 18l-.7 1.5M12.5 18l-.7 1.5M16 18l-.7 1.5"/>',
+  hill:'<path d="M3 18.5L9.5 7l4 7 2-3 5.5 7.5z"/>',
+  wind:'<path d="M3.5 9.5H14a2.5 2.5 0 1 0-2.5-2.5M3.5 13.5h14a2.5 2.5 0 1 1-2.5 2.5M3.5 17.5h6"/>',
+  bubble:'<path d="M12 5c4.7 0 8.5 2.9 8.5 6.5S16.7 18 12 18c-.8 0-1.6-.1-2.3-.2L5.5 20l.8-3.5c-1.7-1.2-2.8-3-2.8-5C3.5 7.9 7.3 5 12 5z"/>',
+  calendar:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
+  dumbbell:'<path d="M7 7.5v9M17 7.5v9M4 10v4M20 10v4M7 12h10"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M14.6 9.3c-.6-.8-1.5-1.2-2.6-1.2-1.5 0-2.5.8-2.5 1.9 0 2.7 5.3 1.4 5.3 4.1 0 1.2-1.2 1.9-2.7 1.9-1.2 0-2.2-.5-2.8-1.3"/>',
+  briefcase:'<rect x="4" y="8" width="16" height="11.5" rx="2.5"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 13h16"/>',
+  people:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c0-3.2 2.4-5.2 5.5-5.2s5.5 2 5.5 5.2M15.5 6a2.6 2.6 0 0 1 0 5.1M17 14.2c2.2.5 3.5 2.3 3.5 4.8"/>',
+  sprout:'<path d="M12 20v-8M12 12c0-3.5-2.3-5.5-6.5-5.5 0 3.8 2.3 5.5 6.5 5.5zM12 15c0-3 2-4.8 6-4.8 0 3.4-2 4.8-6 4.8z"/>',
+  waves:'<path d="M4 9.5c2.7-2.5 5.3-2.5 8 0s5.3 2.5 8 0M4 15c2.7-2.5 5.3-2.5 8 0s5.3 2.5 8 0"/>',
+  spark:'<path d="M12 4.5c.6 4.5 3 6.9 7.5 7.5-4.5.6-6.9 3-7.5 7.5-.6-4.5-3-6.9-7.5-7.5 4.5-.6 6.9-3 7.5-7.5z"/>',
+  heart:'<path d="M12 19.5S4 15 4 9.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 8 1.6c0 5.4-8 9.9-8 9.9z"/>',
+  mood0:FACE + '<path d="M7.8 13.2h8.4a4.2 4.2 0 0 1-8.4 0z"/>', mood1:FACE + '<path d="M8.2 14a4.3 4.3 0 0 0 7.6 0"/>', mood2:FACE + '<path d="M8.5 15h7"/>',
+  mood3:FACE + '<path d="M8.8 15.8a4 4 0 0 1 6.4 0"/>', mood4:FACE + '<path d="M8 16.5a4.3 4.3 0 0 1 8 0"/>',
+};
+function ico(name, color) {
+  const el = h("span", {className:"ico", "aria-hidden":"true", style:color ? {color} : {}});
+  el.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[name] || "") + "</svg>";
+  return el;
+}
+// An icon with words next to it.
+const withIcon = (name, ...words) => h("span", {className:"with-icon"}, ico(name), h("span", null, ...words));
+
 // Auto-save textarea helper
 function autoTextarea(getVal, setVal, placeholder, rows) {
   const ta = h("textarea", {placeholder, rows: rows||3});
@@ -1218,9 +1434,15 @@ function autoInput(getVal, setVal, placeholder) {
 }
 
 // ─── Render engine ───
+let shownPlace = "";
 function render() {
+  const hour = new Date().getHours();
+  document.documentElement.dataset.sky = hour >= 18 || hour < 4 ? "night" : "day"; // the colour of the light behind the page
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.morning-form,.modal.keep-place"), scrolled = form ? form.scrollTop : 0;
+  const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
+  shownPlace = place;
+  app.classList.toggle("settled", settled); // the same page drawn again doesn't fade in again
   app.innerHTML = "";
   app.appendChild(renderSaveInd());
   app.appendChild(renderHeader());
@@ -1228,6 +1450,7 @@ function render() {
   app.appendChild(renderNav());
   if(state.modal) app.appendChild(renderModal());
   if(form) { const same = app.querySelector(".modal"); same.classList.add("still"); same.parentNode.style.animation = "none"; same.scrollTop = scrolled; }
+  if(along) { const deck = app.querySelector(".deck"); if(deck) deck.scrollLeft = along; }
   // Toast
   if(!document.querySelector(".toast")) {
     document.body.appendChild(h("div", {className:"toast"}, ""));
@@ -1235,63 +1458,309 @@ function render() {
 }
 
 function renderSaveInd() {
-  return h("div", {className:"save-ind" + (state.saveInd?" show":"")}, "✓ saved");
+  return h("div", {className:"save-ind" + (state.saveInd?" show":"")}, "Saved");
 }
 
+const APP_ICON = document.querySelector("link[rel=apple-touch-icon]").href;
+const pageTitle = (title, sub) => h("div", {className:"page-title"}, h("h1", null, title), sub ? h("p", null, sub) : null);
+
+const empty = text => h("div", {className:"empty"}, text);
+
+const rundownLinks = kind => isDateEditable(state.dayDate) ? h("div", {className:"links"},
+  h("button", {className:"link", onClick:() => openModal({type:kind})}, "Edit"),
+  h("button", {className:"link", onClick:() => openTalk(kind, state.dayDate)}, "Talk again")) : null;
+
+// Open one day of the journal.
+const goToDay = date => { state.dayDate = date; state.openRundown = state.peek = null; initDay(); state.view = "today"; render(); scrollTo(0, 0); };
+
+const typeOf = m => MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0];
+
+// The parts of life a moment touched, as small icons.
+const areaIcons = m => (m.categories || []).map(getCategoryById).filter(Boolean).map(c => h("span", {role:"img", "aria-label":c.label, title:c.label}, ico(c.icon || "spark")));
+
 function renderHeader() {
-  const streak = getStreak();
-  const dayCount = Object.keys(state.days).filter(d => {
-    const day = state.days[d];
-    return day && (day.moments.length > 0 || day.morning.text || day.night.text);
-  }).length;
-  const todayMoments = (state.day.moments || []).length;
+  const streak = getStreak(), sync = state.drive, settingsOpen = state.view === VOICE_SETUP_VIEW;
+  const syncText = sync.status === "needsAuth" ? "Tap to reconnect Drive"
+    : sync.status === "paused" ? "Backup paused: tap to fix"
+    : !sync.signedIn ? "Tap to set up Drive sync"
+    : sync.status === "synced" && sync.lastSyncAt ? "Synced " + new Date(sync.lastSyncAt).toLocaleTimeString() : sync.status;
+  const settings = open => { state.openSet = open || null; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
   return h("div", {className:"header"},
-    h("div", {className:"header-top"},
-      h("div", null,
-        h("div", {className:"logo"}, "JIYA"),
-        h("div", {className:"logo-sub"}, "Journal · Continuous Capture")
-      ),
-      h("div", {className:"badges"},
-        streak > 0 ? h("span", {className:"badge badge-gold"}, "🔥 "+streak+"d") : null,
-        todayMoments > 0 ? h("span", {className:"badge badge-gold"}, todayMoments+" today") : null,
-        h("span", {className:"badge badge-dim"}, dayCount+" days"),
-        h("button", {
-          className:"sync-dot sync-" + state.drive.status,
-          title: state.drive.status === "needsAuth" ? "Tap to reconnect Drive"
-               : state.drive.status === "paused" ? "Backup paused: tap to fix"
-               : state.drive.signedIn
-                 ? (state.drive.status === "synced" && state.drive.lastSyncAt ? "Synced " + new Date(state.drive.lastSyncAt).toLocaleTimeString() : state.drive.status)
-                 : "Tap to set up Drive sync",
-          onClick: () => {
-            // One-tap reconnect when Drive session is stale — no tab bounce.
-            if(state.drive.status === "needsAuth") {
-              driveSignIn(false);
-              return;
-            }
-            state.view = "sync"; render();
-          }
-        })
-      )
-    )
+    h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null),
+    h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:""}), h("div", {className:"logo"}, "Jiya")),
+    h("div", {className:"header-end"},
+      // Only shows when the backup needs something (see .sync-btn). One tap reconnects when the Drive session is stale.
+      h("button", {className:"header-btn sync-btn", "aria-label":"Backup: " + syncText, title:syncText, onClick:() => { if(sync.status === "needsAuth") driveSignIn(false); else settings("Backup"); }},
+        h("span", {className:"sync-dot sync-" + sync.status})),
+      h("button", {className:"header-btn" + (settingsOpen ? " on" : ""), "aria-label":"Settings", onClick:() => settings()}, ico("sliders")))
   );
 }
 
 function renderNav() {
-  const items = [
-    {id:"talk",    icon:"🎙️", label:"Talk"},
-    {id:"today",   icon:"☀️", label:"Today"},
-    {id:"history", icon:"📊", label:"History"},
-    {id:"summary", icon:"📅", label:"Summary"},
-    {id:"goals",   icon:"🎯", label:"Goals"},
-    {id:"sync",    icon:"☁️", label:"Sync"},
-  ];
+  // Only the page you are on shows its name.
+  const tab = (id, icon, label) => { const on = state.view === id; return h("button", {className:"nav-btn" + (on ? " active" : ""), "aria-label":label, ...(on ? {"aria-current":"page"} : {}), onClick:() => {
+    state.view = id;
+    state.sumOpen = state.peek = null;
+    if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
+    render(); scrollTo(0, 0);
+  }}, ico(icon), on ? label : null); };
   return h("div", {className:"bottom-nav"},
-    ...items.map(it => h("button", {
-      className:"nav-btn"+(state.view===it.id?" active":""),
-      onClick:()=>{ if(it.id==="talk") { openTalk("day", null, "slide"); return; } state.view=it.id; if(it.id==="today" || !isDateEditable(state.dayDate)){state.dayDate=today();initDay();} render(); }
-    }, h("span",{className:"nav-icon"},it.icon), it.label))
-  );
+    tab("today", "page", "Today"), tab("history", "calendar", "History"),
+    h("button", {className:"nav-talk", "aria-label":"Talk", onClick:() => openTalk("day", null, "slide")}, ico("mic")),
+    tab("summary", "bars", "Summary"), tab("goals", "target", "Goals"));
 }
+
+// A symbol inside a ring that fills up. `share` runs from 0 to 1, where 1 is always the good end.
+function ring(icon, share, color, name, value) {
+  const el = h("span", {className:"ring", role:"img", "aria-label":name + ": " + value, title:name + ": " + value, style:{color}});
+  el.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle class="fill" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="' + Math.round(share * 100) + ' 100"/></svg>';
+  el.appendChild(ico(icon));
+  return el;
+}
+
+// Mood is stored best to worst, so it is flipped here.
+const moodShare = v => (5 - v) / 5, levelShare = v => (v + 1) / 5;
+
+function renderToday(wrap) {
+  const d = state.day, isToday = state.dayDate === today(), editable = isDateEditable(state.dayDate);
+  const daysAgo = daysBetween(state.dayDate, today());
+
+  // ─── Which day ───
+  wrap.appendChild(h("div", {className:"day-nav"},
+    h("button", {className:"header-btn", "aria-label":"Previous day", onClick:() => {
+      const target = addDays(state.dayDate, -1);
+      if(!isDateEditable(target)) { toast(`Editing limited to the last ${EDIT_WINDOW_DAYS} days`); return; }
+      goToDay(target);
+    }}, ico("left")),
+    pageTitle(isToday ? "Today" : daysAgo === 1 ? "Yesterday" : new Date(state.dayDate + "T12:00:00").toLocaleDateString("en-US", {weekday:"long"}), fmtS(state.dayDate)),
+    h("button", {className:"header-btn", "aria-label":"Next day", ...(isToday ? {disabled:""} : {}), onClick:() => { if(!isToday) goToDay(addDays(state.dayDate, 1)); }}, ico("right"))));
+  if(!isToday) wrap.appendChild(h("div", {className:"day-note"}, editable ? null : "Read-only",
+    h("button", {className:"link", onClick:() => goToDay(today())}, "Back to today")));
+
+  // ─── Rundowns: a glance when closed, everything when open ───
+  const panel = (kind, title, at, glance, more) => {
+    const open = state.openRundown === kind;
+    return h("section", {className:"panel sky-panel card " + kind + (open ? " open" : "")},
+      h("button", {className:"panel-top", "aria-expanded":String(open), "aria-label":title, onClick:() => { state.openRundown = open ? null : kind; render(); }},
+        h("span", {className:"sky " + kind}), glance),
+      open ? h("div", {className:"panel-more"}, at ? h("p", {className:"dim"}, title + ", " + fmtTime(at)) : null, more, rundownLinks(kind)) : null);
+  };
+  const tiles = [];
+  const tile = (cls, mark, title, onClick) => h("button", {className:"tile " + cls, onClick}, mark, h("strong", null, title));
+
+  const m = d.morning, n = d.night;
+  const hasMorning = m.text || m.mood !== null || m.energy !== null, hasNight = n.text || n.rating !== null;
+  if(hasMorning) wrap.appendChild(panel("morning", "Morning rundown", m.loggedAt, renderMorningGlance(), renderMorningContent()));
+  else if(editable) tiles.push(tile("morning", h("span", {className:"sky morning"}), "Morning", () => openTalk("morning", state.dayDate)));
+  if(!hasNight && editable) tiles.push(tile("night", h("span", {className:"sky night"}), "Night", () => openTalk("night", state.dayDate)));
+  if(isToday) tiles.push(tile("world", ico("world"), "Your world", () => { state.view = "world"; state.worldSection = null; render(); scrollTo(0, 0); }));
+
+  // Today is one swipe away from the talk page. Earlier days get their own way in.
+  if(editable && !isToday) wrap.appendChild(h("div", {className:"row"},
+    h("button", {className:"btn btn-ghost", onClick:() => openTalk("day", state.dayDate, "slide")}, withIcon("mic", "Talk")),
+    h("button", {className:"btn btn-ghost", onClick:() => openModal({type:"write"})}, withIcon("pen", "Write"))));
+
+  // ─── Moments: one card at a time, newest first ───
+  const shown = [...d.moments].sort((a, b) => new Date(b.at) - new Date(a.at));
+  wrap.appendChild(shown.length ? h("section", {className:"card"}, deck(shown.map(x => ({m:x, when:fmtTime(x.at), onClick:editable ? () => openModal({type:"entry", id:x.id}) : null}))))
+    : empty(isToday ? "Tap the mic and say what's going on." : "Nothing that day."));
+
+  if(hasNight) wrap.appendChild(panel("night", "Night rundown", n.loggedAt, renderNightGlance(), renderNightContent()));
+  if(tiles.length) wrap.appendChild(h("div", {className:"tiles" + (tiles.length === 1 ? " one" : "")}, ...tiles));
+}
+
+function renderMorningGlance() {
+  const m = state.day.morning, line = (m.intent || "").trim();
+  const rings = [m.mood !== null ? ring("mood" + m.mood, moodShare(m.mood), "var(--pink)", "Mood", MOODS[m.mood].l) : null,
+    m.energy !== null ? ring("bolt", levelShare(m.energy), "var(--orange)", "Energy", ENERGY[m.energy]) : null,
+    m.sleep !== null ? ring("bed", levelShare(m.sleep), "var(--purple)", "Sleep", SLEEP[m.sleep]) : null].filter(Boolean);
+  return h("span", {className:"glance"}, line || !rings.length ? h("span", {className:"quote"}, line || m.text) : null, rings.length ? h("span", {className:"rings"}, ...rings) : null);
+}
+
+function renderNightGlance() {
+  const n = state.day.night, line = n.ratingWhy || n.text;
+  return h("span", {className:"glance side"}, line ? h("span", {className:"quote"}, line) : h("span", {className:"quote"}, "Your day"),
+    n.rating !== null ? h("span", {className:"big", role:"img", "aria-label":n.rating + 1 + " out of 10"}, String(n.rating + 1)) : null);
+}
+
+function renderMorningContent() {
+  const m = state.day.morning;
+  const meta = [m.mood !== null ? withIcon("mood" + m.mood, MOODS[m.mood].l) : null, m.energy !== null ? withIcon("bolt", ENERGY[m.energy] + " energy") : null,
+    m.sleep !== null ? withIcon("bed", SLEEP[m.sleep] + " sleep") : null, m.bedtime ? withIcon("moon", "In bed " + clockText(m.bedtime)) : null].filter(Boolean);
+  return h("div", null,
+    m.text ? h("p", {className:"body"}, m.text) : null,
+    meta.length ? h("div", {className:"meta"}, ...meta) : null,
+    m.plannedCategories && m.plannedCategories.length ? h("p", {className:"body dim"}, "Focus: " + m.plannedCategories.join(", ")) : null);
+}
+
+function renderNightContent() {
+  const n = state.day.night, line = (label, text) => text ? h("p", {className:"body"}, h("span", {className:"dim"}, label + " "), text) : null;
+  return h("div", null,
+    n.text ? h("p", {className:"body"}, n.text) : null,
+    n.productivity !== null ? line("Got done:", PROD[n.productivity]) : null,
+    line("Lesson:", n.lessons), line("Tomorrow:", n.tomorrowIntent));
+}
+
+// Cards you swipe through, so only one thought asks for attention at a time.
+function deck(cards, plain) { // plain: the page already shows what kind they are
+  return h("div", {className:"deck" + (cards.length === 1 ? " one" : "")}, ...cards.map(({m, when, onClick}) => {
+    const type = typeOf(m), unsure = m.maybeType || m.unsorted;
+    return h(onClick ? "button" : "div", {className:"thought", style:{color:unsure ? "var(--orange)" : type.color}, ...(onClick ? {onClick} : {})},
+      plain && !unsure ? null : h("span", {className:"thought-top"}, art(type.id, unsure ? "Not sure" : type.label), unsure ? h("span", null, "Not sure") : null),
+      h("span", {className:"thought-text"}, m.text),
+      h("span", {className:"thought-foot"}, h("span", null, when), h("span", {className:"thought-areas"}, ...areaIcons(m).slice(0, 3))));
+  }));
+}
+
+// Small drawings that move slowly: a star that glints, rain that falls, wind that drifts.
+const ART = {
+  win:'<path class="a-breathe" d="M24 9l4.6 9.6 10.4 1.4-7.6 7.3 1.9 10.5L24 32.7l-9.3 5.1 1.9-10.5L9 20l10.4-1.4z"/><g class="a-glint"><path d="M40 7v6M37 10h6"/></g><g class="a-glint late"><path d="M7 33v5M4.5 35.5h5"/></g>',
+  gratitude:'<path class="a-ripple" d="M24 38S9 29.6 9 19.5A7.7 7.7 0 0 1 24 16.5a7.7 7.7 0 0 1 15 3C39 29.6 24 38 24 38z"/><path class="a-breathe" d="M24 38S9 29.6 9 19.5A7.7 7.7 0 0 1 24 16.5a7.7 7.7 0 0 1 15 3C39 29.6 24 38 24 38z"/>',
+  struggle:'<circle class="a-climb" cx="37" cy="10" r="4"/><path class="solid" d="M4 38l13-21 8 13 4-6 15 14z"/>',
+  loss:'<path class="a-drift" d="M15 26a7 7 0 0 1 .6-14A9.5 9.5 0 0 1 33.5 14.6 5.7 5.7 0 0 1 32.8 26z"/><g class="a-rain"><path d="M16 31v4"/><path d="M24 31v4"/><path d="M32 31v4"/></g>',
+  rant:'<g class="a-wind"><path pathLength="100" d="M6 19h22a5 5 0 1 0-5-5"/><path pathLength="100" d="M6 26h31a5 5 0 1 1-5 5"/><path pathLength="100" d="M6 33h14"/></g>',
+  thought:'<path class="a-drift" d="M24 10c9.4 0 17 5.8 17 13s-7.6 13-17 13c-1.6 0-3.200-.2-4.6-.5L11 40l1.6-7C9.200 30.6 7 27 7 23c0-7.200 7.6-13 17-13z"/><g class="a-dots"><circle cx="17" cy="23" r="1.3"/><circle cx="24" cy="23" r="1.3"/><circle cx="31" cy="23" r="1.3"/></g>',
+};
+function art(id, label) {
+  const el = h("span", {className:"art", role:"img", "aria-label":label});
+  el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (ART[id] || ART.thought) + "</svg>";
+  return el;
+}
+
+// One day as a circle. The fuller the gold, the better the day was.
+// One day as a circle. The fuller the gold, the better the day was. Tap to peek, tap again to open.
+function dayBead(date) {
+  const day = state.days[date], rating = day?.night?.rating ?? null;
+  const has = day && (day.moments.length > 0 || day.morning.text || day.night.text || rating !== null);
+  const text = fmtS(date) + (rating !== null ? ", " + (rating + 1) + " out of 10" : has ? "" : ", empty");
+  return h(has ? "button" : "span", {className:"bead" + (has ? " has" : "") + (date === today() ? " today" : "") + (state.peek === date ? " on" : ""), "aria-label":text,
+    ...(has ? {onClick:() => { if(state.peek === date) goToDay(date); else { state.peek = date; render(); } }} : {})},
+    h("i", {style:rating === null ? {} : {background:"color-mix(in srgb,var(--honey) " + Math.round(16 + rating / 9 * 84) + "%,var(--bg))"}}));
+}
+
+function peekDay(dates) {
+  const date = state.peek, day = dates.includes(date) && state.days[date];
+  if(!day) return null;
+  const rating = day.night.rating, mood = day.morning.mood;
+  return h("button", {className:"peek", onClick:() => goToDay(date)}, h("strong", null, fmtS(date)),
+    mood !== null ? h("span", {role:"img", "aria-label":MOODS[mood].l, style:{color:"var(--pink)"}}, ico("mood" + mood)) : null,
+    rating !== null ? h("span", {className:"big", role:"img", "aria-label":rating + 1 + " out of 10"}, String(rating + 1)) : null, ico("right"));
+}
+
+const weekLetters = () => h("div", {className:"beads letters", "aria-hidden":"true"}, ...["S","M","T","W","T","F","S"].map(x => h("span", null, x)));
+const monthBeads = dates => h("div", {className:"beads"}, ...Array.from({length:new Date(dates[0] + "T12:00:00").getDay()}, () => h("span")), ...dates.map(d => dayBead(d)));
+
+function renderHistory(wrap) {
+  const months = [...new Set(Object.keys(state.days).filter(d => {
+    const day = state.days[d];
+    return day && (day.moments.length > 0 || day.morning.text || day.night.text || day.night.rating !== null);
+  }).map(monthOf))].sort();
+  if(!months.length) { wrap.appendChild(pageTitle("History")); wrap.appendChild(empty("Your days will gather here.")); return; }
+
+  // One month at a time.
+  const first = months[0], last = monthOf(today()), month = state.histMonth && state.histMonth >= first && state.histMonth <= last ? state.histMonth : last;
+  const move = n => () => { const d = new Date(month + "-01T12:00:00"); d.setMonth(d.getMonth() + n); state.histMonth = monthOf(dateKey(d)); state.peek = null; render(); };
+  const days = getMonthRange(month + "-01"), [name, year] = fmtM(month).split(" ");
+  wrap.appendChild(h("div", {className:"day-nav"},
+    h("button", {className:"header-btn", "aria-label":"Previous month", ...(month <= first ? {disabled:""} : {}), onClick:move(-1)}, ico("left")),
+    pageTitle(name, year),
+    h("button", {className:"header-btn", "aria-label":"Next month", ...(month >= last ? {disabled:""} : {}), onClick:move(1)}, ico("right"))));
+  wrap.appendChild(h("section", {className:"card"}, weekLetters(), monthBeads(days)));
+  // The scale from rough to great, until a day is picked.
+  wrap.appendChild(peekDay(days) || h("div", {className:"scale", role:"img", "aria-label":"The fuller the gold, the better the day"},
+    ico("mood3"), ...[16, 37, 58, 79, 100].map(x => h("i", {style:{background:"color-mix(in srgb,var(--honey) " + x + "%,transparent)"}})), ico("mood0")));
+}
+
+// Where each bubble floats, in percent of the space, and how wide it is. Sizes never depend on
+// how much is inside, so they can't give away the balance of wins and losses.
+const SUMMARY_BUBBLES = {
+  win:[27, 14, 32], gratitude:[73, 13, 30], feeling:[50, 39, 32], struggle:[14, 47, 28], loss:[86, 45, 27],
+  about:[24, 76, 32], thought:[57, 71, 28], goals:[85, 78, 26], rant:[52, 97, 20],
+};
+
+function renderSummary(wrap) {
+  if(!state.summaryAnchor) state.summaryAnchor = today();
+  if(!state.summaryMode) state.summaryMode = "week";
+  const anchor = state.summaryAnchor, mode = state.summaryMode, weekly = mode === "week";
+  const dates = weekly ? getWeekRange(anchor) : getMonthRange(anchor), stats = buildWeekStats(dates);
+  const isCurrent = weekly ? weekOf(anchor) === weekOf(today()) : monthOf(anchor) === monthOf(today());
+  const day = date => state.days[date], known = v => v !== null && v !== undefined;
+  const short = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"});
+  const title = isCurrent ? "This " + mode : weekly ? "Week of " + short(dates[0]) : fmtM(monthOf(anchor)).split(" ")[0];
+  const show = id => () => { state.sumOpen = id; state.sumArea = state.sumRing = null; render(); scrollTo(0, 0); };
+
+  // ─── What there is to look at ───
+  const all = dates.flatMap(d => (day(d)?.moments || []).map(m => ({m, date:d}))).reverse();
+  const cats = getAllCategories().map(c => ({...c, n:stats.catCounts[c.id] || 0})).filter(c => c.n).sort((a, b) => b.n - a.n);
+  const goals = ((weekly ? state.wG[weekOf(anchor)] : state.mG[monthOf(anchor)]) || []).filter(g => !g.killed);
+  const feelings = [
+    {name:"Mood", icon:"mood" + Math.round(stats.avgMood ?? 2), avg:stats.avgMood, value:d => day(d)?.morning?.mood, share:moodShare, word:v => MOODS[v].l, color:"var(--pink)"},
+    {name:"Energy", icon:"bolt", avg:stats.avgEnergy, value:d => day(d)?.morning?.energy, share:levelShare, word:v => ENERGY[v], color:"var(--orange)"},
+    {name:"Sleep", icon:"bed", avg:stats.avgSleep, value:d => day(d)?.morning?.sleep, share:levelShare, word:v => SLEEP[v], color:"var(--purple)"},
+    {name:"Days", icon:"sun", avg:stats.avgRating, value:d => day(d)?.night?.rating, share:v => (v + 1) / 10, word:v => v + 1 + " out of 10", color:"var(--gold)"},
+  ].filter(f => f.avg !== null);
+  const names = {win:"Wins", gratitude:"Grateful", struggle:"Struggles", loss:"Losses", thought:"Thoughts", rant:"Rants"};
+  const bubbles = [
+    ...MOMENT_TYPES.filter(t => all.some(x => x.m.type === t.id)).map(t => ({id:t.id, icon:t.icon, label:names[t.id], color:t.color})),
+    feelings.length ? {id:"feeling", icon:"mood1", label:"Feeling", color:"var(--pink)"} : null,
+    cats.length ? {id:"about", icon:"spark", label:weekly ? "My week" : "My month", color:"var(--gold)"} : null,
+    goals.length ? {id:"goals", icon:"target", label:"Goals", color:"var(--purple)"} : null,
+  ].filter(Boolean);
+  const open = bubbles.find(b => b.id === state.sumOpen);
+
+  // ─── Nothing chosen yet: just the bubbles ───
+  if(!open) {
+    const move = n => () => {
+      const d = new Date(anchor + "T12:00:00");
+      if(weekly) d.setDate(d.getDate() + 7 * n); else d.setMonth(d.getMonth() + n, 1);
+      state.summaryAnchor = dateKey(d); render();
+    };
+    wrap.appendChild(h("div", {className:"day-nav"},
+      h("button", {className:"header-btn", "aria-label":"Previous " + mode, onClick:move(-1)}, ico("left")),
+      pageTitle(title),
+      h("button", {className:"header-btn", "aria-label":"Next " + mode, ...(isCurrent ? {disabled:""} : {}), onClick:() => { if(!isCurrent) move(1)(); }}, ico("right"))));
+    wrap.appendChild(h("div", {className:"switch"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
+      onClick:() => { state.summaryMode = m; state.summaryAnchor = today(); render(); }}, m === "week" ? "Week" : "Month"))));
+    wrap.appendChild(bubbles.length ? h("div", {className:"card float-field"}, ...bubbles.map((b, i) => {
+      const [x, y, size] = SUMMARY_BUBBLES[b.id];
+      return h("button", {className:"float", style:{left:x + "%", top:y + "%", width:size + "%", color:b.color, animationDuration:9 + i % 4 * 1.7 + "s", animationDelay:-i * 2.3 + "s"}, onClick:show(b.id)},
+        ico(b.icon), h("span", null, b.label));
+    })) : empty("Nothing here yet."));
+    return;
+  }
+
+  // ─── One bubble, opened ───
+  wrap.appendChild(h("button", {className:"world-back", onClick:show(null)}, ico("left"), title));
+  const page = (...kids) => wrap.appendChild(h("section", {className:"card bloom"}, h("div", {className:"bloom-head", style:{color:open.color}}, ART[open.id] ? art(open.id, "") : ico(open.icon), h("h1", null, open.label)), ...kids));
+  const cardsOf = (list, plain) => deck(list.slice(0, 40).map(({m, date}) => ({m, when:fmtS(date), onClick:() => goToDay(date)})), plain);
+
+  if(open.id === "feeling") {
+    const f = feelings.find(x => x.name === state.sumRing);
+    page(h("div", {className:"rings wide"}, ...feelings.map(x => h("button", {className:"ring-btn" + (f === x ? " on" : ""), "aria-pressed":String(f === x), onClick:() => { state.sumRing = f === x ? null : x.name; render(); }},
+        ring(x.icon, x.share(x.avg), x.color, x.name, x.word(Math.round(x.avg))), h("span", null, x.name)))),
+      f ? h("div", {className:"trend"},
+        h("p", {className:"caption"}, (f.name === "Days" ? "Around " : "Mostly ") + f.word(Math.round(f.avg)).toLowerCase()),
+        h("div", {className:"trend-bars" + (weekly ? "" : " many")}, ...dates.map(d => {
+          const v = f.value(d);
+          return h("div", {title:fmtS(d) + ": " + (known(v) ? f.word(v) : "nothing")}, h("i", {style:known(v) ? {height:f.share(v) * 100 + "%", background:f.color} : {}}));
+        })), weekly ? weekLetters() : null) : null);
+  } else if(open.id === "about") {
+    // The bigger the bubble, the more it came up.
+    const area = cats.find(c => c.id === state.sumArea);
+    page(h("div", {className:"areas"}, ...cats.map(c => {
+        const size = Math.round(52 + 44 * Math.sqrt(c.n / cats[0].n)) + "px";
+        return h("button", {className:"area" + (area === c ? " on" : area ? " off" : ""), style:{color:c.color, width:size, height:size}, "aria-label":c.label, "aria-pressed":String(area === c),
+          onClick:() => { state.sumArea = area === c ? null : c.id; render(); }}, ico(c.icon || "spark"));
+      })),
+      h("p", {className:"caption"}, area ? area.label : "Mostly " + cats[0].label.toLowerCase()),
+      area ? cardsOf(all.filter(x => (x.m.categories || []).includes(area.id))) : null);
+  } else if(open.id === "goals") {
+    page(...goals.slice(0, 5).map(g => h("div", {className:"goal"}, h("span", {className:"tick" + (g.done ? " on" : "")}, g.done ? ico("check") : null), h("div", {className:"goal-text" + (g.done ? " done" : "")}, g.text || "Untitled"))),
+      h("button", {className:"link more", onClick:() => { state.view = "goals"; state.goalScope = weekly ? "weekly" : "monthly"; state.dayDate = today(); initDay(); render(); scrollTo(0, 0); }}, goals.length > 5 ? "See all" : "Open goals"));
+  } else page(cardsOf(all.filter(x => x.m.type === open.id), true));
+}
+
+
 
 function renderContent() {
   const wrap = h("div", {className:"content"});
@@ -1309,262 +1778,9 @@ function renderContent() {
 }
 
 // ─── TODAY VIEW ───
-function renderToday(wrap) {
-  const d = state.day;
-  const isToday = state.dayDate === today();
-  const editable = isDateEditable(state.dayDate);
-  const yesterday = addDays(today(), -1);
-  const isYesterday = state.dayDate === yesterday;
 
-  // ─── Date navigator ───
-  const goPrev = () => {
-    const target = addDays(state.dayDate, -1);
-    if(!isDateEditable(target)) {
-      toast(`Editing limited to the last ${EDIT_WINDOW_DAYS} days`);
-      return;
-    }
-    state.dayDate = target; initDay(); render();
-  };
-  const goNext = () => {
-    if(isToday) return;
-    state.dayDate = addDays(state.dayDate, 1); initDay(); render();
-  };
-  const dateEl = h("div", {style:{padding:"4px 0 6px"}});
-  const navRow = h("div", {style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"8px"}},
-    h("button", {
-      style:{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"50%",width:"36px",height:"36px",fontSize:"16px",color:"var(--text2)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0"},
-      title: "Previous day",
-      onClick: goPrev
-    }, "‹"),
-    h("div", {style:{flex:"1",textAlign:"center"}},
-      h("div", {style:{fontSize:"15px",fontWeight:"600",color:"var(--text)"}},
-        isToday ? "Today" : (isYesterday ? "Yesterday" : fmtF(state.dayDate))
-      ),
-      h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, fmtF(state.dayDate))
-    ),
-    h("button", {
-      style:{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"50%",width:"36px",height:"36px",fontSize:"16px",color:isToday?"var(--text4)":"var(--text2)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0",opacity:isToday?0.4:1},
-      title: isToday ? "Already on today" : "Next day",
-      onClick: goNext
-    }, "›")
-  );
-  dateEl.appendChild(navRow);
-  // Quick jump row (Yesterday / Today)
-  if(!isToday) {
-    dateEl.appendChild(h("div", {style:{display:"flex",justifyContent:"center",gap:"14px",marginTop:"6px"}},
-      !isYesterday ? h("button", {
-        style:{background:"none",border:"none",color:"var(--gold)",fontSize:"12px"},
-        onClick: () => { state.dayDate = yesterday; initDay(); render(); }
-      }, "← Yesterday") : null,
-      h("button", {
-        style:{background:"none",border:"none",color:"var(--gold)",fontSize:"12px"},
-        onClick: () => { state.dayDate = today(); initDay(); render(); }
-      }, "Jump to Today →")
-    ));
-  }
-  wrap.appendChild(dateEl);
 
-  // ─── Edit-mode banner (visible when editing a past day) ───
-  if(!isToday && editable) {
-    const daysAgo = daysBetween(state.dayDate, today());
-    wrap.appendChild(h("div", {style:{padding:"10px 14px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--orange)",lineHeight:"1.5",display:"flex",alignItems:"center",gap:"8px"}},
-      h("span", {style:{fontSize:"15px"}}, "✏️"),
-      h("span", null,
-        h("strong", null, "Editing " + daysAgo + " day" + (daysAgo!==1?"s":"") + " ago. "),
-        "Changes save to that day, not today. Auto-syncs to its own dated file."
-      )
-    ));
-  } else if(!isToday && !editable) {
-    wrap.appendChild(h("div", {style:{padding:"10px 14px",background:"var(--bg3)",border:"1px solid var(--border2)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--text3)",lineHeight:"1.5"}},
-      "🔒 Read-only — past " + EDIT_WINDOW_DAYS + " days only."
-    ));
-  }
 
-  // Morning Rundown card
-  const morningDone = d.morning.text || d.morning.mood !== null || d.morning.energy !== null;
-  const morningCard = h("div", {className:"card"});
-  morningCard.appendChild(h("div", {className:"card-title", style:{color:"var(--orange)"}},
-    h("span", {className:"icon"}, "🌅"), "Morning Rundown",
-    morningDone ? h("span", {style:{marginLeft:"auto",fontSize:"11px",color:"var(--text3)"}}, d.morning.loggedAt ? fmtTime(d.morning.loggedAt) : "") : null
-  ));
-  if(morningDone) {
-    morningCard.appendChild(renderMorningContent());
-  } else if(!editable) {
-    morningCard.appendChild(h("div", {style:{color:"var(--text3)",fontSize:"13px"}}, "Nothing written that morning."));
-  } else {
-    morningCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",marginBottom:"12px",lineHeight:"1.5"}},
-      "Start your day with intent. What do you want to do? How are you feeling?"));
-    morningCard.appendChild(h("button", {className:"btn btn-gold", onClick:()=>openTalk("morning", state.dayDate)}, "🌅 Start Morning Rundown"));
-  }
-  wrap.appendChild(morningCard);
-
-  // Today is one swipe away from the talk page. Earlier days get their own way in.
-  if(editable && !isToday) wrap.appendChild(h("div", {className:"card"},
-    h("div", {className:"card-title", style:{color:"var(--gold)"}}, h("span", {className:"icon"}, "➕"), "Add to this day"),
-    h("div", {style:{display:"flex",gap:"8px"}},
-      h("button", {className:"btn btn-gold", onClick:()=>openTalk("day", state.dayDate, "slide")}, "🎙️ Talk"),
-      h("button", {className:"btn btn-ghost", onClick:()=>openModal({type:"write"})}, "✏️ Write"))));
-
-  // Moments Feed
-  const momentsCard = h("div", {className:"card"});
-  momentsCard.appendChild(h("div", {className:"card-title"},
-    h("span", {className:"icon"}, "📜"), "Today's Moments",
-    h("span", {style:{marginLeft:"auto",fontSize:"12px",color:"var(--text3)"}}, d.moments.length+" total")
-  ));
-  // Filter row
-  const filters = [{id:"all",label:"All"}, ...MOMENT_TYPES.filter(t=>!t.retired || d.moments.some(m=>m.type===t.id)).map(t=>({id:t.id,label:t.icon+" "+t.label}))];
-  momentsCard.appendChild(h("div", {className:"filter-row"},
-    ...filters.map(f => h("button", {
-      className:"filter-pill"+(state.filter===f.id?" on":""),
-      onClick:()=>{state.filter=f.id;render();}
-    }, f.label))
-  ));
-  // Moments list
-  const filtered = state.filter==="all" ? d.moments : d.moments.filter(m => m.type === state.filter);
-  const sorted = [...filtered].sort((a,b) => new Date(b.at) - new Date(a.at));
-  if(!sorted.length) {
-    momentsCard.appendChild(h("div", {style:{padding:"24px 8px",textAlign:"center",color:"var(--text4)",fontSize:"13px"}},
-      d.moments.length === 0 ? (editable ? (isToday ? "Nothing yet today. Swipe right to talk." : "Nothing yet that day.") : "No moments that day.") : "No moments match this filter."));
-  } else {
-    sorted.forEach(m => momentsCard.appendChild(renderMoment(m)));
-  }
-  wrap.appendChild(momentsCard);
-  if(isToday) wrap.appendChild(h("button", {className:"card world-row", style:{padding:"16px"}, onClick:()=>{ state.view="world"; state.worldSection=null; render(); scrollTo(0,0); }},
-    h("span", null, h("strong", null, "🪐 Your world"), h("span", {style:{display:"block",fontSize:"13px",color:"var(--text2)",marginTop:"3px"}}, "The people and things that matter to you")),
-    h("span", {style:{color:"var(--gold)",fontWeight:"600",flexShrink:"0"}}, (myWorld().length || "") + " ›")));
-
-  // ─── Quiet this week nudge ───
-  const weekStats = buildWeekStats(getWeekRange(today()));
-  if(weekStats.totalMoments > 0) {
-    const cats = getAllCategories();
-    const quiet = cats.filter(c => (weekStats.catCounts[c.id]||0) === 0);
-    const active = cats.filter(c => (weekStats.catCounts[c.id]||0) > 0);
-    const nudgeCard = h("div", {className:"card", style:{padding:"14px 18px"}});
-    if(quiet.length === 0) {
-      nudgeCard.appendChild(h("div", {style:{display:"flex",alignItems:"center",gap:"10px"}},
-        h("span", {style:{fontSize:"18px"}}, "✨"),
-        h("div", {style:{fontSize:"12px",color:"var(--text2)",lineHeight:"1.5"}},
-          h("strong", {style:{color:"var(--gold)"}}, "All categories logged this week."),
-          " Nice balance.")
-      ));
-    } else if(quiet.length === cats.length) {
-      // shouldn't happen since totalMoments > 0, but safety
-      nudgeCard.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text2)"}}, "Start logging to see your week shape."));
-    } else {
-      nudgeCard.appendChild(h("div", {style:{display:"flex",alignItems:"flex-start",gap:"10px"}},
-        h("span", {style:{fontSize:"16px",marginTop:"1px"}}, "💡"),
-        h("div", {style:{fontSize:"12px",color:"var(--text2)",lineHeight:"1.55",flex:"1"}},
-          h("span", {style:{color:"var(--text3)",letterSpacing:".06em",textTransform:"uppercase",fontSize:"10px",fontWeight:"600",display:"block",marginBottom:"4px"}}, "This week"),
-          h("span", null,
-            h("span", {style:{color:"var(--green)"}}, "Active: "),
-            active.map(c=>c.label).join(", "),
-            h("br"),
-            h("span", {style:{color:"var(--text3)"}}, "Quiet: "),
-            quiet.map(c=>c.label).join(", ")
-          )
-        )
-      ));
-    }
-    wrap.appendChild(nudgeCard);
-  }
-
-  // Night Rundown
-  const nightDone = d.night.text || d.night.rating !== null;
-  const nightCard = h("div", {className:"card"});
-  nightCard.appendChild(h("div", {className:"card-title", style:{color:"var(--purple)"}},
-    h("span", {className:"icon"}, "🌙"), "Nightly Rundown",
-    nightDone ? h("span", {style:{marginLeft:"auto",fontSize:"11px",color:"var(--text3)"}}, d.night.loggedAt ? fmtTime(d.night.loggedAt) : "") : null
-  ));
-  if(nightDone) {
-    nightCard.appendChild(renderNightContent());
-  } else if(!editable) {
-    nightCard.appendChild(h("div", {style:{color:"var(--text3)",fontSize:"13px"}}, "Nothing written that night."));
-  } else {
-    nightCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",marginBottom:"12px",lineHeight:"1.5"}},
-      "Wrap the day. Your "+d.moments.length+" moment"+(d.moments.length!==1?"s":"")+" "+(d.moments.length?"will be waiting for you to reflect on":"are ready whenever you are")+"."));
-    nightCard.appendChild(h("button", {className:"btn btn-gold", style:{background:"var(--purple)"}, onClick:()=>openTalk("night", state.dayDate)}, "🌙 Start Nightly Rundown"));
-  }
-  wrap.appendChild(nightCard);
-}
-
-function renderMorningContent() {
-  const m = state.day.morning;
-  const wrap = h("div");
-  if(m.text) wrap.appendChild(h("div", {style:{fontSize:"14px",lineHeight:"1.6",color:"var(--text)",whiteSpace:"pre-wrap",marginBottom:"12px"}}, m.text));
-  const meta = [];
-  if(m.mood !== null) meta.push(MOODS[m.mood].e+" "+MOODS[m.mood].l);
-  if(m.energy !== null) meta.push("⚡ "+ENERGY[m.energy]);
-  if(m.sleep !== null) meta.push("🌙 "+SLEEP[m.sleep]);
-  if(m.bedtime) meta.push("🛏️ "+clockText(m.bedtime));
-  if(meta.length) wrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"8px"}}, meta.join(" · ")));
-  if(m.plannedCategories && m.plannedCategories.length) {
-    wrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px"}}, "Focus: "+m.plannedCategories.join(", ")));
-  }
-  if(isDateEditable(state.dayDate)) wrap.appendChild(h("div", {style:{display:"flex",gap:"8px"}},
-    h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:()=>openModal({type:"morning"})}, "Edit"),
-    h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:()=>openTalk("morning", state.dayDate)}, "🎙️ Talk again")
-  ));
-  return wrap;
-}
-
-function renderNightContent() {
-  const n = state.day.night;
-  const wrap = h("div");
-  if(n.rating !== null) {
-    wrap.appendChild(h("div", {style:{display:"flex",gap:"8px",alignItems:"center",marginBottom:"10px"}},
-      h("span", {style:{background:"var(--gold-soft-bg-strong)",color:"var(--gold)",padding:"4px 12px",borderRadius:"12px",fontSize:"14px",fontWeight:"600"}}, (n.rating+1)+"/10"),
-      n.productivity !== null ? h("span", {style:{fontSize:"12px",color:"var(--text3)"}}, "· "+PROD[n.productivity]) : null
-    ));
-  }
-  if(n.ratingWhy) wrap.appendChild(h("div", {style:{fontSize:"13px",color:"var(--text2)",fontStyle:"italic",marginBottom:"10px",lineHeight:"1.5"}}, "\""+n.ratingWhy+"\""));
-  if(n.text) wrap.appendChild(h("div", {style:{fontSize:"14px",lineHeight:"1.6",color:"var(--text)",whiteSpace:"pre-wrap",marginBottom:"12px"}}, n.text));
-  if(n.lessons) wrap.appendChild(h("div", {style:{fontSize:"13px",color:"var(--text2)",marginBottom:"10px"}}, h("strong", {style:{color:"var(--blue)"}}, "Lesson: "), n.lessons));
-  if(n.tomorrowIntent) wrap.appendChild(h("div", {style:{fontSize:"13px",color:"var(--text2)",marginBottom:"12px"}}, h("strong", {style:{color:"var(--teal)"}}, "Tomorrow: "), n.tomorrowIntent));
-  if(isDateEditable(state.dayDate)) wrap.appendChild(h("div", {style:{display:"flex",gap:"8px"}},
-    h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:()=>openModal({type:"night"})}, "Edit"),
-    h("button", {className:"btn btn-ghost", style:{padding:"11px",fontSize:"13px"}, onClick:()=>openTalk("night", state.dayDate)}, "🎙️ Talk again")));
-  return wrap;
-}
-
-function renderMoment(m) {
-  const type = MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0];
-  const cats = (m.categories || []).map(id => getCategoryById(id)).filter(Boolean);
-  const where = m.where ? WHERE_OPTIONS.find(o => o.id === m.where) : null;
-  const withW = m.withWhom ? WITH_OPTIONS.find(o => o.id === m.withWhom) : null;
-  const ctxBits = [];
-  if(where) ctxBits.push(where.icon + " " + where.label);
-  if(withW) ctxBits.push(withW.icon + " " + withW.label);
-  const editable = isDateEditable(state.dayDate);
-  return h("div", {className:"moment", ...(editable ? {onClick:()=>openModal({type:"entry", id:m.id})} : {})},
-    m.answerTo ? h("div", {className:"entry-question"}, m.answerTo) : null,
-    h("div", {className:"moment-head"},
-      h("div", {className:"moment-type", style:{color:type.color}},
-        h("span", null, type.icon), type.label
-      ),
-      h("div", {className:"moment-time"}, fmtTime(m.at))
-    ),
-    h("div", {className:"moment-text"}, m.text),
-    cats.length || m.feeling || m.maybeType || m.unsorted ? h("div", {className:"moment-cats"},
-      m.maybeType || m.unsorted ? h("span", {className:"moment-cat-chip", style:{borderColor:"var(--orange)",color:"var(--orange)"}}, "Not sure") : null,
-      m.feeling ? h("span", {className:"moment-cat-chip", style:{borderColor:"var(--border2)",color:"var(--text2)"}}, m.feeling) : null,
-      ...cats.map(c => h("span", {
-        className:"moment-cat-chip",
-        style:{borderColor:c.color, color:c.color}
-      }, c.label))
-    ) : null,
-    ctxBits.length ? h("div", {style:{display:"flex",gap:"10px",marginTop:"6px",fontSize:"10px",color:"var(--text3)"}},
-      ...ctxBits.map(b => h("span", null, b))
-    ) : null,
-    !editable ? null : h("button", {className:"moment-del", "aria-label":"Delete", onClick:e=>{
-      e.stopPropagation();
-      state.modal = {type:"confirm", msg:"Delete this moment?", yes: () => {
-        state.day.moments = state.day.moments.filter(x => x.id !== m.id);
-        save(); state.modal=null; render();
-      }};
-      render();
-    }}, "×")
-  );
-}
 
 // ─── MODAL ───
 // Unfinished text is kept per type, and under "any" before a type is picked.
@@ -1612,7 +1828,7 @@ function renderModal() {
     if(state.modalWhere === undefined) state.modalWhere = null;
     if(state.modalWith === undefined) state.modalWith = null;
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:type.color}}, type.icon+" Quick "+type.label),
+      h("div", {className:"modal-title", style:{color:type.color}}, withIcon(type.icon, type.label)),
       h("button", {className:"modal-close", onClick:closeModal}, "×")
     ));
     const ta = h("textarea", {placeholder: `What's the ${type.label.toLowerCase()}?`, rows: 4});
@@ -1623,7 +1839,7 @@ function renderModal() {
     // Category picker — required, multi-select
     modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px"}},
       "Categories — pick all that apply",
-      h("span", {style:{color:"var(--text3)",marginLeft:"6px",fontWeight:"400"}},
+      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400"}},
         state.modalCats.length ? "("+state.modalCats.length+" selected)" : "(at least one required)")
     ));
     const catWrap = h("div", {className:"pills"});
@@ -1645,9 +1861,9 @@ function renderModal() {
     modal.appendChild(catWrap);
 
     // Where (optional, single-select)
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px",color:"var(--text3)"}},
+    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px",color:"var(--text2)"}},
       "Where?",
-      h("span", {style:{color:"var(--text4)",marginLeft:"6px",fontWeight:"400",fontSize:"11px"}}, "(optional)")
+      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400",fontSize:"14px"}}, "(optional)")
     ));
     const whereWrap = h("div", {className:"pills"});
     WHERE_OPTIONS.forEach(o => {
@@ -1658,14 +1874,14 @@ function renderModal() {
           state.modalWhere = selected ? null : o.id;
           render(); setTimeout(()=>document.querySelector(".modal textarea")?.focus(),0);
         }
-      }, o.icon + " " + o.label));
+      }, o.label));
     });
     modal.appendChild(whereWrap);
 
     // With whom (optional, single-select)
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"12px",color:"var(--text3)"}},
+    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"12px",color:"var(--text2)"}},
       "With whom?",
-      h("span", {style:{color:"var(--text4)",marginLeft:"6px",fontWeight:"400",fontSize:"11px"}}, "(optional)")
+      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400",fontSize:"14px"}}, "(optional)")
     ));
     const whoWrap = h("div", {className:"pills"});
     WITH_OPTIONS.forEach(o => {
@@ -1676,7 +1892,7 @@ function renderModal() {
           state.modalWith = selected ? null : o.id;
           render(); setTimeout(()=>document.querySelector(".modal textarea")?.focus(),0);
         }
-      }, o.icon + " " + o.label));
+      }, o.label));
     });
     modal.appendChild(whoWrap);
 
@@ -1698,7 +1914,7 @@ function renderModal() {
             where: state.modalWhere,
             withWhom: state.modalWith,
           });
-          if(save()) toast(type.icon+" Logged");
+          if(save()) toast("Saved");
           state.modalDraft = "";
           state.modalCats = [];
           state.modalWhere = null;
@@ -1712,9 +1928,10 @@ function renderModal() {
   else if(state.modal.type === "write") {
     const s = voiceSettings(), drafts = DB.get("drafts");
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title"}, "✏️ What's going on?"),
+      h("div", {className:"modal-title"}, "What's going on?"),
       h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
-    const ta = h("textarea", {placeholder:"Good, bad or random. Just write it.", rows:5});
+    if(state.modal.spoke) modal.appendChild(h("div", {className:"rundown-label"}, "What you said is kept. Write the rest here."));
+    const ta = h("textarea", {placeholder:"A win, a goal, a plan, anything. Just write it.", rows:5});
     ta.value = state.modalDraft || "";
     ta.addEventListener("input", e => state.modalDraft = e.target.value);
     modal.appendChild(ta);
@@ -1729,7 +1946,7 @@ function renderModal() {
       state.modalDraft = ""; keepTyped(); // it moves to that type's draft
       openModal({type:"moment", momentType:t.id});
       if(text) { state.modalDraft = [state.modalDraft, text].filter(Boolean).join("\n\n"); keepTyped(); render(); }
-    }}, t.icon + " " + t.label + (drafts[t.id] ? " · unfinished" : "")))));
+    }}, withIcon(t.icon, t.label + (drafts[t.id] ? " · unfinished" : ""))))));
   }
 
   else if(state.modal.type === "entry") {
@@ -1740,6 +1957,13 @@ function renderModal() {
       h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
     if(m) modal.appendChild(renderEntry(m, state.dayDate, render));
     modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"16px"}, onClick:closeModal}, "Done"));
+    if(m) modal.appendChild(h("button", {className:"btn btn-danger", style:{marginTop:"6px"}, onClick:() => {
+      state.modal = {type:"confirm", msg:"Delete this entry? This can't be undone.", yes:() => {
+        state.day.moments = state.day.moments.filter(x => x.id !== m.id);
+        save(); state.modal = null; render();
+      }};
+      render();
+    }}, "Delete entry"));
   }
 
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
@@ -1748,16 +1972,16 @@ function renderModal() {
     const m = state.day.morning;
     modal.classList.add("morning-form");
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--orange)"}}, "🌅 Morning Rundown"),
+      h("div", {className:"modal-title", style:{color:"var(--orange)"}}, "Morning rundown"),
       h("button", {className:"modal-close", onClick:()=>{ if(!m.loggedAt) m.loggedAt = nowISO(); save(); closeModal(); }}, "×")
     ));
 
     modal.appendChild(renderTalkNotes(m));
 
     // ─── INTENT — most prominent, at the top ───
-    modal.appendChild(h("div", {style:{padding:"14px",background:"var(--gold-soft-bg)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
-      h("div", {style:{fontSize:"10px",color:"var(--gold)",letterSpacing:".14em",textTransform:"uppercase",fontWeight:"700",marginBottom:"8px"}}, "⭐ Today's Intent"),
-      h("div", {style:{fontSize:"11px",color:"var(--text3)",lineHeight:"1.5",marginBottom:"10px"}},
+    modal.appendChild(h("div", {style:{padding:"14px",background:"var(--gold-soft-bg)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
+      h("div", {style:{fontSize:"14px",color:"var(--gold)",fontWeight:"700",marginBottom:"8px"}}, "Today's intent"),
+      h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"10px"}},
         "The quality of day you're aiming for. Not a task — a feeling or posture. \"A patient day.\" \"Deep focus.\" \"Present with my wife.\""
       ),
       (() => {
@@ -1798,9 +2022,9 @@ function renderModal() {
     modal.appendChild(renderPills(CATS, m.plannedCategories, v=>{ m.plannedCategories=v; if(!m.loggedAt) m.loggedAt=nowISO(); save(); render(); }, true, "var(--purple)"));
 
     // ─── External context (optional) ───
-    modal.appendChild(h("div", {style:{marginTop:"22px",padding:"14px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)"}},
-      h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".12em",textTransform:"uppercase",fontWeight:"700",marginBottom:"4px"}}, "External Context"),
-      h("div", {style:{fontSize:"11px",color:"var(--text4)",lineHeight:"1.5",marginBottom:"12px"}},
+    modal.appendChild(h("div", {style:{marginTop:"22px",padding:"14px",background:"var(--soft)",borderRadius:"var(--radius-sm)"}},
+      h("div", {style:{fontSize:"14px",color:"var(--text2)",fontWeight:"700",marginBottom:"4px"}}, "External Context"),
+      h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.5",marginBottom:"12px"}},
         "So Jiya knows what kind of day you're walking into — not just how you feel about it."
       ),
 
@@ -1828,7 +2052,7 @@ function renderModal() {
 
     modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"20px",background:"var(--orange)"}, onClick:()=>{
       if(!m.loggedAt) m.loggedAt = nowISO();
-      if(save()) toast("Morning saved ☀️"); closeModal();
+      if(save()) toast("Morning saved"); closeModal();
     }}, "Done"));
   }
 
@@ -1841,7 +2065,7 @@ function renderModal() {
 
     // ─── Header ───
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "🌙 Nightly Rundown"),
+      h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "Night rundown"),
       h("button", {className:"modal-close", onClick:()=>{
         if(!n.loggedAt) n.loggedAt = nowISO();
         save(); state.nightStep = 0; closeModal();
@@ -1876,13 +2100,13 @@ function renderModal() {
       // Big number
       stepWrap.appendChild(h("div", {style:{textAlign:"center",padding:"20px 0"}},
         h("div", {style:{fontSize:"48px",fontWeight:"700",color:"var(--gold)",lineHeight:"1"}}, String(totalMoments)),
-        h("div", {style:{fontSize:"11px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginTop:"6px"}}, "Moments today")
+        h("div", {style:{fontSize:"14px",color:"var(--text2)",marginTop:"6px"}}, "Moments today")
       ));
       if(Object.keys(counts).length) {
         const list = h("div", {style:{display:"flex",flexWrap:"wrap",gap:"8px",justifyContent:"center",marginBottom:"16px"}});
         MOMENT_TYPES.filter(t => counts[t.id]).forEach(t =>
-          list.appendChild(h("span", {style:{padding:"6px 12px",background:"var(--bg3)",borderRadius:"var(--radius-pill)",fontSize:"12px",color:t.color,fontWeight:"600",border:"1px solid var(--border)"}},
-            t.icon + " " + counts[t.id] + " " + t.label.toLowerCase() + (counts[t.id]!==1?"s":"")
+          list.appendChild(h("span", {style:{padding:"6px 12px",background:"var(--bg3)",borderRadius:"var(--radius-pill)",fontSize:"14px",color:t.color,fontWeight:"600",border:"1px solid var(--border)"}},
+            withIcon(t.icon, t.label)
           ))
         );
         stepWrap.appendChild(list);
@@ -1890,24 +2114,24 @@ function renderModal() {
       // Morning context if available
       const m = state.day.morning;
       if(m.mood !== null || m.energy !== null || m.sleep !== null) {
-        const ctx = h("div", {style:{padding:"14px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",marginTop:"8px"}});
-        ctx.appendChild(h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginBottom:"8px"}}, "This morning you felt"));
-        const row = h("div", {style:{display:"flex",gap:"14px",fontSize:"13px",color:"var(--text2)",flexWrap:"wrap"}});
-        if(m.mood !== null) row.appendChild(h("span", null, MOODS[m.mood].e + " " + MOODS[m.mood].l));
-        if(m.energy !== null) row.appendChild(h("span", null, "⚡ " + ENERGY[m.energy]));
-        if(m.sleep !== null) row.appendChild(h("span", null, "🌙 " + SLEEP[m.sleep]));
+        const ctx = h("div", {style:{padding:"14px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginTop:"8px"}});
+        ctx.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"8px"}}, "This morning you felt"));
+        const row = h("div", {style:{display:"flex",gap:"14px",fontSize:"14px",color:"var(--text2)",flexWrap:"wrap"}});
+        if(m.mood !== null) row.appendChild(withIcon("mood" + m.mood, MOODS[m.mood].l));
+        if(m.energy !== null) row.appendChild(withIcon("bolt", ENERGY[m.energy]));
+        if(m.sleep !== null) row.appendChild(withIcon("moon", SLEEP[m.sleep]));
         ctx.appendChild(row);
         stepWrap.appendChild(ctx);
       }
 
       // ─── Intent match ───
       if(state.day.morning.intent && state.day.morning.intent.trim()) {
-        const intentCard = h("div", {style:{marginTop:"16px",padding:"14px",background:"var(--gold-soft-bg)",border:"1px solid var(--gold-dim)",borderRadius:"var(--radius-sm)"}});
-        intentCard.appendChild(h("div", {style:{fontSize:"10px",color:"var(--gold)",letterSpacing:".14em",textTransform:"uppercase",fontWeight:"700",marginBottom:"6px"}}, "⭐ This morning you set"));
+        const intentCard = h("div", {style:{marginTop:"16px",padding:"14px",background:"var(--gold-soft-bg)",borderRadius:"var(--radius-sm)"}});
+        intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--gold)",fontWeight:"700",marginBottom:"6px"}}, "This morning you set"));
         intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text)",fontStyle:"italic",marginBottom:"12px",lineHeight:"1.5"}},
           "\"" + state.day.morning.intent.trim() + "\""
         ));
-        intentCard.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text2)",marginBottom:"10px"}},
+        intentCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"10px"}},
           "Did today match that intent?"
         ));
         intentCard.appendChild(renderPills(
@@ -1928,12 +2152,12 @@ function renderModal() {
         stepWrap.appendChild(intentCard);
       } else {
         // No intent was set this morning — mention it so the pattern "no intent day" becomes data
-        stepWrap.appendChild(h("div", {style:{marginTop:"14px",padding:"10px 12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px dashed var(--border2)",fontSize:"11px",color:"var(--text3)",lineHeight:"1.5"}},
+        stepWrap.appendChild(h("div", {style:{marginTop:"14px",padding:"10px 12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--text2)",lineHeight:"1.5"}},
           "No intent set this morning. Try setting one tomorrow — it helps Jiya correlate posture against outcome."
         ));
       }
 
-      stepWrap.appendChild(h("div", {style:{textAlign:"center",fontSize:"12px",color:"var(--text3)",marginTop:"16px",lineHeight:"1.5"}},
+      stepWrap.appendChild(h("div", {style:{textAlign:"center",fontSize:"14px",color:"var(--text2)",marginTop:"16px",lineHeight:"1.5"}},
         "Take a breath. Next, let's check on your goals."
       ));
     }
@@ -1941,8 +2165,8 @@ function renderModal() {
     else if(step === 1) {
       // STEP 2: Goals check
       stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 2 — Goals check"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"14px",lineHeight:"1.5"}},
-        "Mark each as done, roll forward, or kill. Killed goals stop appearing tomorrow."
+      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"14px",lineHeight:"1.5"}},
+        "Done, keep for tomorrow, or drop it. Dropped goals stop showing up."
       ));
 
       const cd = state.dayDate, cw = weekOf(cd), cm = monthOf(cd);
@@ -1952,34 +2176,34 @@ function renderModal() {
 
       const renderGoalRow = (g, scope) => {
         const streak = scope === "daily" ? dailyGoalStreak(g) : 1;
-        const row = h("div", {style:{padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",marginBottom:"8px"}});
+        const row = h("div", {style:{padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginBottom:"8px"}});
         row.appendChild(h("div", {style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"10px"}},
           h("div", {style:{flex:"1"}},
-            h("div", {style:{fontSize:"13px",color:g.done?"var(--text3)":"var(--text)",textDecoration:g.done?"line-through":"none",lineHeight:"1.4"}}, g.text),
-            (scope === "daily" && streak > 1) ? h("div", {style:{fontSize:"10px",color:"var(--orange)",fontWeight:"600",marginTop:"3px"}}, "↻ Day " + streak) : null
+            h("div", {style:{fontSize:"14px",color:g.done?"var(--text3)":"var(--text)",textDecoration:g.done?"line-through":"none",lineHeight:"1.4"}}, g.text),
+            (scope === "daily" && streak > 1) ? h("div", {style:{fontSize:"14px",color:"var(--orange)",fontWeight:"600",marginTop:"3px"}}, "Day " + streak) : null
           )
         ));
         const btnRow = h("div", {style:{display:"flex",gap:"6px"}});
         // Done
         btnRow.appendChild(h("button", {
-          style:{flex:"1",padding:"8px",fontSize:"12px",fontWeight:"600",borderRadius:"6px",border:"1px solid",borderColor: g.done ? "var(--green)" : "var(--border)",background: g.done ? "var(--green)" : "transparent",color: g.done ? "var(--bg)" : "var(--text2)"},
+          style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid",borderColor: g.done ? "var(--green)" : "var(--border)",background: g.done ? "var(--green)" : "transparent",color: g.done ? "var(--bg)" : "var(--text2)"},
           onClick: () => { g.done = true; saveGoals(); render(); }
-        }, "✓ Done"));
+        }, "Done"));
         // Roll forward (daily only meaningful action; for weekly/monthly we leave un-done)
         if(scope === "daily") {
           btnRow.appendChild(h("button", {
-            style:{flex:"1",padding:"8px",fontSize:"12px",fontWeight:"600",borderRadius:"6px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
+            style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
             onClick: () => { g.done = false; saveGoals(); toast("Will roll to tomorrow"); render(); }
-          }, "↻ Roll"));
+          }, "Tomorrow"));
         } else {
           btnRow.appendChild(h("button", {
-            style:{flex:"1",padding:"8px",fontSize:"12px",fontWeight:"600",borderRadius:"6px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
+            style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--text2)"},
             onClick: () => { g.done = false; saveGoals(); render(); }
           }, "Not yet"));
         }
         // Kill
         btnRow.appendChild(h("button", {
-          style:{flex:"1",padding:"8px",fontSize:"12px",fontWeight:"600",borderRadius:"6px",border:"1px solid var(--border)",background:"transparent",color:"var(--red)"},
+          style:{flex:"1",padding:"8px",fontSize:"14px",fontWeight:"600",borderRadius:"16px",minHeight:"42px",border:"1px solid var(--border)",background:"transparent",color:"var(--red)"},
           onClick: () => {
             if(scope === "daily") {
               Object.values(state.dG).forEach(list => {
@@ -1993,14 +2217,14 @@ function renderModal() {
             }
             saveGoals(); render();
           }
-        }, "✕ Kill"));
+        }, "Drop"));
         row.appendChild(btnRow);
         return row;
       };
 
       const section = (label, list, scope, color) => {
         if(!list.length) return;
-        stepWrap.appendChild(h("div", {style:{fontSize:"11px",color:color,letterSpacing:".1em",textTransform:"uppercase",fontWeight:"600",margin:"14px 0 8px"}}, label));
+        stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:color,fontWeight:"600",margin:"14px 0 8px"}}, label));
         list.forEach(g => stepWrap.appendChild(renderGoalRow(g, scope)));
       };
       section("Daily (" + dailyList.length + ")", dailyList, "daily", "var(--orange)");
@@ -2008,7 +2232,7 @@ function renderModal() {
       section("Monthly (" + monthlyList.length + ")", monthlyList, "monthly", "var(--purple)");
 
       if(!dailyList.length && !weeklyList.length && !monthlyList.length) {
-        stepWrap.appendChild(h("div", {style:{padding:"30px 12px",textAlign:"center",color:"var(--text3)",fontSize:"13px",lineHeight:"1.5"}},
+        stepWrap.appendChild(h("div", {style:{padding:"30px 12px",textAlign:"center",color:"var(--text2)",fontSize:"14px",lineHeight:"1.5"}},
           "No active goals. Set some on the Goals tab when you're ready."
         ));
       }
@@ -2027,7 +2251,7 @@ function renderModal() {
     else if(step === 3) {
       // STEP 4: End-of-day mood + energy
       stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 4 — How are you ending the day?"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px",lineHeight:"1.5"}},
+      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
         "Quick read of your current mood and energy. Comparing this to your morning gives Jiya the daily delta."
       ));
       stepWrap.appendChild(h("div", {className:"rundown-label", style:{marginTop:"6px"}}, "Mood right now"));
@@ -2037,9 +2261,9 @@ function renderModal() {
       // Show morning comparison if available
       const m = state.day.morning;
       if(m.mood !== null || m.energy !== null) {
-        stepWrap.appendChild(h("div", {style:{marginTop:"18px",padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",fontSize:"12px",color:"var(--text2)",lineHeight:"1.5"}},
-          h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginBottom:"6px"}}, "This morning"),
-          (m.mood !== null ? MOODS[m.mood].e + " " + MOODS[m.mood].l : "—") + " · " + (m.energy !== null ? "⚡ " + ENERGY[m.energy] : "—")
+        stepWrap.appendChild(h("div", {style:{marginTop:"18px",padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--text2)",lineHeight:"1.5"}},
+          h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"6px"}}, "This morning"),
+          [m.mood !== null ? MOODS[m.mood].l : "", m.energy !== null ? ENERGY[m.energy] + " energy" : ""].filter(Boolean).join(" · ")
         ));
       }
     }
@@ -2055,7 +2279,7 @@ function renderModal() {
     else if(step === 5) {
       // STEP 6: Tomorrow's intent
       stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 6 — What matters tomorrow?"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px",lineHeight:"1.5"}},
+      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
         "One sentence. The thing that, if you do it, makes tomorrow a win."
       ));
       stepWrap.appendChild(autoTextarea(() => n.tomorrowIntent, v=>{ n.tomorrowIntent=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "Tomorrow I will...", 3));
@@ -2064,7 +2288,7 @@ function renderModal() {
     else if(step === 6) {
       // STEP 7: Lessons (optional)
       stepWrap.appendChild(h("div", {className:"rundown-label"}, "Step 7 — Any lesson worth keeping? (optional)"));
-      stepWrap.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px",lineHeight:"1.5"}},
+      stepWrap.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"12px",lineHeight:"1.5"}},
         "Skip this if nothing comes to mind. Forced lessons are noise."
       ));
       stepWrap.appendChild(autoTextarea(() => n.lessons, v=>{ n.lessons=v; if(!n.loggedAt) n.loggedAt=nowISO(); }, "Lesson, insight, realization...", 3));
@@ -2078,30 +2302,30 @@ function renderModal() {
       navRow.appendChild(h("button", {
         className:"btn btn-ghost", style:{flex:"1"},
         onClick: () => { state.nightStep = step - 1; render(); }
-      }, "‹ Back"));
+      }, "Back"));
     }
     if(step < totalSteps - 1) {
       navRow.appendChild(h("button", {
         className:"btn btn-gold", style:{flex:"2", background:"var(--purple)"},
         onClick: () => { state.nightStep = step + 1; render(); }
-      }, "Next ›"));
+      }, "Next"));
     } else {
       navRow.appendChild(h("button", {
         className:"btn btn-gold", style:{flex:"2", background:"var(--purple)"},
         onClick: () => {
           if(!n.loggedAt) n.loggedAt = nowISO();
-          if(save()) toast("Night saved 🌙");
+          if(save()) toast("Night saved");
           state.nightStep = 0;
           closeModal();
         }
-      }, "Finish 🌙"));
+      }, "Finish"));
     }
     modal.appendChild(navRow);
   }
 
   else if(state.modal.type === "confirm") {
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title"}, "Confirm"),
+      h("div", {className:"modal-title"}, "Are you sure?"),
       h("button", {className:"modal-close", onClick:closeModal}, "×")
     ));
     modal.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"16px"}}, state.modal.msg));
@@ -2113,7 +2337,7 @@ function renderModal() {
 
   else if(state.modal.type === "sundayPopup") {
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--gold)"}}, "📅 Sunday Reflection"),
+      h("div", {className:"modal-title", style:{color:"var(--gold)"}}, "Your week"),
       h("button", {className:"modal-close", onClick:()=>{
         DB.set("sundayDismissed", {date: today()});
         closeModal();
@@ -2149,7 +2373,7 @@ function renderModal() {
     const stats = buildWeekStats(monthDates);
     const monthName = new Date(lastMonthAnchor + "T12:00:00").toLocaleDateString("en-US", {month:"long", year:"numeric"});
     modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:"var(--gold)"}}, "📆 " + monthName + " is a wrap"),
+      h("div", {className:"modal-title", style:{color:"var(--gold)"}}, monthName + " is a wrap"),
       h("button", {className:"modal-close", onClick:()=>{
         DB.set("monthDismissed", {date: today()});
         closeModal();
@@ -2187,7 +2411,7 @@ function renderMoodPills(val, onChange) {
     return h("button", {
       className:"pill"+(on?" on":""),
       onClick:()=>onChange(i)
-    }, m.e+" "+m.l);
+    }, withIcon("mood" + i, m.l));
   }));
 }
 
@@ -2195,7 +2419,6 @@ function renderPills(opts, val, onChange, multi, accent) {
   accent = accent || "var(--gold)";
   return h("div", {className:"pills"}, ...opts.map((o,i) => {
     const lb = typeof o==="string" ? o : o.l;
-    const ds = typeof o==="string" ? o : o.e+" "+o.l;
     const on = multi ? (val||[]).includes(lb) : val===i;
     const pill = h("button", {
       className:"pill"+(on?" on":""),
@@ -2203,64 +2426,13 @@ function renderPills(opts, val, onChange, multi, accent) {
         if(multi) { const a=val||[]; onChange(a.includes(lb)?a.filter(x=>x!==lb):[...a,lb]); }
         else onChange(i);
       }
-    }, ds);
+    }, lb);
     if(on) { pill.style.borderColor = accent; pill.style.color = accent; }
     return pill;
   }));
 }
 
 // ─── HISTORY ───
-function renderHistory(wrap) {
-  const dates = Object.keys(state.days).filter(d => {
-    const day = state.days[d];
-    return day && (day.moments.length > 0 || day.morning.text || day.night.text || day.night.rating !== null);
-  }).sort().reverse();
-
-  const totalMoments = dates.reduce((s,d) => s + (state.days[d].moments?.length || 0), 0);
-  const ratings = dates.map(d => state.days[d].night.rating).filter(r => r !== null).map(r => r+1);
-  const avgRating = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1) : "—";
-
-  wrap.appendChild(h("div", {className:"stat-row"},
-    h("div", {className:"stat"}, h("div",{className:"stat-val"},String(dates.length)), h("div",{className:"stat-label"},"Days")),
-    h("div", {className:"stat"}, h("div",{className:"stat-val"},String(totalMoments)), h("div",{className:"stat-label"},"Moments")),
-    h("div", {className:"stat"}, h("div",{className:"stat-val"},avgRating+"/10"), h("div",{className:"stat-label"},"Avg Day"))
-  ));
-
-  if(!dates.length) {
-    wrap.appendChild(h("div", {style:{textAlign:"center",padding:"40px",color:"var(--text4)"}},
-      h("div", {style:{fontSize:"40px",marginBottom:"12px"}}, "📝"), "No entries yet — start your first moment!"));
-    return;
-  }
-
-  dates.forEach(d => {
-    const day = state.days[d];
-    const counts = {};
-    day.moments.forEach(m => counts[m.type] = (counts[m.type]||0) + 1);
-    const card = h("button", {className:"hist-card", onClick:()=>{state.dayDate=d;initDay();state.view="today";render();}});
-    card.appendChild(h("div", {style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
-      h("div", null,
-        h("div", {style:{color:"var(--text)",fontSize:"14px",fontWeight:"600"}}, fmtS(d)),
-        h("div", {style:{color:"var(--text3)",fontSize:"12px",marginTop:"4px"}},
-          day.moments.length+" moment"+(day.moments.length!==1?"s":""),
-          day.morning.text ? " · 🌅" : "",
-          day.night.text || day.night.rating !== null ? " · 🌙" : ""
-        )
-      ),
-      h("div", {style:{display:"flex",gap:"8px",alignItems:"center"}},
-        day.morning.mood !== null ? h("span", {style:{fontSize:"22px"}}, MOODS[day.morning.mood].e) : null,
-        day.night.rating !== null ? h("span", {className:"badge badge-gold"}, (day.night.rating+1)+"/10") : null
-      )
-    ));
-    if(Object.keys(counts).length) {
-      card.appendChild(h("div", {className:"hist-summary"},
-        ...MOMENT_TYPES.filter(t => counts[t.id]).map(t =>
-          h("span", {style:{color:t.color}}, t.icon+" "+counts[t.id])
-        )
-      ));
-    }
-    wrap.appendChild(card);
-  });
-}
 
 // ─── SUMMARY (weekly + monthly) ───
 function getWeekRange(anchorDate) {
@@ -2272,7 +2444,7 @@ function getWeekRange(anchorDate) {
   for(let i=0; i<7; i++) {
     const x = new Date(sunday);
     x.setDate(sunday.getDate() + i);
-    out.push(x.toISOString().split("T")[0]);
+    out.push(dateKey(x));
   }
   return out;
 }
@@ -2285,7 +2457,7 @@ function getMonthRange(anchorDate) {
   const out = [];
   for(let i=1; i<=lastDay; i++) {
     const x = new Date(year, month, i, 12);
-    out.push(x.toISOString().split("T")[0]);
+    out.push(dateKey(x));
   }
   return out;
 }
@@ -2330,305 +2502,6 @@ function buildWeekStats(dates) {
   };
 }
 
-function renderSummary(wrap) {
-  // Anchor + mode (week or month). Default to current week.
-  if(!state.summaryAnchor) state.summaryAnchor = today();
-  if(!state.summaryMode) state.summaryMode = "week";
-  const anchor = state.summaryAnchor;
-  const mode = state.summaryMode;
-  const dates = mode === "week" ? getWeekRange(anchor) : getMonthRange(anchor);
-  const stats = buildWeekStats(dates);
-  const cats = getAllCategories();
-  const isCurrent = mode === "week"
-    ? (weekOf(anchor) === weekOf(today()))
-    : (monthOf(anchor) === monthOf(today()));
-
-  // ─── Mode toggle ───
-  const toggleCard = h("div", {className:"card", style:{padding:"6px"}});
-  const toggleRow = h("div", {style:{display:"flex",gap:"4px"}});
-  ["week","month"].forEach(m => {
-    toggleRow.appendChild(h("button", {
-      className:"btn",
-      style:{
-        flex:"1",padding:"10px",fontSize:"13px",fontWeight:"600",
-        background: mode === m ? "var(--gold)" : "transparent",
-        color: mode === m ? "var(--bg)" : "var(--text2)",
-        borderRadius:"var(--radius-sm)"
-      },
-      onClick: () => { state.summaryMode = m; state.summaryAnchor = today(); render(); }
-    }, m === "week" ? "Week" : "Month"));
-  });
-  toggleCard.appendChild(toggleRow);
-  wrap.appendChild(toggleCard);
-
-  // ─── Range navigation ───
-  const headerCard = h("div", {className:"card"});
-  const rangeLabel = mode === "week"
-    ? (fmtS(dates[0]) + " — " + fmtS(dates[dates.length-1]))
-    : new Date(anchor + "T12:00:00").toLocaleDateString("en-US", {month:"long", year:"numeric"});
-  headerCard.appendChild(h("div", {style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"6px"}},
-    h("button", {className:"btn btn-ghost", style:{padding:"6px 10px",fontSize:"18px"}, onClick:()=>{
-      const d = new Date(anchor + "T12:00:00");
-      if(mode === "week") d.setDate(d.getDate()-7);
-      else d.setMonth(d.getMonth()-1);
-      state.summaryAnchor = d.toISOString().split("T")[0]; render();
-    }}, "‹"),
-    h("div", {style:{textAlign:"center"}},
-      h("div", {style:{fontSize:"11px",color:"var(--text3)",letterSpacing:".12em",textTransform:"uppercase"}},
-        isCurrent ? ("This " + mode) : (mode === "week" ? "Week of" : "")),
-      h("div", {style:{fontSize:"15px",fontWeight:"600",color:"var(--gold)",marginTop:"2px"}}, rangeLabel)
-    ),
-    h("button", {className:"btn btn-ghost", style:{padding:"6px 10px",fontSize:"18px",opacity:isCurrent?0.3:1}, onClick:()=>{
-      if(isCurrent) return;
-      const d = new Date(anchor + "T12:00:00");
-      if(mode === "week") d.setDate(d.getDate()+7);
-      else d.setMonth(d.getMonth()+1);
-      state.summaryAnchor = d.toISOString().split("T")[0]; render();
-    }}, "›")
-  ));
-  wrap.appendChild(headerCard);
-
-  if(stats.totalMoments === 0 && stats.daysActive === 0) {
-    const empty = h("div", {className:"card"});
-    empty.appendChild(h("div", {style:{padding:"24px 8px",textAlign:"center",color:"var(--text3)"}},
-      "Nothing logged this " + mode + " yet. Once you start logging moments, you'll see your category breakdown, wins, losses, and patterns here."));
-    wrap.appendChild(empty);
-    return;
-  }
-
-  // ─── Top-line stats ───
-  const topCard = h("div", {className:"card"});
-  topCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"✨"), "At a glance"));
-  const grid = h("div", {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}});
-  const stat = (label, value, color) => h("div", {style:{padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)"}},
-    h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginBottom:"4px"}}, label),
-    h("div", {style:{fontSize:"20px",fontWeight:"700",color:color||"var(--gold)"}}, value)
-  );
-  grid.appendChild(stat("Moments", String(stats.totalMoments)));
-  grid.appendChild(stat("Days active", stats.daysActive + "/" + dates.length));
-  // MOODS runs best to worst (0 = On Fire), so the average is already the right index.
-  if(stats.avgMood !== null) grid.appendChild(stat("Avg mood", MOODS[Math.round(stats.avgMood)]?.e || "—", "var(--text)"));
-  if(stats.avgEnergy !== null) grid.appendChild(stat("Avg energy", ENERGY[Math.round(stats.avgEnergy)] || "—", "var(--orange)"));
-  if(stats.avgSleep !== null) grid.appendChild(stat("Avg sleep", SLEEP[Math.round(stats.avgSleep)] || "—", "var(--blue)"));
-  if(stats.avgRating !== null) grid.appendChild(stat("Avg day rating", (stats.avgRating + 1).toFixed(1) + "/10", "var(--gold)"));
-  topCard.appendChild(grid);
-  wrap.appendChild(topCard);
-
-  // ─── Wins & Losses count ───
-  const wlCard = h("div", {className:"card"});
-  wlCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"⚖️"), "Wins & Losses"));
-  const wins = stats.typeCounts.win || 0;
-  const losses = stats.typeCounts.loss || 0;
-  wlCard.appendChild(h("div", {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}},
-    h("div", {style:{padding:"16px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",textAlign:"center"}},
-      h("div", {style:{fontSize:"28px",marginBottom:"4px"}}, "🏆"),
-      h("div", {style:{fontSize:"24px",fontWeight:"700",color:"var(--green)"}}, String(wins)),
-      h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginTop:"2px"}}, "Wins")
-    ),
-    h("div", {style:{padding:"16px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",textAlign:"center"}},
-      h("div", {style:{fontSize:"28px",marginBottom:"4px"}}, "❌"),
-      h("div", {style:{fontSize:"24px",fontWeight:"700",color:"var(--red)"}}, String(losses)),
-      h("div", {style:{fontSize:"10px",color:"var(--text3)",letterSpacing:".1em",textTransform:"uppercase",marginTop:"2px"}}, "Losses")
-    )
-  ));
-  wrap.appendChild(wlCard);
-
-  // ─── Shape of the period (stacked bar) ───
-  if(stats.totalMoments > 0) {
-    const shapeCard = h("div", {className:"card"});
-    shapeCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"🎨"), "Shape of your " + mode));
-    shapeCard.appendChild(h("div", {style:{fontSize:"11px",color:"var(--text3)",marginBottom:"12px",lineHeight:"1.5"}},
-      "How your moments split across categories. Each section is one category — bigger means more attention."));
-    const stacked = h("div", {style:{display:"flex",height:"24px",width:"100%",borderRadius:"6px",overflow:"hidden",border:"1px solid var(--border)"}});
-    const segments = cats.filter(c => (stats.catCounts[c.id]||0) > 0);
-    const total = segments.reduce((s,c) => s + stats.catCounts[c.id], 0);
-    segments.forEach(c => {
-      const pct = (stats.catCounts[c.id] / total) * 100;
-      stacked.appendChild(h("div", {
-        title: c.label + " — " + Math.round(pct) + "%",
-        style:{width: pct + "%", background: c.color, transition:"width .3s"}
-      }));
-    });
-    shapeCard.appendChild(stacked);
-    // Legend
-    const legend = h("div", {style:{display:"flex",flexWrap:"wrap",gap:"8px 14px",marginTop:"12px"}});
-    segments.forEach(c => {
-      const pct = Math.round((stats.catCounts[c.id] / total) * 100);
-      legend.appendChild(h("div", {style:{display:"flex",alignItems:"center",gap:"6px",fontSize:"12px"}},
-        h("span", {style:{width:"10px",height:"10px",borderRadius:"3px",background:c.color,display:"inline-block"}}),
-        h("span", {style:{color:"var(--text2)"}}, c.label),
-        h("span", {style:{color:"var(--text3)"}}, pct + "%")
-      ));
-    });
-    shapeCard.appendChild(legend);
-    wrap.appendChild(shapeCard);
-  }
-
-  // ─── Category breakdown bars ───
-  const catCard = h("div", {className:"card"});
-  catCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"📊"), "By category"));
-  const sortedCats = [...cats].sort((a,b) => (stats.catCounts[b.id]||0) - (stats.catCounts[a.id]||0));
-  const maxCount = Math.max(1, ...Object.values(stats.catCounts));
-  sortedCats.forEach(c => {
-    const count = stats.catCounts[c.id] || 0;
-    const pct = stats.totalMoments ? Math.round((count / stats.totalMoments) * 100) : 0;
-    const widthPct = (count / maxCount) * 100;
-    const row = h("div", {style:{marginBottom:"10px"}});
-    row.appendChild(h("div", {style:{display:"flex",justifyContent:"space-between",fontSize:"13px",marginBottom:"4px"}},
-      h("span", {style:{color:"var(--text)",fontWeight:"500"}}, c.label),
-      h("span", {style:{color:"var(--text3)"}}, count + " · " + pct + "%")
-    ));
-    const barOuter = h("div", {style:{height:"6px",background:"var(--bg3)",borderRadius:"3px",overflow:"hidden"}});
-    const barInner = h("div", {style:{height:"100%",width:widthPct+"%",background:c.color,borderRadius:"3px",transition:"width .3s"}});
-    barOuter.appendChild(barInner);
-    row.appendChild(barOuter);
-    catCard.appendChild(row);
-  });
-  const quiet = sortedCats.filter(c => (stats.catCounts[c.id]||0) === 0);
-  if(quiet.length && stats.totalMoments > 0) {
-    catCard.appendChild(h("div", {style:{marginTop:"14px",padding:"10px 12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px dashed var(--border2)"}},
-      h("div", {style:{fontSize:"11px",color:"var(--text3)",letterSpacing:".08em",textTransform:"uppercase",marginBottom:"4px"}}, "Quiet this " + mode),
-      h("div", {style:{fontSize:"13px",color:"var(--text2)"}}, quiet.map(c=>c.label).join(" · "))
-    ));
-  }
-  wrap.appendChild(catCard);
-
-  // ─── Day ratings chart (week mode only) ───
-  if(mode === "week") {
-    const ratingsCard = h("div", {className:"card"});
-    ratingsCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"⭐"), "Daily ratings"));
-    ratingsCard.appendChild(h("div", {style:{fontSize:"11px",color:"var(--text3)",marginBottom:"14px"}}, "How you rated each day at the nightly rundown (out of 10)."));
-    const chart = h("div", {style:{display:"flex",alignItems:"flex-end",gap:"6px",height:"120px"}});
-    const dayLabels = ["S","M","T","W","T","F","S"];
-    dates.forEach((date, i) => {
-      const day = state.days[date];
-      const rating = day?.night?.rating; // 0-9 means 1-10
-      const has = rating !== null && rating !== undefined;
-      const heightPct = has ? ((rating + 1) / 10) * 100 : 0;
-      const barColor = has ? (rating >= 6 ? "var(--green)" : rating >= 3 ? "var(--orange)" : "var(--red)") : "var(--bg3)";
-      chart.appendChild(h("div", {style:{flex:"1",display:"flex",flexDirection:"column",alignItems:"center",gap:"6px",height:"100%"}},
-        h("div", {style:{flex:"1",width:"100%",display:"flex",alignItems:"flex-end",justifyContent:"center"}},
-          h("div", {
-            title: has ? (fmtS(date) + ": " + (rating+1) + "/10") : (fmtS(date) + ": no rating"),
-            style:{width:"100%",height:heightPct+"%",minHeight:has?"4px":"2px",background:barColor,borderRadius:"4px 4px 0 0",transition:"height .3s"}
-          })
-        ),
-        h("div", {style:{fontSize:"10px",color:"var(--text3)",fontWeight:"600"}}, dayLabels[i]),
-        h("div", {style:{fontSize:"9px",color:"var(--text4)"}}, has ? String(rating+1) : "—")
-      ));
-    });
-    ratingsCard.appendChild(chart);
-    wrap.appendChild(ratingsCard);
-  }
-
-  // ─── Mood / Energy / Sleep trend ───
-  const trendDays = dates.map(date => {
-    const day = state.days[date];
-    return {
-      date,
-      mood: day?.morning?.mood,
-      energy: day?.morning?.energy,
-      sleep: day?.morning?.sleep
-    };
-  });
-  const hasTrendData = trendDays.some(d => d.mood !== null && d.mood !== undefined || d.energy !== null && d.energy !== undefined || d.sleep !== null && d.sleep !== undefined);
-  if(hasTrendData) {
-    const trendCard = h("div", {className:"card"});
-    trendCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"📈"), "Mood · Energy · Sleep"));
-    const renderTrendRow = (label, key, max, accent, scaleFn) => {
-      const row = h("div", {style:{marginBottom:"14px"}});
-      row.appendChild(h("div", {style:{fontSize:"11px",color:"var(--text3)",letterSpacing:".08em",textTransform:"uppercase",marginBottom:"6px"}}, label));
-      const bars = h("div", {style:{display:"flex",alignItems:"flex-end",gap:"3px",height:"40px"}});
-      trendDays.forEach(d => {
-        const v = d[key];
-        const has = v !== null && v !== undefined;
-        const heightPct = has ? (scaleFn ? scaleFn(v) : ((v + 1) / max) * 100) : 0;
-        bars.appendChild(h("div", {
-          title: fmtS(d.date) + ": " + (has ? v : "—"),
-          style:{flex:"1",height:heightPct+"%",minHeight:has?"3px":"2px",background:has?accent:"var(--bg3)",borderRadius:"3px 3px 0 0",transition:"height .3s"}
-        }));
-      });
-      row.appendChild(bars);
-      return row;
-    };
-    // mood is reversed (0 = best), energy/sleep normal
-    trendCard.appendChild(renderTrendRow("Mood", "mood", 5, "var(--gold)", v => ((4 - v + 1) / 5) * 100));
-    trendCard.appendChild(renderTrendRow("Energy", "energy", 5, "var(--orange)"));
-    trendCard.appendChild(renderTrendRow("Sleep", "sleep", 5, "var(--blue)"));
-    wrap.appendChild(trendCard);
-  }
-
-  // ─── By moment type ───
-  const typeCard = h("div", {className:"card"});
-  typeCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"🧭"), "By moment type"));
-  const typeGrid = h("div", {style:{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:"8px"}});
-  MOMENT_TYPES.forEach(t => {
-    const count = stats.typeCounts[t.id] || 0;
-    if(t.retired && !count) return;
-    typeGrid.appendChild(h("div", {style:{padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",display:"flex",alignItems:"center",gap:"10px"}},
-      h("span", {style:{fontSize:"22px"}}, t.icon),
-      h("div", {style:{flex:"1"}},
-        h("div", {style:{fontSize:"11px",color:"var(--text3)",letterSpacing:".08em",textTransform:"uppercase"}}, t.label),
-        h("div", {style:{fontSize:"18px",fontWeight:"700",color:t.color}}, String(count))
-      )
-    ));
-  });
-  typeCard.appendChild(typeGrid);
-  wrap.appendChild(typeCard);
-
-  // ─── Goals progress ───
-  const goalKey = mode === "week" ? weekOf(anchor) : monthOf(anchor);
-  const periodGoals = mode === "week" ? (state.wG[goalKey] || []) : (state.mG[goalKey] || []);
-  if(periodGoals.length) {
-    const goalsCard = h("div", {className:"card"});
-    goalsCard.appendChild(h("div", {className:"card-title"}, h("span",{className:"icon"},"🎯"), "Goals this " + mode));
-    const done = periodGoals.filter(g => g.done).length;
-    goalsCard.appendChild(h("div", {style:{fontSize:"12px",color:"var(--text3)",marginBottom:"12px"}}, done + " / " + periodGoals.length + " complete"));
-    periodGoals.forEach(g => {
-      goalsCard.appendChild(h("div", {style:{display:"flex",alignItems:"center",gap:"10px",padding:"8px 0"}},
-        h("span", {style:{fontSize:"16px"}}, g.done ? "✅" : "⬜"),
-        h("span", {style:{fontSize:"14px",color:g.done?"var(--text3)":"var(--text)",textDecoration:g.done?"line-through":"none",flex:"1"}}, g.text || "Untitled")
-      ));
-    });
-    wrap.appendChild(goalsCard);
-  }
-
-  // ─── Wins highlight reel ───
-  const winsList = [];
-  const lossesList = [];
-  dates.forEach(date => {
-    const day = state.days[date];
-    if(!day) return;
-    (day.moments || []).forEach(m => {
-      if(m.type === "win") winsList.push({...m, date});
-      else if(m.type === "loss") lossesList.push({...m, date});
-    });
-  });
-  if(winsList.length) {
-    const winsCard = h("div", {className:"card"});
-    winsCard.appendChild(h("div", {className:"card-title", style:{color:"var(--green)"}}, h("span",{className:"icon"},"🏆"), "Wins this " + mode));
-    winsList.slice(0, 12).forEach(w => {
-      winsCard.appendChild(h("div", {style:{padding:"10px 0",borderBottom:"1px solid var(--border)"}},
-        h("div", {style:{fontSize:"10px",color:"var(--text3)",marginBottom:"4px"}}, fmtS(w.date)),
-        h("div", {style:{fontSize:"13px",color:"var(--text)",lineHeight:"1.5"}}, w.text)
-      ));
-    });
-    if(winsList.length > 12) winsCard.appendChild(h("div", {style:{textAlign:"center",fontSize:"12px",color:"var(--text3)",marginTop:"8px"}}, "+ " + (winsList.length-12) + " more"));
-    wrap.appendChild(winsCard);
-  }
-  if(lossesList.length) {
-    const lossesCard = h("div", {className:"card"});
-    lossesCard.appendChild(h("div", {className:"card-title", style:{color:"var(--red)"}}, h("span",{className:"icon"},"❌"), "Losses this " + mode));
-    lossesList.slice(0, 12).forEach(w => {
-      lossesCard.appendChild(h("div", {style:{padding:"10px 0",borderBottom:"1px solid var(--border)"}},
-        h("div", {style:{fontSize:"10px",color:"var(--text3)",marginBottom:"4px"}}, fmtS(w.date)),
-        h("div", {style:{fontSize:"13px",color:"var(--text)",lineHeight:"1.5"}}, w.text)
-      ));
-    });
-    if(lossesList.length > 12) lossesCard.appendChild(h("div", {style:{textAlign:"center",fontSize:"12px",color:"var(--text3)",marginTop:"8px"}}, "+ " + (lossesList.length-12) + " more"));
-    wrap.appendChild(lossesCard);
-  }
-}
 
 // ─── Sunday auto-popup ───
 function maybeShowSundayPopup() {
@@ -2783,7 +2656,7 @@ async function writeDownWaiting() {
     return;
   }
   updateTalk();
-  if(talk) toast(talk.kind === "night" ? "Night rundown saved 🌙" : "Morning rundown saved ☀️");
+  if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
   else if(saved && (!here || voice.problem)) toast("Saved " + saved + (saved === 1 ? " thing" : " things"));
   else if(voice.problem && !here) toast("Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
@@ -2868,25 +2741,25 @@ const oneOf = values => ({type:"string", enum:[...new Set(values)]});
 // the `world` storage key and in the backup. A bubble's `id` never changes, even if it is renamed.
 // Bubbles are marked `removed`, never deleted: the backup guard needs them, and so they don't come back.
 const SECTIONS = [
-  {id:"people", label:"Friends & Family", icon:"🏡", color:"var(--pink)"},
-  {id:"career", label:"Career",           icon:"💼", color:"var(--blue)"},
-  {id:"money",  label:"Money",            icon:"💰", color:"var(--yellow)"},
-  {id:"love",   label:"Things You Love",  icon:"✨", color:"var(--purple)"},
-  {id:"goals",  label:"Big Goals",        icon:"🎯", color:"var(--orange)"},
-  {id:"health", label:"Health",           icon:"💪", color:"var(--green)"},
+  {id:"people", label:"Friends & Family", color:"var(--pink)"},
+  {id:"career", label:"Career", color:"var(--blue)"},
+  {id:"money",  label:"Money", color:"var(--yellow)"},
+  {id:"love",   label:"Things You Love", color:"var(--purple)"},
+  {id:"goals",  label:"Big Goals", color:"var(--orange)"},
+  {id:"health", label:"Health", color:"var(--green)"},
 ];
 const KINDS = [
-  {id:"family",    label:"Family",       section:"people", icon:"🏡", person:true},
-  {id:"friend",    label:"Friend",       section:"people", icon:"🤝", person:true},
-  {id:"coworker",  label:"Coworker",     section:"career", icon:"🧑‍💻", person:true},
-  {id:"person",    label:"Someone else", section:"people", icon:"👤", person:true},
-  {id:"pet",       label:"Pet",          section:"people", icon:"🐾", person:true},
-  {id:"work",      label:"Work",         section:"career", icon:"💼"},
-  {id:"health",    label:"Health",       section:"health", icon:"💪"},
-  {id:"money",     label:"Money",        section:"money",  icon:"💰"},
-  {id:"interest",  label:"Interest",     section:"love",   icon:"✨"},
-  {id:"aim",       label:"Big goal",     section:"goals",  icon:"🎯"},
-  {id:"place",     label:"Place",        section:"love",   icon:"📍"},
+  {id:"family",    label:"Family",       section:"people", person:true},
+  {id:"friend",    label:"Friend",       section:"people", person:true},
+  {id:"coworker",  label:"Coworker",     section:"career", person:true},
+  {id:"person",    label:"Someone else", section:"people", person:true},
+  {id:"pet",       label:"Pet",          section:"people", person:true},
+  {id:"work",      label:"Work",         section:"career"},
+  {id:"health",    label:"Health",       section:"health"},
+  {id:"money",     label:"Money",        section:"money"},
+  {id:"interest",  label:"Interest",     section:"love"},
+  {id:"aim",       label:"Big goal",     section:"goals"},
+  {id:"place",     label:"Place",        section:"love"},
 ];
 const kindOf = w => KINDS.find(k => k.id === w.kind) || KINDS[3];
 const sectionOf = w => SECTIONS.find(s => s.id === kindOf(w).section);
@@ -3008,7 +2881,7 @@ const bubbleFields = (draft, redraw) => {
     field("name", "Name", "How it's spelled"),
     field("relation", person ? "Who they are to you" : "What it is to you", person ? "Best friend, cousin, boss…" : "In a few words"),
     h("div", {className:"pills", style:{marginTop:"12px"}}, ...(draft.peopleOnly ? KINDS.filter(k => k.person) : KINDS).map(k =>
-      h("button", {className:"pill" + (draft.kind === k.id ? " on" : ""), "aria-pressed":String(draft.kind === k.id), onClick:() => { draft.kind = k.id; redraw(); }}, k.icon + " " + k.label))),
+      h("button", {className:"pill" + (draft.kind === k.id ? " on" : ""), "aria-pressed":String(draft.kind === k.id), onClick:() => { draft.kind = k.id; redraw(); }}, k.label))),
   ];
 };
 // "Who is Jafar?" It counts as asked once it has been shown.
@@ -3084,10 +2957,10 @@ function renderWorld(wrap) {
   const mentions = worldMentions(), count = w => (mentions.get(w.id) || []).length;
   const all = myWorld().sort((a, b) => count(b) - count(a)), section = SECTIONS.find(s => s.id === state.worldSection);
   const open = w => openModal({type:"bubble", id:w.id, draft:{name:w.name, relation:w.relation, kind:w.kind}});
-  wrap.appendChild(h("button", {className:"world-back", onClick:() => { if(section) state.worldSection = null; else state.view = "today"; render(); }}, section ? "‹ All of your world" : "‹ Today"));
+  wrap.appendChild(h("button", {className:"world-back", onClick:() => { if(section) state.worldSection = null; else state.view = "today"; render(); }}, ico("left"), section ? "All of your world" : "Today"));
   const inside = section && all.filter(w => sectionOf(w) === section);
   wrap.appendChild(h("div", {className:"card"},
-    h("div", {className:"card-title", style:section ? {color:section.color} : {}}, h("span", {className:"icon"}, section ? section.icon : "🪐"), section ? section.label : "Your world"),
+    h("div", {className:"card-title", style:section ? {color:section.color} : {}}, section ? section.label : "Your world"),
     renderWorldMap(section, all, open),
     h("div", {style:{fontSize:"14px",lineHeight:"1.5",color:"var(--text2)",textAlign:"center",margin:"10px 0 14px"}},
       section ? (inside.length ? "Tap one to change it." : "Nothing here yet. It fills in as you talk.")
@@ -3097,17 +2970,17 @@ function renderWorld(wrap) {
     const list = all.filter(w => sectionOf(w) === s);
     if(!list.length) return;
     wrap.appendChild(h("div", {className:"card"},
-      h("div", {className:"card-title", style:{color:s.color}}, h("span", {className:"icon"}, s.icon), s.label),
+      h("div", {className:"card-title", style:{color:s.color}}, s.label),
       ...list.map(w => h("button", {className:"world-row", onClick:() => open(w)},
-        h("span", null, kindOf(w).icon + " ", h("strong", null, w.name), w.relation && sameName(w.relation) !== sameName(w.name) ? " · " + w.relation : ""),
-        h("span", {style:{color:"var(--text2)",fontSize:"13px",flexShrink:"0"}}, count(w) ? count(w) + "×" : "")))));
+        h("span", null, h("strong", null, w.name), w.relation && sameName(w.relation) !== sameName(w.name) ? " · " + w.relation : ""),
+        h("span", {style:{color:"var(--text2)",fontSize:"14px",flexShrink:"0"}}, count(w) ? count(w) + "×" : "")))));
   });
 }
 function renderBubbleModal(modal) {
   const cfg = state.modal, w = state.world.find(x => x.id === cfg.id);
   modal.classList.add("keep-place");
   modal.appendChild(h("div", {className:"modal-head"},
-    h("div", {className:"modal-title"}, w ? kindOf(w).icon + " " + w.name : "Add to your world"),
+    h("div", {className:"modal-title"}, w ? w.name : "Add to your world"),
     h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
   modal.append(...bubbleFields(cfg.draft, render));
   if(w) {
@@ -3341,14 +3214,14 @@ function renderEntry(m, date, redraw) {
   const keep = () => { saveDay(date); redraw(); };
   const chip = (field, label, color) => h("button", {className:"entry-chip", style:{color}, "aria-expanded":String(open === field), onClick:() => { entryOpen = open === field ? null : {id:m.id, field}; redraw(); }}, label);
   const pills = (options, isOn, pick) => h("div", {className:"pills", style:{marginTop:"10px"}},
-    ...options.map(o => h("button", {className:"pill" + (isOn(o) ? " on" : ""), "aria-pressed":String(!!isOn(o)), onClick:() => { pick(o); keep(); }}, (o.icon ? o.icon + " " : "") + o.label)));
+    ...options.map(o => h("button", {className:"pill" + (isOn(o) ? " on" : ""), "aria-pressed":String(!!isOn(o)), onClick:() => { pick(o); keep(); }}, o.icon ? withIcon(o.icon, o.label) : o.label)));
   const setType = id => { m.type = id; delete m.maybeType; delete m.unsorted; };
   const cats = (m.categories || []).map(getCategoryById).filter(Boolean);
   const unsure = m.maybeType || m.unsorted;
   const card = h("div", {className:"entry" + (unsure ? " unsure" : "")},
     m.answerTo ? h("div", {className:"entry-question"}, m.answerTo) : null,
     h("div", {className:"entry-chips"},
-      unsure ? chip("type", "Not sure", "var(--orange)") : chip("type", type.icon + " " + type.label, type.color),
+      unsure ? chip("type", "Not sure", "var(--orange)") : chip("type", withIcon(type.icon, type.label), type.color),
       ...(cats.length ? cats.map(c => chip("cats", c.label, c.color)) : [chip("cats", "+ Category", "var(--text2)")]),
       chip("feeling", m.feeling || "+ Feeling", "var(--text2)")));
   if(open === "type") card.appendChild(pills(NEW_TYPES, t => !unsure && t.id === m.type, t => { setType(t.id); entryOpen = null; }));
@@ -3394,7 +3267,7 @@ function drawResult() {
     }, x => { entryOpen = {id:at(x).id, field:"text"}; t.check = t.check.filter(y => y !== x); drawResult(); }));
   });
   r.goals.forEach(g => parts.push(g.added
-    ? card("", h("div", {className:"entry-ask"}, "🎯 “" + g.text + "” is in your goals for " + g.added + "."))
+    ? card("", h("div", {className:"entry-ask"}, "“" + g.text + "” is in your goals for " + g.added + "."))
     : card("asks", h("div", {className:"entry-ask"}, "Make this a goal? “" + g.text + "”"),
         row(...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when); g.added = when; drawResult(); })),
           button("No", () => { r.goals = r.goals.filter(x => x !== g); drawResult(); })))));
@@ -3405,7 +3278,7 @@ function drawResult() {
     saveDay(r.date);
   }));
   else if(r.question) parts.push(card("asks", h("div", {className:"entry-ask"}, r.question), row(
-    button("🎙️ Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
+    button("Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
     button("Skip", () => { r.question = ""; drawResult(); }))));
   parts.push(button("Done", () => { voice.result = null; entryOpen = null; updateTalk(); render(); }, "btn-gold talk-done"));
   box.replaceChildren(...parts);
@@ -3537,7 +3410,7 @@ function renderNightReview(modal) {
   const set = k => v => { n[k] = v; save(); render(); };
   const box = (k, hint, rows) => autoTextarea(() => n[k] || "", v => { n[k] = v; }, hint, rows);
   modal.appendChild(h("div", {className:"modal-head"},
-    h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "🌙 Night rundown"),
+    h("div", {className:"modal-title", style:{color:"var(--purple)"}}, "Night rundown"),
     h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
   modal.append(renderTalkNotes(n), h("div", {className:"rundown-label"}, "Your day"), box("text", "How did today go?", 6),
     label("Rate the day", "rating"), renderPills(["1","2","3","4","5","6","7","8","9","10"], n.rating, set("rating"), false, "var(--yellow)"));
@@ -3550,11 +3423,11 @@ function renderNightReview(modal) {
     label("Lesson (optional)"), box("lessons", "Only if something comes to mind", 2));
   const goals = [...(state.dG[state.dayDate] || []), ...(state.wG[weekOf(state.dayDate)] || []), ...(state.mG[monthOf(state.dayDate)] || [])].filter(g => !g.killed);
   if(goals.length) modal.append(label("Goals: tap the ones you did"), h("div", {className:"pills"}, ...goals.map(g =>
-    h("button", {className:"pill" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), style:{whiteSpace:"normal",textAlign:"left"}, onClick:() => { g.done = !g.done; saveGoals(); render(); }}, (g.done ? "✓ " : "") + g.text))));
+    h("button", {className:"pill" + (g.done ? " on" : ""), "aria-pressed":String(!!g.done), style:{whiteSpace:"normal",textAlign:"left"}, onClick:() => { g.done = !g.done; saveGoals(); render(); }}, g.text))));
   const cfg = state.modal;
   if(cfg.who === undefined) cfg.who = askAbout(nextToAsk(state.dayDate)); // one question a night
   if(cfg.who) modal.append(label("One quick question"), renderWho(cfg.who, render, () => { cfg.who = null; render(); }, (old, name) => { n.text = n.text.split(old).join(name); save(); }));
-  modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"22px",background:"var(--purple)"}, onClick:() => { closeModal(); toast("Good night, " + CONFIG.userName + " 🌙"); }}, "Done"));
+  modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"22px",background:"var(--purple)"}, onClick:() => { closeModal(); toast("Good night, " + CONFIG.userName + ""); }}, "Done"));
 }
 
 // ─── Talk page ───
@@ -3574,6 +3447,33 @@ function morningQuestions(date) {
   ];
 }
 
+// What the everyday talk page invites people to share. Every line must be something Jiya can really do.
+// No honey here: that colour belongs to the greeting and the mic.
+const INVITES = [
+  ["Share a win", "green"],
+  ["Get something off your chest", "blue"],
+  ["Set a goal", "violet"],
+  ["Talk about someone you love", "rose"],
+  [() => new Date().getHours() < 17 ? "Plan your day" : "Plan your week", "teal"],
+  ["Figure out your next move", "blue"],
+  ["Dream out loud", "violet"],
+  ["Say something random", "rose"],
+];
+let inviteAt = Math.floor(Math.random() * INVITES.length);
+
+// Starts on a different line every time, because most people tap the mic before the second one.
+function renderInvite(wait) {
+  const line = h("span", {className:"invite", style:{animationDelay:wait}});
+  const next = () => {
+    const [text, color] = INVITES[inviteAt = (inviteAt + 1) % INVITES.length];
+    line.textContent = typeof text === "function" ? text() : text;
+    line.style.color = "var(--say-" + color + ")";
+  };
+  next();
+  line.addEventListener("animationiteration", next);
+  return line;
+}
+
 // kind: "morning" or "night" (the rundowns) or "day" (anything on your mind).
 // enter: "slide" | "drag" | nothing. A rundown opened without either gets its sunrise or sunset.
 function openTalk(kind, date, enter) {
@@ -3584,12 +3484,12 @@ function openTalk(kind, date, enter) {
   Object.assign(voice, {kind, date});
   if(voice.mode === "idle") Object.assign(voice, {problem:"", ask:null});
   const canvas = h("canvas", {width:600, height:600});
-  const screen = h("div", {className:"talk " + kind + (kind !== "day" && !enter ? " rise" : ""), role:"region", "aria-label":"Talk"},
+  const screen = h("div", {className:"talk " + kind + (enter === "open" ? " hello" : kind !== "day" && !enter ? " rise" : ""), role:"region", "aria-label":"Talk"},
     h("div", {className:"talk-face"},
       h("button", {className:"talk-sync", "aria-label":"Backup", onClick:() => {
         closeTalk(true);
         if(state.drive.status === "needsAuth") { driveSignIn(false); return; }
-        state.view = VOICE_SETUP_VIEW; render();
+        state.view = VOICE_SETUP_VIEW; state.openSet = "Backup"; render();
       }}, h("span", {className:"sync-dot"})),
       h("h1"),
       h("div", {className:"talk-sub talk-lead"}),
@@ -3598,7 +3498,7 @@ function openTalk(kind, date, enter) {
       h("div", {className:"talk-status", role:"status"}),
       h("div", {className:"talk-sub talk-note"}),
       h("div", {className:"talk-actions"}),
-      h("button", {className:"talk-later", onClick:() => closeTalk()}, "Swipe left for your journal ", h("span", {"aria-hidden":"true"}, "›")),
+      h("button", {className:"talk-later", "aria-label":"Go to your journal", onClick:() => closeTalk()}, "Journal ", h("span", {"aria-hidden":"true"}, "›")),
     ),
     h("div", {className:"talk-result"}),
   );
@@ -3608,11 +3508,11 @@ function openTalk(kind, date, enter) {
     move:dx => { screen.style.transition = "none"; screen.style.transform = "translateX(" + -dx + "px)"; },
     end:go => { screen.style.transition = ""; if(go) closeTalk(); else screen.style.transform = ""; },
   });
-  if(enter) screen.style.transform = "translateX(-100%)";
+  if(enter && enter !== "open") screen.style.transform = "translateX(-100%)";
   document.body.appendChild(screen);
   updateTalk();
-  drawOrb(canvas, kind, screen.classList.contains("rise"));
-  setTimeout(() => screen.classList.remove("rise"), 2400);
+  drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
+  setTimeout(() => screen.classList.remove("rise", "hello"), 2400);
   if(enter === "slide") { screen.getBoundingClientRect(); screen.style.transform = ""; }
   return screen;
 }
@@ -3651,7 +3551,9 @@ function updateTalk() {
     : kind === "day" ? "What's going on, " + CONFIG.userName + "?"
     : kind === "night" ? (voice.date === night || (isToday && new Date().getHours() >= 18) ? "Good night, " + CONFIG.userName : "Night rundown")
     : isToday && new Date().getHours() < 12 ? "Good morning, " + CONFIG.userName : "Morning rundown");
-  put(".talk-lead", voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : kind !== "day" ? "" : "Good, bad or random. Just say it.");
+  const invite = kind === "day" && isToday && !voice.ask, lead = screen.querySelector(".talk-lead");
+  if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
+  else if(!lead.querySelector(".invite")) { lead.hidden = false; lead.replaceChildren(renderInvite(screen.classList.contains("hello") ? "1s" : "0s")); }
   put(".talk-status", {idle:"Tap to talk", starting:"Starting…", recording:"Listening", working:"Writing it down…"}[mode]);
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
     : mode === "working" ? "You can leave this page. It saves by itself."
@@ -3664,16 +3566,19 @@ function updateTalk() {
   const writeLabel = kind === "day" && Object.keys(DB.get("drafts")).length ? "Finish writing" : "Write instead";
   // At night the rundown and the everyday mic are one tap apart.
   const other = kind === "night" ? button("Just talk", () => { skipRundown(); openTalk("day"); })
-    : kind === "day" && night && !nightStarted(state.days[night]) ? button("🌙 Night rundown", () => openTalk("night", night)) : null;
+    : kind === "day" && night && !nightStarted(state.days[night]) ? button("Night rundown", () => openTalk("night", night)) : null;
   screen.querySelector(".talk-actions").replaceChildren(...(
-    mode === "recording" ? [button("Cancel", () => stopTalking(true))]
+    // What was said so far is kept. A rundown opens as a form with those answers filled in.
+    mode === "recording" ? [
+        button("Write instead", () => { stopTalking(); if(kind === "day") openModal({type:"write", spoke:true}); }),
+        button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
     : mode !== "idle" ? []
     : waiting ? [
         button("Try again", writeDownWaiting),
         button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
         button("Write", write)]
     : ready ? [button(writeLabel, write), other].filter(Boolean)
-    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; render(); document.querySelector(".voice-card")?.scrollIntoView(); }), button(writeLabel, write)]
+    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); document.querySelector(".voice-card")?.scrollIntoView(); }), button(writeLabel, write)]
   ));
 }
 // The journal's header is out of sight here, so its backup dot is shown on this page too.
@@ -3771,15 +3676,36 @@ function drawSky(g, night, age) {
 
 // The ring that follows the voice: gold while it waits, orange while it listens.
 // At night it is lavender and light blue. A rundown starts it orange, like a low sun.
-function drawOrb(canvas, kind, rising) {
+// The logo (a J with the sun on top) turning into the mic. p runs from 0 = logo to 1 = mic.
+function drawLogoMic(g, p, ink) {
+  const mix = (a, b) => a + (b - a) * p, blend = (a, b) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * p * p * p)).join(",") + ")";
+  const curve = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(i => u*u*u*a[i] + 3*u*u*t*b[i] + 3*u*t*t*c[i] + t*t*t*d[i]); };
+  // The hook of the J becomes the cradle around the mic.
+  g.beginPath();
+  for(let i = 0; i <= 40; i++) {
+    const s = i / 40;
+    const j = s < .26 ? [111, 77 + 29 * s / .26] : s < .63 ? curve([111,106],[111,125],[98,137],[81,137], (s - .26) / .37) : curve([81,137],[64,137],[53,126],[52,110], (s - .63) / .37);
+    const a = (.12 + .76 * s) * Math.PI;
+    g.lineTo(mix((j[0] - 84) * 1.4, Math.cos(a) * 32), mix((j[1] - 88) * 1.4, -4 + Math.sin(a) * 32));
+  }
+  g.lineWidth = mix(26, 7); g.lineCap = g.lineJoin = "round";
+  g.strokeStyle = blend([255,244,230], ink); g.stroke();
+  if(p > .6) { g.lineWidth = 7; g.beginPath(); g.moveTo(0, 29); g.lineTo(0, 29 + 17 * (p - .6) / .4); g.stroke(); }
+  // The sun drops into it and becomes the mic itself.
+  const w = mix(43, 34) / 2, tall = mix(43, 62) / 2, x = mix(38, 0), y = mix(-63, -17);
+  g.fillStyle = blend([255,217,140], ink);
+  g.beginPath(); g.arc(x, y - tall + w, w, Math.PI, 0); g.arc(x, y + tall - w, w, 0, Math.PI); g.closePath(); g.fill();
+}
+
+function drawOrb(canvas, kind, rising, hello) {
   const g = canvas.getContext("2d"), wave = new Uint8Array(1024);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const css = getComputedStyle(document.documentElement), light = getTheme() === "light";
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const sun = rgb(light ? "#e0661a" : "#f47b2a"), night = kind === "night";
-  const rest = night ? rgb(light ? "#6e66bf" : "#9b93e6") : rgb(css.getPropertyValue("--gold").trim()), active = night ? rgb(light ? "#3f78c9" : "#8fb8ff") : sun;
+  const rest = night ? rgb(light ? "#6e66bf" : "#9b93e6") : rgb(css.getPropertyValue("--honey").trim()), active = night ? rgb(light ? "#3f78c9" : "#8fb8ff") : sun;
   const born = performance.now();
-  const ink = css.getPropertyValue("--bg").trim();
+  const ink = css.getPropertyValue(night ? "--bg" : "--honey-ink").trim();
   let loud = 0, heat = 0;
   const box = (x, y, w, hh, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, hh, r) : g.rect(x, y, w, hh); g.fill(); };
   requestAnimationFrame(function draw(now) {
@@ -3801,7 +3727,8 @@ function drawOrb(canvas, kind, rising) {
     heat += ((on ? 1 : 0) - heat) * 0.15;
     const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - 1150) / 550)) : 0; // 1 = sun or moon, 0 = mic
     const low = night ? 0 : sky;
-    const colour = rest.map((v, i) => { const c = v + (active[i] - v) * heat; return Math.round(c + (sun[i] - c) * low); }).join(",");
+    const turn = Math.max(0, Math.min(1, (age - 550) / 600)), mic = hello && !calm ? turn * turn * (3 - 2 * turn) : 1; // 0 = logo, 1 = mic
+    const colour = rest.map((v, i) => { const c = v + (active[i] - v) * heat, d = c + (sun[i] - c) * low; return Math.round([217,138,107][i] * (1 - mic) + d * mic); }).join(",");
     const t = calm ? 0 : now / 1000;
     g.clearRect(0, 0, 600, 600);
     g.save(); g.translate(300, 300);
@@ -3823,9 +3750,7 @@ function drawOrb(canvas, kind, rising) {
     g.fillStyle = g.strokeStyle = ink;
     if(on) box(-26, -26, 52, 52, 10);
     else if(voice.mode === "idle") {
-      box(-17, -48, 34, 62, 17);
-      g.lineWidth = 7; g.lineCap = "round";
-      g.beginPath(); g.arc(0, -4, 32, 0.12 * Math.PI, 0.88 * Math.PI); g.moveTo(0, 29); g.lineTo(0, 46); g.stroke();
+      drawLogoMic(g, mic, rgb(ink));
     }
     g.restore();
   });
@@ -3835,7 +3760,7 @@ setInterval(() => { if(voice.mode === "recording" && performance.now() - voice.r
 
 // Two readings of the same words. settle(x, true) takes the other one, edit(x) is for neither.
 function whichDidYouSay(open, settle, edit) {
-  const card = h("div", {style:{padding:"14px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
+  const card = h("div", {style:{padding:"14px",background:"var(--orange-soft-bg)",borderRadius:"var(--radius-sm)",marginBottom:"16px"}},
     h("div", {style:{fontSize:"14px",fontWeight:"600",color:"var(--orange)"}}, "Which did you say?"));
   const pill = (label, onClick) => h("button", {className:"pill", style:{whiteSpace:"normal",textAlign:"left"}, onClick}, label);
   open.forEach(x => card.appendChild(h("div", {className:"pills", style:{marginTop:"10px"}},
@@ -3869,20 +3794,20 @@ function renderTalkNotes(m) {
   return wrap;
 }
 // After talking, point out what wasn't mentioned.
-const askIfMissing = (label, m, k) => (m.talks || []).length && isBlank(m[k]) ? [label, h("span", {style:{color:"var(--orange)",textTransform:"none",letterSpacing:"0"}}, " · you didn't say")] : label;
+const askIfMissing = (label, m, k) => (m.talks || []).length && isBlank(m[k]) ? [label, h("span", {style:{color:"var(--orange)",textTransform:"none",}}, " · you didn't say")] : label;
 
 function renderVoiceCard() {
   const field = (key, label, attrs, tag) => {
     const el = h(tag || "input", {style:{marginTop:"6px"}, ...attrs});
     el.value = voiceSettings()[key];
     el.addEventListener("input", () => DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}));
-    return h("label", {style:{display:"block",fontSize:"13px",color:"var(--text2)",marginTop:"12px"}}, label, el);
+    return h("label", {style:{display:"block",fontSize:"14px",color:"var(--text2)",marginTop:"12px"}}, label, el);
   };
   const secret = {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false"};
   return h("div", {className:"card voice-card"},
-    h("div", {className:"card-title"}, h("span", {className:"icon"}, "🎙️"), "Voice setup"),
-    h("div", {style:{color:"var(--text2)",fontSize:"13px",lineHeight:"1.6"}},
-      "When you talk, the recording, the names below and the names you confirmed in Your world go to Groq and Deepgram to be turned into text. The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown. So does anything you type and choose to have sorted. Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls. Keys stay on this device and are never in your backup."),
+    h("div", {className:"card-title"}, "Voice setup"),
+    h("details", {className:"more-info"}, h("summary", null, "What gets sent"),
+      "When you talk, the recording, the names below and the names you confirmed in Your world go to Groq and Deepgram to be turned into text. The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown. So does anything you type and choose to have sorted. Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls. Keys stay on this device and are never in your backup. The names and what you write about yourself are."),
     field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}),
     field("deepgramKey", "Deepgram key", secret),
     field("names", "Names and words it should know, separated by commas", {rows:2}, "textarea"),
@@ -3909,243 +3834,137 @@ function onOpen() {
   // From 4 am, so a late night doesn't count as morning.
   const morning = hour >= 4 && hour < 12 && !morningStarted(state.days[now]) && DB.get("morningSkipped").date !== now;
   const night = currentNight(), nightDue = night && !nightStarted(state.days[night]) && DB.get("nightSkipped").date !== night;
-  if(nightDue) openTalk("night", night); else openTalk(morning ? "morning" : "day");
+  if(nightDue) openTalk("night", night); else if(morning) openTalk("morning"); else openTalk("day", now, "open"); // a quick log opens with the logo
 }
 document.addEventListener("visibilitychange", () => { if(document.hidden) { leftAt = Date.now(); stopTalking(); } else onOpen(); });
 voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list || []), ...voice.waiting]; updateTalk(); });
 
 
 // ─── GOALS ───
+const goalDots = goals => h("span", {className:"goal-dots", role:"img", "aria-label":goals.filter(g => g.done).length + " of " + goals.length + " done"}, ...goals.slice(0, 10).map(g => h("i", {className:g.done ? "on" : ""})));
+
 function renderGoals(wrap) {
-  const cd = state.dayDate; // daily key = current dayDate
-  const cw = weekOf(state.dayDate), cm = monthOf(state.dayDate);
-  const cdG = (state.dG[cd] || []).filter(g => !g.killed);
-  const cwG = (state.wG[cw] || []).filter(g => !g.killed);
-  const cmG = (state.mG[cm] || []).filter(g => !g.killed);
+  const date = state.dayDate, week = weekOf(date), month = monthOf(date), scope = state.goalScope || "daily";
+  const [title, store, key, carried] = {
+    daily:["Today", state.dG, date, g => { const n = dailyGoalStreak(g); return n > 1 ? h("span", {className:"carried"}, "Day " + n) : null; }],
+    weekly:["Week", state.wG, week, g => carriedLabel(g, week)],
+    monthly:["Month", state.mG, month, g => carriedLabel(g, month)],
+  }[scope];
+  wrap.appendChild(pageTitle("Goals"));
+  wrap.appendChild(h("div", {className:"switch"}, ...[["daily","Today"],["weekly","Week"],["monthly","Month"]].map(([id, label]) =>
+    h("button", {className:scope === id ? "on" : "", "aria-pressed":String(scope === id), onClick:() => { state.goalScope = id; state.openGoal = null; state.newGoal = ""; state.allGoals = false; render(); }}, label))));
 
-  // ─── Daily card ───
-  const dCard = h("div", {className:"card"});
-  dCard.appendChild(h("div", {className:"card-title", style:{color:"var(--orange)"}},
-    h("span", {className:"icon"}, "☀️"), "Daily — " + fmtS(cd)
-  ));
-  cdG.forEach(g => {
-    const streak = dailyGoalStreak(g);
-    const row = h("div", {className:"goal"},
-      h("button", {className:"goal-check"+(g.done?" done":""), onClick:()=>{
-        g.done = !g.done;
-        saveGoals(); render();
-      }}, g.done?"✓":""),
-      h("div", {style:{flex:"1",display:"flex",flexDirection:"column",gap:"2px"}},
-        h("span", {className:"goal-text"+(g.done?" done":"")}, g.text),
-        streak > 1 ? h("span", {style:{fontSize:"10px",color:"var(--orange)",letterSpacing:".05em",fontWeight:"600"}}, "↻ Day " + streak) : null
-      ),
-      h("button", {className:"goal-rm", title:"Kill this goal", onClick:()=>{
-        // Mark killed in original date entry, not just today's view
-        Object.values(state.dG).forEach(list => {
-          const found = list.find(x => x.id === g.id);
-          if(found) found.killed = true;
-        });
-        saveGoals(); render();
-      }}, "×")
-    );
-    dCard.appendChild(row);
-  });
-  if(!cdG.length) dCard.appendChild(h("div", {style:{color:"var(--text4)",fontSize:"13px",padding:"8px"}}, "No daily goals yet"));
-
-  // Soft cap warning at 5+
-  if(cdG.length >= 5) {
-    dCard.appendChild(h("div", {style:{marginTop:"10px",padding:"10px 12px",background:"var(--orange-soft-bg)",border:"1px solid var(--orange-soft-border)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--orange)",lineHeight:"1.5"}},
-      "⚠️ " + cdG.length + " daily goals — this is a journal, not a task manager. Fewer goals = better follow-through."
-    ));
-  }
-
-  const dInp = h("input", {placeholder:"Daily goal..."});
-  dInp.value = state.newGoalScope === "daily" ? state.newGoal : "";
-  dInp.addEventListener("focus", () => { state.newGoalScope = "daily"; });
-  dInp.addEventListener("input", e => { state.newGoalScope = "daily"; state.newGoal = e.target.value; });
-  const addD = () => {
-    if(state.newGoalScope !== "daily") return;
-    if(!state.newGoal.trim()) return;
-    if(!state.dG[cd]) state.dG[cd] = [];
-    state.dG[cd].push({
-      id: Date.now() + Math.random(),
-      text: state.newGoal.trim(),
-      done: false,
-      killed: false,
-      firstSeen: cd,
-      at: nowISO()
-    });
-    state.newGoal = ""; saveGoals(); render();
+  const list = (store[key] || []).filter(g => !g.killed), shown = state.allGoals ? list : list.slice(0, 5);
+  const input = h("input", {placeholder:"Add a goal", "aria-label":"Add a goal: " + title});
+  input.value = state.newGoal || "";
+  input.addEventListener("input", () => { state.newGoal = input.value; });
+  const add = () => {
+    const text = input.value.trim();
+    if(!text) { input.focus(); return; }
+    (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO()});
+    state.newGoal = ""; state.allGoals = true; saveGoals(); render();
   };
-  dInp.addEventListener("keydown", e => { if(e.key==="Enter") addD(); });
-  dCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginTop:"10px"}},
-    dInp,
-    h("button", {className:"btn", style:{width:"auto",padding:"10px 20px",background:"var(--orange)",color:"var(--bg)"}, onClick:addD}, "+")
-  ));
-  if(cdG.length) {
-    const done = cdG.filter(g=>g.done).length;
-    dCard.appendChild(h("div", {className:"prog"}, done+"/"+cdG.length+" done",
-      h("div", {className:"prog-bar"}, h("div", {className:"prog-fill", style:{width:(done/cdG.length*100)+"%",background:"var(--orange)"}}))
-    ));
-  }
-  wrap.appendChild(dCard);
+  input.addEventListener("keydown", e => { if(e.key === "Enter") add(); });
+  wrap.appendChild(h("section", {className:"card goal-list"},
+    list.length > 1 ? goalDots(list) : null,
+    // Tap the words to let a goal go.
+    ...shown.map(g => h("div", {className:"goal"},
+      h("button", {className:"tick" + (g.done ? " on" : ""), "aria-label":(g.done ? "Not done: " : "Done: ") + g.text, "aria-pressed":String(!!g.done), onClick:() => { g.done = !g.done; saveGoals(); render(); }}, g.done ? ico("check") : null),
+      h("div", {className:"goal-main"},
+        h("button", {className:"goal-text" + (g.done ? " done" : ""), "aria-expanded":String(state.openGoal === g.id), onClick:() => { state.openGoal = state.openGoal === g.id ? null : g.id; render(); }}, g.text, carried(g)),
+        state.openGoal === g.id ? h("button", {className:"link", "aria-label":"Drop this goal: " + g.text, onClick:() => { killGoal(store, g.id); state.openGoal = null; saveGoals(); render(); }}, "Let it go") : null))),
+    list.length > shown.length ? h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more") : null,
+    h("div", {className:"goal-add"}, input, h("button", {"aria-label":"Add", onClick:add}, ico("plus")))));
+}
 
-  // ─── Weekly card ───
-  const wCard = h("div", {className:"card"});
-  wCard.appendChild(h("div", {className:"card-title"},
-    h("span", {className:"icon"}, "📅"), "Weekly — "+fmtS(cw)
-  ));
-  cwG.forEach(g => {
-    wCard.appendChild(h("div", {className:"goal"},
-      h("button", {className:"goal-check"+(g.done?" done":""), onClick:()=>{g.done=!g.done; saveGoals(); render();}}, g.done?"✓":""),
-      h("div", {style:{flex:"1",display:"flex",flexDirection:"column",gap:"2px"}},
-        h("span", {className:"goal-text"+(g.done?" done":"")}, g.text), carriedLabel(g, cw)),
-      h("button", {className:"goal-rm", onClick:()=>{
-        killGoal(state.wG, g.id);
-        saveGoals(); render();
-      }}, "×")
-    ));
+// Settings open one at a time.
+function foldCards(wrap) {
+  if(state.openSet === undefined) state.openSet = null;
+  wrap.querySelectorAll(":scope > .card").forEach(card => {
+    const title = card.querySelector(".card-title");
+    if(!title) return;
+    const name = title.textContent.trim(), open = state.openSet === name;
+    card.classList.add("fold"); card.classList.toggle("open", open);
+    const button = h("button", {className:"card-title", "aria-expanded":String(open), onClick:() => { state.openSet = open ? null : name; render(); }}, h("span", null, name), ico("right"));
+    title.replaceWith(button);
+    if(!open) while(button.nextSibling) button.nextSibling.remove();
   });
-  if(!cwG.length) wCard.appendChild(h("div", {style:{color:"var(--text4)",fontSize:"13px",padding:"8px"}}, "No weekly goals yet"));
-  const wInp = h("input", {placeholder:"Weekly goal..."});
-  wInp.value = state.newGoalScope === "weekly" ? state.newGoal : "";
-  wInp.addEventListener("focus", () => { state.newGoalScope = "weekly"; });
-  wInp.addEventListener("input", e => { state.newGoalScope = "weekly"; state.newGoal = e.target.value; });
-  const addW = () => {
-    if(state.newGoalScope !== "weekly") return;
-    if(!state.newGoal.trim()) return;
-    if(!state.wG[cw]) state.wG[cw] = [];
-    state.wG[cw].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,firstSeen:cw,at:nowISO()});
-    state.newGoal = ""; saveGoals(); render();
-  };
-  wInp.addEventListener("keydown", e => { if(e.key==="Enter") addW(); });
-  wCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginTop:"10px"}},
-    wInp,
-    h("button", {className:"btn btn-gold", style:{width:"auto",padding:"10px 20px"}, onClick:addW}, "+")
-  ));
-  if(cwG.length) {
-    const done = cwG.filter(g=>g.done).length;
-    wCard.appendChild(h("div", {className:"prog"}, done+"/"+cwG.length+" done",
-      h("div", {className:"prog-bar"}, h("div", {className:"prog-fill", style:{width:(done/cwG.length*100)+"%",background:"var(--gold)"}}))
-    ));
-  }
-  wrap.appendChild(wCard);
-
-  // ─── Monthly card ───
-  const mCard = h("div", {className:"card"});
-  mCard.appendChild(h("div", {className:"card-title", style:{color:"var(--purple)"}},
-    h("span", {className:"icon"}, "🗓️"), "Monthly — "+fmtM(cm)
-  ));
-  cmG.forEach(g => {
-    mCard.appendChild(h("div", {className:"goal"},
-      h("button", {className:"goal-check"+(g.done?" done":""), onClick:()=>{g.done=!g.done; saveGoals(); render();}}, g.done?"✓":""),
-      h("div", {style:{flex:"1",display:"flex",flexDirection:"column",gap:"2px"}},
-        h("span", {className:"goal-text"+(g.done?" done":"")}, g.text), carriedLabel(g, cm)),
-      h("button", {className:"goal-rm", onClick:()=>{
-        killGoal(state.mG, g.id);
-        saveGoals(); render();
-      }}, "×")
-    ));
-  });
-  if(!cmG.length) mCard.appendChild(h("div", {style:{color:"var(--text4)",fontSize:"13px",padding:"8px"}}, "No monthly goals yet"));
-  const mInp = h("input", {placeholder:"Monthly goal..."});
-  mInp.value = state.newGoalScope === "monthly" ? state.newGoal : "";
-  mInp.addEventListener("focus", () => { state.newGoalScope = "monthly"; });
-  mInp.addEventListener("input", e => { state.newGoalScope = "monthly"; state.newGoal = e.target.value; });
-  const addM = () => {
-    if(state.newGoalScope !== "monthly") return;
-    if(!state.newGoal.trim()) return;
-    if(!state.mG[cm]) state.mG[cm] = [];
-    state.mG[cm].push({id:Date.now()+Math.random(),text:state.newGoal.trim(),done:false,killed:false,firstSeen:cm,at:nowISO()});
-    state.newGoal = ""; saveGoals(); render();
-  };
-  mInp.addEventListener("keydown", e => { if(e.key==="Enter") addM(); });
-  mCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginTop:"10px"}},
-    mInp,
-    h("button", {className:"btn", style:{width:"auto",padding:"10px 20px",background:"var(--purple)",color:"var(--bg)"}, onClick:addM}, "+")
-  ));
-  if(cmG.length) {
-    const done = cmG.filter(g=>g.done).length;
-    mCard.appendChild(h("div", {className:"prog"}, done+"/"+cmG.length+" done",
-      h("div", {className:"prog-bar"}, h("div", {className:"prog-fill", style:{width:(done/cmG.length*100)+"%",background:"var(--purple)"}}))
-    ));
-  }
-  wrap.appendChild(mCard);
 }
 
 // ─── SYNC ───
 function renderSync(wrap) {
+  wrap.appendChild(pageTitle("Settings"));
   const dayCount = Object.keys(state.days).length;
   const totalMoments = Object.values(state.days).reduce((s,d) => s + (d.moments?.length||0), 0);
   const d = state.drive;
 
   // ─── Drive sync card ───
   const driveCard = h("div", {className:"card"});
-  driveCard.appendChild(h("div", {className:"card-title", style:{color:"#4285f4"}},
-    h("span", {className:"icon"}, "☁️"), "Google Drive Sync"
+  driveCard.appendChild(h("div", {className:"card-title", style:{}},
+    "Backup"
   ));
 
   if(!d.ready) {
-    driveCard.appendChild(h("div", {style:{padding:"16px",textAlign:"center",color:"var(--text3)",fontSize:"13px"}},
+    driveCard.appendChild(h("div", {style:{padding:"16px",textAlign:"center",color:"var(--text2)",fontSize:"14px"}},
       "Loading Google libraries…"));
   } else if(d.status === "needsAuth") {
     // Drive connection went stale (common on iOS PWA cookie jar expiry).
     // Single tap reconnects — Google remembers the account, no password needed.
-    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",lineHeight:"1.6",marginBottom:"14px"}},
+    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"14px"}},
       "Your Drive connection expired. Tap below to reconnect — Google already knows your account, so this is one tap. Your local data is safe."
     ));
     driveCard.appendChild(h("button", {
       className:"btn",
       style:{background:"var(--orange)",color:"var(--bg)",fontWeight:"600",width:"100%",padding:"14px",marginBottom:"10px"},
       onClick: () => driveSignIn(false)
-    }, "↻ Reconnect Drive"));
+    }, "Reconnect Drive"));
     driveCard.appendChild(h("button", {
       className:"btn btn-ghost",
-      style:{width:"100%",fontSize:"12px"},
+      style:{width:"100%",fontSize:"14px"},
       onClick: () => {
         if(confirm("Sign out completely? You'll need to pick your account on next sign-in.")) driveSignOut();
       }
     }, "Sign out instead"));
   } else if(!d.signedIn) {
-    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",lineHeight:"1.6",marginBottom:"14px"}},
+    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"14px"}},
       "Sign in once with your Google account. After that, every entry auto-saves to Drive within a few seconds. The app only sees files it creates — your other Drive files are private."
     ));
     driveCard.appendChild(h("button", {
       className:"btn",
-      style:{background:"#4285f4",color:"#fff",fontWeight:"600",width:"100%",padding:"14px"},
+      style:{background:"var(--honey)",color:"var(--honey-ink)",fontWeight:"600",width:"100%",padding:"14px"},
       onClick: () => driveSignIn(false)
-    }, "🔐 Sign in with Google"));
+    }, "Sign in with Google"));
     if(d.lastError) {
-      driveCard.appendChild(h("div", {style:{marginTop:"12px",padding:"10px",background:"var(--red-soft-bg)",border:"1px solid var(--red)",borderRadius:"var(--radius-sm)",fontSize:"12px",color:"var(--red)"}},
+      driveCard.appendChild(h("div", {style:{marginTop:"12px",padding:"10px",background:"var(--red-soft-bg)",border:"1px solid var(--red)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--red)"}},
         "Last error: " + d.lastError));
     }
   } else {
     // Signed in
-    const statusText = d.status === "synced" ? "✓ All changes saved to Drive"
-                     : d.status === "syncing" ? "↻ Syncing now…"
-                     : d.status === "error" ? "⚠️ Sync error"
-                     : d.status === "paused" ? "⏸️ Backup paused"
-                     : d.status === "offline" ? "📴 Offline — will sync when reconnected"
+    const statusText = d.status === "synced" ? "All changes saved to Drive"
+                     : d.status === "syncing" ? "Syncing now…"
+                     : d.status === "error" ? "Sync error"
+                     : d.status === "paused" ? "Backup paused"
+                     : d.status === "offline" ? "Offline — will sync when reconnected"
                      : "Signed in, idle";
     const statusColor = d.status === "synced" ? "var(--green)"
                       : d.status === "syncing" ? "var(--yellow)"
                       : d.status === "error" ? "var(--red)"
                       : d.status === "offline" || d.status === "paused" ? "var(--orange)"
                       : "var(--text2)";
-    driveCard.appendChild(h("div", {style:{padding:"12px",background:"var(--bg3)",borderRadius:"var(--radius-sm)",border:"1px solid var(--border)",marginBottom:"12px"}},
-      h("div", {style:{fontSize:"13px",color:statusColor,fontWeight:"600",marginBottom:"4px"}}, statusText),
-      d.userEmail ? h("div", {style:{fontSize:"11px",color:"var(--text3)"}}, "Account: " + d.userEmail) : null,
-      d.lastSyncAt ? h("div", {style:{fontSize:"11px",color:"var(--text3)",marginTop:"2px"}}, "Last sync: " + new Date(d.lastSyncAt).toLocaleString()) : null,
-      d.lastError && d.status === "error" ? h("div", {style:{fontSize:"11px",color:"var(--red)",marginTop:"6px",lineHeight:"1.4"}}, d.lastError) : null
+    driveCard.appendChild(h("div", {style:{padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginBottom:"12px"}},
+      h("div", {style:{fontSize:"14px",color:statusColor,fontWeight:"600",marginBottom:"4px"}}, statusText),
+      d.userEmail ? h("div", {style:{fontSize:"14px",color:"var(--text2)"}}, "Account: " + d.userEmail) : null,
+      d.lastSyncAt ? h("div", {style:{fontSize:"14px",color:"var(--text2)",marginTop:"2px"}}, "Last sync: " + new Date(d.lastSyncAt).toLocaleString()) : null,
+      d.lastError && d.status === "error" ? h("div", {style:{fontSize:"14px",color:"var(--red)",marginTop:"6px",lineHeight:"1.4"}}, d.lastError) : null
     ));
     if(d.conflict) driveCard.appendChild(renderBackupConflict());
 
     driveCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginBottom:"12px"}},
       h("button", {
         className:"btn",
-        style:{flex:"2",background:"var(--gold)",color:"var(--bg)",fontWeight:"600"},
+        style:{flex:"2",background:"var(--honey)",color:"var(--honey-ink)",fontWeight:"600"},
         onClick: () => { performDriveSync(); }
-      }, "↻ Sync now"),
+      }, "Back up now"),
       h("button", {
         className:"btn btn-ghost",
         style:{flex:"1"},
@@ -4155,7 +3974,7 @@ function renderSync(wrap) {
       }, "Sign out")
     ));
 
-    driveCard.appendChild(h("div", {style:{fontSize:"11px",color:"var(--text3)",lineHeight:"1.6",padding:"8px 4px"}},
+    driveCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.6",padding:"8px 4px"}},
       "Auto-syncs ~2.5s after every save. Files written: ",
       h("code", {style:{color:"var(--gold)"}}, "jiya-journal-latest.json"),
       " (rolling) and ",
@@ -4170,16 +3989,16 @@ function renderSync(wrap) {
   // ═══════════════════════════════════════════════
   const themeCard = h("div", {className:"card"});
   themeCard.appendChild(h("div", {className:"card-title"},
-    h("span", {className:"icon"}, "🎨"), "Appearance"
+    "Appearance"
   ));
-  themeCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"12px",lineHeight:"1.5",marginBottom:"12px"}},
+  themeCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}},
     "Choose what feels easiest on your eyes."
   ));
   const currentTheme = getTheme();
   const themeRow = h("div", {style:{display:"flex",gap:"8px"}});
   [
-    {id:"light", label:"☀️ Light", desc:"Warm cream"},
-    {id:"dark",  label:"🌙 Dark",  desc:"Easy at night"},
+    {id:"light", label:"Light", desc:"Warm cream"},
+    {id:"dark",  label:"Dark",  desc:"Easy at night"},
   ].forEach(opt => {
     const active = currentTheme === opt.id;
     themeRow.appendChild(h("button", {
@@ -4199,7 +4018,7 @@ function renderSync(wrap) {
       onClick: () => setTheme(opt.id)
     },
       h("span", {style:{fontSize:"15px"}}, opt.label),
-      h("span", {style:{fontSize:"10px",color:active?"var(--gold)":"var(--text3)",opacity:.8}}, opt.desc)
+      h("span", {style:{fontSize:"14px",color:active?"var(--gold)":"var(--text3)",opacity:.8}}, opt.desc)
     ));
   });
   themeCard.appendChild(themeRow);
@@ -4209,24 +4028,24 @@ function renderSync(wrap) {
   // ─── Settings card ───
   const settingsCard = h("div", {className:"card"});
   settingsCard.appendChild(h("div", {className:"card-title"},
-    h("span", {className:"icon"}, "⚙️"), "Settings"
+    "Account"
   ));
-  settingsCard.appendChild(h("div", {style:{display:"flex",flexDirection:"column",gap:"10px",fontSize:"13px"}},
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--border)"}},
-      h("span", {style:{color:"var(--text3)"}}, "User"),
+  settingsCard.appendChild(h("div", {style:{display:"flex",flexDirection:"column",gap:"10px",fontSize:"14px"}},
+    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
+      h("span", {style:{color:"var(--text2)"}}, "User"),
       h("span", {style:{color:"var(--text)",fontWeight:"600"}}, CONFIG.userName)
     ),
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--border)"}},
-      h("span", {style:{color:"var(--text3)"}}, "Total days"),
+    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
+      h("span", {style:{color:"var(--text2)"}}, "Total days"),
       h("span", {style:{color:"var(--text)",fontWeight:"600"}}, String(dayCount))
     ),
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--border)"}},
-      h("span", {style:{color:"var(--text3)"}}, "Total moments"),
+    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
+      h("span", {style:{color:"var(--text2)"}}, "Total moments"),
       h("span", {style:{color:"var(--text)",fontWeight:"600"}}, String(totalMoments))
     ),
     h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0"}},
-      h("span", {style:{color:"var(--text3)"}}, "Drive folder"),
-      h("span", {style:{color:"var(--text)",fontWeight:"600",fontSize:"11px",fontFamily:"monospace"}}, CONFIG.driveFolderId.slice(0,12) + "…")
+      h("span", {style:{color:"var(--text2)"}}, "Drive folder"),
+      h("span", {style:{color:"var(--text)",fontWeight:"600",fontSize:"14px",fontFamily:"monospace"}}, CONFIG.driveFolderId.slice(0,12) + "…")
     )
   ));
   wrap.appendChild(settingsCard);
@@ -4234,24 +4053,24 @@ function renderSync(wrap) {
   // ─── Manual export (fallback) ───
   const exportCard = h("div", {className:"card"});
   exportCard.appendChild(h("div", {className:"card-title"},
-    h("span", {className:"icon"}, "📦"), "Manual Export"
+    "Download a copy"
   ));
-  exportCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"12px",lineHeight:"1.5",marginBottom:"12px"}},
-    "Download a JSON snapshot to your device — useful as a one-off backup or for sharing with Claude."
+  exportCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}},
+    "Saves your whole journal as one file on this device."
   ));
   exportCard.appendChild(h("button", {
     className:"btn btn-ghost",
     style:{width:"100%"},
     onClick: exportJournal
-  }, "📦 Download JSON"));
+  }, "Download a copy"));
   wrap.appendChild(exportCard);
 
   // ─── Reset (danger) ───
   const resetCard = h("div", {className:"card"});
   resetCard.appendChild(h("div", {className:"card-title", style:{color:"var(--red)"}},
-    h("span", {className:"icon"}, "⚠️"), "Reset Data"
+    "Start over"
   ));
-  resetCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"13px",lineHeight:"1.6",marginBottom:"12px"}},
+  resetCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"12px"}},
     "Deletes all local data. Your Drive backup is kept, and you can restore from it after your next entry syncs. Export first if you want a local copy."
   ));
   resetCard.appendChild(h("button", {
@@ -4276,12 +4095,41 @@ function renderSync(wrap) {
         }
       }
     }
-  }, "🗑️ Delete All Local Data"));
+  }, "Delete All Local Data"));
   wrap.appendChild(resetCard);
+  foldCards(wrap);
 }
 
 // Initial render
 render();
+// ─── The slow sparkles behind the top of the journal ───
+// Warm by day, lavender at night. They rest when nobody can see them, to spare the battery.
+{
+  const canvas = document.getElementById("dust"), g = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const HEIGHT = 400, dots = Array.from({length:26}, (_, i) => ({x:Math.random(), y:Math.random(), r:.7 + Math.random() * 1.5, rise:4 + Math.random() * 6, sway:8 + Math.random() * 16, turn:.12 + Math.random() * .2, glow:.3 + Math.random() * .4, phase:i * 2.4}));
+  let last = 0, clock = 0, wide = 0;
+  requestAnimationFrame(function draw(now) {
+    requestAnimationFrame(draw);
+    const hidden = scrollY > HEIGHT || state.modal || document.querySelector(".talk:not(.leaving)");
+    if(now - last < 33 || (hidden && wide)) return; // about 30 pictures a second is plenty for something this slow
+    const step = Math.min(.1, (now - last) / 1000), sharp = Math.min(2, devicePixelRatio || 1);
+    last = now;
+    if(!still.matches) clock += step;
+    if(wide !== innerWidth) { wide = innerWidth; canvas.width = wide * sharp; canvas.height = HEIGHT * sharp; }
+    const night = document.documentElement.dataset.sky === "night", light = getTheme() === "light";
+    const colour = night ? (light ? "122,110,205" : "205,198,255") : light ? "216,120,40" : "255,196,120";
+    g.setTransform(sharp, 0, 0, sharp, 0, 0);
+    g.clearRect(0, 0, wide, HEIGHT);
+    dots.forEach(d => {
+      const y = HEIGHT - (d.y * HEIGHT + clock * d.rise) % HEIGHT, x = d.x * wide + Math.sin(clock * d.turn + d.phase) * d.sway;
+      const edge = Math.min(1, y / 50, (HEIGHT - y) / 170); // fade in from below, fade out at the top
+      const alpha = d.glow * edge * (.65 + .35 * Math.sin(clock * .7 + d.phase));
+      g.fillStyle = "rgba(" + colour + "," + alpha * .1 + ")"; g.beginPath(); g.arc(x, y, d.r * 3.2, 0, 7); g.fill();
+      g.fillStyle = "rgba(" + colour + "," + alpha + ")"; g.beginPath(); g.arc(x, y, d.r, 0, 7); g.fill();
+    });
+  });
+}
+
 onOpen();
 if(!document.querySelector(".talk")) maybeShowSundayPopup(); // otherwise it waits until the talk page closes
 setTimeout(checkStorageRoom, 1500);

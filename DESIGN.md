@@ -1,0 +1,85 @@
+# How Jiya should look and feel
+
+This is the base for everything we build. Read it before changing a screen. The technical rules are in `CLAUDE.md`.
+
+## The idea
+
+**Opening Jiya should feel like a breath of fresh air.** Most apps show everything at once and leave you tired. Jiya shows a little, and you choose what to open.
+
+1. **One idea per screen.** About four things and 40 words in view, wherever you are.
+2. **You decide what to see.** Things are separate shapes to pick from, never one long page.
+3. **Symbols before words.** If an icon, a colour or a ring says it, leave the word out.
+4. **Nothing collides.** Colours, fonts and text each get their own space.
+5. **Movement is slow and soft.** It calms, it never asks for attention, and it stops for people who turn motion off.
+6. **Never judge.** No red for "bad", no score of wins against losses, no pressure.
+7. **Talking comes first.** The mic is the biggest thing on the screen. Writing is always one tap away.
+8. **Only promise what works.** The screen never invites something Jiya can't do yet.
+
+This follows what is known as calm technology: people can only hold about four things in mind at once, and simple screens feel better within the first moment.
+
+## Colours
+
+| | Dark | Light | Used for |
+|---|---|---|---|
+| Honey | `#e9bf76` | `#e3a63e` | The mic, main buttons, anything filled in |
+| Gold | `#ecc98a` | `#85570f` | Greetings, titles and lines |
+| Peach | `#d98a6b` | `#d98a6b` | The logo and app icon only |
+| Morning | warm orange | warm orange | The sun, the morning rundown |
+| Night | lavender | lavender | The moon, the night rundown |
+
+- Every screen has to work in dark **and** light.
+- Honey won over teal, rose and the old brown-gold. It is warm like a lamp, easy to read, and the peach logo melts into it like a sunrise.
+- Bright but soft is calm. Strong colours feel intense, so use them rarely.
+
+## Logo and opening
+
+- A plain, slightly thick **J with the sun on top**, on peach. No hooks, faces, leaves or moons.
+- "Jiya" sits under the logo on the journal pages.
+- When Jiya opens for a quick log, the peach logo melts into honey and becomes the mic. It should feel like the same thing you just tapped.
+- In the morning the mic rises like the sun. At night it sets into lavender.
+
+## The words
+
+Talk like a kind friend: short, warm, plain. Six words or fewer for an invitation. **No emojis**, only thin line icons.
+
+**Quick log:** "What's going on, *name*?" with one line under it that slowly fades to the next. Each opening starts on a different line. None of them are ever honey.
+
+| Line | Colour |
+|---|---|
+| Share a win | green |
+| Get something off your chest | blue |
+| Set a goal | violet |
+| Talk about someone you love | rose |
+| Plan your day ("Plan your week" after 5 pm) | teal |
+| Figure out your next move | blue |
+| Dream out loud | violet |
+| Say something random | rose |
+
+Together they say: this isn't only for feelings. Goals, plans, family and dreams belong here too.
+
+## Never lose what someone said
+
+- A phone call, or leaving the app, stops the recording and keeps it.
+- "Write instead" while talking keeps the spoken part and lets you type the rest.
+- "Cancel" asks first, unless it was only a second or two.
+- If the connection fails, the recording waits on the phone until it can be written down.
+
+## Screens
+
+| Screen | The idea | Status |
+|---|---|---|
+| Quick log | Greeting, one invitation, the mic | Approved, December 2026 |
+| Morning rundown | One question at a time | Next |
+| Night rundown | One question at a time, lavender | To review |
+| After talking | What was saved, one card at a time | To review |
+| Writing | One box, then pick what it is | To review |
+| Today | Morning at the top, one thought at a time, night below | To review |
+| Summary | Floating shapes, each with its own texture, tap one to open | Texture not chosen |
+| History | One month of gold beads, brighter for better days | To review |
+| Goals | Today, week or month, one short list | To review |
+| Your world | You in the middle, six parts of life around you | To review |
+| Settings | Rows that fold open | To review |
+
+## How we work on it
+
+One screen at a time, shown in dark and light, with one question. Both journals always get the same change. Nothing goes live until every screen has been looked at.
