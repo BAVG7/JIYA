@@ -680,6 +680,10 @@ body{background:none}
 .ring-btn{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;padding:4px 0;font-size:14px;color:var(--text2)}
 .ring-btn .ring{width:62px;height:62px;font-size:22px}
 .ring-btn.on{color:var(--text);font-weight:600}
+.rings .ring-btn{transition:opacity .3s}.rings.picked .ring-btn:not(.on){opacity:.66}.ring-btn .ring{transition:transform .3s}.ring-btn:active .ring{transform:scale(.92)}
+.rings .ring::before,.rings .ring::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none}.rings .ring::before{background:currentColor;box-shadow:0 0 16px 2px currentColor;transition:opacity .3s}.rings .on .ring::before{opacity:.24}.rings .on .ring{transform:scale(1.1)}.rings .ring::after{border:2px solid currentColor}
+@media(max-width:350px){.rings .ring-btn .ring{width:52px;height:52px;font-size:19px}}.pop .ring{animation:pop .5s ease-out}.pop .ring::after{animation:pop-ring .7s ease-out}@keyframes pop{0%{transform:scale(.92)}45%{transform:scale(1.2)}75%{transform:scale(1.07)}to{transform:scale(1.1)}}@keyframes pop-ring{0%{transform:scale(1);opacity:.7}to{transform:scale(1.5);opacity:0}}
+.rise .trend-bars i{transform-origin:50% 100%;animation:rise .45s ease-out}@keyframes rise{0%{transform:scaleY(.2);opacity:.3}}
 .trend{margin-top:18px}
 .trend .caption{margin:0 0 14px}
 
@@ -794,7 +798,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 @keyframes a-wind{0%{stroke-dashoffset:100;opacity:0}40%,65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 @keyframes a-dots{0%,100%{opacity:.25}40%{opacity:1}}
 .sky{animation:a-breathe 7s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.art *,.sky,.bloom,.day-card::before,.slab-in::before,.sign *,.sign *::before,.sign *::after,.room *,.room *::before,.room *::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pop .ring,.pop .ring::after,.rise i,.art *,.sky,.bloom,.day-card::before,.slab-in::before,.sign *,.sign *::before,.sign *::after,.room *,.room *::before,.room *::after{animation:none!important}}
 .nav-btn:not(.active){opacity:.85}
 
 /* Settings: the long explanation waits until it is asked for */
@@ -2413,7 +2417,7 @@ function renderSummary(wrap) {
   const day = date => state.days[date], known = v => v !== null && v !== undefined;
   const short = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"});
   const title = isCurrent ? "This " + mode : weekly ? "Week of " + short(dates[0]) : fmtM(monthOf(anchor)).split(" ")[0];
-  const show = (id, ringName) => () => { state.sumOpen = id; state.sumRing = ringName || (id === "felt" && feelings.length ? feelings[0].name : null); state.sumCard = {}; render(); scrollTo(0, 0); };
+  const show = (id, ringName) => () => { state.sumOpen = id; state.sumPop = ringName || null; state.sumRing = ringName || (id === "felt" && feelings.length ? feelings[0].name : null); state.sumCard = {}; render(); scrollTo(0, 0); };
 
   // ─── What there is to look at ───
   const all = dates.flatMap(d => (day(d)?.moments || []).map(m => ({m, date:d}))).reverse();
@@ -2491,15 +2495,23 @@ function renderSummary(wrap) {
   const part = (kind, ...kids) => page.appendChild(h("div", {className:"bloom-part" + (kind ? " kind-" + kind : "")}, kind ? h("h3", null, ico(kind === "goals" ? "target" : typeOf({type:kind}).icon), NAME_OF[kind]) : null, ...kids));
   if(open.id === "felt") { const says = weekInWords(all, stats, dates, weekly); if(says.length) page.appendChild(h("p", {className:"room-say"}, says.join(" "))); }
   if(open.id === "felt" && feelings.length) {
-    const f = feelings.find(x => x.name === state.sumRing);
-    part(null, h("div", {className:"rings wide"}, ...feelings.map(x => h("button", {className:"ring-btn" + (f === x ? " on" : ""), "aria-pressed":String(f === x), onClick:() => { state.sumRing = f === x ? null : x.name; render(); }},
-        ring(x.icon, x.share(x.avg), x.color, x.name, x.word(Math.round(x.avg))), h("span", null, x.name)))),
-      f ? h("div", {className:"trend"},
-        h("p", {className:"caption"}, (f.name === "Days" ? "Around " : "Mostly ") + f.word(Math.round(f.avg)).toLowerCase()),
-        h("div", {className:"trend-bars" + (weekly ? "" : " many")}, ...dates.map(d => {
-          const v = f.value(d);
-          return h("div", {title:fmtS(d) + ": " + (known(v) ? f.word(v) : "nothing")}, h("i", {style:known(v) ? {height:f.share(v) * 100 + "%", background:f.color} : {}}));
-        })), weekly ? weekLetters() : null) : null);
+    const trend = f => h("div", {className:"trend"},
+      h("p", {className:"caption", style:{color:f.color}}, (f.name === "Days" ? "Around " : "Mostly ") + f.word(Math.round(f.avg)).toLowerCase().replace(/^ok$/, "OK")),
+      h("div", {className:"trend-bars" + (weekly ? "" : " many")}, ...dates.map(d => {
+        const v = f.value(d);
+        return h("div", {title:fmtS(d) + ": " + (known(v) ? f.word(v) : "nothing")}, h("i", {style:known(v) ? {height:f.share(v) * 100 + "%", background:f.color} : {}}));
+      })), weekly ? weekLetters() : null);
+    // Only the circles and the chart change, so it is clear what the tap did. The one they tapped gives a small pop, the others step back.
+    const below = h("div"), circles = feelings.map(x => h("button", {className:"ring-btn", onClick:() => { state.sumRing = state.sumRing === x.name ? null : x.name; pick(x.name); }},
+      ring(x.icon, x.share(x.avg), x.color, x.name, x.word(Math.round(x.avg))), h("span", null, x.name))), row = h("div", {className:"rings wide"}, ...circles);
+    const pick = tapped => {
+      const f = feelings.find(x => x.name === state.sumRing);
+      row.classList.toggle("picked", !!f);
+      circles.forEach((el, i) => { const x = feelings[i]; el.classList.toggle("on", f === x); el.setAttribute("aria-pressed", String(f === x)); el.classList.remove("pop"); if(f === x && tapped === x.name) { void el.offsetWidth; el.classList.add("pop"); } });
+      below.replaceChildren(...(f ? [trend(f)] : [])); below.className = tapped ? "rise" : "";
+    };
+    pick(state.sumPop); state.sumPop = null; // a circle tapped on the card pops when its page opens
+    part(null, row, below);
   }
   KINDS[open.id].filter(has).forEach(k => {
     if(k !== "goals") return part(k, smallCards(all.filter(x => sameKind(k, x.m.type)).slice(0, MOST_LIGHTS).map(({m, date}) => ({id:m.id, text:isRaw(m.text) ? COVERED : m.text, date})), kept[k] = kept[k] || {open:null}));
