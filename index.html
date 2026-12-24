@@ -266,11 +266,11 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .times-label.late{animation:label-in .8s .9s both}@keyframes label-in{from{opacity:0}}
 .times-head{text-align:center;font-size:15px;line-height:1.4;color:var(--text2);margin:0}
 .deck.bits{gap:10px;align-items:stretch;animation:label-in .6s both}
-.bit{flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;width:100%;min-width:0;padding:14px 16px 12px;border-radius:22px;text-align:left;font:400 15px/1.45 "DM Sans",sans-serif;color:var(--text);background:color-mix(in srgb,var(--teal) 13%,transparent)}
+.bit{flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;width:100%;min-width:0;padding:14px 16px 12px;border-radius:22px;text-align:left;font:400 15px/1.45 "DM Sans",sans-serif;color:var(--text);background:color-mix(in srgb,var(--bit,var(--gold)) 11%,transparent)}
 .deck.two .bit{flex-basis:calc(50% - 5px)}.bit:active{opacity:.7}
 .bit-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .bit-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;font-size:13px;color:var(--text2)}.bit-foot .ico{font-size:15px}
-.bit-full{padding:18px 22px 8px;border-radius:26px;background:color-mix(in srgb,var(--teal) 13%,transparent);animation:unfold .45s cubic-bezier(.2,.7,.2,1) both}@keyframes unfold{from{opacity:0;transform:scale(.95)}}
+.bit-full{padding:18px 22px 8px;border-radius:26px;background:color-mix(in srgb,var(--bit,var(--gold)) 11%,transparent);animation:unfold .45s cubic-bezier(.2,.7,.2,1) both}@keyframes unfold{from{opacity:0;transform:scale(.95)}}
 .bit-full .bit-words{display:block;width:100%;text-align:left;font:400 16px/1.5 "DM Sans",sans-serif;color:var(--text);overflow-wrap:anywhere}.bit-full.alone .bit-text{-webkit-line-clamp:6}.bit-full:not(.alone) .bit-text{-webkit-line-clamp:none;display:block}
 .bit-full .bit-foot{padding-top:4px;min-height:44px}.bit-full .bit-fold{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;color:var(--text2)}.bit-fold .ico{rotate:180deg}
 .times-sum{align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;text-align:center;font:500 14px "DM Sans",sans-serif;color:var(--text2);scroll-margin-top:70px}
@@ -700,13 +700,6 @@ body{background:none}
 .scale{height:64px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--text2);font-size:17px;margin-top:-18px}
 .scale i{width:11px;height:11px;border-radius:50%}
 
-/* Parts of life */
-.areas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
-.area{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,currentColor 20%,transparent);transition:opacity .2s}
-.area.plus{width:46px;height:46px;font-size:15px;color:var(--text2);background:none;border:1.5px solid var(--border2)}
-.area.off{opacity:.4}
-.area.on{box-shadow:0 0 0 2px currentColor}
-
 /* One thought at a time */
 .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px;scroll-padding:0 22px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .deck::-webkit-scrollbar{display:none}
@@ -717,18 +710,18 @@ body{background:none}
 .thought-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
 .thought-areas{display:flex;gap:12px;font-size:14px;opacity:.8}
 
-/* Floating bubbles: pick what you want to see */
-.float-field{position:relative;height:clamp(330px,50vh,440px);margin:0 -8px}
-.float{position:absolute;aspect-ratio:1;margin:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:600;translate:-50% -50%;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 11%,transparent) 72%);animation:float 9s ease-in-out infinite}
-.float .ico{font-size:21px}
-.float span:last-child{color:var(--text)}
-.float:active{opacity:.7}
 @keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-5px)}50%{transform:translate(-2px,-8px)}75%{transform:translate(-5px,-2px)}}
+html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
+/* The stones of a week */
+.stones{position:relative;width:min(100% + 24px,430px);align-self:center;margin:-18px -12px 0}
+.stones canvas{position:absolute;inset:0;width:100%;height:100%}
+.stone{position:absolute;width:33%;translate:-50% 0;display:flex;align-items:flex-end;justify-content:center;font-size:15px;font-weight:500;color:var(--text)}
+.stone-big{width:210px;height:210px;margin:-4px 0 -10px}
+.switch.quiet{background:none;padding:0;gap:6px;margin:-14px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}
 .bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}}
 .bloom-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px}
-.bloom-head h1{font-family:var(--serif);font-size:34px;line-height:1.1;font-weight:700}
-.bloom-head .art{width:64px;height:64px}.bloom-head>.ico{font-size:40px}
+.bloom .goal{align-items:center}.bloom-head h1{color:var(--gold);font-family:var(--serif);font-size:34px;line-height:1.1;font-weight:700}
 .bloom .caption{margin-bottom:26px}
 .bloom .trend .letters{margin:10px 0 0;gap:6px}
 .content:has(.bloom){gap:14px}
@@ -756,7 +749,7 @@ body{background:none}
 @keyframes a-wind{0%{stroke-dashoffset:100;opacity:0}40%,65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 @keyframes a-dots{0%,100%{opacity:.25}40%{opacity:1}}
 .sky{animation:a-breathe 7s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.art *,.sky,.float,.bloom{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.art *,.sky,.bloom{animation:none!important}}
 .nav-btn:not(.active){opacity:.85}
 
 /* Settings: the long explanation waits until it is asked for */
@@ -1859,6 +1852,7 @@ function render() {
   const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
   document.documentElement.dataset.place = calm ? "world" : "";
   if(!calm) state.worldClock = 0; // it spins into place each time you open it
+  if(state.view !== "summary") state.stoneClock = null; // the stones come to rest each time too
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
@@ -2085,12 +2079,178 @@ function renderHistory(wrap) {
     ico("mood3"), ...[16, 37, 58, 79, 100].map(x => h("i", {style:{background:"color-mix(in srgb,var(--honey) " + x + "%,transparent)"}})), ico("mood0")));
 }
 
-// Where each bubble floats, in percent of the space, and how wide it is. Sizes never depend on
-// how much is inside, so they can't give away the balance of wins and losses.
-const SUMMARY_BUBBLES = {
-  win:[27, 14, 32], gratitude:[73, 13, 30], feeling:[50, 39, 32], struggle:[14, 47, 28], loss:[86, 45, 27],
-  about:[24, 76, 32], thought:[57, 71, 28], goals:[85, 78, 26], rant:[52, 97, 20],
+// Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
+// `items` are {id, text, date}, `kept.open` remembers which one is open, and `seen` hears which ones are in view.
+function smallCards(items, kept, seen = () => {}) {
+  const box = h("div"), alone = items.length === 1;
+  let along = null;
+  const step = () => cards.children[1] ? cards.children[1].offsetLeft - cards.children[0].offsetLeft : 1;
+  const inView = () => { const first = cards.clientWidth ? Math.min(Math.round(cards.scrollLeft / step()), Math.max(0, items.length - 2)) : 0; seen(items.slice(first, first + 2).map(x => x.id)); };
+  const full = x => { // one of them, with all its words
+    seen([x.id]);
+    box.replaceChildren(h("div", {className:"bit-full" + (alone ? " alone" : "")},
+      alone ? h("p", {className:"bit-words"}, h("span", {className:"bit-text"}, x.text)) : h("button", {className:"bit-words", "aria-expanded":"true", onClick:fold}, h("span", {className:"bit-text"}, x.text)),
+      h("div", {className:"bit-foot"}, h("span", null, fmtS(x.date)), h("button", {className:"link", onClick:() => goToDay(x.date)}, "Open this day"), alone ? null : h("button", {className:"bit-fold", "aria-label":"Fold it up again", onClick:fold}, ico("down")))));
+  };
+  const unfold = x => { along = cards.isConnected ? cards.scrollLeft : null; kept.open = x.id; full(x); };
+  const fold = () => { const at = items.findIndex(x => x.id === kept.open); kept.open = null; box.replaceChildren(cards); cards.scrollLeft = along ?? at * step(); inView(); };
+  const cards = h("div", {className:"deck bits" + (items.length === 2 ? " two" : "")}, ...items.map(x => h("button", {className:"bit", "aria-expanded":"false", onClick:() => unfold(x)},
+    h("span", {className:"bit-text"}, x.text), h("span", {className:"bit-foot"}, h("span", null, fmtS(x.date)), ico("down")))));
+  cards.addEventListener("scroll", inView, {passive:true});
+  const opened = items.find(x => x.id === kept.open);
+  if(alone) full(items[0]); else if(opened) full(opened); else { kept.open = null; box.appendChild(cards); inView(); }
+  return box;
+}
+
+// ─── The stones of a week ───
+// Everything a week was made of is a stone you know by its feel: a cut emerald for wins, a warm one for what you're grateful for,
+// rough rock for struggles, a smooth one in the rain for losses. All are the same size, so they never hint at how much of each
+// there was. Drawn in a circle of size 1 around 0,0, with the light always coming from the top left.
+const unit = v => { const d = Math.hypot(...v) || 1; return v.map(x => x / d); };
+const LIGHT_FROM = unit([-.5, -.68, .62]), SHINE_FROM = unit([-.5, -.68, 1.62]), toward = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const acrossOf = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); };
+// A solid with flat sides. Every side is turned so that it looks outward from `core`.
+const solidOf = (points, sides, core = [0, 0, 0]) => ({points, sides:sides.map(s => toward(acrossOf(...s.slice(0, 3).map(i => points[i])), points[s[0]].map((x, k) => x - core[k])) < 0 ? [...s].reverse() : s)});
+// Turned left and right by `a` and tipped by `b`.
+const turnedBy = ([x, y, z], a, b) => { const l = x * Math.cos(a) + z * Math.sin(a), d = z * Math.cos(a) - x * Math.sin(a); return [l, y * Math.cos(b) - d * Math.sin(b), y * Math.sin(b) + d * Math.cos(b)]; };
+const rampOf = (colors, v, clear = 1) => { const at = Math.max(0, Math.min(.999, v)) * (colors.length - 1), i = Math.floor(at), k = at - i; return `rgba(${colors[i].map((c, n) => Math.round(c + (colors[i + 1][n] - c) * k))},${clear})`; };
+function drawSolid(g, solid, a, b, colors, {clear = 1, shine = .7, dull = .12, own = .1} = {}) {
+  const at = solid.points.map(p => turnedBy(p, a, b)), best = {much:0};
+  const sides = solid.sides.map((s, i) => { const n = acrossOf(at[s[0]], at[s[1]], at[s[2]]), mid = [0, 1, 2].map(k => s.reduce((sum, p) => sum + at[p][k], 0) / s.length); return {s, i, n, mid}; }).sort((p, q) => p.mid[2] - q.mid[2]);
+  const side = ({s, i, n, mid}, see) => {
+    const face = see ? n.map(x => -x) : n, glint = Math.max(0, toward(face, SHINE_FROM)) ** 26 * shine;
+    if(!see && glint > best.much) { best.much = glint; best.at = mid; }
+    g.fillStyle = g.strokeStyle = rampOf(colors, dull + .62 * Math.max(0, toward(face, LIGHT_FROM)) + own * chance(i + 2) + glint, see ? 1 : clear); g.lineWidth = .012; g.lineJoin = "round";
+    g.beginPath(); s.forEach(p => g.lineTo(at[p][0], at[p][1])); g.closePath(); g.fill(); if(clear === 1 || see) g.stroke();
+  };
+  if(clear < 1) sides.filter(x => x.n[2] <= 0).forEach(x => side(x, true)); // you look through it to the sides at the back
+  sides.filter(x => x.n[2] > 0).forEach(x => side(x));
+  return {at, best};
+}
+// An uneven stone that is worn smooth.
+const pebble = (g, wide, tall, own, much = .05, t = 0) => { g.beginPath(); for(let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r = 1 + much * (Math.sin(a * 2 + own + t) + .5 * Math.sin(a * 3 + own * 2 - t)); g.lineTo(Math.cos(a) * wide * r, Math.sin(a) * tall * r); } g.closePath(); };
+const roundLight = (g, light, dark) => { const c = g.createRadialGradient(-.34, -.42, .05, 0, 0, 1.08); c.addColorStop(0, `rgba(255,255,255,${light})`); c.addColorStop(.42, "rgba(255,255,255,0)"); c.addColorStop(1, `rgba(16,10,30,${dark})`); g.fillStyle = c; g.fillRect(-1.3, -1.3, 2.6, 2.6); };
+const EMERALD = (() => {
+  const eight = [[-.46, -1], [.46, -1], [.94, -.52], [.94, .52], [.46, 1], [-.46, 1], [-.94, .52], [-.94, -.52]], rings = [[.54, .44], [.8, .32], [.96, .04], [.56, -.42]];
+  const points = [...rings.flatMap(([s, z]) => eight.map(([x, y]) => [x * s, y * s, z])), [0, 0, -.68]], sides = [[0, 1, 2, 3, 4, 5, 6, 7]];
+  for(let i = 0; i < 8; i++) { const j = (i + 1) % 8; [0, 8, 16].forEach(r => sides.push([r + i, r + j, r + 8 + j, r + 8 + i])); sides.push([24 + i, 24 + j, 32]); }
+  return solidOf(points, sides);
+})();
+const ROCK = (() => {
+  const f = (1 + Math.sqrt(5)) / 2, points = [[-1, f, 0], [1, f, 0], [-1, -f, 0], [1, -f, 0], [0, -1, f], [0, 1, f], [0, -1, -f], [0, 1, -f], [f, 0, -1], [f, 0, 1], [-f, 0, -1], [-f, 0, 1]].map(unit);
+  const big = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], known = {};
+  const half = (a, b) => known[[a, b].sort()] ?? (known[[a, b].sort()] = points.push(unit(points[a].map((x, k) => x + points[b][k]))) - 1);
+  const sides = big.flatMap(([a, b, c]) => { const x = half(a, b), y = half(b, c), z = half(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; });
+  const rough = points.map((p, i) => { const r = .8 + .26 * chance(i * 3 + 5); return [p[0] * r * 1.04, p[1] * r * .92, p[2] * r]; }), next = rough.map(() => new Set());
+  sides.forEach(s => s.forEach((p, k) => { next[p].add(s[(k + 1) % 3]); next[s[(k + 1) % 3]].add(p); }));
+  // The crack follows the edges of the stone, from its shoulder down to its foot.
+  const near = v => points.map((p, i) => [toward(p, unit(v)), i]).sort((a, b) => b[0] - a[0])[0][1], end = near([.35, .9, .5]), crack = [near([-.15, -.75, .7])];
+  while(crack[crack.length - 1] !== end && crack.length < 9) { const now = crack[crack.length - 1]; crack.push([...next[now]].filter(p => !crack.includes(p)).sort((a, b) => toward(points[b], points[end]) - toward(points[a], points[end]))[0]); }
+  return {...solidOf(rough, sides), crack};
+})();
+// Six sides and a point, standing on the ground, leaning a little outward.
+const CRYSTALS = [[0, 0, .27, 1.62, 0, 0], [-.4, .1, .2, 1.05, -.24, .06], [.4, .06, .19, 1.2, .2, .04], [.13, .36, .16, .72, .1, .22], [-.2, .34, .13, .52, -.14, .24]].map(([x, z, r, tall, leanX, leanZ]) => {
+  const ring = (y, s) => Array.from({length:6}, (_, i) => { const a = i / 6 * Math.PI * 2 + x, up = (.72 - y); return [x + Math.cos(a) * r * s + leanX * up, y, z + Math.sin(a) * r * s + leanZ * up]; });
+  const top = .72 - tall, neck = top + r * 1.35, points = [...ring(.72, .92), ...ring(neck, 1), [x + leanX * tall, top, z + leanZ * tall]], sides = [];
+  for(let i = 0; i < 6; i++) { const j = (i + 1) % 6; sides.push([i, j, 6 + j, 6 + i], [6 + i, 6 + j, 12]); }
+  return {...solidOf(points, sides, [x + leanX * tall / 2, .72 - tall / 2, z + leanZ * tall / 2]), z, x};
+});
+const STONES = {
+  // Cut and clear. It sways, and a side flashes when it catches the light.
+  win:{glow:"60,210,140", draw(g, t) {
+    const {best} = drawSolid(g, EMERALD, .34 * Math.sin(t * .42), .1 + .24 * Math.sin(t * .31 + 1), [[4, 58, 40], [14, 116, 76], [38, 176, 118], [138, 238, 190], [240, 255, 248]], {clear:.66, shine:.8, dull:.1, own:.16});
+    const much = Math.max(0, (best.much - .3) / .5); if(!much) return;
+    const [x, y] = best.at, long = .34 * Math.min(1, much); glowAt(g, x, y, long, "235,255,245", .6);
+    fillOf(g, "#fff", () => { for(let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? long * .09 : long; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } });
+  }},
+  // Smooth and warm, as if it was held in a hand. The warmth comes from the inside and breathes.
+  gratitude:{glow:"255,150,95", draw(g, t) {
+    const warm = .5 + .5 * Math.sin(t * .95); glowAt(g, 0, .04, 1.45, "255,150,95", .26 + .16 * warm);
+    g.save(); pebble(g, .88, .84, 1.2, .045); g.clip();
+    const c = g.createRadialGradient(-.12, -.06, .05, 0, 0, 1); c.addColorStop(0, "#fff0d4"); c.addColorStop(.3 + .12 * warm, "#ffb98a"); c.addColorStop(.72, "#e27f63"); c.addColorStop(1, "#a94c50"); g.fillStyle = c; g.fillRect(-1.1, -1.1, 2.2, 2.2);
+    glowAt(g, -.1 + .1 * Math.sin(t * .4), .05 + .08 * Math.cos(t * .33), .55 + .1 * warm, "255,244,214", .5 + .25 * warm);
+    roundLight(g, .4, .28); g.restore(); glowAt(g, -.36, -.44, .24, "255,255,255", .55);
+  }},
+  // A pearl. Its colors keep sliding into each other, and none of them stays.
+  feeling:{glow:"214,160,224", draw(g, t) {
+    glowAt(g, 0, 0, 1.35, "214,160,224", .3);
+    g.save(); g.beginPath(); g.arc(0, 0, .86, 0, 7); g.clip(); g.fillStyle = "#d9bfe6"; g.fillRect(-1, -1, 2, 2);
+    [["255,176,196", 0], ["150,190,255", 1.7], ["255,214,170", 3.2], ["158,232,214", 4.6], ["196,150,240", 5.5]].forEach(([rgb, a], i) => glowAt(g, Math.cos(a + t * .22) * .5, Math.sin(a * 1.3 + t * (.17 + i * .02)) * .52, .82, rgb, .8));
+    for(let i = 0; i < 3; i++) { const y = -.3 + i * .36; g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = .09; g.beginPath(); for(let x = -1; x <= 1; x += .1) g.lineTo(x, y + .1 * Math.sin(x * 2.4 + t * .35 + i * 1.8)); g.stroke(); }
+    roundLight(g, .7, .34); g.restore(); glowAt(g, -.32, -.38, .26, "255,255,255", .9);
+  }},
+  // Rough and heavy, and cracked. The crack is filled with gold, because what broke is where the light gets in.
+  struggle:{glow:"190,140,92", draw(g, t) {
+    const {at} = drawSolid(g, ROCK, .55 * Math.sin(t * .2) + .1, .1 * Math.sin(t * .16), [[46, 32, 24], [96, 70, 50], [150, 114, 82], [204, 168, 128]], {shine:.06, dull:.1, own:.16});
+    ROCK.sides.forEach((s, i) => { const [a, b, c] = s.map(p => at[p]), n = acrossOf(a, b, c)[2]; if(n < .15) return; for(let k = 0; k < 3; k++) { const u = chance(i * 9 + k), v = chance(i * 5 + k + .5) * (1 - u), w = 1 - u - v; discAt(g, a[0] * u + b[0] * v + c[0] * w, a[1] * u + b[1] * v + c[1] * w, .012 + .012 * chance(i + k * 7), chance(i * 3 + k) > .5 ? "rgba(30,18,10,.4)" : "rgba(255,226,184,.28)"); } });
+    const line = ROCK.crack.map(p => at[p]).filter(p => p[2] > -.05), lit = .6 + .4 * Math.sin(t * .8);
+    [[.17, "255,184,84", .16], [.085, "255,196,100", .34], [.034, "255,236,184", 1]].forEach(([wide, rgb, much], i) => limb(g, `rgba(${rgb},${i === 2 ? .75 + .25 * lit : much * (.55 + .45 * lit)})`, wide, ...line.map(p => p.slice(0, 2))));
+  }},
+  // Worn smooth by water. A drop falls now and then, and where it lands the water moves.
+  loss:{glow:"120,150,176", flat:true, draw(g, t) {
+    const every = 4.6, at = t % every, fall = .75, x = .66, y = .66;
+    const ring = (cx, cy, r, much) => { if(much <= 0 || r <= 0) return; g.strokeStyle = `rgba(150,182,208,${much})`; g.lineWidth = .022; g.beginPath(); g.ellipse(cx, cy, r, r * .3, 0, 0, 7); g.stroke(); };
+    fillOf(g, "rgba(120,154,184,.2)", () => g.ellipse(0, .58, 1.12, .34, 0, 0, 7));
+    [0, 1].forEach(i => { const p = (t * .11 + i * .5) % 1; ring(0, .52, .8 + p * .34, .4 * (1 - p) * Math.min(1, p * 6)); });
+    g.save(); g.beginPath(); g.rect(-1.3, -1.3, 2.6, 1.86); g.ellipse(0, .56, .82, .2, 0, 0, Math.PI); g.clip(); // the rest of it is under water
+    g.translate(0, .08); pebble(g, .84, .62, 2.3, .04); g.clip();
+    const c = g.createLinearGradient(-.4, -.6, .4, .7); c.addColorStop(0, "#a9bfd2"); c.addColorStop(.4, "#647b90"); c.addColorStop(1, "#2b3947"); g.fillStyle = c; g.fillRect(-1.1, -1.1, 2.2, 2.2);
+    [.02, .2, .34].forEach((v, i) => { g.strokeStyle = `rgba(216,230,242,${.16 - i * .03})`; g.lineWidth = .03; g.beginPath(); for(let k = -1; k <= 1; k += .1) g.lineTo(k, v + .12 * (1 - k * k) + .02 * Math.sin(k * 5 + i)); g.stroke(); });
+    roundLight(g, .3, .3); g.restore();
+    g.strokeStyle = "rgba(240,248,255,.62)"; g.lineWidth = .06; g.lineCap = "round"; g.beginPath(); g.moveTo(-.55, -.18); g.quadraticCurveTo(-.36, -.42, -.04, -.44); g.stroke();
+    if(at < fall) { const p = at / fall, down = -1.15 + (y + 1.15) * p * p; fillOf(g, `rgba(178,206,230,${Math.min(1, p * 5)})`, () => { g.moveTo(x, down - .15); g.quadraticCurveTo(x + .055, down - .03, x + .04, down); g.arc(x, down, .04, 0, Math.PI); g.quadraticCurveTo(x - .055, down - .03, x, down - .15); }); }
+    else [0, .28, .56].forEach(late => { const p = (at - fall - late) / 2.6; if(p > 0 && p < 1) ring(x, y, .4 * Math.sqrt(p), .75 * (1 - p)); });
+  }},
+  // Clear stone with mist inside, that drifts and never becomes a shape.
+  thought:{glow:"140,178,232", draw(g, t) {
+    glowAt(g, 0, 0, 1.25, "140,178,232", .22);
+    g.save(); pebble(g, .86, .84, 4.1, .03); g.clip();
+    const c = g.createLinearGradient(0, -.9, 0, .9); c.addColorStop(0, "#5f7fbd"); c.addColorStop(1, "#263a6b"); g.fillStyle = c; g.fillRect(-1, -1, 2, 2);
+    for(let i = 0; i < 11; i++) { const p = (t * .035 + i / 11) % 1, x = -1.15 + p * 2.3; glowAt(g, x, .16 + .34 * Math.sin(i * 2.4 + t * .13) - .12 * Math.sin(p * Math.PI), .24 + .2 * chance(i + 4), "240,246,255", .78 * Math.sin(p * Math.PI)); }
+    roundLight(g, .3, .36); g.restore();
+    g.strokeStyle = "rgba(236,244,255,.4)"; g.lineWidth = .022; pebble(g, .85, .83, 4.1, .03); g.stroke(); glowAt(g, -.36, -.42, .2, "255,255,255", .75);
+  }},
+  // Crystals, because they grow a little at a time.
+  goals:{glow:"150,116,236", draw(g, t) {
+    const a = .4 * Math.sin(t * .24), b = -.14 + .05 * Math.sin(t * .3);
+    fillOf(g, "#3a2c66", () => g.ellipse(0, .74, .66, .16, 0, 0, 7));
+    [...CRYSTALS].sort((p, q) => turnedBy([p.x, 0, p.z], a, 0)[2] - turnedBy([q.x, 0, q.z], a, 0)[2]).forEach(c => drawSolid(g, c, a, b, [[58, 38, 118], [104, 76, 190], [160, 130, 238], [216, 200, 255], [255, 252, 255]], {clear:.8, shine:.55, dull:.08, own:.14}));
+    fillOf(g, "#54428c", () => { g.moveTo(-.72, .78); for(let i = 0; i <= 12; i++) g.lineTo(-.72 + i * .12, .7 + (i % 2 ? -.07 : .02) - .05 * Math.sin(i / 12 * Math.PI)); g.quadraticCurveTo(0, 1, -.72, .78); });
+  }},
+  // Only in older weeks: bands that swirl.
+  rant:{glow:"232,150,80", draw(g, t) {
+    g.save(); pebble(g, .88, .8, .4, .05); g.clip(); g.fillStyle = "#b8653a"; g.fillRect(-1.1, -1.1, 2.2, 2.2);
+    ["#8f4630", "#e6a25c", "#c97a45", "#f4cf94", "#a5553a", "#e9b06c"].forEach((color, i) => { g.strokeStyle = color; g.lineWidth = .085; g.beginPath(); for(let k = 0; k <= 50; k++) { const a = k / 50 * Math.PI * 2, r = .92 - i * .15 + .05 * Math.sin(a * 3 + i + t * .2); g.lineTo(.12 + Math.cos(a) * r * 1.1, .08 + Math.sin(a) * r * .8); } g.stroke(); });
+    roundLight(g, .42, .36); g.restore(); glowAt(g, -.36, -.4, .2, "255,255,255", .6);
+  }},
 };
+// `lift` is how high it floats right now: its light on the ground gets smaller with it.
+function drawStone(g, id, x, y, r, t, lift = 0) {
+  if(r < 1) return;
+  const stone = STONES[id], light = getTheme() === "light";
+  g.save(); g.translate(x, y); g.scale(r, r);
+  if(!stone.flat) { g.save(); g.translate(0, 1.08); g.scale(1, .17); glowAt(g, 0, 0, .95 - lift * .12, light ? "70,48,30" : stone.glow, light ? .3 : .34); g.restore(); }
+  g.translate(0, stone.flat ? 0 : -.05 - .05 * lift); stone.draw(g, t); g.restore();
+}
+// How many lie next to each other, by how many there are.
+const STONE_ROWS = {1:[1], 2:[2], 3:[2, 1], 4:[2, 2], 5:[2, 1, 2], 6:[2, 2, 2], 7:[2, 3, 2], 8:[3, 2, 3]};
+function stoneField(stones, open) {
+  const W = 330, R = 39, ROW = 126, rows = STONE_ROWS[stones.length], H = rows.length * ROW + 16, still = stillness();
+  const spots = rows.flatMap((n, row) => Array.from({length:n}, (_, i) => ({x:W / 2 + (n === 1 ? 0 : n === 2 ? (i ? 76 : -76) : (i - 1) * 113), y:row * ROW + R + 12 + (n === 3 ? (i === 1 ? 10 : 0) : n === 2 ? (i + row) % 2 * 10 : 4)})));
+  const clock = state.stoneClock = state.stoneClock || {t:still ? 20 : 0}; let held = -1;
+  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, wide, tall, dt) => {
+    if(!still) clock.t += dt;
+    const k = wide / W, t = clock.t;
+    stones.forEach((s, i) => { // they come to rest one after another, only when the page opens
+      const p = Math.max(0, Math.min(1, (t - i * .12) / .9)), here = 1 - (1 - p) ** 3, lift = Math.sin(t * .7 + i * 1.9);
+      g.globalAlpha = here; drawStone(g, s.id, spots[i].x * k, (spots[i].y - (1 - here) * 16) * k, R * k * (held === i ? .94 : 1), t + i * 3.1, lift); g.globalAlpha = 1;
+    });
+  });
+  return h("div", {className:"stones", style:{aspectRatio:W + "/" + H}}, canvas, ...stones.map((s, i) => h("button", {className:"stone", style:{left:spots[i].x / W * 100 + "%", top:(spots[i].y - R - 6) / H * 100 + "%", height:(R * 2 + 38) / H * 100 + "%"},
+    onPointerdown:() => { held = i; }, onPointerup:() => { held = -1; }, onPointercancel:() => { held = -1; }, onPointerleave:() => { held = -1; }, onClick:() => open(s.id)}, h("span", null, s.label))));
+}
+// One stone by itself, on its own page. It goes on moving where it was.
+const stoneOf = id => { const clock = state.stoneClock = state.stoneClock || {t:20}, still = stillness(); return alive(h("canvas", {className:"stone-big", "aria-hidden":"true"}), (g, wide, tall, dt) => { if(!still) clock.t += dt; drawStone(g, id, wide / 2, tall / 2, wide * .37, clock.t, Math.sin(clock.t * .7)); }); };
 
 function renderSummary(wrap) {
   if(!state.summaryAnchor) state.summaryAnchor = today();
@@ -2101,11 +2261,10 @@ function renderSummary(wrap) {
   const day = date => state.days[date], known = v => v !== null && v !== undefined;
   const short = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"});
   const title = isCurrent ? "This " + mode : weekly ? "Week of " + short(dates[0]) : fmtM(monthOf(anchor)).split(" ")[0];
-  const show = id => () => { state.sumOpen = id; state.sumArea = state.sumRing = null; render(); scrollTo(0, 0); };
+  const show = id => () => { state.sumOpen = id; state.sumRing = null; state.sumCard = {open:null}; render(); scrollTo(0, 0); };
 
   // ─── What there is to look at ───
   const all = dates.flatMap(d => (day(d)?.moments || []).map(m => ({m, date:d}))).reverse();
-  const cats = getAllCategories().map(c => ({...c, n:stats.catCounts[c.id] || 0})).filter(c => c.n).sort((a, b) => b.n - a.n);
   const goals = ((weekly ? state.wG[weekOf(anchor)] : state.mG[monthOf(anchor)]) || []).filter(g => !g.killed);
   const feelings = [
     {name:"Mood", icon:"mood" + Math.round(stats.avgMood ?? 2), avg:stats.avgMood, value:d => day(d)?.morning?.mood, share:moodShare, word:v => MOODS[v].l, color:"var(--pink)"},
@@ -2114,39 +2273,31 @@ function renderSummary(wrap) {
     {name:"Days", icon:"sun", avg:stats.avgRating, value:d => day(d)?.night?.rating, share:v => (v + 1) / 10, word:v => v + 1 + " out of 10", color:"var(--gold)"},
   ].filter(f => f.avg !== null);
   const names = {win:"Wins", gratitude:"Grateful", struggle:"Struggles", loss:"Losses", thought:"Thoughts", rant:"Rants"};
-  const bubbles = [
-    ...MOMENT_TYPES.filter(t => all.some(x => x.m.type === t.id)).map(t => ({id:t.id, icon:t.icon, label:names[t.id], color:t.color})),
-    feelings.length ? {id:"feeling", icon:"mood1", label:"Feeling", color:"var(--pink)"} : null,
-    cats.length ? {id:"about", icon:"spark", label:weekly ? "My week" : "My month", color:"var(--gold)"} : null,
-    goals.length ? {id:"goals", icon:"target", label:"Goals", color:"var(--purple)"} : null,
-  ].filter(Boolean);
-  const open = bubbles.find(b => b.id === state.sumOpen);
+  const stones = [
+    ...["win", "gratitude"], "feeling", ...["struggle", "loss", "thought", "goals", "rant"],
+  ].filter(id => id === "feeling" ? feelings.length : id === "goals" ? goals.length : all.some(x => x.m.type === id)).map(id => ({id, label:{feeling:"Feeling", goals:"Goals"}[id] || names[id]}));
+  const open = stones.find(s => s.id === state.sumOpen);
 
-  // ─── Nothing chosen yet: just the bubbles ───
+  // ─── Nothing chosen yet: just the stones ───
   if(!open) {
     const move = n => () => {
       const d = new Date(anchor + "T12:00:00");
       if(weekly) d.setDate(d.getDate() + 7 * n); else d.setMonth(d.getMonth() + n, 1);
-      state.summaryAnchor = dateKey(d); render();
+      state.summaryAnchor = dateKey(d); state.stoneClock = null; render();
     };
     wrap.appendChild(h("div", {className:"day-nav"},
       h("button", {className:"header-btn", "aria-label":"Previous " + mode, onClick:move(-1)}, ico("left")),
-      pageTitle(title),
+      pageTitle(title, stones.length ? (isCurrent ? "What it's made of" : "What it was made of") : ""),
       h("button", {className:"header-btn", "aria-label":"Next " + mode, ...(isCurrent ? {disabled:""} : {}), onClick:() => { if(!isCurrent) move(1)(); }}, ico("right"))));
-    wrap.appendChild(h("div", {className:"switch"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
-      onClick:() => { state.summaryMode = m; state.summaryAnchor = today(); render(); }}, m === "week" ? "Week" : "Month"))));
-    wrap.appendChild(bubbles.length ? h("div", {className:"card float-field"}, ...bubbles.map((b, i) => {
-      const [x, y, size] = SUMMARY_BUBBLES[b.id];
-      return h("button", {className:"float", style:{left:x + "%", top:y + "%", width:size + "%", color:b.color, animationDuration:9 + i % 4 * 1.7 + "s", animationDelay:-i * 2.3 + "s"}, onClick:show(b.id)},
-        ico(b.icon), h("span", null, b.label));
-    })) : empty("Nothing here yet."));
+    wrap.appendChild(stones.length ? stoneField(stones, id => show(id)()) : empty("Nothing here yet."));
+    wrap.appendChild(h("div", {className:"switch quiet"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
+      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.stoneClock = null; render(); }}, m === "week" ? "Week" : "Month"))));
     return;
   }
 
-  // ─── One bubble, opened ───
+  // ─── One stone, opened ───
   wrap.appendChild(h("button", {className:"world-back", onClick:show(null)}, ico("left"), title));
-  const page = (...kids) => wrap.appendChild(h("section", {className:"card bloom"}, h("div", {className:"bloom-head", style:{color:open.color}}, ART[open.id] ? art(open.id, "") : ico(open.icon), h("h1", null, open.label)), ...kids));
-  const cardsOf = (list, plain) => deck(list.slice(0, 40).map(({m, date}) => ({m, when:fmtS(date), onClick:() => goToDay(date)})), plain);
+  const page = (...kids) => wrap.appendChild(h("section", {className:"card bloom"}, h("div", {className:"bloom-head"}, stoneOf(open.id), h("h1", null, open.label)), ...kids));
 
   if(open.id === "feeling") {
     const f = feelings.find(x => x.name === state.sumRing);
@@ -2158,20 +2309,10 @@ function renderSummary(wrap) {
           const v = f.value(d);
           return h("div", {title:fmtS(d) + ": " + (known(v) ? f.word(v) : "nothing")}, h("i", {style:known(v) ? {height:f.share(v) * 100 + "%", background:f.color} : {}}));
         })), weekly ? weekLetters() : null) : null);
-  } else if(open.id === "about") {
-    // The bigger the bubble, the more it came up.
-    const area = cats.find(c => c.id === state.sumArea);
-    page(h("div", {className:"areas"}, ...cats.map(c => {
-        const size = Math.round(52 + 44 * Math.sqrt(c.n / cats[0].n)) + "px";
-        return h("button", {className:"area" + (area === c ? " on" : area ? " off" : ""), style:{color:c.color, width:size, height:size}, "aria-label":c.label, "aria-pressed":String(area === c),
-          onClick:() => { state.sumArea = area === c ? null : c.id; render(); }}, ico(c.icon || "spark"));
-      })),
-      h("p", {className:"caption"}, area ? area.label : "Mostly " + cats[0].label.toLowerCase()),
-      area ? cardsOf(all.filter(x => (x.m.categories || []).includes(area.id))) : null);
   } else if(open.id === "goals") {
     page(...goals.slice(0, 5).map(g => h("div", {className:"goal"}, h("span", {className:"tick" + (g.done ? " on" : "")}, g.done ? ico("check") : null), h("div", {className:"goal-text" + (g.done ? " done" : "")}, g.text || "Untitled"))),
       h("button", {className:"link more", onClick:() => { state.view = "goals"; state.goalScope = weekly ? "weekly" : "monthly"; state.dayDate = today(); initDay(); render(); scrollTo(0, 0); }}, goals.length > 5 ? "See all" : "Open goals"));
-  } else page(cardsOf(all.filter(x => x.m.type === open.id), true));
+  } else page(smallCards(all.filter(x => x.m.type === open.id).slice(0, MOST_LIGHTS).map(({m, date}) => ({id:m.id, text:isRaw(m.text) ? COVERED : m.text, date})), state.sumCard = state.sumCard || {open:null}));
 }
 
 
@@ -4700,6 +4841,7 @@ function worldMentions() {
   return by;
 }
 
+const COVERED = "Something heavy. It stays covered here, and you can open that day if you want to.";
 // Every time one person or thing came up, newest first. Typed entries were never sorted, so those are searched for the name.
 // It counts how often something came up, never how often it was done: "skipped soccer" is in here too.
 function timesOf(w) {
@@ -4716,7 +4858,7 @@ function timesOf(w) {
     });
   });
   // Painful things are counted, but nobody reads them here by surprise.
-  return out.sort((a, b) => a.at < b.at ? 1 : -1).map(x => isRaw(x.m.text) ? {...x, m:{type:"thought", categories:[], text:"Something heavy. It stays covered here, and you can open that day if you want to."}} : x);
+  return out.sort((a, b) => a.at < b.at ? 1 : -1).map(x => isRaw(x.m.text) ? {...x, m:{type:"thought", categories:[], text:COVERED}} : x);
 }
 
 // Saves what the writer says about a bubble. If the name already has one, the two become one.
@@ -4841,7 +4983,7 @@ function paintBrain(g) {
   });
 }
 // Always the same "random" number between 0 and 1 for the same n.
-const chance = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+function chance(n) { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
 // The runner is made of sparks. Each has its own spot on one of ten bones, and `order` is when it fills in: feet first, more or less.
 const SPARKS = (() => {
   const much = [16, 14, 32, 28, 96, 40, 34, 18, 16, 54], high = [[.8, .68], [.68, .72], [.46, .24], [.24, 0], [.46, .84], [.46, .24], [.24, 0], [.8, .68], [.68, .72], [.88, 1]];
@@ -5360,32 +5502,11 @@ function renderOne(wrap, w, section, edit) {
   const pick = state.worldPick; // which stretch of time is shown, and which words are unfolded
   if(!rows[pick.lane].length) { pick.lane = Math.max(0, rows.findIndex(row => row.length)); pick.open = null; }
   const head = h("p", {className:"times-head", "aria-live":"polite"}), words = h("div");
-  let cards = null, along = null;
-  const step = () => cards.children[1] ? cards.children[1].offsetLeft - cards.children[0].offsetLeft : 1;
-  const inView = () => { // the lights of the cards you can see
-    const row = rows[pick.lane], first = cards?.clientWidth ? Math.min(Math.round(cards.scrollLeft / step()), Math.max(0, row.length - 2)) : 0;
-    look.on = new Set(row.slice(first, first + 2));
-  };
-  const full = (i, alone) => { // one of them, with all its words
-    const {m, date} = times[i];
-    look.on = new Set([i]);
-    words.replaceChildren(h("div", {className:"bit-full" + (alone ? " alone" : "")},
-      alone ? h("p", {className:"bit-words"}, h("span", {className:"bit-text"}, m.text)) : h("button", {className:"bit-words", "aria-expanded":"true", onClick:fold}, h("span", {className:"bit-text"}, m.text)),
-      h("div", {className:"bit-foot"}, h("span", null, fmtS(date)), h("button", {className:"link", onClick:() => goToDay(date)}, "Open this day"), alone ? null : h("button", {className:"bit-fold", "aria-label":"Fold it up again", onClick:fold}, ico("down")))));
-  };
-  const unfold = i => { along = cards?.isConnected ? cards.scrollLeft : null; pick.open = i; full(i); };
-  const fold = () => { const i = pick.open; pick.open = null; words.replaceChildren(cards); cards.scrollLeft = along ?? rows[pick.lane].indexOf(i) * step(); inView(); };
   const show = () => {
     const row = rows[pick.lane], n = row.length, often = n === 1 ? "once" : n === 2 ? "twice" : n + " times", sooner = rows.slice(0, pick.lane).some(x => x.length);
     look.lane = pick.lane; look.mark?.();
     head.textContent = "Came up " + (!pick.lane ? often + " this week" : pick.lane === 1 ? (sooner ? (n === 1 ? "once more" : n + " more times") : often) + " this month" : often + (sooner ? " before that" : ", a while ago"));
-    along = null;
-    cards = h("div", {className:"deck bits" + (n === 2 ? " two" : "")}, ...row.slice(0, MOST_LIGHTS).map(i => h("button", {className:"bit", "aria-expanded":"false", onClick:() => unfold(i)},
-      h("span", {className:"bit-text"}, times[i].m.text), h("span", {className:"bit-foot"}, h("span", null, fmtS(times[i].date)), ico("down")))));
-    cards.addEventListener("scroll", inView, {passive:true});
-    if(n === 1) return full(row[0], true);
-    if(pick.open !== null && row.includes(pick.open)) return full(pick.open);
-    pick.open = null; words.replaceChildren(cards); inView();
+    words.replaceChildren(smallCards(row.filter(i => i < MOST_LIGHTS).map(i => ({id:i, text:times[i].m.text, date:times[i].date})), pick, ids => { look.on = new Set(ids); }));
   };
   const pickLane = l => { if(l === pick.lane && pick.open === null) return; pick.lane = l; pick.open = null; show(); };
   const pickLight = i => { const l = rows.findIndex(row => row.includes(i)); pick.lane = l; pick.open = i; show(); };
