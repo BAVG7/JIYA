@@ -3567,6 +3567,11 @@ function whoToday(words, date) {
 // The one asleep tonight, "" for nobody.
 function sleeperOf(words, date) {
   const {cat, off} = castToday(date), library = words.quiet ? cat ? "cat" : "" : libraryOf(date);
+  // Whoever was there today also says good night, unless they were turned off since. Someone else only comes on a day nobody was there.
+  const kept = DB.get("companion"), mine = kept.date === date && !words.quiet && !off.includes(kept.who) ? kept.who : "";
+  if(mine === "cat" && cat) return "cat";
+  const own = mine && Object.values(BEDTIMES).flat().find(x => x.who.split(" ").includes(mine));
+  if(own) return own;
   if(!library || library === "cat") return library;
   return drawnFor(BEDTIMES[library].filter(x => x.who.split(" ").some(n => !off.includes(n))), date);
 }
