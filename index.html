@@ -86,6 +86,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .header-btn.on{color:var(--gold)}
 .header-btn:disabled{opacity:.25}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px}
+.brand-home{position:relative;display:flex;padding:6px;margin:-6px;border-radius:18px}.brand-home:active{transform:scale(.94)}.brand-home.lit::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,120,.6),transparent);animation:home-lit 1.8s ease-out both;pointer-events:none}.brand-home img{position:relative}@keyframes home-lit{0%{opacity:0;transform:scale(.6)}30%{opacity:1}to{opacity:0;transform:scale(1.35)}}
 .brand-mark{width:42px;height:42px;border-radius:11px;display:block}
 .streak{justify-self:start;box-sizing:border-box;min-width:80px;display:flex;flex-direction:column;align-items:center;padding-top:4px;color:var(--text2);white-space:nowrap;line-height:1.15}.streak .with-icon{position:relative;left:-1.7px;gap:2px;font-size:21px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.streak .ico{font-size:17px;color:var(--gold);margin-left:-3px}.streak small{margin-top:1px;font-size:11.5px;opacity:.8}
 .sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -288,6 +289,19 @@ html[data-theme="light"] .world-bubble{background:radial-gradient(circle at 34% 
 .me-line>button{display:block;width:100%;padding:11px 6px;text-align:center;text-wrap:balance;font:600 23px/1.32 var(--serif);color:var(--text);transition:opacity .3s}.me-line>button:active{opacity:.6}.me-lines:has(.on) .me-line:not(.on)>button{opacity:.62}
 .me-line{scroll-margin:70px 0 130px}.me-from{padding:4px 0 20px;animation:fadeIn .35s ease}.me-from>p{margin:0 0 10px;text-align:center;font-size:15px;color:var(--text2)}.me-from>.btn{margin-top:14px}
 .me-state{text-align:center;margin-top:-14px}.me-state p{font-size:16px;color:var(--text2)}.me-state small{display:block;text-wrap:balance;margin-top:4px;font-size:15px;line-height:1.45;color:var(--text2)}.me-state .btn{margin-top:18px}.me-state.busy p{animation:me-busy 4s ease-in-out infinite}@keyframes me-busy{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.me-state.busy p{animation:none}}
+.setup .ask-dots{justify-content:center;margin:-16px 0 16px;padding:0}.setup .step{padding-bottom:26px}.setup .step h2{text-wrap:balance}.setup .step .btn-next{margin-top:26px}
+.setup-logo{display:block;width:96px;height:96px;margin:min(9vh,76px) auto 26px;border-radius:24px;overflow:hidden;animation:mic-breath 6s ease-in-out infinite}.setup-says{margin-top:14px;text-align:center;text-wrap:balance;font-size:18px;line-height:1.5}.setup-small{margin-top:18px;text-align:center;font-size:15px;line-height:1.45;color:var(--text2)}
+.setup .setup-line{width:100%;min-height:62px;margin-top:26px;padding:10px 18px;border:1px solid var(--sheet-edge);border-radius:22px;background:var(--sheet);box-shadow:var(--shade);text-align:center;font:600 26px/1.3 var(--serif);color:var(--text)}
+.setup-kinds,.setup-people{justify-content:center;margin-top:14px}.setup-kinds{transition:opacity .35s}.setup-kinds.waits{opacity:.45}.setup-people .pill{gap:8px}.setup-people .pill .ico{font-size:13px}.setup-people:empty{display:none}
+.setup-lands{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;margin-top:20px}.setup-land{width:33.33%;display:flex;flex-direction:column;align-items:center;gap:11px;padding:2px;font-size:14.5px;line-height:1.2;color:var(--text);transition:opacity .35s}.setup-ball{width:78px;height:78px;border-radius:50%;transition:transform .4s,box-shadow .4s}.setup-land[aria-pressed="true"]{font-weight:600}.setup-land[aria-pressed="true"] .setup-ball{transform:scale(1.1);box-shadow:0 0 0 3px var(--c),0 0 28px color-mix(in srgb,var(--c) 60%,transparent)}.setup-lands:has([aria-pressed="true"]) .setup-land[aria-pressed="false"]{opacity:.6}
+.setup-friends{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.setup-friend{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 4px 12px;border:1.5px solid var(--sheet-edge);border-radius:22px;background:var(--sheet);font-size:14px;line-height:1.2;color:var(--text);transition:opacity .35s,border-color .35s}.setup-friend .scene{width:82px;height:88px;margin:0;pointer-events:none}.setup-friend .scene svg{width:100%;height:100%}.setup-friend[aria-pressed="true"]{border-color:var(--honey);font-weight:600}.setup-friend[aria-pressed="false"]{opacity:.55}
+.setup .world-map{margin:-34px 0 -22px;width:min(100% + 20px,max(210px,(100svh - 430px)*.75));min-width:0}.first-world .step{padding-bottom:0}.first-world .step .btn-next{margin-top:8px}.setup .set-field{margin-top:20px}
+.setup-mic{width:128px;height:128px;margin:34px auto 26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--honey);color:var(--honey-ink);box-shadow:0 0 0 10px color-mix(in srgb,var(--honey) 22%,transparent),0 0 60px color-mix(in srgb,var(--honey) 50%,transparent);animation:mic-breath 6s ease-in-out infinite}.setup-mic.small{width:92px;height:92px;font-size:32px;margin-top:min(12vh,96px)}
+.setup-kinds-shown{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin-top:22px}.setup-kinds-shown span{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--name)}.setup-kinds-shown .ico{color:var(--ink);font-size:18px}
+.setup-skies{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;text-align:center}.setup-skies .sky{display:block;width:92px;height:92px;margin:0 auto 18px}.setup-skies b{font-size:17px}.setup-skies p{margin-top:6px;font-size:15px;line-height:1.45;text-wrap:balance;color:var(--text2)}
+.setup-path{display:flex;flex-direction:column;gap:12px;margin-top:26px}.setup-path>div{display:flex;align-items:center;gap:16px;padding:14px 18px;border:1px solid var(--sheet-edge);border-radius:20px;background:var(--sheet);font-size:15px;line-height:1.4;color:var(--text2)}.setup-path .ico{flex:none;font-size:22px;color:var(--gold)}.setup-path span{text-wrap:balance}.setup-path b{display:block;font-size:17px;color:var(--text)}
+@media(prefers-reduced-motion:reduce){.setup-logo,.setup-mic{animation:none}}
+@media(max-height:700px){.setup-ball{width:64px;height:64px}.setup-friend .scene{width:64px;height:68px}.setup .step .btn-next{margin-top:18px}.setup-mic{width:100px;height:100px;margin:20px auto}.setup-path>div{padding:10px 16px}.setup-skies{margin-top:20px}.setup-skies .sky{width:72px;height:72px}}
 .times-head{text-align:center;font-size:15px;line-height:1.4;color:var(--text2);margin:0}
 .deck.bits{gap:10px;align-items:stretch;animation:label-in .6s both}
 .bit{flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;width:100%;min-width:0;padding:14px 16px 12px;border-radius:22px;text-align:left;font:400 15px/1.45 "DM Sans",sans-serif;color:var(--text);background:color-mix(in srgb,var(--bit,var(--gold)) 11%,transparent)}
@@ -959,6 +973,8 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 .set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
 .set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
 .set-main{width:100%;min-height:52px}.set-live>.set-main{margin-top:8px}.set-why{margin-top:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
+.set-head h1{position:relative}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
+.set-head>i{position:relative;overflow:visible}.saved-now{position:absolute;right:-4px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--honey);color:var(--honey-ink);font-size:15px;animation:saved-in .7s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes saved-in{from{opacity:0;transform:scale(.4)}}
 .set-lines{display:flex;flex-direction:column;gap:9px}
 .set-line{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:13px 18px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text);transition:transform .15s}.set-line>span:nth-child(2){flex:1;min-width:0}.set-line>.ico{font-size:19px;color:var(--gold)}.set-line>.ico:nth-child(3){font-size:14px;color:var(--text3)}
 .set-line b{display:block;font-size:16px;font-weight:600;line-height:1.35}.set-line small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--text2)}
@@ -1017,6 +1033,7 @@ html[data-theme="light"] .talk.day .talk-orb::before{inset:-9%;background:radial
 <script>
 // ─── Per-user config (change this block for each instance) ───
 const CONFIG = {
+  testMode: true, // Jimmy tests: whoever already wrote here is not asked to set Jiya up again
   userName: "Jimmy",
   loves: ["anime","pirates","hero","elements","sport","pirates","anime","elements","hero","water","hero","elements","pirates","anime","food","water","hero","food","sport"], // which LIBRARIES the drawings come from. Named more often means shown more often
   driveFolderId: "1lyseV6ilLZLovnGNHNofo7Q8o-46bhOy",
@@ -1179,12 +1196,24 @@ function checkStorageRoom() {
   setStorageState(roomy ? "ok" : works ? "low" : "full");
   if(storageState === "low" && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
 }
-function exportJournal() {
-  const url = URL.createObjectURL(new Blob([buildSyncPayload()], {type:"application/json"}));
-  const a = document.createElement("a");
-  a.href = url; a.download = "jiya-journal-" + today() + ".json";
-  a.click(); URL.revokeObjectURL(url);
-  toast("Exported");
+// A phone asks where to keep the copy, and only then do we know it is really saved. A computer puts it in Downloads by itself.
+async function exportJournal() {
+  const name = "jiya-journal-" + today() + ".json", file = new File([buildSyncPayload()], name, {type:"application/json"});
+  const done = (how, words) => { DB.set("copied", {at:nowISO(), how, name}); toast(words); document.querySelectorAll(".copy-line").forEach(el => el.update()); };
+  if(matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file]}); done("kept", "Your copy is saved"); return; }
+    catch(e) { if(e.name === "AbortError") { toast("No copy was saved"); return; } } // anything else: try it the ordinary way
+  }
+  const url = URL.createObjectURL(file), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  done("sent", "Look in your Downloads");
+}
+// The line for it on the Backup page, which remembers the last copy.
+function copyLine() {
+  const el = setLine("page", "Download a copy", " ", exportJournal), small = el.querySelector("small"); el.classList.add("copy-line");
+  el.update = () => { const c = DB.get("copied"); small.textContent = !c.at ? "Your whole journal as one file" : (c.how === "kept" ? "Last copy saved " : "Last copy sent to your Downloads ") + agoOf(c.at); };
+  el.update(); return el;
 }
 
 // ─── Migrate V1 → V2 if needed ───
@@ -1429,7 +1458,10 @@ function driveInit() {
         client_id: CONFIG.clientId,
         scope: DRIVE_SCOPE,
         prompt: "",
+        // Google's window was blocked or closed. Without this nobody would ever hear about it, and "Saving" stayed forever.
+        error_callback: () => noToken(),
         callback: (response) => {
+          clearTimeout(tokenTimer); noToken = () => {};
           if(response.error) {
             // Silent refresh failed (e.g. PWA cookie jar stale). Don't error-nag
             // the user — flip to needsAuth so they can one-tap reconnect.
@@ -1482,6 +1514,7 @@ function driveInit() {
         state.drive.signedIn = true; // optimistic — callback will correct if silent fails
         state.drive.silentAttempted = true;
         setDriveStatus("syncing"); // briefly show we're trying
+        waitForToken(() => { state.drive.signedIn = false; setDriveStatus("needsAuth"); render(); });
         state.drive.tokenClient.requestAccessToken({prompt: ""});
       } else {
         render();
@@ -1498,7 +1531,17 @@ function clearCachedToken() {
   DB.set("driveToken", {});
 }
 
+// Asking Google for a new key can fail without a word, for example when the phone blocks its window.
+// So whoever asks also says what to do when no answer comes, and "noToken" does that once.
+let tokenTimer = 0, noToken = () => {};
+function waitForToken(giveUp) {
+  clearTimeout(tokenTimer);
+  noToken = () => { clearTimeout(tokenTimer); noToken = () => {}; giveUp(); };
+  tokenTimer = setTimeout(() => noToken(), 25000);
+}
+
 function driveSignIn(silent) {
+  noToken = () => {}; // a tap on Reconnect that is closed again changes nothing
   if(!state.drive.tokenClient) {
     setDriveStatus("error", "Drive not initialized");
     return;
@@ -1547,7 +1590,10 @@ function ensureFreshToken() {
     // Token is stale. Try ONE silent refresh. If it fails, surface needsAuth
     // and reject cleanly so the caller can route to a friendly UI state.
     const oldCallback = state.drive.tokenClient.callback;
+    // If Google does answer late, the ordinary callback still takes the key and backs up.
+    waitForToken(() => { state.drive.tokenClient.callback = oldCallback; clearCachedToken(); reject(new Error("NEEDS_AUTH")); });
     state.drive.tokenClient.callback = (response) => {
+      clearTimeout(tokenTimer); noToken = () => {};
       state.drive.tokenClient.callback = oldCallback;
       if(response.error) {
         clearCachedToken();
@@ -1627,6 +1673,7 @@ function buildSyncPayload() {
     world: state.world,
     loops: state.loops,
     me: state.me,
+    setup: {at:DB.get("setup").at || "", matters:DB.get("setup").matters || []},
     about: {names:voiceSettings().names, about:voiceSettings().about}, // never the voice keys
     meta: {
       totalDays: Object.keys(state.days).length,
@@ -1764,6 +1811,7 @@ function restoreFromDrive() {
     mergeWorld(copy.world, data.world);
     mergeLoops(copy.loops, data.loops);
     mergeMe(copy.me, data.me);
+    if(data.setup?.at && !DB.get("setup").matters?.length) DB.set("setup", {...DB.get("setup"), at:DB.get("setup").at || data.setup.at, matters:data.setup.matters || []});
     if(!mine.about) mine.about = data.about?.about || "";
     if(!mine.names || mine.names === "Jiya") mine.names = data.about?.names || mine.names;
     Object.entries(data.days || {}).forEach(([date, day]) => { copy.days[date] = mergeDay(copy.days[date], day); });
@@ -2086,6 +2134,16 @@ const typeOf = m => MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0];
 // The parts of life a moment touched, as small icons.
 const areaIcons = m => (m.categories || []).map(getCategoryById).filter(Boolean).map(c => h("span", {role:"img", "aria-label":c.label, title:c.label}, ico(c.icon || "spark")));
 
+// Opens one of the pages in the bottom bar.
+function openPage(id) {
+  state.view = id; state.worldSection = state.worldOne = null; state.worldLegend = false;
+  state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
+  if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
+  render(); scrollTo(0, 0);
+}
+// The J is the way home: from anywhere, one tap is today. It glows once, like a lamp someone left on for you.
+function goHome() { state.openRundown = null; openPage("today"); document.querySelector(".brand-home")?.classList.add("lit"); }
+
 function renderHeader() {
   const streak = getStreak(), sync = state.drive, settingsOpen = state.view === VOICE_SETUP_VIEW;
   const syncText = sync.status === "needsAuth" ? "Tap to reconnect Drive"
@@ -2095,7 +2153,7 @@ function renderHeader() {
   const settings = open => { state.openSet = open || null; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
   return h("div", {className:"header"},
     h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null, streak > 1 ? h("small", null, "Day Streak") : null),
-    h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:"Jiya"})),
+    h("div", {className:"brand"}, h("button", {className:"brand-home", "aria-label":"Jiya, back to today", onClick:goHome}, h("img", {className:"brand-mark", src:APP_ICON, alt:""}))),
     h("div", {className:"header-end"},
       // Only shows when the backup needs something (see .sync-btn). One tap reconnects when the Drive session is stale.
       h("button", {className:"header-btn sync-btn", "aria-label":"Backup: " + syncText, title:syncText, onClick:() => { if(sync.status === "needsAuth") driveSignIn(false); else settings("Backup"); }},
@@ -2106,12 +2164,7 @@ function renderHeader() {
 
 function renderNav() {
   // From doing to looking back: now, what's next, say it, what happened, who you are. Every symbol has its name, so nobody has to guess.
-  const tab = (id, icon, label) => { const on = state.view === id || id === "history" && state.view === "summary"; return h("button", {className:"nav-btn" + (on ? " active" : ""), ...(on ? {"aria-current":"page"} : {}), onClick:() => {
-    state.view = id; state.worldSection = state.worldOne = null; state.worldLegend = false;
-    state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
-    if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
-    render(); scrollTo(0, 0);
-  }}, ico(icon), h("span", null, label)); };
+  const tab = (id, icon, label) => { const on = state.view === id || id === "history" && state.view === "summary"; return h("button", {className:"nav-btn" + (on ? " active" : ""), ...(on ? {"aria-current":"page"} : {}), onClick:() => openPage(id)}, ico(icon), h("span", null, label)); };
   return h("div", {className:"bottom-nav"},
     tab("today", "page", "Today"), tab("goals", "target", "Goals"),
     h("button", {className:"nav-talk", "aria-label":"Talk", style:{animationDelay:-(Date.now() % 6000) + "ms"}, onClick:() => openTalk("day", null, "slide")}, ico("mic")),
@@ -3104,7 +3157,7 @@ function renderChange(modal) {
 
 function renderModal() {
   // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
-  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
   if(state.modal.type === "write") renderWriting(modal);
@@ -3112,6 +3165,7 @@ function renderModal() {
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
   else if(state.modal.type === "waiting") renderWaitingModal(modal);
   else if(state.modal.type === "me") renderMeSheet(modal);
+  else if(state.modal.type === "setup") renderSetup(modal);
 
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
@@ -3536,6 +3590,11 @@ function whoToday(words, date) {
 // The one asleep tonight, "" for nobody.
 function sleeperOf(words, date) {
   const {cat, off} = castToday(date), library = words.quiet ? cat ? "cat" : "" : libraryOf(date);
+  // Whoever was there today also says good night, unless they were turned off since. Someone else only comes on a day nobody was there.
+  const kept = DB.get("companion"), mine = kept.date === date && !words.quiet && !off.includes(kept.who) ? kept.who : "";
+  if(mine === "cat" && cat) return "cat";
+  const own = mine && Object.values(BEDTIMES).flat().find(x => x.who.split(" ").includes(mine));
+  if(own) return own;
   if(!library || library === "cat") return library;
   return drawnFor(BEDTIMES[library].filter(x => x.who.split(" ").some(n => !off.includes(n))), date);
 }
@@ -6316,7 +6375,8 @@ function placeOnLanes(items) {
 function renderWorldMap(open) {
   const W = 330, H = 440, lately = worldLately(), most = Math.max(1, ...SECTIONS.map(s => lately[s.id])), sum = SECTIONS.reduce((n, s) => n + lately[s.id], 0);
   const sure = sum / (sum + 6); // with little to go on they all stay in the middle lane
-  let nears = SECTIONS.map(s => sure * lately[s.id] / most + (1 - sure) * .4);
+  const wish = DB.get("setup").matters || [], new_ = wish.length ? Math.max(0, 1 - sum / 15) : 0; // what they picked in the beginning, until their own words say enough
+  let nears = SECTIONS.map(s => { const near = sure * lately[s.id] / most + (1 - sure) * .4; return near + ((wish.includes(s.id) ? .8 : .34) - near) * new_; });
   while(nears.filter(n => n >= .62).length > 3) nears = nears.map(n => n * .97); // when nearly everything is close, nothing stands out
   const spots = placeOnLanes(SECTIONS.map((s, i) => { const near = nears[i], lane = near >= .62 ? 0 : near >= .27 ? 1 : 2; return {id:s.id, near, lane, r:19 + 27 * near, half:s.label.length * LANES[lane].size * .255}; }));
   const still = stillness(), canvas = h("canvas", {className:"world-air", "aria-hidden":"true"}), light = getTheme() === "light", air = light ? "#e4efec" : "#102526", ink = light ? "38,98,96" : "196,236,228", css = getComputedStyle(document.documentElement), tones = SECTIONS.map(s => css.getPropertyValue(s.color.slice(4, -1)).trim());
@@ -7920,6 +7980,7 @@ const AWAY_MINUTES = 5;
 let openedOn = today(), leftAt = 0;
 function onOpen() {
   if(state.modal || voice.mode !== "idle") return; // don't interrupt something unfinished
+  if(needsSetup()) { document.querySelector(".talk")?.remove(); return openSetup(); }
   const now = today(), newDay = openedOn !== now, hour = new Date().getHours();
   if(!newDay && Date.now() - leftAt < AWAY_MINUTES * 60000) return;
   if(newDay) { openedOn = now; rolloverGoals(); }
@@ -8553,6 +8614,93 @@ function hereToday() {
 const pictureIn = (drawing, view) => { const el = h("div", {className:"scene", "aria-hidden":"true"}); el.innerHTML = '<svg viewBox="' + view + '">' + drawing + "</svg>"; return el; };
 
 // The name Jiya says out loud and on screen. It starts as `CONFIG.userName`, which itself never changes, because storage and file names hang on it. Stays on this device.
+// ─── The first time ───
+// Someone new meets Jiya here: a few questions, one per page, then their own world, and a short tour. Every question can be skipped, everything is kept right away,
+// and whoever stops halfway goes on where they were. It is the same lake as writing, and the light grows with every step.
+// Storage key `setup`: {step, matters, at}. `at` is set once it is done, and then it never comes by itself again.
+const ASKS_FIRST = ["name", "people", "matters", "friends", "about"], TOUR = ["talk", "sky", "path"], MOST_MATTERS = 3;
+const hasWritten = () => Object.values(state.days).some(dayHasContent);
+const needsSetup = () => !DB.get("setup").at && !(CONFIG.testMode && hasWritten());
+const setupSteps = () => { const s = voiceSettings(); return ["hello", ...ASKS_FIRST, "world", ...TOUR, ...(s.groqKey || s.deepgramKey ? [] : ["keys"]), "yours", "ready"]; };
+function openSetup() { state.view = "today"; state.modal = {type:"setup", step:DB.get("setup").step || "hello", way:setupSteps()}; render(); }
+// Straight to what fits now: the morning, the night or just talking.
+function endSetup(then) {
+  const {step, ...kept} = DB.get("setup"); DB.set("setup", {...kept, at:nowISO()}); scheduleDriveSync();
+  state.modal = null; openedOn = ""; if(then) then(); else onOpen();
+}
+function renderSetup(modal) {
+  const form = state.modal, way = form.way, at = Math.max(0, way.indexOf(form.step)), step = way[at], kept = () => DB.get("setup");
+  const go = to => { if(state.modal !== form) return; document.activeElement?.blur(); form.step = way[to]; form.enter = true; DB.set("setup", {...kept(), step:form.step}); render(); document.querySelector(".modal").scrollTop = 0; };
+  const page = writePage(modal, form, at > 0 && step !== "world" && step !== "ready" ? () => go(at - 1) : null), top = page.previousElementSibling, next = () => go(at + 1);
+  form.much = () => .12 + .88 * at / (way.length - 1); form.rgb = [238, 191, 115]; modal.classList.add("setup", "first-" + step);
+  top.lastChild.replaceWith(h("span", {className:"blank"})); // there is no way to close it by accident
+  const row = ASKS_FIRST.includes(step) ? ASKS_FIRST : TOUR.includes(step) ? TOUR : null;
+  if(row) page.append(h("div", {className:"ask-dots", role:"img", "aria-label":row.indexOf(step) + 1 + " of " + row.length}, ...row.map((x, i) => h("i", {className:x === step ? "on" : i < row.indexOf(step) ? "past" : ""}))));
+  const title = text => h("h2", null, text), hint = text => h("span", {className:"ask-hint"}, text), main = (text, then = next) => h("button", {className:"btn btn-next", onClick:then}, text), skip = (text, then = next) => h("button", {className:"btn btn-skip", onClick:then}, text);
+
+  if(step === "hello") {
+    const logo = h("img", {className:"setup-logo", src:APP_ICON, alt:""}), known = !form.fresh && hasWritten(); // `fresh` shows it as someone new sees it
+    return page.append(...[logo, title(known ? "Hi, " + callMe() + "." : "Hi, I'm Jiya."), h("p", {className:"setup-says"}, known ? "I look a little different now, and I'd love to get to know you better. Everything you wrote is still here." : "You say what's on your mind, and over time it shows you who you are."), main("Let's begin"),
+      known ? null : skip("I already have a journal", () => endSetup(() => openSet("Backup")))].filter(Boolean));
+  }
+  if(step === "name") {
+    const input = h("input", {className:"setup-line", maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"next", "aria-label":"What may I call you?", placeholder:CONFIG.userName}); input.value = DB.get("you").name || "";
+    input.addEventListener("input", () => { DB.set("you", {name:input.value.trim()}); bigWave(form, input, 40); }); input.addEventListener("keydown", e => { if(e.key === "Enter") { e.preventDefault(); next(); } });
+    return page.append(title("What may I call you?"), hint("Your name, a nickname, anything you like to hear"), input, main("Next"));
+  }
+  if(step === "people") {
+    const input = h("input", {className:"setup-line", maxlength:"40", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"done", "aria-label":"A name", placeholder:"A name"}), chips = h("div", {className:"pills setup-people"}), button = main("Next");
+    const mine = () => state.world.filter(w => !w.removed && w.named && kindOf(w).person);
+    const show = () => { const all = mine(), ready = !!input.value.trim(); kinds.classList.toggle("waits", !ready); button.textContent = all.length ? "Next" : "Skip";
+      chips.replaceChildren(...all.map(w => h("button", {className:"pill on", "aria-label":"Take " + w.name + " away", onClick:() => { w.removed = true; saveWorld(); show(); }}, h("span", null, w.name + (kindOf(w).id === "person" ? "" : ", " + kindOf(w).label.toLowerCase())), ico("close")))); };
+    const kinds = h("div", {className:"pills setup-kinds"}, ...["partner", "family", "friend", "pet", "person"].map(id => { const k = KINDS.find(x => x.id === id); return h("button", {className:"pill", onClick:e => {
+      const name = input.value.trim(); if(!name) return input.focus();
+      let w = findWorld(name); if(w) { w.removed = false; delete w.into; w.kind = id; w.checked = true; } else { w = newBubble(name, id); w.checked = true; if(["partner", "friend", "pet"].includes(id)) w.relation = id; state.world.push(w); }
+      saveWorld(); bigWave(form, e.currentTarget, 70); input.value = ""; show(); input.focus();
+    }}, k.label); }));
+    input.addEventListener("input", show); input.addEventListener("keydown", e => { if(e.key === "Enter") e.preventDefault(); });
+    page.append(title("Who matters to you?"), hint("Type a name, then tap who they are. Then I know who you mean, and how to spell it."), input, kinds, chips, button); return show();
+  }
+  if(step === "matters") {
+    const picked = () => kept().matters || [], says = h("span", {className:"ask-hint", role:"status"}), button = main("Next");
+    const tiles = SECTIONS.map(s => h("button", {className:"setup-land", style:"--c:" + s.color, onClick:e => { const now = picked(), on = now.includes(s.id); if(!on && now.length >= MOST_MATTERS) { says.textContent = "Three is plenty. Tap one to let it go."; return; }
+      DB.set("setup", {...kept(), matters:on ? now.filter(x => x !== s.id) : [...now, s.id]}); if(!on) bigWave(form, e.currentTarget, 80); show(); }}, landOf(s.id, "setup-ball"), h("span", null, s.label)));
+    const show = () => { const now = picked(); says.textContent = "Pick up to three"; tiles.forEach((t, i) => t.setAttribute("aria-pressed", String(now.includes(SECTIONS[i].id)))); button.textContent = now.length ? "Next" : "Skip"; };
+    page.append(title("What's on your mind most?"), says, h("div", {className:"setup-lands"}, ...tiles), button); return show();
+  }
+  if(step === "friends") {
+    const isOn = k => { const now = castToday(today()); return k === "cat" ? now.cat : now.first.includes(k); }, groups = Object.keys(GROUPS).filter(k => !ON_ICE.includes(k));
+    const tiles = groups.map(k => h("button", {className:"setup-friend", onClick:e => { const now = castChoice(), mine = k === "cat" ? [] : Object.keys(LIBRARIES[k]); DB.set("cast", {groups:{...now.groups, [k]:!isOn(k)}, off:now.off.filter(n => !mine.includes(n))}); if(isOn(k)) bigWave(form, e.currentTarget, 80); show(); }},
+      pictureIn(k === "cat" ? THE_CAT.bright : LIBRARIES[k][{pirates:"sailor", hero:"guardian"}[k] || Object.keys(LIBRARIES[k])[0]], "46 -4 128 148"), h("span", null, GROUPS[k])));
+    const show = () => tiles.forEach((t, i) => t.setAttribute("aria-pressed", String(isOn(groups[i]))));
+    page.append(title("Who keeps you company?"), hint("One of them is with you each day. Tap to turn a group on or off."), h("div", {className:"setup-friends"}, ...tiles), main("Next")); return show();
+  }
+  if(step === "about") {
+    const ta = h("textarea", {rows:4, "aria-label":"About you", placeholder:"What you do, what you're working on, what you love…"}), button = main("Next"); ta.value = voiceSettings().about || "";
+    const show = () => { button.textContent = ta.value.trim() ? "Next" : "Skip"; }; let timer; const keep = () => { clearTimeout(timer); DB.set("voice", {...voiceSettings(), about:ta.value.trim()}); };
+    ta.addEventListener("input", e => { ripple(form, ta, e); show(); clearTimeout(timer); timer = setTimeout(keep, 300); }); button.onclick = keep; ta.addEventListener("blur", keep);
+    page.append(title("Anything I should know?"), hint("It helps me understand you. It goes along when what you say gets sorted."), ta, button); return show();
+  }
+  if(step === "world") {
+    state.worldClock = 0; const map = renderWorldMap(() => {}); map.inert = true;
+    return page.append(title("Nice to meet you, " + callMe() + "."), hint("This is your world, with you in the middle. It grows every time you talk."), map, main("Show me around"), skip("Skip the tour", () => go(at + 1 + TOUR.length)));
+  }
+  if(step === "talk") return page.append(title("Tap, and just talk"), h("div", {className:"setup-mic", "aria-hidden":"true"}, ico("mic")), h("p", {className:"setup-says"}, "Say it the way you'd tell a friend. I write it down and sort it for you."), h("div", {className:"setup-kinds-shown"}, ...inPairs(NEW_TYPES).map(t => h("span", {className:"k-" + t.id}, ico(t.icon), t.label))), h("p", {className:"setup-small"}, "Not in the mood to talk? You can always write."), main("Next"));
+  if(step === "sky") return page.append(title("I'm there in the morning, and at night"), h("div", {className:"setup-skies"}, ...[["morning", "The sun", "How did you sleep? What do you want today to be?"], ["night", "The moon", "How did it go? Then you let the day go."]].map(([k, name, text]) => h("div", null, h("span", {className:"sky " + k, "aria-hidden":"true"}), h("b", null, name), h("p", null, text)))), h("p", {className:"setup-small"}, "A few minutes, or skip it. Nothing is ever late."), main("Next"));
+  if(step === "path") return page.append(title("Everything has its place"), h("div", {className:"setup-path"}, ...[["page", "Today", "What you said today"], ["target", "Goals", "They grow on a tree, and are never late"], ["clock", "Look back", "Every day you wrote is a light"], ["world", "Your world", "Tap yourself to see what I know about you"]].map(([icon, name, text]) => h("div", null, ico(icon), h("span", null, h("b", null, name), text)))), main("Next"));
+  if(step === "keys") {
+    const field = (key, label) => { const el = h("input", {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false", placeholder:"Paste it here"}); el.value = voiceSettings()[key]; el.addEventListener("input", () => { DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}); show(); }); return h("label", {className:"set-field"}, h("span", null, label), el); }, button = main("Next");
+    const show = () => { const s = voiceSettings(); button.textContent = s.groqKey || s.deepgramKey ? "Next" : "Later"; };
+    page.append(title("So I can hear you"), hint("I need two keys, only this once. Whoever gave you Jiya can help. Until then you can write."), field("groqKey", "Groq key"), field("deepgramKey", "Deepgram key"), button); return show();
+  }
+  if(step === "yours") {
+    const d = state.drive, safe = d.signedIn;
+    return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), "Two services, Groq and Deepgram, write it down. Settings always shows what gets sent"))),
+      ...(safe || !d.ready ? [main("Next")] : [main("Turn on my backup", () => driveSignIn(false)), skip("Later")]));
+  }
+  page.append(h("div", {className:"setup-mic small", "aria-hidden":"true"}, ico("mic")), title("That's it, " + callMe() + "."), h("p", {className:"setup-says"}, "There's no wrong way to do this. One sentence is enough."), main("Start", () => endSetup()));
+}
+
 const callMe = () => (DB.get("you").name || "").trim() || CONFIG.userName;
 function setName(wrap) {
   const hour = new Date().getHours(), day = hour >= 4 && hour < 18, hi = () => (hour >= 4 && hour < 12 ? "Good morning, " : day ? "Hello, " : "Good evening, ") + callMe();
@@ -8621,19 +8769,26 @@ function setCharacters(wrap) {
 }
 
 function setBackup(wrap) {
-  const d = state.drive, live = h("div", {className:"set-live"}), was = d.status + d.signedIn + d.ready;
+  const d = state.drive, live = h("div", {className:"set-live"}), was = d.status + d.signedIn + d.ready; let before = "", slow = 0;
   const paint = () => {
     const now = backupSays(), main = (text, go) => h("button", {className:"btn btn-gold set-main", onClick:go}, text);
     live.replaceChildren(...[setHead("Backup", ico("cloud"), now.title, now.line),
       d.conflict ? renderBackupConflict() : d.status === "needsAuth" ? main("Reconnect", () => driveSignIn(false)) : !d.ready ? null : !d.signedIn ? main("Sign in with Google", () => driveSignIn(false))
         : h("button", {className:"btn btn-ghost set-main", ...(d.status === "syncing" ? {disabled:""} : {}), onClick:() => performDriveSync()}, d.status === "error" ? "Try again" : "Back up now"),
       d.lastError && d.status !== "synced" ? h("p", {className:"set-why"}, "What went wrong: " + d.lastError) : null].filter(Boolean));
+    // Three dots while it saves, and one soft check when it just worked.
+    const saving = d.status === "syncing" && d.ready && d.signedIn && !d.conflict && navigator.onLine, head = live.querySelector(".set-head"); clearTimeout(slow);
+    if(saving) {
+      head.querySelector("h1").append(h("span", {className:"dots", "aria-hidden":"true"}, h("b"), h("b"), h("b")));
+      slow = setTimeout(() => { const p = live.isConnected && live.querySelector(".set-head p"); if(p) p.textContent = "Still going. You can leave this page, it carries on by itself."; }, 10000);
+    } else if(before === "syncing" && d.status === "synced") head.querySelector("i").append(h("b", {className:"saved-now"}, ico("check")));
+    before = d.status;
   };
   live.update = paint; paint();
   const moments = Object.values(state.days).reduce((sum, day) => sum + (day.moments?.length || 0), 0), fact = (name, value) => h("div", {className:"set-fact"}, h("span", null, name), h("b", null, value));
   const signOut = () => { if(confirm("Sign out of Google? Your journal stays on this device, but it won't be backed up until you sign in again.")) driveSignOut(); };
   wrap.append(live, h("div", {className:"set-lines"},
-    setLine("page", "Download a copy", "Your whole journal as one file", exportJournal),
+    copyLine(),
     d.signedIn || d.status === "needsAuth" ? setLine("close", "Sign out of Google", "Your journal stays on this device", signOut) : null),
     setMore("The details", false, d.userEmail ? fact("Google account", d.userEmail) : null, d.lastSyncAt ? fact("Last backup", new Date(d.lastSyncAt).toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"})) : null,
       fact("Days", String(Object.keys(state.days).length)), fact("Entries", String(moments)),
@@ -8664,7 +8819,7 @@ function startOver() {
   dropAllRecordings(); DB.set("drafts", {});
   state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
   state.days = {}; state.dG = {}; state.wG = {}; state.mG = {}; state.world = [];
-  DB.set("world", {}); state.loops = []; DB.set("loops", {}); state.me = blankMe(); DB.set("me", {}); voice.result = null;
+  DB.set("world", {}); state.loops = []; DB.set("loops", {}); state.me = blankMe(); DB.set("me", {}); DB.set("setup", {}); voice.result = null;
   state.dayDate = today(); initDay();
   state.openSet = null; toast("Your journal here is empty");
   render();
