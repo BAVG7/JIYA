@@ -2249,7 +2249,7 @@ const cutOf = (w, tall, inn) => { const c = w * .13 - inn * .42, l = inn, r = w 
 const weightAt = t => { const p = t % 8 / 8, soft = x => x * x * (3 - 2 * x); return p < .42 ? soft(p / .42) : p < .66 ? 1 : 1 - soft((p - .66) / .34); };
 // `room` is the same material behind an opened card: quieter, and as long as the page.
 const VIEWS = {
-  // The last warm light over a sea of clouds. The card itself has a clear edge, and a few clouds rest on it and hang over a little.
+  // The last warm light over a sea of clouds. Everything stays inside the clear edge of the card.
   felt(g, w, tall, t, room) {
     const inn = room ? 8 : 20, r = room ? 34 : 44, wide = w - inn * 2, high = tall - inn * 2, shape = () => { g.beginPath(); g.moveTo(inn + r, inn); [[w - inn, inn, w - inn, tall - inn], [w - inn, tall - inn, inn, tall - inn], [inn, tall - inn, inn, inn], [inn, inn, w - inn, inn]].forEach(p => g.arcTo(...p, r)); g.closePath(); };
     const cloud = (own, x, y, size, much = 1) => { const [lit, deep] = [[[255, 226, 192], [196, 118, 118]], [[255, 200, 172], [152, 86, 108]], [[226, 156, 150], [98, 60, 94]], [[196, 164, 200], [104, 78, 126]]][own - 1]; g.globalAlpha = much; g.drawImage(onceOf("cloud" + own, () => cloudOf(own, lit, deep)), x - size / 2, y - size * .3, size, size * 390 / 720); g.globalAlpha = 1; };
@@ -2265,12 +2265,12 @@ const VIEWS = {
       const big = w * size, apart = big * .56, off = t * fast % apart; for(let i = -1; i < Math.ceil(w / apart) + 2; i++) cloud(own, i * apart + off, tall * y, big);
     });
     const c = g.createLinearGradient(0, tall * .84, 0, tall); c.addColorStop(0, "rgba(72,46,74,0)"); c.addColorStop(1, "rgba(72,46,74,.8)"); g.fillStyle = c; g.fillRect(0, tall * .84, w, tall * .16);
+    // A few faded clouds in the corners. They drift past the edge, and the card crops them there, like a window does.
+    const sway = (i, much) => much * Math.sin(t * .32 + i * 2.1), size = Math.min(wide, 330);
+    cloud(4, inn + size * .1 + sway(1, 6), inn + 20 + sway(2, 2), size * .62, .62); cloud(4, w - inn - size * .02 + sway(3, 6), inn + 34 + sway(4, 2), size * .44, .4);
+    cloud(3, inn + size * .12 + sway(5, 6), tall - inn - 24 + sway(6, 2), size * .66, .8); cloud(3, w - inn - size * .14 + sway(7, 6), tall - inn - 28 + sway(8, 2), size * .74, .8);
     g.restore();
     const rim = g.createLinearGradient(0, inn, 0, tall - inn); rim.addColorStop(0, "rgba(226,206,244,.5)"); rim.addColorStop(.7, "rgba(255,206,170,.3)"); rim.addColorStop(1, "rgba(255,206,180,.12)"); g.strokeStyle = rim; g.lineWidth = 1.2; shape(); g.stroke();
-    const sway = (i, much) => much * Math.sin(t * .32 + i * 2.1), size = Math.min(wide, 330), off = room ? size * .12 : 0; // on an opened page they would reach past the screen
-
-    cloud(4, inn + off + size * .16 + sway(1, 4), inn + 22 + sway(2, 2), size * .5, .9);
-    cloud(3, inn + off + size * .19 + sway(5, 4), tall - inn - 22 + sway(6, 2), size * .56); cloud(3, w - inn - off - size * .23 + sway(7, 4), tall - inn - 26 + sway(8, 2), size * .64);
   },
   // Stone getting wet: drops land, gather, and find their way down.
   hard(g, w, tall, t, room) {
