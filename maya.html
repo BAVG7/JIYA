@@ -505,7 +505,8 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .friend .scene{width:auto;margin:-60px -20px 0;padding-top:60px;--sides:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);--floor:linear-gradient(#000 91%,transparent);-webkit-mask-image:var(--sides),var(--floor);-webkit-mask-composite:source-in;mask-image:var(--sides),var(--floor);mask-composite:intersect}
 .friend .scene svg{width:min(56vw,216px);margin:0 auto}
 .friend .scene.hush{color:#a9a0ea}html[data-theme="light"] .friend .scene.hush{color:#4d4797}
-.visit{position:fixed;z-index:60;left:50%;bottom:calc(var(--safe-bot) + 96px);width:300px;margin-left:-150px;padding:44px 20px 18px;pointer-events:none;border-radius:36px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--soft),0 14px 44px rgba(0,0,0,.28);transition:opacity .6s,transform .6s;animation:visit-in .5s ease-out}
+.visit{position:fixed;z-index:60;left:50%;top:50%;translate:0 -50%;width:300px;margin-left:-150px;padding:44px 20px 18px;pointer-events:none;border-radius:36px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--soft),0 14px 44px rgba(0,0,0,.28);transition:opacity .6s,transform .6s;animation:visit-in .5s ease-out}
+.visit.by-lake{--bg:#261c28;z-index:510}html[data-theme="light"] .visit.by-lake{--bg:#fffaf2}html[data-sky="night"]:not([data-theme="light"]) .visit.by-lake{--bg:#201c34}
 .visit.leaving{opacity:0;transform:translateY(14px)}
 @keyframes visit-in{from{opacity:0;transform:translateY(24px) scale(.92)}}
 .scene .act{transform-box:view-box;transform-origin:110px 140px;animation:2.4s .35s ease-in-out both}
@@ -879,10 +880,14 @@ html[data-theme="light"] .write-kind{--ink:oklch(.52 calc(var(--k)*1.05) var(--h
 .write-kind.on{transform:scale(1.03);--tint:oklch(.76 var(--k) var(--h)/.6);border-color:var(--ink);box-shadow:0 0 34px 2px oklch(.76 var(--k) var(--h)/.45)}.write-kinds:has(.on) .write-kind:not(.on){opacity:.45}
 .writing .opt{background:var(--sheet);border-color:var(--sheet-edge);box-shadow:var(--shade)}
 .writing .step .pill{background:var(--sheet);border-color:var(--sheet-edge)}.writing .step .pill.add{background:color-mix(in srgb,var(--under) 45%,transparent);border-color:color-mix(in srgb,var(--text2) 60%,transparent)}
-.step .write-cats .pill .ico{color:var(--c)}.writing .step .write-cats .pill.on{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 42%,var(--under))}
+.write-isles{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;margin-top:22px}
+.write-isle{width:33.33%;min-height:88px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 3px;font-size:14.5px;line-height:1.2;text-align:center;color:var(--text)}
+.isle-ball{position:relative;display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;font-size:25px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 24%,transparent),transparent 74%),var(--card);box-shadow:var(--shade);transition:transform .3s,background .3s,box-shadow .3s,color .3s}
+.isle-ball i{position:absolute;right:-3px;top:-3px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:13px;background:var(--honey);color:var(--honey-ink);transform:scale(0);transition:transform .25s}
+.write-isle.on{font-weight:600}.write-isle.on .isle-ball{transform:scale(1.06);border-color:var(--c);background:color-mix(in srgb,var(--c) 40%,var(--under));color:color-mix(in srgb,var(--c) 40%,var(--text));box-shadow:0 0 26px 0 color-mix(in srgb,var(--c) 45%,transparent)}.write-isle.on .isle-ball i{transform:none}
 .write-more{margin-top:8px}.write-more .write-open:empty{display:none}.step .write-open{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.step .write-more .pill.on{color:var(--gold)}.writing .step .write-more .pill.on{border-color:var(--gold)}
-.write-saved{position:absolute;left:0;right:0;top:calc(40% - 134px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 2.2s ease both}.write-saved.up{top:calc(40% + 74px);animation-duration:1.45s}
-@keyframes write-saved{0%,24%{opacity:0;transform:translateY(8px)}45%,78%{opacity:1;transform:none}100%{opacity:0}}
+.write-saved{position:absolute;left:0;right:0;top:calc(50% - 194px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 4.9s ease both}.write-saved.brief{animation-duration:2.3s}.write-saved.up{top:calc(40% + 74px);animation-duration:1.45s}
+@keyframes write-saved{0%,17%{opacity:0;transform:translateY(8px)}26%,92%{opacity:1;transform:none}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.paper.calls .paper-arrow{animation:none}.writing .step{transition:none}.paper.on .note-mic{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 35%,transparent)}}
 .set-name{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-22px 0 -20px;padding:0 14px;font-size:16px;color:var(--text2)}.set-name b{font-weight:600;color:var(--text)}.set-name .ico{font-size:15px;color:var(--gold)}
 /* Settings */
@@ -2735,6 +2740,11 @@ function ripple(form, ta, e) {
   L.drop = L.t; const near = L.away ? 0 : .32; L.rings.push({x:caretAt(ta) + 22 * (Math.random() - .5), d:.24 + near + .36 * Math.random(), t:0, // closer by with the keyboard open, below the buttons
     much:/^delete/.test(e?.inputType || "") ? .45 : 1}); if(L.rings.length > 14) L.rings.shift();
 }
+// A choice is a bigger, slower wave, right below where it was tapped. `reach` is how far it goes.
+function bigWave(form, el, reach) {
+  const L = form.light; if(!L || stillness()) return; const box = el.getBoundingClientRect(); L.beat = 1; L.drop = L.t;
+  L.rings.push({x:box.left + box.width / 2 - el.closest(".modal").getBoundingClientRect().left, d:.42, t:0, much:1, reach});
+}
 // Behind the writing pages is a quiet lake: evening in dark, early morning in light. Every light on it is something written that day, so nobody starts on an empty page.
 // The new light shines on the water while they write, and the water moves a little with every word.
 function writeLight(form, top) {
@@ -2765,22 +2775,26 @@ function writeLight(form, top) {
       const d = .04 + .94 * chance(i * 3 + 1), near = i % 2 === 0, x = w * (.5 + (chance(i * 7 + 2) - .5) * (near ? .1 + .3 * d : 1.05)) + Math.sin(t * .22 + i) * 9, a = Math.max(0, Math.sin(t * (.45 + .3 * chance(i)) + i * 2.1)), long = (5 + 20 * d) * (.7 + .5 * chance(i * 5));
       g.fillStyle = near ? line(mixRgb(tone, [255, 255, 250], pick(.3, .55)), a * (.26 + .4 * L.size + .4 * L.beat + .5 * L.hear)) : line(pick([255, 206, 170], [255, 255, 255]), a * pick(.13, .5)); g.beginPath(); g.ellipse(x, H + deep * d, long * 1.25, .7 + 1.1 * d, 0, 0, 7); g.fill(); // thin at both ends, like real ones
     }
-    L.rings = L.rings.filter(q => (q.t += dt) < 1.7);
-    L.rings.forEach(q => { // one drop for each key: a ring that grows and is gone again
-      const y = q.y = H + deep * q.d, a = (1 - q.t / 1.7) ** 2 * q.much * pick(.42, .85), c = mixRgb(tone, [255, 255, 250], pick(.45, .75)); q.r = 3 + 48 * (1 - Math.exp(-q.t * 1.5));
-      glowAt(g, q.x, y, 16, c.map(Math.round).join(), a * Math.max(0, 1 - q.t * 3)); g.lineWidth = 1.3;
-      g.strokeStyle = line(c, a); g.beginPath(); g.ellipse(q.x, y, q.r, q.r * .24, 0, 0, 7); g.stroke();
+    const life = q => q.reach ? 1.5 + q.reach / 130 : 1.7;
+    L.rings = L.rings.filter(q => (q.t += dt) < life(q));
+    L.rings.forEach(q => { // a drop for each key, and a wave of a few rings for a choice
+      const y = q.y = H + deep * q.d, c = mixRgb(tone, [255, 255, 250], pick(.45, .75)); q.r = 3 + (q.reach || 48) * (1 - Math.exp(-q.t * 1.5));
+      glowAt(g, q.x, y, q.reach ? 30 : 16, c.map(Math.round).join(), pick(.42, .85) * q.much * Math.max(0, 1 - q.t * (q.reach ? 1.6 : 3)));
+      (q.reach ? [0, .3, .6] : [0]).forEach((late, i) => {
+        const at = q.t - late; if(at <= 0) return; const r = 3 + (q.reach || 48) * (1 - i * .16) * (1 - Math.exp(-at * 1.5));
+        g.lineWidth = q.reach ? 1.9 - i * .4 : 1.3; g.strokeStyle = line(c, (1 - q.t / life(q)) ** 2 * q.much * pick(q.reach ? .55 : .42, .85) * (1 - i * .25)); g.beginPath(); g.ellipse(q.x, y, r, r * .24, 0, 0, 7); g.stroke();
+      });
     });
     others.forEach((m, i) => { // what was already said today
       const c = WRITE_TONES[m.type] || WRITE_WAITING, d = [.3, .52, .74, .2, .46, .8, .62][i], x = w * [.2, .82, .33, .66, .08, .7, .93][i] + Math.sin(t * .17 + i * 2) * 5, flat = H + deep * d + Math.sin(t * .7 + i * 1.9) * 1.6, r = 2.4 + 3 * d;
-      const y = flat - L.rings.reduce((n, q) => n + 2.4 * q.much * (1 - q.t / 1.7) * Math.exp(-(((Math.hypot(x - q.x, (flat - q.y) / .24) - q.r) / 12) ** 2)), 0); // a ring that passes lifts it a little
+      const y = flat - L.rings.reduce((n, q) => n + (q.reach ? 4 : 2.4) * q.much * (1 - q.t / life(q)) * Math.exp(-(((Math.hypot(x - q.x, (flat - q.y) / .24) - q.r) / 12) ** 2)), 0); // a ring that passes lifts it a little
       glowAt(g, x, y, r * 6, ofRgb(pale ? mixRgb(c, [120, 70, 20], .15) : c, 1).slice(5, -3), pick(.42, .5)); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], .6), .95));
       g.save(); g.translate(x, y + r * 2.6); g.scale(.5, 1.5); glowAt(g, 0, 0, r * 2.4, c.join(), pick(.34, .4)); g.restore();
     });
-    // Saved: it comes to the middle, then goes down onto the water and stays there with the others. A goal rises instead, up to the tree.
-    const goal = form.kind === "goal", p = easy(L.sent / .65), down = goal ? 0 : easy((L.sent - .95) / .85), up = goal ? Math.max(0, L.sent - .85) : 0, mid = top() + (tall * .4 - top()) * p, land = H + deep * .34;
-    const y0 = mid + (land - mid) * down - up * up * 260, big = (1 + .06 * Math.sin(t * .9) + .16 * L.beat + .5 * L.hear) * (1 + 1.5 * p) * (1 - .68 * down), on = Math.max(0, 1 - up / .5), wet = Math.max(0, L.sent - 1.65);
-    if(!goal && wet) for(let i = 0; i < 3; i++) { const r = (wet - i * .16) * 90, a = .5 * (1 - r / 80); if(r > 0 && a > 0) { g.strokeStyle = line(mixRgb(tone, [255, 255, 250], .5), a); g.lineWidth = 1.6; g.beginPath(); g.ellipse(w / 2, land, r, r * .24, 0, 0, 7); g.stroke(); } }
+    // Saved: it goes down onto the water, and where it lands a wave goes out. A goal rises instead, up to the tree.
+    const goal = form.kind === "goal", land = H + deep * .42, p = easy(L.sent / (goal ? .65 : .9)), up = goal ? Math.max(0, L.sent - .85) : 0;
+    if(!goal && L.sent > .8 && !L.landed) { L.landed = true; L.beat = 1; L.rings.push({x:w / 2, d:.42, t:0, much:1, reach:170}); }
+    const y0 = top() + ((goal ? tall * .4 : land) - top()) * p - up * up * 260, big = (1 + .06 * Math.sin(t * .9) + .16 * L.beat + .5 * L.hear) * (goal ? 1 + 1.5 * p : 1 + .9 * Math.sin(Math.PI * p) - .3 * p), on = Math.max(0, 1 - up / .5);
     [[1.45, .2, .3], [1, .22, .3], [.6, .2, .3]].forEach(([k, dim, bright]) => glowAt(g, w / 2, y0, (38 + 52 * L.size) * big * k, rgb, pick(dim, bright) * on)); // three soft ones, so it has no edge
     const r = (9 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .8), on)); c.addColorStop(.5, ofRgb(mixRgb(L.rgb, [255, 255, 250], .3), .92 * on)); c.addColorStop(1, ofRgb(L.rgb, 0)); discAt(g, w / 2, y0, r, c);
   });
@@ -2830,6 +2844,7 @@ function tagPicker(tags, start) {
   return [row, below];
 }
 const fitWords = (ta, most) => requestAnimationFrame(() => { const {lineHeight, paddingTop} = getComputedStyle(ta); ta.rows = Math.max(3, Math.min(most, Math.round((ta.scrollHeight - parseFloat(paddingTop)) / parseFloat(lineHeight)))); });
+const ISLES = ["relationships", "love", "hobbies", "career", "finance", "growth", "health", "mental"];
 function writePage(modal, form, back) {
   const top = h("div", {className:"steps-top"}, back ? h("button", {"aria-label":"Back", onClick:back}, ico("left")) : h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")), page = h("div", {className:"step" + (form.enter !== false ? " enter" : "")});
   form.enter = false; modal.classList.add("keep-place", "steps", "writing"); const air = writeLight(form, () => top.offsetTop + 24); modal.append(air, top, page);
@@ -2838,16 +2853,20 @@ function writePage(modal, form, back) {
 }
 function renderWriting(modal) {
   const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
-  if(form.sent) { modal.classList.add("steps", "writing"); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : ""), role:"status"}, form.sent)); return; }
+  if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
   const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
   const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : "what"); });
   form.much = () => Math.min(1, said().length / 200);
   // It is saved before anything moves, so nothing can get lost on the way.
   const finish = (text, list) => {
     state.modalDraft = ""; state.modalCats = []; state.modalWhere = state.modalWith = null; keepTyped();
-    const after = () => { if(state.modal === form) closeModal(); if(list) afterLog(list); };
-    if(stillness() || list && aboutLog(list) === "crisis") { toast(text); return after(); }
-    form.much = () => 1; form.sent = text; render(); setTimeout(after, form.kind === "goal" ? 1450 : 2200);
+    const after = () => { if(state.modal === form) closeModal(); };
+    if(stillness() || list && aboutLog(list) === "crisis") { toast(text); after(); if(list) afterLog(list); return; }
+    form.much = () => 1; form.sent = text;
+    // The light lands, and then whoever is with them today is there, in the middle. It is one moment, and a tap ends it.
+    const guest = list ? visit(list, 1050) : null; form.brief = !guest; render();
+    const timer = setTimeout(after, guest ? 4900 : list ? 2300 : 1450);
+    form.skip = () => { clearTimeout(timer); guest?.leave(); after(); };
   };
   if(step === "words") {
     const ta = h("textarea", {placeholder:"Start anywhere. One word is enough.", "aria-label":"What's going on?", rows:innerHeight > 700 ? 5 : 4}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")), paper = renderPaper(form, ta);
@@ -2867,7 +2886,7 @@ function renderWriting(modal) {
   if(step === "what") {
     const kinds = inPairs(NEW_TYPES); if(state.dayDate === today()) kinds.push({id:"goal", icon:"target", label:"Goal"});
     const tiles = kinds.map(t => h("button", {className:"write-kind", style:"--h:" + KIND_HUES[t.id][0] + ";--k:" + KIND_HUES[t.id][1], onClick:() => {
-      if(form.moving) return; form.moving = true; form.kind = t.id; form.rgb = WRITE_TONES[t.id]; tiles.forEach(x => x.classList.toggle("on", x === tiles[kinds.indexOf(t)]));
+      if(form.moving) return; form.moving = true; form.kind = t.id; form.rgb = WRITE_TONES[t.id]; tiles.forEach(x => x.classList.toggle("on", x === tiles[kinds.indexOf(t)])); bigWave(form, tiles[kinds.indexOf(t)], 130);
       setTimeout(() => { form.moving = false; go(t.id === "goal" ? "when" : "about"); }, 420); // long enough to see what was tapped
     }}, ico(t.icon), h("b", null, t.label), h("small", null, KIND_NOTES[t.id])));
     page.append(h("h2", null, "What is it?"), h("p", {className:"write-said"}, said()), h("div", {className:"write-kinds"}, ...tiles));
@@ -2875,16 +2894,19 @@ function renderWriting(modal) {
   }
   if(step === "when") {
     page.append(h("h2", null, "When would you like to do it?"), h("p", {className:"write-said"}, said()), h("div", {className:"opts", style:"--tone:rgb(" + WRITE_TONES.goal + ")"}, ...[["today", "sun", "Today"], ["this week", "calendar", "This week"], ["this month", "sprout", "This month"]].map(([when, icon, label]) => h("button", {className:"opt", onClick:() => {
-      if(form.sent) return; const text = said(), low = aboutLog([{type:"thought", text, categories:[]}]) === "crisis"; addGoal(text, when, guessAbout(text)[0]); finish("On your tree", low ? [{type:"thought", text, categories:[]}] : null);
+      if(form.sent) return; bigWave(form, page, 130); const text = said(), low = aboutLog([{type:"thought", text, categories:[]}]) === "crisis"; addGoal(text, when, guessAbout(text)[0]); finish("On your tree", low ? [{type:"thought", text, categories:[]}] : null);
     }}, ico(icon), label))));
     return;
   }
   if(!form.guessed) { form.guessed = true; if(!state.modalCats.length) { state.modalCats = guessAbout(said()); form.guess = state.modalCats.length > 0; } }
-  const type = MOMENT_TYPES.find(t => t.id === form.kind), cats = h("div", {className:"pills"}), hint = h("span", {className:"ask-hint"}, form.guess ? "Jiya's guess. Tap to change it." : "Pick as many as you like, or none");
-  const draw = () => cats.replaceChildren(...getAllCategories().map(c => { const on = state.modalCats.includes(c.id); return h("button", {className:"pill" + (on ? " on" : ""), style:"--c:" + (c.color || "var(--gold)"), "aria-pressed":String(on), onClick:() => { state.modalCats = on ? state.modalCats.filter(x => x !== c.id) : [...state.modalCats, c.id]; draw(); }}, withIcon(c.icon || "spark", c.label)); }));
-  draw(); cats.classList.add("write-cats");
-  const one = (id, add, options, now, set) => ({id, add, text:options.find(o => o.id === now)?.label, options:options.map(o => ({...o, on:o.id === now})), pick:o => set(o.on ? null : o.id)});
-  page.append(h("h2", null, "What is it about?"), hint, cats, h("div", {className:"write-more"}, ...tagPicker(() => [one("where", "Where", WHERE_OPTIONS, state.modalWhere, v => { state.modalWhere = v; }), one("who", "With whom", WITH_OPTIONS, state.modalWith, v => { state.modalWith = v; })])),
+  const type = MOMENT_TYPES.find(t => t.id === form.kind), hint = h("span", {className:"ask-hint"}, form.guess ? "Jiya's guess. Tap to change it." : "Pick as many as you like, or none");
+  // Each part of life is an island of its own, in rows that belong together: people and joy, what they build, body and mind.
+  const isles = [...getAllCategories()].sort((a, b) => (ISLES.indexOf(a.id) + 1 || 99) - (ISLES.indexOf(b.id) + 1 || 99)).map(c => {
+    const isle = h("button", {className:"write-isle", style:"--c:" + (c.color || "var(--gold)"), onClick:() => { state.modalCats = state.modalCats.includes(c.id) ? state.modalCats.filter(x => x !== c.id) : [...state.modalCats, c.id]; show(); if(state.modalCats.includes(c.id)) bigWave(form, isle, 64); }}, h("span", {className:"isle-ball"}, ico(c.icon || "spark"), h("i", null, ico("check"))), h("span", null, c.label.replace("/", "/\u200b")));
+    const show = () => { const on = state.modalCats.includes(c.id); isle.classList.toggle("on", on); isle.setAttribute("aria-pressed", String(on)); };
+    show(); return isle;
+  });
+  page.append(h("h2", null, "What is it about?"), hint, h("div", {className:"write-isles"}, ...isles),
     h("button", {className:"btn btn-next", onClick:() => {
       if(form.sent) return;
       const m = {id:Date.now() + Math.random(), type:type.id, text:said(), at:nowISO(), categories:[...state.modalCats], where:state.modalWhere, withWhom:state.modalWith};
@@ -3561,14 +3583,15 @@ function afterLog(list) {
   if(aboutLog(list) === "crisis") { state.modal = {type:"care"}; render(); } else visit(list);
 }
 // For a log typed straight into the journal: a short visit that never blocks a tap.
-function visit(list) {
+function visit(list, wait = 0) {
   document.querySelector(".visit")?.remove();
   const friend = friendFor(list);
-  if(!friend) return;
-  const over = h("div", {className:"visit"}, friend);
-  document.body.append(over);
-  setTimeout(() => over.classList.add("leaving"), 4100);
-  setTimeout(() => over.remove(), 4800);
+  if(!friend) return null;
+  const over = h("div", {className:"visit" + (wait ? " by-lake" : "")}, friend); let gone = false;
+  const leave = () => { if(gone) return; gone = true; over.classList.add("leaving"); setTimeout(() => over.remove(), 700); };
+  setTimeout(() => { if(!gone) document.body.append(over); }, wait);
+  setTimeout(leave, wait + 4100);
+  return {leave};
 }
 // ─── Getting ready for the day ───
 // In the morning they do what that character would really do to get ready, with their own hands, and it moves the way real things move:
