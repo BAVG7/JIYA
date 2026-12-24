@@ -12,15 +12,20 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <script>
 // ─── Theme bootstrap — runs before body renders so there's no flash of wrong theme ───
+// What someone picked is "light", "dark" or "auto". Automatic goes along with the phone, and is always dark from 9 pm to 4 am.
+function themeFor(choice) {
+  if(choice !== "auto") return choice === "light" ? "light" : "dark";
+  const hour = new Date().getHours();
+  return hour >= 21 || hour < 4 || !matchMedia("(prefers-color-scheme: light)").matches ? "dark" : "light";
+}
 (function(){
   try {
-    const saved = localStorage.getItem("maya-theme");
-    const theme = (saved === "light" || saved === "dark") ? saved : "dark";
+    // Someone new starts on automatic. Who was here before without ever choosing had dark, and keeps it.
+    if(!localStorage.getItem("maya-theme")) localStorage.setItem("maya-theme", Object.keys(localStorage).some(k => k.startsWith("maya-")) ? "dark" : "auto");
+    const theme = themeFor(localStorage.getItem("maya-theme"));
     document.documentElement.setAttribute("data-theme", theme);
-    // Update the iOS status-bar color hint to match
-    const themeColor = theme === "light" ? "#f5ede0" : "#0f0d0b";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", themeColor);
+    if(meta) meta.setAttribute("content", theme === "light" ? "#f5ede0" : "#0f0d0b");
   } catch(e) {
     document.documentElement.setAttribute("data-theme", "dark");
   }
@@ -919,7 +924,7 @@ html[data-theme="light"] .write-kind{--ink:oklch(.56 calc(var(--k)*1.5) var(--h)
 .sky-switch{position:relative;display:flex;height:clamp(150px,24dvh,220px);border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px var(--hair)}
 .sky-switch canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .sky-switch button{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:13px;font-size:16px;font-weight:600}
-.sky-switch span{min-width:84px;padding:7px 16px;border-radius:18px;text-align:center;color:#2c3a26;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
+.sky-says{margin:-8px 0 -4px;text-wrap:balance;text-align:center;font-size:14px;color:var(--text2)}.sky-switch span{min-width:min(84px,26vw);padding:7px 13px;border-radius:18px;text-align:center;color:#2c3a26;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
 .sky-switch [aria-pressed="true"] span{background:rgba(255,250,238,.86)}html[data-theme="dark"] .sky-switch [aria-pressed="true"] span{background:#c9c3f0;color:#1a1834}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.8s}.sky-switch{view-transition-name:sky}::view-transition-old(sky){display:none}::view-transition-new(sky){animation:none}
 .set-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1833,17 +1838,15 @@ window.addEventListener("offline", () => {
 
 
 // ─── Theme ───
-function getTheme() {
-  const saved = localStorage.getItem(STORAGE_PREFIX + "theme");
-  return (saved === "light" || saved === "dark") ? saved : "dark";
-}
-function setTheme(theme) {
-  if(theme !== "light" && theme !== "dark") theme = "dark";
-  localStorage.setItem(STORAGE_PREFIX + "theme", theme);
-  document.documentElement.setAttribute("data-theme", theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", theme === "light" ? "#f5ede0" : "#0f0d0b");
-  render();
+// What is on the screen now, "light" or "dark". What was picked is themeChoice(), and that can also be "auto".
+const getTheme = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+const themeChoice = () => { const saved = localStorage.getItem(STORAGE_PREFIX + "theme"); return ["light", "dark", "auto"].includes(saved) ? saved : "dark"; };
+function setTheme(choice) { localStorage.setItem(STORAGE_PREFIX + "theme", choice); render(); }
+// Automatic changes by itself: when the phone does, at 9 pm and at 4 am. Never under someone's hands: it waits while they type, talk or fill something in, and while they sleep.
+function checkTheme(softly) {
+  if(document.hidden || themeFor(themeChoice()) === getTheme()) return;
+  if(state.modal || voice.mode !== "idle" || document.activeElement?.matches("input,textarea") || document.querySelector(".visit,.carry,.lights-out")) return;
+  if(softly === true && document.startViewTransition && !stillness()) document.startViewTransition(render); else render();
 }
 
 function showSaveInd() {
@@ -1980,6 +1983,7 @@ let shownPlace = "";
 function render() {
   const hour = new Date().getHours();
   document.documentElement.dataset.sky = hour >= 18 || hour < 4 ? "night" : "day"; // the colour of the light behind the page
+  document.documentElement.setAttribute("data-theme", themeFor(themeChoice()));
   const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
   document.documentElement.dataset.place = calm ? "world" : "";
   if(!calm) state.worldClock = 0; // it spins into place each time you open it
@@ -7694,7 +7698,9 @@ function onOpen() {
   const night = currentNight(), nightDue = night && !nightStarted(state.days[night]) && DB.get("nightSkipped").date !== night;
   if(nightDue) openTalk("night", night); else if(morning) openTalk("morning"); else openTalk("day", now, "open"); // a quick log opens with the logo
 }
-document.addEventListener("visibilitychange", () => { if(document.hidden) { leftAt = Date.now(); stopTalking(); } else onOpen(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden) { leftAt = Date.now(); stopTalking(); } else { checkTheme(); onOpen(); } });
+setInterval(() => checkTheme(true), 20000);
+{ const phone = matchMedia("(prefers-color-scheme: light)"), change = () => checkTheme(true); if(phone.addEventListener) phone.addEventListener("change", change); else phone.addListener(change); }
 voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list || []), ...voice.waiting]; updateTalk(); });
 
 
@@ -8325,7 +8331,7 @@ function skySwitch() {
   const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!still) t += dt;
     const goal = dark(), at = state.skyAt ?? goal; state.skyAt = still || Math.abs(goal - at) < .002 ? goal : at + (goal - at) * (1 - Math.exp(-dt * 2.6));
-    const k = state.skyAt, up = easy(k), sunX = w * .25, moonX = w * .75, low = tall * .84, high = tall * .33, sunY = high + (low - high) * easy(k * 1.25), moonY = high + (low - high) * easy((1 - k) * 1.25);
+    const k = state.skyAt, up = easy(k), sunX = w / 6, moonX = w * 5 / 6, low = tall * .84, high = tall * .33, sunY = high + (low - high) * easy(k * 1.25), moonY = high + (low - high) * easy((1 - k) * 1.25);
     const sky = g.createLinearGradient(0, 0, 0, tall * .8); sky.addColorStop(0, ofRgb(mix([196, 222, 232], [22, 22, 46], up))); sky.addColorStop(.62, ofRgb(mix([250, 228, 196], [48, 42, 84], up))); sky.addColorStop(1, ofRgb(mix([252, 206, 160], [74, 58, 104], up)));
     g.fillStyle = sky; g.fillRect(0, 0, w, tall);
     stars.forEach(s => { const a = Math.max(0, k * 1.6 - .6) * (still ? .6 : .45 + .3 * Math.sin(t * .6 + s.p)); if(a > .01) discAt(g, s.x * w, s.y * tall, s.r, `rgba(236,232,255,${a})`); });
@@ -8336,17 +8342,17 @@ function skySwitch() {
     fillOf(g, ofRgb(mix([190, 202, 168], [50, 46, 86], up)), () => hill(g, w, tall * .7, tall * .15, .68, tall));
     fillOf(g, ofRgb(mix([158, 184, 138], [38, 38, 70], up)), () => hill(g, w, tall * .8, tall * .17, .36, tall));
     // the little house, and a lamp that somebody turns on when it gets dark
-    { const x = w * .5, y = tall * .705, s = tall * .062, lit = easy((k - .55) / .35);
+    { const x = w * .345, y = tall * .6, s = tall * .062, lit = easy((k - .55) / .35);
       fillOf(g, ofRgb(mix([246, 234, 214], [70, 62, 104], up)), () => g.rect(x - s, y - s * .9, s * 2, s * 1.7)); fillOf(g, ofRgb(mix([198, 116, 84], [44, 38, 74], up)), () => { g.moveTo(x - s * 1.35, y - s * .85); g.lineTo(x, y - s * 1.95); g.lineTo(x + s * 1.35, y - s * .85); });
       glowAt(g, x, y, s * 2.6, "255,204,120", .5 * lit); fillOf(g, ofRgb(mix([150, 170, 180], [255, 214, 138], lit)), () => g.rect(x - s * .32, y - s * .45, s * .64, s * .66)); }
     fillOf(g, ofRgb(mix([116, 152, 108], [24, 25, 48], up)), () => hill(g, w, tall * .84, tall * .06, .62, tall));
   });
-  const side = (theme, name) => h("button", {className:theme, "aria-pressed":String(getTheme() === theme), onClick:() => {
-    if(getTheme() === theme) return;
+  const side = (theme, name) => h("button", {className:theme, "aria-pressed":String(themeChoice() === theme), onClick:() => {
+    if(themeChoice() === theme) return;
     const go = () => setTheme(theme);
     if(document.startViewTransition && !still) document.startViewTransition(go); else go(); // the whole page fades over with the sky, where the phone can do that
   }}, h("span", null, name));
-  return h("div", {className:"sky-switch", role:"group", "aria-label":"Light or dark"}, canvas, side("light", "Light"), side("dark", "Dark"));
+  return h("div", {className:"sky-switch", role:"group", "aria-label":"Light or dark"}, canvas, side("light", "Light"), side("auto", "Automatic"), side("dark", "Dark"));
 }
 
 const SET_PAGES = {Name:setName, Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy, Feedback:wrap => setFeedback(wrap)};
@@ -8359,7 +8365,7 @@ function renderSettingsPage(wrap) {
   const tile = (name, symbol, title, small, needs) => h("button", {className:"set-tile" + (needs ? " needs" : "") + (name === "Feedback" ? " wide" : ""), style:"--c:" + SET_TONES[name], onClick:() => openSet(name)}, h("i", {"aria-hidden":"true"}, symbol), h("span", null, h("b", null, title), h("small", null, small)));
   const backup = tile("Backup", ico("cloud"), "Backup", back.small, back.needs);
   backup.classList.add("set-live"); backup.update = () => { const now = backupSays(); backup.querySelector("small").textContent = now.small; backup.classList.toggle("needs", !!now.needs); };
-  wrap.append(pageTitle("Settings"), h("button", {className:"set-name", onClick:() => { openSet("Name"); document.querySelector(".set-field input")?.focus(); }}, h("span", null, "Jiya calls you ", h("b", null, callMe())), ico("pen")), skySwitch(), h("div", {className:"set-tiles"},
+  wrap.append(pageTitle("Settings"), h("button", {className:"set-name", onClick:() => { openSet("Name"); document.querySelector(".set-field input")?.focus(); }}, h("span", null, "Jiya calls you ", h("b", null, callMe())), ico("pen")), skySwitch(), ...(themeChoice() === "auto" ? [h("p", {className:"sky-says"}, "Follows your phone. Always dark after 9 pm.")] : []), h("div", {className:"set-tiles"},
     tile("Characters", here ? pictureIn(here.drawing, "62 12 96 96") : ico("people"), "Characters", here ? here.name + " today" : "Who keeps you company"),
     tile("Voice setup", ico("mic"), "Voice", s.groqKey || s.deepgramKey ? "Ready" : "Not set up yet", !s.groqKey && !s.deepgramKey),
     backup, tile("Privacy", ico("lock"), "Privacy", "Who can see what"),
