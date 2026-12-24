@@ -691,17 +691,18 @@ body{background:none}
 /* Days as circles */
 .beads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px;justify-items:center}
 .beads.letters{font-size:13px;color:var(--text3);margin-bottom:6px}
-.bead{width:44px;height:44px;max-width:100%;display:flex;align-items:center;justify-content:center}
-.bead i{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:transform .3s}
-.bead.has i{width:30px;height:30px;background:var(--soft)}
-.bead.today i{box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--gold)}
-.bead.on i{transform:scale(1.25)}
-.peek{display:flex;align-items:center;gap:14px;width:100%;margin-top:-18px;padding:14px 18px;min-height:64px;border-radius:24px;background:var(--soft);animation:fadeIn .3s ease}
-.peek strong{flex:1;text-align:left;font-family:var(--serif);font-size:21px;font-variant-numeric:lining-nums}
-.peek .ico{font-size:22px;display:flex}.peek>.ico{font-size:16px;color:var(--text3)}
-.peek .big{font-size:34px;color:var(--gold)}
-.scale{height:64px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--text2);font-size:17px;margin-top:-18px}
-.scale i{width:11px;height:11px;border-radius:50%}
+.month{margin-top:-24px}.water{position:relative}.water canvas{position:absolute;left:calc(50% - 50vw);top:-20px;width:100vw;height:calc(100% + 40px);pointer-events:none}
+.lights{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.lantern{width:100%;height:47px;display:flex;align-items:center;justify-content:center;color:#2b2236}.lantern i{width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)!important;background-blend-mode:normal}
+.lantern.none{color:var(--text3)}.lantern.none i{background:none!important;font-weight:400}.lantern.ahead{opacity:.45}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--gold)}.lantern.on i{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.warmth{display:flex;align-items:center;justify-content:center;gap:7px;margin:-22px 0;color:var(--text2);font-size:16px}.warmth i{width:10px;height:10px;border-radius:50%}
+.day-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(41vw,180px)) 12px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}.day-cards::-webkit-scrollbar{display:none}
+.day-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(82vw,360px);min-height:200px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:22px 24px 10px;border-radius:34px;color:#fff;text-shadow:0 1px 7px rgba(0,0,0,.35);opacity:.5;filter:blur(3px);transition:opacity .35s,filter .35s;cursor:pointer}.day-card.front{opacity:1;filter:none;cursor:auto}
+.day-card::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(closest-side,var(--sun),transparent);transform:translate(26%,var(--high));animation:warmth 7s ease-in-out infinite alternate}
+.day-top{display:flex;align-items:center;gap:12px}.day-top h2{flex:1;min-width:0;font:700 27px/1.1 var(--serif)}.day-top small{display:block;margin-top:3px;font:500 14px/1.3 "DM Sans",sans-serif;opacity:.9}.day-top .ring{width:44px;height:44px;font-size:17px}
+.day-card p{margin:14px 0 4px;font-size:17px;line-height:1.42;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.day-open{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;font-size:15px;font-weight:600;color:#fff}.day-open .ico{font-size:14px}
+.tone-4{background:linear-gradient(165deg,#8d4b58,#a85f4e 60%,#7a4660);--sun:rgba(255,204,110,.85);--high:-6%}.tone-3{background:linear-gradient(165deg,#7d4763,#9c5a5c 60%,#6a4468);--sun:rgba(250,176,126,.75);--high:4%}.tone-2{background:linear-gradient(165deg,#614a78,#85536f 60%,#574470);--sun:rgba(232,156,178,.65);--high:14%}.tone-1{background:linear-gradient(165deg,#474a7c,#5d5488 60%,#3f4270);--sun:rgba(170,156,228,.6);--high:24%}.tone-0{background:linear-gradient(165deg,#34486e,#40587f 60%,#2b3c5f);--sun:rgba(132,166,220,.55);--high:32%}.tone-none{background:linear-gradient(165deg,#544c6c,#665c7c 60%,#494260);--sun:rgba(206,198,226,.45);--high:12%}
 
 /* One thought at a time */
 .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px;scroll-padding:0 22px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
@@ -718,7 +719,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 /* The cards and stones of a week */
 .slabs{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-60px calc(50% - 50vw) 0;padding:44px calc(50vw - min(41vw,180px)) 44px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}
 .slabs::-webkit-scrollbar{display:none}
-.slab{flex:0 0 min(82vw,360px);scroll-snap-align:center;scroll-snap-stop:always;display:flex;color:#fff;text-align:left;cursor:pointer}
+.slab{flex:0 0 min(82vw,360px);scroll-snap-align:center;scroll-snap-stop:always;display:flex;color:#fff;text-align:center;cursor:pointer}
 .slab-in{position:relative;flex:1;min-width:0;min-height:clamp(380px,100dvh - 368px,500px);display:flex;flex-direction:column;padding:42px 36px 26px;will-change:transform}
 .slab canvas{position:absolute;inset:0;width:100%;height:100%}.slab-in>:not(canvas){position:relative}
 .slab canvas{border-radius:44px}.slab-well canvas{border-radius:0}.slab-felt canvas{inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);border-radius:0}.slab-hard canvas{transform-origin:50% 100%}
@@ -727,14 +728,14 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .slab-air{position:relative;height:0;margin:0 calc(50% - 50vw) -30px;pointer-events:none}.slab-air i{position:absolute;inset:-60px 0 auto;height:640px;opacity:0;background:radial-gradient(closest-side,var(--glow),transparent)}.slab-air canvas{position:absolute;left:0;top:-110px;width:100%;height:700px}.day-nav,.switch.quiet{position:relative;z-index:1}.slab-air .air-felt{--glow:rgba(222,134,108,.34)}.slab-air .air-hard{--glow:rgba(122,146,172,.32)}.slab-air .air-well{--glow:rgba(38,170,116,.32)}
 .slab h2{font:700 38px/1.1 var(--serif);margin:0 0 26px;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .slab-words{display:flex;flex-direction:column;gap:24px;margin-bottom:10px;font-size:19px;line-height:1.42;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.slab-words p{margin:0;overflow-wrap:anywhere;opacity:0}.slab-words small{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;margin-bottom:4px}.slab-words small .ico{font-size:17px}
+.slab-words p{margin:0;overflow-wrap:anywhere;opacity:0}.slab-words small{display:flex;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:600;margin-bottom:4px}.slab-words small .ico{font-size:17px}
 .slab-words p>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .slab-words .slab-say{font:600 27px/1.22 var(--serif);text-wrap:balance}
 .say-win{color:#ffe08f}.say-gratitude{color:#ffbccb}.say-goal{color:#e2dbff}.say-struggle{color:#ffd9b8}.say-loss{color:#cbe5ff}
 .here .slab-words p{animation:say .7s ease-out both .9s}.said .slab-words p{animation:none;opacity:1}
 .signs{display:flex;justify-content:space-around;gap:6px;margin:4px -10px 8px;text-shadow:0 1px 6px rgba(0,0,0,.45)}.signs>*{opacity:0}.here .signs>*{animation:say .6s ease-out both .2s}.here .signs>:nth-child(2){animation-delay:.35s}.here .signs>:nth-child(3){animation-delay:.5s}.here .signs>:nth-child(4){animation-delay:.65s}.said .signs>*{animation:none!important;opacity:1}
 .signs .ring-btn{color:#fff}.signs .ring-btn .ring{width:56px;height:56px;font-size:20px}.slab-felt{--pink:#ffbcd4;--orange:#ffcb8c;--purple:#d6c8ff;--gold:#ffe3ab}
-.sign{flex:0 1 74px;min-width:0;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:15px;font-weight:600;line-height:1.25}.sign i{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin-bottom:9px;font-size:24px;text-shadow:none}.slab-words .sign small{margin:0;font-size:13px;font-weight:500}
+.sign{flex:0 1 74px;min-width:0;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:15px;font-weight:600;line-height:1.25}.sign i{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin-bottom:6px;font-size:24px;text-shadow:none}.slab-words .sign small{margin:0;font-size:13px;font-weight:500}
 .sign i::before,.sign i::after{content:"";position:absolute;inset:0;z-index:-1}.sign:active{opacity:.7}
 @media(max-width:350px){.sign i{width:46px;height:46px;font-size:20px}.slab-words .sign small{font-size:11.5px}.sign{font-size:14px}.signs .ring-btn .ring{width:46px;height:46px}.signs .ring-btn{font-size:13px}}
 .sign-win small{color:#ffe08f}.sign-win i{color:#5a3a00}.sign-win i::before{clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(135deg,#fffbe2,#ffd866 30%,#c98a1a 68%,#ffe9a0)}.sign-win i::after{inset:6px;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 130% 0/300% 100% no-repeat,linear-gradient(150deg,#ffe58c,#eeb033 55%,#ffd566);animation:glint 8s ease-in-out infinite}@keyframes glint{0%,60%{background-position:130% 0,0 0}90%,to{background-position:-30% 0,0 0}}
@@ -744,10 +745,10 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .sign-goal small{color:#e2dbff}.sign-goal i{color:#3d3076}.sign-goal i::before{border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#d8ccff 50%,#a996ec)}
 .room-say{margin:-18px 6px 30px;text-align:center;font:600 21px/1.35 var(--serif);text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 @keyframes say{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.slab-more{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-more .ico{font-size:14px}
+.slab-more{align-self:center;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-more .ico{font-size:14px}
 .slab-dots{display:flex;justify-content:center;gap:9px;margin:-66px 0 0;position:relative}.slab-dots i{width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.22;transition:opacity .3s,scale .3s}.slab-dots .on{opacity:.85;scale:1.25}
 @media(max-height:700px){.slab-in{min-height:340px;padding-top:32px;padding-bottom:18px}.slab-words{gap:16px}.slab h2{font-size:33px;margin-bottom:18px}.slab-words .slab-say{font-size:24px}}
-.bloom-part+.bloom-part{margin-top:36px}.bloom-part h3{display:flex;align-items:center;gap:9px;font:700 25px/1.2 var(--serif);margin:0 0 14px}.bloom-part h3 .ico{font-size:21px}
+.bloom-part+.bloom-part{margin-top:36px}.bloom-part h3{display:flex;align-items:center;gap:4px;font:700 25px/1.2 var(--serif);margin:0 0 14px}.bloom-part h3 .ico{font-size:21px}
 .room{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px;padding:34px 22px 40px;border-radius:40px;min-height:calc(100vh - 270px);color:#fff;--text:#fff;--text2:rgba(255,255,255,.86);--text3:rgba(255,255,255,.62);--gold:#ffe3ab;--border2:rgba(255,255,255,.26);--pink:#ffbcd4;--orange:#ffcb8c;--purple:#d6c8ff;--green:#a9f2c9;--bg:#17352a}
 .room-felt{border-radius:0;margin:0 -20px;padding:52px 34px 56px}.room-felt .deck{margin:0 -12px;padding:0 12px;scroll-padding:0 12px}.room-well{box-shadow:0 0 36px 2px rgba(70,236,162,.28)}.room>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.room h1,.room h3{text-shadow:0 1px 10px rgba(0,0,0,.4)}.room .bloom-head h1{color:#fff}
 .room .bit,.room .bit-full{position:relative;isolation:isolate;overflow:hidden;text-shadow:0 1px 5px rgba(0,0,0,.35)}
@@ -755,9 +756,9 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .kind-struggle h3{color:#ffd9b8}.kind-struggle .bit,.kind-struggle .bit-full{border-radius:26px 18px 24px 16px/18px 26px 16px 24px;background:linear-gradient(rgba(142,104,76,.42),rgba(44,32,30,.5)),var(--stone) 30% 20%/330px;box-shadow:inset 0 1.5px 0 rgba(255,236,214,.34),inset 0 -3px 6px rgba(0,0,0,.35)}
 .kind-loss h3{color:#cbe5ff}.kind-loss .bit,.kind-loss .bit-full{background:linear-gradient(170deg,#4f7599,#2d4866 58%,#20344e);box-shadow:inset 0 1.5px 0 rgba(220,238,255,.3)}
 .kind-loss .bit::after,.kind-loss .bit-full::after{content:"";position:absolute;z-index:-1;right:22px;bottom:14px;width:74px;height:20px;border-radius:50%;border:1.5px solid rgba(214,234,255,.55);animation:ripple 6s ease-out infinite}.kind-loss .bit:nth-child(2n)::after{animation-delay:-3.4s;right:46px}@keyframes ripple{from{transform:scale(.05);opacity:1}55%,to{transform:scale(1.5);opacity:0}}
-.kind-win h3{color:#ffe08f}.kind-win .bit,.kind-win .bit-full{border-radius:0;padding:18px 18px 14px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);background:linear-gradient(135deg,#d8ffec,#5fe0a8 22%,#149264 55%,#075c40 82%,#2fae7c)}
-.kind-win .bit::before,.kind-win .bit-full::before{content:"";position:absolute;z-index:-1;inset:5px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);background:radial-gradient(90% 80% at 24% 100%,rgba(92,232,168,.5),transparent),linear-gradient(150deg,#0f8a5f,#06573d 60%,#0a6d4b)}
-.kind-win .bit::after,.kind-win .bit-full::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;background:linear-gradient(105deg,transparent,rgba(236,255,247,.4),transparent);transform:translateX(-120%);animation:gleam 9s ease-in-out infinite}.kind-win .bit:nth-child(2n)::after{animation-delay:1.1s}@keyframes gleam{0%,55%{transform:translateX(-120%)}80%,to{transform:translateX(290%)}}
+.kind-win h3{color:#ffe08f}.kind-win .bit,.kind-win .bit-full{border-radius:0;padding:18px 18px 14px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);--gold:#fff;background:linear-gradient(135deg,#fff3c4,#ffd05e 22%,#c98518 55%,#8a5208 82%,#f0b843)}
+.kind-win .bit::before,.kind-win .bit-full::before{content:"";position:absolute;z-index:-1;inset:5px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);background:radial-gradient(90% 80% at 80% 110%,rgba(255,200,92,.5),transparent),linear-gradient(150deg,#a2640e,#744006 60%,#91570b)}
+.kind-win .bit::after,.kind-win .bit-full::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;background:linear-gradient(105deg,transparent,rgba(255,246,214,.42),transparent);transform:translateX(-120%);animation:gleam 9s ease-in-out infinite}.kind-win .bit:nth-child(2n)::after{animation-delay:1.1s}@keyframes gleam{0%,55%{transform:translateX(-120%)}80%,to{transform:translateX(290%)}}
 .kind-gratitude h3{color:#ffcbd6}.kind-gratitude .bit,.kind-gratitude .bit-full{background:linear-gradient(160deg,#a8446a,#8a3a62);box-shadow:inset 0 1.5px 0 rgba(255,226,226,.35)}
 .kind-gratitude .bit::before,.kind-gratitude .bit-full::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(95% 95% at 92% 112%,#ffc48e,rgba(240,124,116,.8) 40%,transparent);animation:warmth 6s ease-in-out infinite alternate}@keyframes warmth{from{opacity:.55}to{opacity:1}}
 .kind-goals h3{color:#e2dbff}
@@ -793,7 +794,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 @keyframes a-wind{0%{stroke-dashoffset:100;opacity:0}40%,65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 @keyframes a-dots{0%,100%{opacity:.25}40%{opacity:1}}
 .sky{animation:a-breathe 7s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.art *,.sky,.bloom,.slab-in::before,.sign *,.sign *::before,.sign *::after,.room *,.room *::before,.room *::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.art *,.sky,.bloom,.day-card::before,.slab-in::before,.sign *,.sign *::before,.sign *::after,.room *,.room *::before,.room *::after{animation:none!important}}
 .nav-btn:not(.active){opacity:.85}
 
 /* Settings: the long explanation waits until it is asked for */
@@ -1907,7 +1908,7 @@ const rundownLinks = kind => isDateEditable(state.dayDate) ? h("div", {className
   h("button", {className:"link", onClick:() => openTalk(kind, state.dayDate)}, "Talk again")) : null;
 
 // Open one day of the journal.
-const goToDay = date => { state.dayDate = date; state.openRundown = state.peek = null; initDay(); state.view = "today"; render(); scrollTo(0, 0); };
+const goToDay = date => { state.dayDate = date; state.openRundown = null; initDay(); state.view = "today"; render(); scrollTo(0, 0); };
 
 const typeOf = m => MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0];
 
@@ -1936,7 +1937,7 @@ function renderNav() {
   // Only the page you are on shows its name.
   const tab = (id, icon, label) => { const on = state.view === id; return h("button", {className:"nav-btn" + (on ? " active" : ""), "aria-label":label, ...(on ? {"aria-current":"page"} : {}), onClick:() => {
     state.view = id;
-    state.sumOpen = state.peek = null;
+    state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
     if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
     render(); scrollTo(0, 0);
   }}, ico(icon), on ? label : null); };
@@ -2055,48 +2056,85 @@ function art(id, label) {
   return el;
 }
 
-// One day as a circle. The fuller the gold, the better the day was.
-// One day as a circle. The fuller the gold, the better the day was. Tap to peek, tap again to open.
-function dayBead(date) {
-  const day = state.days[date], rating = day?.night?.rating ?? null;
-  const has = day && (day.moments.length > 0 || day.morning.text || day.night.text || rating !== null);
-  const text = fmtS(date) + (rating !== null ? ", " + (rating + 1) + " out of 10" : has ? "" : ", empty");
-  return h(has ? "button" : "span", {className:"bead" + (has ? " has" : "") + (date === today() ? " today" : "") + (state.peek === date ? " on" : ""), "aria-label":text,
-    ...(has ? {onClick:() => { if(state.peek === date) goToDay(date); else { state.peek = date; render(); } }} : {})},
-    h("i", {style:rating === null ? {} : {background:"color-mix(in srgb,var(--honey) " + Math.round(16 + rating / 9 * 84) + "%,var(--bg))"}}));
-}
-
-function peekDay(dates) {
-  const date = state.peek, day = dates.includes(date) && state.days[date];
-  if(!day) return null;
-  const rating = day.night.rating, mood = day.morning.mood;
-  return h("button", {className:"peek", onClick:() => goToDay(date)}, h("strong", null, fmtS(date)),
-    mood !== null ? h("span", {role:"img", "aria-label":MOODS[mood].l, style:{color:"var(--pink)"}}, ico("mood" + mood)) : null,
-    rating !== null ? h("span", {className:"big", role:"img", "aria-label":rating + 1 + " out of 10"}, String(rating + 1)) : null, ico("right"));
-}
-
 const weekLetters = () => h("div", {className:"beads letters", "aria-hidden":"true"}, ...["S","M","T","W","T","F","S"].map(x => h("span", null, x)));
-const monthBeads = dates => h("div", {className:"beads"}, ...Array.from({length:new Date(dates[0] + "T12:00:00").getDay()}, () => h("span")), ...dates.map(d => dayBead(d)));
 
+const wrote = d => { const day = state.days[d]; return day && (day.moments.length > 0 || day.morning.text || day.night.text || toneOf(day) !== null); };
 function renderHistory(wrap) {
-  const months = [...new Set(Object.keys(state.days).filter(d => {
-    const day = state.days[d];
-    return day && (day.moments.length > 0 || day.morning.text || day.night.text || day.night.rating !== null);
-  }).map(monthOf))].sort();
+  const months = [...new Set(Object.keys(state.days).filter(wrote).map(monthOf))].sort();
   if(!months.length) { wrap.appendChild(pageTitle("History")); wrap.appendChild(empty("Your days will gather here.")); return; }
 
   // One month at a time.
   const first = months[0], last = monthOf(today()), month = state.histMonth && state.histMonth >= first && state.histMonth <= last ? state.histMonth : last;
-  const move = n => () => { const d = new Date(month + "-01T12:00:00"); d.setMonth(d.getMonth() + n); state.histMonth = monthOf(dateKey(d)); state.peek = null; render(); };
+  const move = n => () => { const d = new Date(month + "-01T12:00:00"); d.setMonth(d.getMonth() + n); state.histMonth = monthOf(dateKey(d)); state.histDay = null; render(); };
   const days = getMonthRange(month + "-01"), [name, year] = fmtM(month).split(" ");
   wrap.appendChild(h("div", {className:"day-nav"},
     h("button", {className:"header-btn", "aria-label":"Previous month", ...(month <= first ? {disabled:""} : {}), onClick:move(-1)}, ico("left")),
     pageTitle(name, year),
     h("button", {className:"header-btn", "aria-label":"Next month", ...(month >= last ? {disabled:""} : {}), onClick:move(1)}, ico("right"))));
-  wrap.appendChild(h("section", {className:"card"}, weekLetters(), monthBeads(days)));
-  // The scale from rough to great, until a day is picked.
-  wrap.appendChild(peekDay(days) || h("div", {className:"scale", role:"img", "aria-label":"The fuller the gold, the better the day"},
-    ico("mood3"), ...[16, 37, 58, 79, 100].map(x => h("i", {style:{background:"color-mix(in srgb,var(--honey) " + x + "%,transparent)"}})), ico("mood0")));
+  wrap.append(...monthOfLights(days));
+}
+
+// ─── A month of lights ───
+// Every day someone wrote is a lantern on the water. A hard day is a cool light and a good one a warm light, and they all shine just as much:
+// no day looks like it matters less. `toneOf()` goes from 0 (hard) to 4 (great), or null when they never said how it was.
+const toneOf = day => { const r = day.night.rating ?? null, m = day.morning.mood ?? null; return r !== null ? Math.min(4, Math.floor(r / 2)) : m !== null ? 4 - m : null; };
+const LANTERNS = [[126, 158, 214], [164, 152, 218], [222, 160, 184], [244, 180, 134], [250, 208, 112]], PLAIN = [206, 200, 220];
+function monthOfLights(days) {
+  const written = days.filter(wrote), blank = new Date(days[0] + "T12:00:00").getDay(), still = stillness(), light = getTheme() === "light";
+  if(!written.includes(state.histDay)) state.histDay = written[written.length - 1] || null;
+  const lights = new Map(), dayOf = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"long"});
+  const grid = h("div", {className:"lights"}, ...Array.from({length:blank}, () => h("span")), ...days.map(d => {
+    const number = String(+d.slice(8)), state_ = d === today() ? " today" : d > today() ? " ahead" : "";
+    if(!wrote(d)) return h("span", {className:"lantern none" + state_}, h("i", null, number));
+    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern" + state_, "aria-label":fmtS(d) + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => go(written.indexOf(d))}, h("i", {style:{background:"rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}}, number));
+    lights.set(d, el); return el;
+  }));
+  // The water: one wave for each week. It carries the lanterns, so they rise and sink with it.
+  const waveAt = (row, x, t) => 3.4 * Math.sin(x * .021 + t * .7 + row * 1.3) + 1.6 * Math.sin(x * .05 + t * 1.1 + row * 2.1);
+  const water = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
+    if(!w) return;
+    if(!still) state.tide = (state.tide || 0) + dt;
+    const t = state.tide || 0, rows = Math.ceil((blank + days.length) / 7), high = grid.offsetHeight / rows, wide = grid.offsetWidth / 7, side = (w - grid.offsetWidth) / 2, top = (tall - grid.offsetHeight) / 2;
+    for(let r = 0; r < rows; r++) for(let k = 0; k < 3; k++) {
+      const y = top + (r + .5) * high + (k - 1) * 6, c = g.createLinearGradient(0, 0, w, 0), rgb = light ? "150,104,74" : "214,196,230"; [[0, 0], [.14, .26], [.86, .26], [1, 0]].forEach(([at, much]) => c.addColorStop(at, `rgba(${rgb},${k === 1 ? much : much * .5})`));
+      g.strokeStyle = c; g.lineWidth = 1.1; g.beginPath(); for(let x = 0; x <= w + 6; x += 7) g.lineTo(x, y + waveAt(r, x, t - k * .5)); g.stroke();
+    }
+    days.forEach((d, i) => {
+      const el = lights.get(d); if(!el) return;
+      const at = blank + i, r = Math.floor(at / 7), x = side + (at % 7 + .5) * wide, lift = waveAt(r, x, t - .5), y = top + (r + .5) * high + lift, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay;
+      glowAt(g, x, y, on ? 36 : 27, rgb.join(","), (light ? .5 : .42) + (on ? .3 : 0) + .06 * Math.sin(t * .9 + i)); // its light
+      g.save(); g.translate(x, y + 17); g.scale(1, .3); glowAt(g, 0, 0, 19, rgb.join(","), .4); g.restore(); // and its light on the water
+      el.firstChild.style.transform = `translateY(${lift.toFixed(2)}px)` + (on ? " scale(1.16)" : "");
+    });
+  });
+  water.fine = 2;
+  if(!written.length) return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)), empty("A quiet month.")];
+
+  // A card for each day, with how it was and something they said.
+  const cards = written.map((d, i) => {
+    const day = state.days[d], tone = toneOf(day), rating = day.night.rating ?? null, mood = day.morning.mood ?? null, said = day.moments.map(m => ({m, date:d}));
+    const [best] = wordsOfWeek(said, 1), own = [day.night.text, day.morning.text].find(x => x && x.trim() && !isRaw(x)), words = best ? best.text : own || (said.length || day.night.text || day.morning.text ? "Something heavy. It stays covered here." : "");
+    return h("section", {className:"day-card tone-" + (tone ?? "none"), "aria-label":fmtS(d), onClick:e => { if(!e.target.closest("button") || i !== at()) go(i); }},
+      h("div", {className:"day-top"}, h("h2", null, dayOf(d), h("small", null, fmtS(d).split(", ").pop())),
+        mood !== null ? ring("mood" + mood, moodShare(mood), "#ffd3e0", "Mood", MOODS[mood].l) : null, rating !== null ? ring("sun", (rating + 1) / 10, "#ffe7ae", "Day", rating + 1 + " out of 10") : null),
+      words ? h("p", null, words) : null,
+      h("button", {className:"day-open", onClick:() => { if(i !== at()) return; goToDay(d); state.histBack = d; }}, "Open this day", ico("right")));
+  });
+  const row = h("div", {className:"day-cards"}, ...cards), at = () => Math.max(0, written.indexOf(state.histDay));
+  const spot = i => cards[i].offsetLeft + cards[i].offsetWidth / 2 - row.clientWidth / 2;
+  const go = i => { if(i >= 0 && i < cards.length) row.scrollTo({left:spot(i), behavior:still || Math.abs(i - at()) > 4 ? "auto" : "smooth"}); };
+  const settle = () => {
+    if(!row.clientWidth) return;
+    const mid = row.scrollLeft, i = cards.reduce((best, _, n) => Math.abs(spot(n) - mid) < Math.abs(spot(best) - mid) ? n : best, 0);
+    state.histDay = written[i];
+    cards.forEach((c, n) => c.classList.toggle("front", n === i)); lights.forEach((el, d) => { el.classList.toggle("on", d === state.histDay); el.setAttribute("aria-pressed", String(d === state.histDay)); });
+  };
+  const start = at();
+  cards[start].classList.add("front");
+  row.addEventListener("scroll", settle, {passive:true}); dragRow(row, at, go, cards.length);
+  queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(start); settle(); });
+  return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)),
+    h("div", {className:"warmth", role:"img", "aria-label":"A cooler light is a harder day, a warmer light a better one"}, ico("rain"), ...LANTERNS.map(c => h("i", {style:{background:"rgb(" + c.join(",") + ")"}})), ico("sun")), row];
 }
 
 // Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
@@ -2263,14 +2301,17 @@ const VIEWS = {
 // Time passing by: soft waves that flow around the cards, and a light for each day (or each week of a month) that rides along
 // from what is coming on the right to what has been on the left. They take the color of the card in front.
 const TIDES = {felt:[[255, 188, 150], [186, 96, 78]], hard:[[164, 194, 224], [74, 100, 132]], well:[[122, 230, 178], [18, 122, 84]]};
-function drawTide(g, w, tall, t, rgb, days) {
+// `calm` is a spot with words on it ({x, y, wide, high}): the closer a light comes, the more it blurs and fades, and the waves open up there.
+function drawTide(g, w, tall, t, rgb, days, calm) {
+  const hush = (x, y) => { if(!calm) return 0; const far = Math.hypot((x - calm.x) / calm.wide, (y - calm.y) / calm.high), k = Math.max(0, Math.min(1, (1.5 - far) / .6)); return k * k * (3 - 2 * k); };
   const bands = [[74, 5, 8], [tall - 70, 7, 9]], yOf = (b, i, x) => { const [mid, n, gap] = bands[b], open = .55 + .6 * Math.sin(x / w * 2.4 + t * .11 + b); return mid + (i - (n - 1) / 2) * gap * open + 15 * Math.sin(x / w * 5.2 + t * .55 + b * 2 + i * .13) + 6 * Math.sin(x / w * 11 + t * .8 + i * .3); };
   const fade = much => { const c = g.createLinearGradient(0, 0, w, 0); c.addColorStop(0, `rgba(${rgb},${much * .15})`); c.addColorStop(.45, `rgba(${rgb},${much})`); c.addColorStop(1, `rgba(${rgb},${much * .6})`); return c; };
   bands.forEach(([, n], b) => { for(let i = 0; i < n; i++) { g.strokeStyle = fade(.16 + .22 * (1 - Math.abs(i - (n - 1) / 2) / (n / 2))); g.lineWidth = 1.2; g.beginPath(); for(let x = -4; x <= w + 8; x += 8) g.lineTo(x, yOf(b, i, x)); g.stroke(); } });
   for(let d = 0; d < days; d++) {
-    const b = d % 2 ? 0 : 1, way = ((d + .5) / days - t / 34) % 1, u = way < 0 ? way + 1 : way, x = u * (w + 40) - 20, y = yOf(b, (d * 2 + 1) % bands[b][1], x), much = Math.min(1, u * 3, (1 - u) * 6);
-    glowAt(g, x, y, 13, rgb, .5 * much); discAt(g, x, y, 2.6, `rgba(${rgb},${.95 * much})`);
+    const b = d % 2 ? 0 : 1, way = ((d + .5) / days - t / 34) % 1, u = way < 0 ? way + 1 : way, x = u * (w + 40) - 20, y = yOf(b, (d * 2 + 1) % bands[b][1], x), near = hush(x, y), much = Math.min(1, u * 3, (1 - u) * 6) * (1 - near);
+    glowAt(g, x, y, 13 + 16 * near, rgb, .5 * much); discAt(g, x, y, 2.6, `rgba(${rgb},${.95 * much * (1 - near)})`);
   }
+  if(calm) { g.save(); g.globalCompositeOperation = "destination-out"; g.translate(calm.x, calm.y); g.scale(calm.wide * 1.35, calm.high * 1.35); const c = g.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, "rgba(0,0,0,.94)"); c.addColorStop(.62, "rgba(0,0,0,.9)"); c.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
 }
 const FINE = {felt:1.5, hard:2, well:3}; // the soft ones have nothing sharp in them, so they can be light for the phone
 // The `many` best things to show of what someone said, from different days if there are, in the order they happened. Painful ones are never in here.
@@ -2295,6 +2336,15 @@ function weekInWords(all, stats, dates, weekly) {
   if(!out.length && stats.daysActive) out.push(stats.daysActive === 1 ? "You wrote on one day." : "You wrote on " + stats.daysActive + " days.");
   return out;
 }
+// A finger scrolls a row of cards by itself. A mouse has to be able to drag it too.
+function dragRow(row, at, go, many) {
+  let grab = null, dragged = false;
+  const drop = e => { if(!grab) return; const by = e.clientX - grab.x, to = Math.max(0, Math.min(many - 1, grab.at + (by < -40 ? 1 : by > 40 ? -1 : 0))); grab = null; if(!dragged) return; go(to); setTimeout(() => { row.style.scrollSnapType = ""; }, 600); };
+  row.addEventListener("pointerdown", e => { dragged = false; if(e.pointerType === "mouse" && !e.button) grab = {x:e.clientX, left:row.scrollLeft, at:at()}; });
+  row.addEventListener("pointermove", e => { if(!grab) return; if(!e.buttons) { drop(e); return; } const by = e.clientX - grab.x; if(!dragged && Math.abs(by) < 6) return; dragged = true; row.style.scrollSnapType = "none"; row.scrollLeft = grab.left - by; });
+  row.addEventListener("pointerup", drop); row.addEventListener("pointerleave", drop);
+  row.addEventListener("click", e => { if(dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+}
 // The row of cards. Swipe, or tap a card for the next one.
 function weekCards(cards, days) {
   const still = stillness(), away = cards.map((_, i) => i), clock = state.viewClock = state.viewClock || {t:still ? 20 : 0}, seen = state.sumSeen = state.sumSeen || {};
@@ -2311,11 +2361,19 @@ function weekCards(cards, days) {
       c.more ? h("button", {className:"slab-more", onClick:c.more}, "Read more", ico("right")) : null));
   });
   const airs = cards.map(c => h("i", {className:"air-" + c.id})); // the light each card throws on the page
+  // Where "Week" and "Month" are, so nothing shines behind those words. Looked up again when the page changes size, or every second.
+  let calm = null, looked = -1e9;
+  const wordsAt = (w, tall) => {
+    const now = performance.now(); if(now - looked < 1000 && calm && calm.w === w && calm.tall === tall) return calm;
+    const el = tide.parentNode?.parentNode?.querySelector(".switch.quiet"); if(!el) return null;
+    looked = now; const a = tide.getBoundingClientRect(), b = el.getBoundingClientRect(), first = el.firstChild.getBoundingClientRect(), last = el.lastChild.getBoundingClientRect();
+    return calm = {w, tall, x:(first.left + last.right) / 2 - a.left, y:b.top + b.height / 2 - a.top, wide:(last.right - first.left) / 2 + 4, high:b.height / 2 + 6};
+  };
   const light = getTheme() === "light" ? 1 : 0, tide = alive(h("canvas"), (g, w, tall, dt) => {
     if(!w) return;
     if(!still) state.tide = (state.tide || 0) + dt;
     const near = away.map(d => Math.max(0, 1 - Math.abs(d))), sum = near.reduce((a, b) => a + b, 0) || 1;
-    drawTide(g, w, tall, state.tide || 0, [0, 1, 2].map(k => Math.round(cards.reduce((all, c, i) => all + TIDES[c.id][light][k] * near[i] / sum, 0))).join(","), days);
+    drawTide(g, w, tall, state.tide || 0, [0, 1, 2].map(k => Math.round(cards.reduce((all, c, i) => all + TIDES[c.id][light][k] * near[i] / sum, 0))).join(","), days, wordsAt(w, tall));
   });
   tide.fine = 2;
   const dots = cards.map(() => h("i")), row = h("div", {className:"slabs"}, ...all);
@@ -2336,13 +2394,7 @@ function weekCards(cards, days) {
     all.forEach((x, i) => x.classList.toggle("front", i === state.sumAt)); dots.forEach((x, i) => { x.className = i === state.sumAt ? "on" : ""; });
   };
   row.addEventListener("scroll", settle, {passive:true});
-  // A finger scrolls the row by itself. A mouse has to be able to drag it too.
-  let grab = null, dragged = false;
-  row.addEventListener("pointerdown", e => { dragged = false; if(e.pointerType === "mouse" && !e.button) grab = {x:e.clientX, left:row.scrollLeft, at:state.sumAt}; });
-  row.addEventListener("pointermove", e => { if(!grab) return; if(!e.buttons) { drop(e); return; } const by = e.clientX - grab.x; if(!dragged && Math.abs(by) < 6) return; dragged = true; row.style.scrollSnapType = "none"; row.scrollLeft = grab.left - by; });
-  const drop = e => { if(!grab) return; const by = e.clientX - grab.x, to = Math.max(0, Math.min(all.length - 1, grab.at + (by < -40 ? 1 : by > 40 ? -1 : 0))); grab = null; if(!dragged) return; go(to); setTimeout(() => { row.style.scrollSnapType = ""; }, 600); };
-  row.addEventListener("pointerup", drop); row.addEventListener("pointerleave", drop);
-  row.addEventListener("click", e => { if(dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  dragRow(row, () => state.sumAt, go, all.length);
   state.sumAt = Math.min(state.sumAt || 0, all.length - 1);
   const first = state.sumAt;
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(first); settle(); }); // back to the card they came from
@@ -5967,7 +6019,7 @@ ${COMPARE}
 "entries": usually one to three. Start a new entry only when the subject really changes, such as finishing work and then skipping the gym. Keep a story together with its reasons and feelings. Everything the writer meant to say belongs in exactly one entry. For each:
 - "text": what they said.
 ${WORDS}
-- "type": "win" is something that went right or got done. "loss" is something that went wrong or that they didn't do. "struggle" is something that keeps being hard, or that they are stuck in now. "gratitude" is something they are thankful for. "thought" is everything else, such as ideas, plans, or how they feel with no event behind it.
+- "type": "win" is something that went right or got done. "loss" is something that went wrong or that they didn't do. Losing a game against a friend for fun is not a "loss": use "gratitude" if they enjoyed it, otherwise "thought". "struggle" is something that keeps being hard, or that they are stuck in now. "gratitude" is something they are thankful for. "thought" is everything else, such as ideas, plans, or how they feel with no event behind it.
 - "type_sure": false only when two types fit about equally well. Then "other_type" is the second one. Otherwise repeat the same type in "other_type".
 - "areas": the one or two areas of life it belongs to. "Love life" is about their partner, "Relationships" is family and friends, "Hobbies & Fun" is what they do just because they enjoy it.
 - "feeling": how they felt, if they said it or their words make it plain. Otherwise "not said".
