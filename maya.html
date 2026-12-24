@@ -813,7 +813,10 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .more-info summary::-webkit-details-marker{display:none}
 
 /* Goals grow on one tree: a fruit for every goal, with its words beside it */
-.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.with-forest{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
+.waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}
+.waiting i{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);background:radial-gradient(circle at 46% 44%,#a5d3a1 0,#68a26a 5px,transparent 6px)}
+.waiting-why{font-size:16px;line-height:1.5;color:var(--text2);margin-bottom:12px}.waiting-choice{display:block;width:100%;min-height:62px;padding:11px 18px;margin-top:8px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text)}.waiting-choice:active{background:var(--border2)}
+.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.on-weekly{--row:clamp(56px,(100dvh - 454px)/5,74px);padding-bottom:66px}.tree.on-monthly{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0;opacity:.44}html[data-theme="light"] .tree>.tree-forest{opacity:.5}.on-weekly .tree-seed{bottom:26px}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
 .tree-part{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2)}.tree-part i{width:10px;height:10px;border-radius:50%}
 .tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
 .tree::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
@@ -2020,6 +2023,8 @@ function renderToday(wrap) {
   wrap.appendChild(shown.length ? h("section", {className:"card"}, deck(shown.map(x => ({m:x, when:fmtTime(x.at), onClick:editable ? () => openModal({type:"entry", id:x.id}) : null}))))
     : empty(isToday ? "Tap the mic and say what's going on." : "Nothing that day."));
 
+  const waits = isToday ? waitingGoal() : null; if(waits) wrap.appendChild(renderWaiting(waits));
+
   if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning", m.loggedAt, null, renderMorningContent()));
   if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night", n.loggedAt, renderNightGlance(), renderNightContent()));
   if(marks.length) wrap.appendChild(h("div", {className:"marks"}, ...marks));
@@ -2798,6 +2803,7 @@ function renderModal() {
   }
 
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
+  else if(state.modal.type === "waiting") renderWaitingModal(modal);
 
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
@@ -7381,34 +7387,61 @@ function growShade(rows, kind) {
   canvas.fine = 1; return canvas;
 }
 
-// The month has a forest at the foot of its tree: one tree for every day a goal got done, and a taller one for every week that had one. Days without one leave no gap, so
-// there is nothing to count or miss. A tree never moves once it stands there, and it has a hint of the color of what was done.
+// The ground each tree stands on, all in one style, and it grows with the list: today has grass, the week has little plants, and the month has a forest.
+// All of it is faint and nearly still (`.tree-forest` in the CSS), because the goals are what this page is for.
+// The grass stands taller the more is done today, and catches its color. The week has one plant for every day a goal got done, and the ones from earlier in the week have
+// grown a little more. The month has a forest at the foot of its tree: one tree for every day a goal got done, and a taller one for every week that had one. Days without one leave no gap, so
+// there is nothing to count or miss. Nothing moves once it stands there, and everything has a hint of the color of what was done.
+function plantsOf(week) {
+  return Object.keys(state.dG).filter(day => weekOf(day) === week).sort().flatMap(day => { const done = state.dG[day].filter(g => g.done && !g.killed); return done.length ? [{day, part:done.map(partOfGoal).find(Boolean)}] : []; });
+}
 function forestOf(month) {
   const found = [], part = goals => goals.map(partOfGoal).find(Boolean), dayOf = g => g.doneAt && dateKey(new Date(g.doneAt));
   Object.keys(state.dG).filter(day => monthOf(day) === month).forEach(day => { const done = state.dG[day].filter(g => g.done && !g.killed); if(done.length) found.push({day, part:part(done)}); });
   Object.keys(state.wG).forEach(week => { const done = state.wG[week].filter(g => g.done && !g.killed && monthOf(dayOf(g) || week) === month); if(done.length) found.push({day:dayOf(done[0]) || week, part:part(done), week:true}); });
   return found.sort((a, b) => a.day.localeCompare(b.day));
 }
-function growForest(trees, colorOf) {
-  const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, hex = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), air = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), stood = still || state.trees?.monthly === Infinity;
-  let t = 0;
+function growGround(kind, trees, colorOf, rows) {
+  const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, hex = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), air = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), stood = still || state.trees?.[kind] === Infinity, bark = light ? [150, 112, 80] : [124, 94, 74], leafy = light ? [98, 156, 96] : [92, 152, 102];
+  const inBloom = part => { const hue = colorOf(part); return mixRgb(leafy, hue, !part ? 0 : hue[1] >= Math.max(hue[0], hue[2]) - 30 ? .26 : .52); }; // pink and purple through green would be gray, like something dead, so those are in bloom
+  let t = 0, full = null;
   const canvas = alive(h("canvas", {className:"tree-forest", "aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!w) return;
     t += dt; const ground = tall - 1;
     // three rows: far away is smaller, higher up and hazier
-    const all = trees.map((tree, i) => { const row = i % 3, nth = Math.floor(i / 3), spot = (.31 + .23 * row + nth * .618034) % 1, left = row === 2 ? 6 : 88; return {...tree, i, row, x:left + spot * (w - left - 16), y:ground - [0, 12, 23][row] + 3 * chance(i * 9), size:([46, 38, 30][row] + 9 * chance(i * 7)) * (tree.week ? 1.34 : 1)}; });
+    const wood = kind === "monthly", far = {daily:[0, 5, 10], weekly:[0, 7, 14], monthly:[0, 12, 23]}[kind], today_ = today();
+    const age = day => Math.max(0, Math.min(1, daysBetween(day, today_) / 5)); // what was planted lately is still small
+    const all = trees.map((tree, i) => {
+      if(!wood) return {...tree, i, row:i % 2, x:104 + (w - 140) * ((.12 + i * .618034) % 1), y:ground - far[i % 2] + 1, size:24 + 17 * age(tree.day) + 5 * chance(i * 7)};
+      const row = i % 3, nth = Math.floor(i / 3), spot = (.31 + .23 * row + nth * .618034) % 1, left = row === 2 ? 6 : 88; return {...tree, i, row, x:left + spot * (w - left - 16), y:ground - far[row] + 3 * chance(i * 9), size:([46, 38, 30][row] + 9 * chance(i * 7)) * (tree.week ? 1.34 : 1) * (.62 + .38 * age(tree.day))};
+    });
+    const ripe = rows.map((r, i) => ({x:104 + (w - 150) * ((.2 + i * .618034) % 1), rgb:r.rgb, o:easy(r.o || 0)})), much = rows.length ? ripe.reduce((sum, r) => sum + r.o, 0) / rows.length : 0; full = full === null || still ? much : full + (much - full) * (1 - Math.exp(-dt * 1.4));
     [2, 1, 0].forEach(row => {
       const haze = [0, .3, .52][row], tint = rgb => ofRgb(mixRgb(moon ? mixRgb(rgb, [150, 148, 190], .62) : rgb, air, haze));
-      if(row) fillOf(g, tint(mixRgb(light ? [176, 200, 158] : [52, 76, 58], air, .35)), () => { const y = ground - (row === 2 ? 21 : 10); g.moveTo(0, ground); g.lineTo(0, y + 14); g.bezierCurveTo(w * .3, y - 5, w * .55, y + (row === 2 ? 1 : 5), w * .78, y); g.quadraticCurveTo(w * .92, y - 1, w, y + 12); g.lineTo(w, ground); });
-      // pink and purple through green would be gray, like a dead tree, so those are in bloom
+      if(row) fillOf(g, tint(mixRgb(light ? [176, 200, 158] : [52, 76, 58], air, .35)), () => { const y = ground - far[row] + 2, low = Math.min(12, far[row]); g.moveTo(0, ground); g.lineTo(0, y + low); g.bezierCurveTo(w * .3, y - low * .4, w * .55, y + (row === 2 ? 1 : low * .4), w * .78, y); g.quadraticCurveTo(w * .92, y - 1, w, y + low); g.lineTo(w, ground); });
+      if(!wood) { // grass: in tufts, each blade bends its own way in the same slow wind
+        const tufts = Math.round(w / (kind === "daily" ? 13 : 19)), grown = kind === "daily" ? .62 + .5 * full : .5;
+        for(let n = 0; n < tufts; n++) {
+          const seed = n * 7 + row * 101, x = (n + chance(seed)) / tufts * w, k = stood ? 1 : easy((t - .5 - 1.1 * x / w) / .9); if(k < .02) continue;
+          const near = kind === "daily" ? ripe.reduce((best, r) => { const q = r.o * Math.max(0, 1 - Math.abs(r.x - x) / 30); return q > best.q ? {q, rgb:r.rgb} : best; }, {q:0}) : {q:0}, tall_ = [21, 17, 13][row] * grown * (.7 + .5 * chance(seed + 1)) * (1 + .3 * near.q) * k, y = ground - far[row] + 3;
+          for(let b = 0; b < 4; b++) { const lean = (b - 1.5) * 2.6 + (chance(seed + b) - .5) * 3 + (still ? 0 : .8 * Math.sin(t * .5 + x * .03)), high = tall_ * (b === 1 || b === 2 ? 1 : .66), foot = x + (b - 1.5) * 1.5; fillOf(g, tint(mixRgb(mixRgb(leafy, b % 2 ? [156, 190, 100] : [44, 100, 88], .3), near.rgb || leafy, .38 * near.q)), () => { g.moveTo(foot - 1, y); g.quadraticCurveTo(foot - .7 + lean * .3, y - high * .6, foot + lean, y - high); g.quadraticCurveTo(foot + 1 + lean * .3, y - high * .5, foot + 1, y); }); }
+        }
+      }
       all.filter(a => a.row === row).sort((a, b) => a.y - b.y).forEach(({i, x, y, size, part, day}) => {
-        const k = stood ? 1 : easy((t - 1 - 2 * i / trees.length) / 1.3); if(k < .02) return; const s = size * k, kind = Math.floor(chance(i * 17 + 3) * 4), hue = colorOf(part), rgb = mixRgb(light ? [98, 156, 96] : [92, 152, 102], hue, !part ? 0 : hue[1] >= Math.max(hue[0], hue[2]) - 30 ? .42 : .74), dark = mixRgb(rgb, [30, 44, 60], .3), sway = still ? 0 : .02 * Math.sin(t * .7 + i * 1.9);
-        if(day === today()) glowAt(g, x, y - s * .6, s * .95, moon ? "170,170,230" : "255,214,140", light ? .5 : .32);
-        g.save(); g.translate(x, y); g.rotate(sway); g.lineCap = "round"; g.strokeStyle = tint(light ? [150, 112, 80] : [124, 94, 74]); g.lineWidth = Math.max(1.2, s * .075); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * .5); g.stroke();
-        const ball = (cx, cy, rx, ry, c) => fillOf(g, tint(c), () => g.ellipse(cx * s, -cy * s, rx * s, ry * s, 0, 0, 7)), lit = mixRgb(rgb, [255, 250, 210], .2);
-        if(kind === 0) { ball(-.14, .56, .19, .18, dark); ball(.15, .58, .19, .18, dark); ball(0, .76, .23, .23, rgb); ball(-.06, .83, .11, .09, lit); } // round
-        else if(kind === 1) { ball(0, .64, .19, .36, dark); ball(-.03, .67, .15, .31, rgb); ball(-.06, .78, .06, .13, lit); } // tall
-        else if(kind === 2) [[.24, .27, .3], [.44, .22, .28], [.64, .16, .34]].forEach(([low, wide, high], n) => fillOf(g, tint([dark, rgb, lit][n]), () => { g.moveTo(-wide * s, -low * s); g.quadraticCurveTo(0, -(low - .06) * s, wide * s, -low * s); g.quadraticCurveTo(wide * .3 * s, -(low + high * .5) * s, 0, -(low + high) * s); g.quadraticCurveTo(-wide * .3 * s, -(low + high * .5) * s, -wide * s, -low * s); })); // a pine
+        const k = stood ? 1 : easy((t - 1 - 2 * i / trees.length) / 1.3); if(k < .02) return; const s = size * k, shape = Math.floor(chance(i * 17 + 3) * 4), rgb = inBloom(part), dark = mixRgb(rgb, [30, 44, 60], .3), lit = mixRgb(rgb, [255, 250, 210], .2), sway = still ? 0 : .01 * Math.sin(t * .5 + i * 1.9);
+        if(day === today_) glowAt(g, x, y - s * .6, s * .95, moon ? "170,170,230" : "255,214,140", light ? .4 : .26);
+        g.save(); g.translate(x, y); g.rotate(sway); g.lineCap = "round";
+        if(!wood) { // a sprout: a stem with pairs of leaves, and one more pair for every bit it grew
+          const pairs = 1 + Math.round(2.4 * (size - 24) / 22), bend = (i % 2 ? 1 : -1) * s * .06, stem = q => [bend * Math.sin(q * 3), -s * q]; g.strokeStyle = tint(mixRgb(leafy, bark, .45)); g.lineWidth = 1.8; g.beginPath(); for(let q = 0; q <= 10; q++) g.lineTo(...stem(q / 10 * .9)); g.stroke();
+          const leaf = (q, side, long, up, c) => { const [px, py] = stem(q); g.save(); g.translate(px, py); g.scale(side, 1); g.rotate(-up + (still ? 0 : .03 * Math.sin(t * .55 + i + q * 4))); fillOf(g, tint(c), () => { g.moveTo(0, 0); g.bezierCurveTo(long * .3, -long * .42, long * .8, -long * .3, long, 0); g.bezierCurveTo(long * .7, long * .24, long * .25, long * .26, 0, 0); }); g.restore(); };
+          for(let n = 0; n < pairs; n++) { const q = .34 + .5 * n / Math.max(1, pairs), long = s * (.36 - .05 * n); leaf(q, 1, long, .35 + .2 * n, dark); leaf(q + .04, -1, long * .94, .4 + .2 * n, rgb); }
+          leaf(.88, 1, s * .25, 1.05, rgb); leaf(.88, -1, s * .24, 1.1, lit); g.restore(); return;
+        }
+        g.strokeStyle = tint(bark); g.lineWidth = Math.max(1.2, s * .075); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * .5); g.stroke();
+        const ball = (cx, cy, rx, ry, c) => fillOf(g, tint(c), () => g.ellipse(cx * s, -cy * s, rx * s, ry * s, 0, 0, 7));
+        if(shape === 0) { ball(-.14, .56, .19, .18, dark); ball(.15, .58, .19, .18, dark); ball(0, .76, .23, .23, rgb); ball(-.06, .83, .11, .09, lit); } // round
+        else if(shape === 1) { ball(0, .64, .19, .36, dark); ball(-.03, .67, .15, .31, rgb); ball(-.06, .78, .06, .13, lit); } // tall
+        else if(shape === 2) [[.24, .27, .3], [.44, .22, .28], [.64, .16, .34]].forEach(([low, wide, high], n) => fillOf(g, tint([dark, rgb, lit][n]), () => { g.moveTo(-wide * s, -low * s); g.quadraticCurveTo(0, -(low - .06) * s, wide * s, -low * s); g.quadraticCurveTo(wide * .3 * s, -(low + high * .5) * s, 0, -(low + high) * s); g.quadraticCurveTo(-wide * .3 * s, -(low + high * .5) * s, -wide * s, -low * s); })); // a pine
         else { ball(-.16, .6, .22, .13, dark); ball(.17, .64, .22, .13, dark); ball(0, .75, .29, .15, rgb); ball(-.08, .79, .13, .06, lit); } // wide
         g.restore();
       });
@@ -7469,12 +7502,58 @@ function renderGoals(wrap) {
     crew.filter(c => !at.has(c.who)).forEach(c => { c.el?.remove(); crew.splice(crew.indexOf(c), 1); });
     at.forEach((goal, who) => { let c = crew.find(x => x.who === who); if(!c) { c = Object.assign(climberOf(who, hush), {lead:who === now}); if(!c.el && !c.look.figure) return; crew.push(c); if(c.el) section.appendChild(c.el); } c.goal = goal; });
   };
-  const woods = scope === "monthly" ? forestOf(month) : null;
-  const section = h("section", {className:"tree" + (woods ? " with-forest" : ""), "aria-label":title}, growShade(rows, scope), woods ? growForest(woods, colorOf) : null, woods && woods.length < 3 ? h("div", {className:"tree-seed"}, "Every day you finish a goal, a tree grows here.") : null, growTree(rows, scope, crew), ...rows.map(r => r.el),
+  const planted = scope === "monthly" ? forestOf(month) : scope === "weekly" ? plantsOf(week) : [], hint = scope === "monthly" && planted.length < 3 ? "Every day you finish a goal, a tree grows here." : scope === "weekly" && !planted.length ? "Every day you finish a goal, something grows here." : "";
+  const section = h("section", {className:"tree on-" + scope, "aria-label":title}, growShade(rows, scope), growGround(scope, planted, colorOf, rows), hint ? h("div", {className:"tree-seed"}, hint) : null, growTree(rows, scope, crew), ...rows.map(r => r.el),
     list.length ? null : h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("div", {className:"tree-main"}, h("div", {className:"tree-hint"}, "What would you like to do " + when + "?"))),
     list.length > shown.length ? h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null);
   wrap.appendChild(section); gather();
   wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the tree, where a seed would go
+}
+
+// ─── A goal that keeps waiting ───
+// Open goals carry over by themselves, but nothing should follow someone around until "Day 40". So once one has waited three days, Jiya asks what to do with it: at most one
+// goal a day, never the same one twice within a week, not in the evening, and not on a day (or the day after) with something hard in it. It is only a question: ignoring it is
+// fine, and then the goal just stays. `goalAsk` is on the phone only: which one is asked about today, and when each was asked last.
+const WAITED = 3, ASK_AGAIN = 7;
+function waitingGoal() {
+  const now = today(), hour = new Date().getHours(), kept = DB.get("goalAsk"), day = state.days[now], open = (state.dG[now] || []).filter(g => !g.done && !g.killed);
+  if(currentNight() || day?.morning?.mood >= 3 || isRaw(saidOn(now) + " " + saidOn(addDays(now, -1)))) return null;
+  if(kept.date === now) return kept.over ? null : open.find(g => g.id === kept.id) || null;
+  if(!comesBack() || hour < 4 || hour >= 18 || state.loops.some(l => l.asked.includes(now))) return null;
+  const last = kept.last || {}, next = open.filter(g => g.firstSeen && daysBetween(g.firstSeen, now) >= WAITED && !isRaw(g.text) && !(last[g.id] && daysBetween(last[g.id], now) < ASK_AGAIN)).sort((a, b) => a.firstSeen.localeCompare(b.firstSeen))[0];
+  if(!next) return null;
+  const still = new Set(open.map(g => String(g.id))); // forget the ones that are gone
+  DB.set("goalAsk", {date:now, id:next.id, over:false, last:{...Object.fromEntries(Object.entries(last).filter(([id]) => still.has(id))), [next.id]:now}});
+  return next;
+}
+const askedEnough = () => DB.set("goalAsk", {...DB.get("goalAsk"), over:true});
+// The old goal is let go, never changed, and `became` says which new one took its place. So what someone first wanted stays in their journal.
+function turnGoalInto(g, text, store, key) {
+  const next = {id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO(), cameFrom:g.id, ...(g.area ? {area:g.area} : {})};
+  (store[key] || (store[key] = [])).push(next); killGoal(state.dG, g.id);
+  Object.values(state.dG).flat().forEach(x => { if(x.id === g.id) x.became = next.id; });
+}
+// One quiet line on Today. The choices are on their own page.
+function renderWaiting(g) {
+  return h("button", {className:"waiting", onClick:() => openModal({type:"waiting", id:g.id})}, h("i", {"aria-hidden":"true"}), h("span", {className:"waiting-text"}, h("b", null, g.text), h("small", null, "Still waiting. What now?")), ico("right"));
+}
+function renderWaitingModal(modal) {
+  const form = state.modal, g = (state.dG[today()] || []).find(x => x.id === form.id && !x.done && !x.killed);
+  if(!g) { setTimeout(closeModal); return; }
+  const finish = said => { askedEnough(); saveGoals(); state.modal = null; render(); updateTalk(); toast(said); };
+  const choice = (name, why, go) => h("button", {className:"waiting-choice", onClick:go}, h("b", null, name), h("small", null, why));
+  modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, g.text), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
+  if(form.smaller) {
+    const input = h("input", {"aria-label":"A smaller step", placeholder:"A smaller step", maxlength:"120"}), save = () => { const text = input.value.trim(); if(!text) return input.focus(); turnGoalInto(g, text, state.dG, today()); finish("A smaller step it is"); };
+    input.addEventListener("keydown", e => { if(e.key === "Enter") save(); });
+    modal.append(h("p", {className:"waiting-why"}, "What is the smallest part of it you could do today?"), input, h("div", {className:"row", style:{marginTop:"16px"}}, h("button", {className:"btn btn-ghost", onClick:() => { form.smaller = false; render(); }}, "Back"), h("button", {className:"btn btn-gold", onClick:save}, "Save")));
+    setTimeout(() => input.focus(), 60); return;
+  }
+  modal.append(h("p", {className:"waiting-why"}, "This has been waiting for a few days. That's okay. What would you like to do with it?"),
+    choice("Keep it", "It stays, and I won't ask again for a week", () => finish("It stays")),
+    choice("Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
+    choice("Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
+    choice("Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
 }
 
 // Settings open one at a time.
