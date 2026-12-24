@@ -855,9 +855,23 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:18px;background:var(--soft);color:var(--text);font-size:15px;font-weight:600;overflow:hidden;transition:opacity .3s,filter .3s}
 .cast-one .scene{width:100%;margin:0}.cast-one .scene svg{overflow:hidden}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
+/* Writing */
+.modal.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink)}.writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
+.writing .step .btn-skip{margin-top:4px}.writing .btn.waits{opacity:.45}
+.write-said{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px auto 0;max-width:320px;text-align:center;font-size:16px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere}
+.write-kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.write-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(96px,15dvh,122px);padding:10px 8px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 32%,transparent);background:radial-gradient(90% 90% at 50% 12%,rgba(var(--c),.24),rgba(var(--c),.08) 72%,rgba(var(--c),.05));transition:transform .25s,opacity .3s,box-shadow .3s}
+.write-kind .ico{margin-bottom:5px;font-size:24px;color:color-mix(in srgb,rgb(var(--c)) 84%,#fff)}html[data-theme="light"] .write-kind .ico{color:color-mix(in srgb,rgb(var(--c)) 52%,#2a1c10)}
+.write-kind b{font-size:17px;font-weight:600}.write-kind small{font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 72%,transparent)}
+.write-kind.on{transform:scale(1.03);background:rgba(var(--c),.42);box-shadow:0 0 34px 2px rgba(var(--c),.35)}.write-kinds:has(.on) .write-kind:not(.on){opacity:.45}
+.step .write-cats .pill{border:1px solid transparent}.step .write-cats .pill .ico{color:var(--c)}.step .write-cats .pill.on{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+.write-more{margin-top:8px}.write-more .write-open:empty{display:none}.step .write-open{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.step .write-more .pill.on{color:var(--gold)}
+.write-saved{position:absolute;left:0;right:0;top:calc(40% + 74px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 1.45s ease both}
+@keyframes write-saved{0%,18%{opacity:0;transform:translateY(8px)}45%,74%{opacity:1;transform:none}100%{opacity:0}}
+.set-name{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-22px 0 -20px;padding:0 14px;font-size:16px;color:var(--text2)}.set-name b{font-weight:600;color:var(--text)}.set-name .ico{font-size:15px;color:var(--gold)}
 /* Settings */
 .at-settings{gap:18px}.at-settings .page-title{padding:0}
-.sky-switch{position:relative;display:flex;height:clamp(150px,27dvh,220px);border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px var(--hair)}
+.sky-switch{position:relative;display:flex;height:clamp(150px,24dvh,220px);border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px var(--hair)}
 .sky-switch canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .sky-switch button{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:13px;font-size:16px;font-weight:600}
 .sky-switch span{min-width:84px;padding:7px 16px;border-radius:18px;text-align:center;color:#2c3a26;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
@@ -871,7 +885,7 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 .set-tile i .scene{width:52px;margin:0;color:var(--text)}.set-tile i svg{display:block}.set-tile i .scene *{animation:none!important}
 .set-tile b{display:block;font-size:17px;font-weight:600}.set-tile small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 72%,transparent)}
 .set-tile.needs small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--orange);vertical-align:1px}
-.at-settings:has(.wide){gap:14px}.at-settings:has(.wide) .sky-switch{height:clamp(140px,21dvh,200px)}.at-settings:has(.wide) .set-tile:not(.wide){min-height:clamp(106px,15dvh,128px);gap:6px;padding:9px 8px}
+.at-settings:has(.wide){gap:14px}.at-settings:has(.wide) .sky-switch{height:clamp(130px,18dvh,200px)}.at-settings:has(.wide) .set-tile:not(.wide){min-height:clamp(106px,15dvh,128px);gap:6px;padding:9px 8px}
 .set-tile.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:16px;min-height:66px;padding:7px 20px;text-align:left}
 .set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
 .set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
@@ -1925,7 +1939,7 @@ function render() {
   if(state.view !== "summary") { state.sumAt = 0; state.sumSeen = null; } // Summary starts at its first card
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
-  const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
+  const form = ["morning","night","write","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
   const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : state.view === "world" ? [state.worldSection, state.worldOne, state.worldLegend] : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
   shownPlace = place;
   app.classList.toggle("settled", settled); // the same page drawn again doesn't fade in again
@@ -2643,10 +2657,14 @@ function renderContent() {
 
 // ─── MODAL ───
 // Unfinished text is kept per type, and under "any" before a type is picked.
-const draftKey = cfg => cfg.type === "moment" ? cfg.momentType : cfg.type === "write" ? "any" : "";
+const draftKey = cfg => cfg.type === "write" ? "any" : "";
 function openModal(cfg) {
-  if(["moment","write","entry","morning","night"].includes(cfg.type) && !isDateEditable(state.dayDate)) { toast("This day is read-only"); return; }
+  if(["write","entry","morning","night"].includes(cfg.type) && !isDateEditable(state.dayDate)) { toast("This day is read-only"); return; }
   state.modal = cfg;
+  if(cfg.type === "write") { // unfinished ones from before were kept per type: they come back one at a time
+    const all = DB.get("drafts"), old = !all.any && MOMENT_TYPES.find(t => all[t.id]);
+    if(old) { all.any = all[old.id]; delete all[old.id]; DB.set("drafts", all); }
+  }
   const draft = DB.get("drafts")[draftKey(cfg)] || {};
   state.modalDraft = draft.text || "";
   state.modalCats = draft.categories || [];
@@ -2676,158 +2694,132 @@ document.addEventListener("visibilitychange", () => { if(document.hidden) keepTy
 
 function closeModal() { keepTyped(); state.modal = null; entryOpen = null; render(); updateTalk(); }
 
+// ─── WRITING ───
+// What someone writes becomes a light, the same one that floats on the water in History later. It waits at the top of the page, grows a little with the words, takes the color
+// of what it is, and when it is saved it comes to the middle and rises. One question per page: the words, what it is, what it is about.
+const WRITE_TONES = {win:[250, 204, 100], gratitude:[242, 160, 130], thought:[128, 170, 226], feeling:[128, 170, 226], rant:[128, 170, 226], struggle:[190, 160, 128], loss:[132, 134, 222], goal:[116, 196, 136]}, WRITE_WAITING = [255, 214, 150];
+const KIND_NOTES = {win:"Big or small", gratitude:"Something good", thought:"Anything on your mind", struggle:"Something hard", loss:"Something that hurt", goal:"Something to do"};
+function writeLight(form, top) {
+  const still = stillness(); if(!form.light) form.light = {size:0, rgb:null, beat:0, t:0, sent:0};
+  return alive(h("canvas", {className:"air", "aria-hidden":"true"}), (g, w, tall, dt) => {
+    const L = form.light, ease = 1 - Math.exp(-dt * 3), much = form.much ? form.much() : 1, pale = getTheme() === "light"; L.t += still ? 0 : dt;
+    L.size = still ? much : L.size + (much - L.size) * ease; L.rgb = L.rgb && !still ? mixRgb(L.rgb, form.rgb || WRITE_WAITING, ease) : form.rgb || WRITE_WAITING; L.beat *= Math.exp(-dt * 4);
+    if(form.sent) L.sent += dt;
+    const p = easy(L.sent / .65), up = Math.max(0, L.sent - .85), y0 = top() + (tall * .4 - top()) * p - up * up * 260, big = (1 + .06 * Math.sin(L.t * .9) + .16 * L.beat) * (1 + 1.5 * p), on = Math.max(0, 1 - up / .5), rgb = ofRgb(L.rgb, 1).slice(5, -3);
+    glowAt(g, w / 2, y0, (30 + 46 * L.size) * big, rgb, (pale ? .62 : .42) * on);
+    const r = (8 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .75), on)); c.addColorStop(.5, ofRgb(mixRgb(L.rgb, [255, 255, 250], .3), .9 * on)); c.addColorStop(1, ofRgb(L.rgb, 0)); discAt(g, w / 2, y0, r, c);
+  });
+}
+// The first guess at what it is about, from the names and words in it. Worked out on the phone, and one tap changes it.
+const PART_CAT = {body:"health", mind:"mental", love:"love", money:"finance", work:"career", fun:"hobbies", people:"relationships"};
+function guessAbout(text) {
+  const words = " " + sameName(text.replace(/[.,!?;:()"]/g, " ").replace(/['’]s\b/g, " ")).replace(/\s+/g, " ") + " ", names = myWorld().filter(w => w.kind !== "aim" && w.name.length > 2 && words.includes(" " + sameName(w.name) + " ")).map(w => sectionOf(w).id);
+  return [...new Set([...names, ...PART_WORDS.filter(([, re]) => re.test(text.replace(/\b(after|before|from|at|to|off) work\b/gi, " "))).map(([id]) => id)])].slice(0, 2).map(id => PART_CAT[id]).filter(Boolean);
+}
+// Tags that open their choices right below them. `tags` gives them fresh each time, so what is picked shows at once and the words keep the cursor.
+function tagPicker(tags, start) {
+  let open = start || "";
+  const row = h("div", {className:"pills"}), below = h("div", {className:"pills write-open"});
+  const draw = () => {
+    const now = tags(); if(!now.some(t => t.id === open)) open = "";
+    row.replaceChildren(...now.map(t => h("button", {className:"pill" + (t.text ? open === t.id ? " on" : "" : " add"), "aria-expanded":String(open === t.id), onClick:() => { open = open === t.id ? "" : t.id; draw(); }}, t.text ? t.icon ? withIcon(t.icon, t.text) : h("span", null, t.text) : "+ " + t.add)));
+    const t = now.find(x => x.id === open);
+    below.replaceChildren(...(t ? t.options.map(o => h("button", {className:"pill" + (o.on ? " on" : ""), "aria-pressed":String(!!o.on), onClick:() => { t.pick(o); if(!t.many) open = ""; draw(); }}, o.icon ? withIcon(o.icon, o.label) : h("span", null, o.label))) : []));
+  };
+  draw();
+  return [row, below];
+}
+const fitWords = (ta, most) => requestAnimationFrame(() => { const {lineHeight, paddingTop} = getComputedStyle(ta); ta.rows = Math.max(3, Math.min(most, Math.round((ta.scrollHeight - parseFloat(paddingTop)) / parseFloat(lineHeight)))); });
+function writePage(modal, form, back) {
+  const top = h("div", {className:"steps-top"}, back ? h("button", {"aria-label":"Back", onClick:back}, ico("left")) : h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")), page = h("div", {className:"step" + (form.enter !== false ? " enter" : "")});
+  form.enter = false; modal.classList.add("keep-place", "steps", "writing"); modal.append(writeLight(form, () => top.offsetTop + 24), top, page);
+  return page;
+}
+function renderWriting(modal) {
+  const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
+  if(form.sent) { modal.classList.add("steps", "writing"); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved", role:"status"}, form.sent)); return; }
+  const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
+  const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : "what"); });
+  form.much = () => Math.min(1, said().length / 200);
+  // It is saved before anything moves, so nothing can get lost on the way.
+  const finish = (text, list) => {
+    state.modalDraft = ""; state.modalCats = []; state.modalWhere = state.modalWith = null; keepTyped();
+    const after = () => { if(state.modal === form) closeModal(); if(list) afterLog(list); };
+    if(stillness() || list && aboutLog(list) === "crisis") { toast(text); return after(); }
+    form.much = () => 1; form.sent = text; render(); setTimeout(after, 1450);
+  };
+  if(step === "words") {
+    const ta = h("textarea", {placeholder:"Just write it", "aria-label":"What's going on?", rows:innerHeight > 760 ? 6 : 5}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")); let rest;
+    ta.value = state.modalDraft || "";
+    const main = h("button", {className:"btn btn-next", onClick:() => {
+      if(!said()) return ta.focus();
+      if(!key) return go("what");
+      if(voice.mode !== "idle") return toast("Still writing down the last one");
+      sortTyped(said());
+    }}, key ? "Sort it for me" : "Next"), self = key ? h("button", {className:"btn btn-skip", onClick:() => said() ? go("what") : ta.focus()}, "I'll sort it myself") : null;
+    const show = () => { [main, self].forEach(b => b?.classList.toggle("waits", !said())); asks.classList.toggle("hush", !!said()); };
+    ta.addEventListener("input", () => { state.modalDraft = ta.value; if(form.light) form.light.beat = 1; show(); });
+    page.append(...[form.spoke ? h("div", {className:"ask-caught kept", role:"status"}, h("b", null, ico("check"), "What you said is kept")) : null, h("h2", null, form.spoke ? "Write the rest" : "What's going on?"), asks, ta, main, self].filter(Boolean));
+    return show();
+  }
+  if(step === "what") {
+    const kinds = ["win", "gratitude", "thought", "struggle", "loss"].map(id => MOMENT_TYPES.find(t => t.id === id)); if(state.dayDate === today()) kinds.push({id:"goal", icon:"target", label:"Goal"});
+    const tiles = kinds.map(t => h("button", {className:"write-kind", style:"--c:" + WRITE_TONES[t.id], onClick:() => {
+      if(form.moving) return; form.moving = true; form.kind = t.id; form.rgb = WRITE_TONES[t.id]; tiles.forEach(x => x.classList.toggle("on", x === tiles[kinds.indexOf(t)]));
+      setTimeout(() => { form.moving = false; go(t.id === "goal" ? "when" : "about"); }, 420); // long enough to see what was tapped
+    }}, ico(t.icon), h("b", null, t.label), h("small", null, KIND_NOTES[t.id])));
+    page.append(h("h2", null, "What is it?"), h("p", {className:"write-said"}, said()), h("div", {className:"write-kinds"}, ...tiles));
+    return;
+  }
+  if(step === "when") {
+    page.append(h("h2", null, "When would you like to do it?"), h("p", {className:"write-said"}, said()), h("div", {className:"opts", style:"--tone:rgb(" + WRITE_TONES.goal + ")"}, ...[["today", "sun", "Today"], ["this week", "calendar", "This week"], ["this month", "sprout", "This month"]].map(([when, icon, label]) => h("button", {className:"opt", onClick:() => {
+      if(form.sent) return; const text = said(), low = aboutLog([{type:"thought", text, categories:[]}]) === "crisis"; addGoal(text, when, guessAbout(text)[0]); finish("On your tree", low ? [{type:"thought", text, categories:[]}] : null);
+    }}, ico(icon), label))));
+    return;
+  }
+  if(!form.guessed) { form.guessed = true; if(!state.modalCats.length) { state.modalCats = guessAbout(said()); form.guess = state.modalCats.length > 0; } }
+  const type = MOMENT_TYPES.find(t => t.id === form.kind), cats = h("div", {className:"pills"}), hint = h("span", {className:"ask-hint"}, form.guess ? "Jiya's guess. Tap to change it." : "Pick as many as you like, or none");
+  const draw = () => cats.replaceChildren(...getAllCategories().map(c => { const on = state.modalCats.includes(c.id); return h("button", {className:"pill" + (on ? " on" : ""), style:"--c:" + (c.color || "var(--gold)"), "aria-pressed":String(on), onClick:() => { state.modalCats = on ? state.modalCats.filter(x => x !== c.id) : [...state.modalCats, c.id]; draw(); }}, withIcon(c.icon || "spark", c.label)); }));
+  draw(); cats.classList.add("write-cats");
+  const one = (id, add, options, now, set) => ({id, add, text:options.find(o => o.id === now)?.label, options:options.map(o => ({...o, on:o.id === now})), pick:o => set(o.on ? null : o.id)});
+  page.append(h("h2", null, "What is it about?"), hint, cats, h("div", {className:"write-more"}, ...tagPicker(() => [one("where", "Where", WHERE_OPTIONS, state.modalWhere, v => { state.modalWhere = v; }), one("who", "With whom", WITH_OPTIONS, state.modalWith, v => { state.modalWith = v; })])),
+    h("button", {className:"btn btn-next", onClick:() => {
+      if(form.sent) return;
+      const m = {id:Date.now() + Math.random(), type:type.id, text:said(), at:nowISO(), categories:[...state.modalCats], where:state.modalWhere, withWhom:state.modalWith};
+      state.day.moments.push(m);
+      if(!save()) { state.day.moments = state.day.moments.filter(x => x !== m); return toast("Not saved yet. Your words are still here."); }
+      finish("Saved", [m]);
+    }}, "Save"));
+}
+// Changing an entry: the words on top, and what it is as tags below them. Everything saves by itself.
+function renderChange(modal) {
+  const form = state.modal, m = state.day.moments.find(x => x.id === form.id), page = writePage(modal, form, null);
+  if(!m) { page.append(h("h2", null, "This entry is gone"), h("button", {className:"btn btn-next", onClick:closeModal}, "Okay")); return; }
+  const unsure = () => m.maybeType || m.unsorted, tone = () => { form.rgb = unsure() ? null : WRITE_TONES[m.type]; }, keep = () => { tone(); saveDay(state.dayDate); };
+  form.much = () => Math.min(1, m.text.length / 200); tone();
+  const ta = h("textarea", {className:"quiet", "aria-label":"Your words", rows:4}); ta.value = m.text; let timer;
+  ta.addEventListener("input", () => { if(!ta.value.trim()) return; m.text = ta.value.trim(); if(form.light) form.light.beat = 1; clearTimeout(timer); timer = setTimeout(() => saveDay(state.dayDate), 300); }); // an empty box never erases the entry
+  fitWords(ta, innerHeight > 760 ? 9 : 6);
+  const one = (id, add, options, now, set) => ({id, add, text:options.find(o => o.id === now)?.label, options:options.map(o => ({...o, on:o.id === now})), pick:o => { set(o.on ? null : o.id); keep(); }});
+  const tags = () => {
+    const type = MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0], sure = !unsure(), choices = sure || m.unsorted ? NEW_TYPES : [...NEW_TYPES].sort((a, b) => [m.type, m.maybeType].includes(b.id) - [m.type, m.maybeType].includes(a.id));
+    const cats = (m.categories || []).map(getCategoryById).filter(Boolean);
+    return [{id:"type", add:"What is it?", text:sure ? type.label : "", icon:type.icon, options:choices.map(t => ({...t, on:sure && t.id === m.type})), pick:o => { m.type = o.id; delete m.maybeType; delete m.unsorted; keep(); }},
+      {id:"cats", add:"About", many:true, text:cats.length > 1 ? cats[0].label + " + " + (cats.length - 1) : cats[0]?.label, icon:cats[0]?.icon || "spark", options:getAllCategories().map(c => ({...c, on:(m.categories || []).includes(c.id)})), pick:c => { m.categories = c.on ? m.categories.filter(x => x !== c.id) : [...(m.categories || []), c.id]; keep(); }},
+      one("feeling", "Feeling", FEELINGS.map(label => ({id:label, label})), m.feeling, v => { m.feeling = v; }), one("where", "Where", WHERE_OPTIONS, m.where, v => { m.where = v; }), one("who", "With whom", WITH_OPTIONS, m.withWhom, v => { m.withWhom = v; })];
+  };
+  page.append(h("h2", null, "Your words"), h("span", {className:"ask-hint"}, m.answerTo || fmtS(state.dayDate) + ", " + fmtTime(m.at)), ta, h("div", {className:"write-more"}, ...tagPicker(tags, unsure() ? "type" : "")),
+    h("button", {className:"btn btn-next", onClick:() => { if(timer) { clearTimeout(timer); saveDay(state.dayDate); } closeModal(); }}, "Done"),
+    h("button", {className:"btn btn-skip", onClick:() => { clearTimeout(timer); state.modal = {type:"confirm", id:m.id, yes:() => { state.day.moments = state.day.moments.filter(x => x.id !== m.id); forgetLoops(m.id); save(); state.modal = null; render(); toast("Deleted"); }}; render(); }}, "Delete this entry"));
+}
+
 function renderModal() {
   // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
-  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || state.modal.type === "goodbye" ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
-  if(state.modal.type === "moment") {
-    const type = MOMENT_TYPES.find(t => t.id === state.modal.momentType);
-    if(!state.modalCats) state.modalCats = [];
-    if(state.modalWhere === undefined) state.modalWhere = null;
-    if(state.modalWith === undefined) state.modalWith = null;
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title", style:{color:type.color}}, withIcon(type.icon, type.label)),
-      h("button", {className:"modal-close", onClick:closeModal}, "×")
-    ));
-    const ta = h("textarea", {placeholder: `What's the ${type.label.toLowerCase()}?`, rows: 4});
-    ta.value = state.modalDraft || "";
-    ta.addEventListener("input", e => state.modalDraft = e.target.value);
-    modal.appendChild(ta);
-
-    // Category picker — required, multi-select
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px"}},
-      "Categories — pick all that apply",
-      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400"}},
-        state.modalCats.length ? "("+state.modalCats.length+" selected)" : "(at least one required)")
-    ));
-    const catWrap = h("div", {className:"pills"});
-    getAllCategories().forEach(c => {
-      const selected = state.modalCats.includes(c.id);
-      const pill = h("button", {
-        className:"pill"+(selected?" on":""),
-        title: c.desc || "",
-        style: selected ? {background:c.color, borderColor:c.color, color:"var(--bg)"} : {},
-        onClick: () => {
-          if(selected) state.modalCats = state.modalCats.filter(x => x !== c.id);
-          else state.modalCats = [...state.modalCats, c.id];
-          render();
-          setTimeout(()=>document.querySelector(".modal textarea")?.focus(),0);
-        }
-      }, c.label);
-      catWrap.appendChild(pill);
-    });
-    modal.appendChild(catWrap);
-
-    // Where (optional, single-select)
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"14px",color:"var(--text2)"}},
-      "Where?",
-      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400",fontSize:"14px"}}, "(optional)")
-    ));
-    const whereWrap = h("div", {className:"pills"});
-    WHERE_OPTIONS.forEach(o => {
-      const selected = state.modalWhere === o.id;
-      whereWrap.appendChild(h("button", {
-        className:"pill"+(selected?" on":""),
-        onClick: () => {
-          state.modalWhere = selected ? null : o.id;
-          render(); setTimeout(()=>document.querySelector(".modal textarea")?.focus(),0);
-        }
-      }, o.label));
-    });
-    modal.appendChild(whereWrap);
-
-    // With whom (optional, single-select)
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"12px",color:"var(--text2)"}},
-      "With whom?",
-      h("span", {style:{color:"var(--text2)",marginLeft:"6px",fontWeight:"400",fontSize:"14px"}}, "(optional)")
-    ));
-    const whoWrap = h("div", {className:"pills"});
-    WITH_OPTIONS.forEach(o => {
-      const selected = state.modalWith === o.id;
-      whoWrap.appendChild(h("button", {
-        className:"pill"+(selected?" on":""),
-        onClick: () => {
-          state.modalWith = selected ? null : o.id;
-          render(); setTimeout(()=>document.querySelector(".modal textarea")?.focus(),0);
-        }
-      }, o.label));
-    });
-    modal.appendChild(whoWrap);
-
-    modal.appendChild(h("div", {style:{display:"flex",gap:"10px",marginTop:"16px"}},
-      h("button", {className:"btn btn-ghost", style:{flex:"1"}, onClick:()=>{ state.modalDraft = ""; closeModal(); }}, "Cancel"),
-      h("button", {
-        className:"btn btn-gold",
-        style:{flex:"2", background:type.color, opacity: (state.modalDraft||"").trim() && state.modalCats.length ? 1 : 0.45},
-        onClick:()=>{
-          const text = (state.modalDraft||"").trim();
-          if(!text) { toast("Write something first"); return; }
-          if(!state.modalCats.length) { toast("Pick at least one category"); return; }
-          state.day.moments.push({
-            id: Date.now()+Math.random(),
-            type: type.id,
-            text,
-            at: nowISO(),
-            categories: [...state.modalCats],
-            where: state.modalWhere,
-            withWhom: state.modalWith,
-          });
-          const saved = save() && state.day.moments[state.day.moments.length - 1];
-          if(saved) toast("Saved");
-          state.modalDraft = "";
-          state.modalCats = [];
-          state.modalWhere = null;
-          state.modalWith = null;
-          closeModal();
-          if(saved) afterLog([saved]);
-        }
-      }, "Save "+type.label)
-    ));
-  }
-
-  else if(state.modal.type === "write") {
-    const s = voiceSettings(), drafts = DB.get("drafts");
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title"}, "What's going on?"),
-      h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
-    if(state.modal.spoke) modal.appendChild(h("div", {className:"rundown-label"}, "What you said is kept. Write the rest here."));
-    const ta = h("textarea", {placeholder:"A win, a goal, a plan, anything. Just write it.", rows:5});
-    ta.value = state.modalDraft || "";
-    ta.addEventListener("input", e => state.modalDraft = e.target.value);
-    modal.appendChild(ta);
-    if(s.groqKey) modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"12px"}, onClick:()=>{
-      if(!state.modalDraft.trim()) { toast("Write something first"); return; }
-      if(voice.mode !== "idle") { toast("Still writing down the last one"); return; }
-      sortTyped(state.modalDraft.trim());
-    }}, "Sort it for me"));
-    modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"16px"}}, s.groqKey ? "Or pick what it is" : "What is it?"));
-    modal.appendChild(h("div", {className:"pills"}, ...MOMENT_TYPES.filter(t => !t.retired || drafts[t.id]).map(t => h("button", {className:"pill", onClick:()=>{
-      const text = state.modalDraft.trim();
-      state.modalDraft = ""; keepTyped(); // it moves to that type's draft
-      openModal({type:"moment", momentType:t.id});
-      if(text) { state.modalDraft = [state.modalDraft, text].filter(Boolean).join("\n\n"); keepTyped(); render(); }
-    }}, withIcon(t.icon, t.label + (drafts[t.id] ? " · unfinished" : ""))))));
-  }
-
-  else if(state.modal.type === "entry") {
-    const m = state.day.moments.find(x => x.id === state.modal.id);
-    modal.classList.add("keep-place");
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title"}, "Change entry"),
-      h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
-    if(m) modal.appendChild(renderEntry(m, state.dayDate, render));
-    modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"16px"}, onClick:closeModal}, "Done"));
-    if(m) modal.appendChild(h("button", {className:"btn btn-danger", style:{marginTop:"6px"}, onClick:() => {
-      state.modal = {type:"confirm", msg:"Delete this entry? This can't be undone.", yes:() => {
-        state.day.moments = state.day.moments.filter(x => x.id !== m.id);
-        forgetLoops(m.id);
-        save(); state.modal = null; render();
-      }};
-      render();
-    }}, "Delete entry"));
-  }
-
+  if(state.modal.type === "write") renderWriting(modal);
+  else if(state.modal.type === "entry") renderChange(modal);
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
   else if(state.modal.type === "waiting") renderWaitingModal(modal);
 
@@ -2837,15 +2829,9 @@ function renderModal() {
     h("p", {className:"care"}, CARE.next), h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:closeModal}, "Okay"));
 
   else if(state.modal.type === "confirm") {
-    modal.appendChild(h("div", {className:"modal-head"},
-      h("div", {className:"modal-title"}, "Are you sure?"),
-      h("button", {className:"modal-close", onClick:closeModal}, "×")
-    ));
-    modal.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",marginBottom:"16px"}}, state.modal.msg));
-    modal.appendChild(h("div", {style:{display:"flex",gap:"10px"}},
-      h("button", {className:"btn btn-ghost", style:{flex:"1"}, onClick:closeModal}, "Cancel"),
-      h("button", {className:"btn", style:{flex:"1",background:"var(--red)",color:"var(--bg)"}, onClick:state.modal.yes}, "Delete")
-    ));
+    const id = state.modal.id;
+    modal.append(h("div", {className:"modal-title", style:{textAlign:"center", marginTop:"8px"}}, "Delete this entry?"), h("p", {className:"set-why", style:{textAlign:"center", margin:"8px 0 20px", fontSize:"16px"}}, "It can't be brought back."),
+      h("button", {className:"btn btn-gold", onClick:() => openModal({type:"entry", id})}, "Keep it"), h("button", {className:"btn btn-ghost", style:{marginTop:"10px"}, onClick:state.modal.yes}, "Delete it"));
   }
 
   else if(state.modal.type === "sundayPopup") {
@@ -2963,7 +2949,7 @@ function nightSteps() {
 }
 const WRITTEN = {
   morning:{steps:() => MORNING_STEPS, asks:MORNING_ASKS, title:"Your morning", words:"Morning thoughts", started:() => morningStarted(state.day), bye:"Morning saved"},
-  night:{steps:nightSteps, asks:NIGHT_ASKS, title:"Your night", words:"How today went", started:() => nightStarted(state.day), bye:"Good night, " + CONFIG.userName},
+  night:{steps:nightSteps, asks:NIGHT_ASKS, title:"Your night", words:"How today went", started:() => nightStarted(state.day), get bye() { return "Good night, " + callMe(); }},
 };
 
 // Follows a finger across `area`. A swipe up or down scrolls the page and must not answer anything.
@@ -3928,7 +3914,7 @@ const SAYS = {
 const SOFTLY_SAID = {low:["Slow is fine today", "One small step", "Easy does it"], rough:["I'm with you", "We'll go together", "One good thing today"], cat:["Stretch first", "Easy does it"]};
 function wordsOf(who, mood, quiet) {
   const line = quiet ? "Right here with you" : SOFTLY_SAID[mood] ? turnOf(SOFTLY_SAID[mood], today()) : who === "cat" ? turnOf(SOFTLY_SAID.cat, today()) : SAYS[who] || "Let's go";
-  return line + ", " + CONFIG.userName + ".";
+  return line + ", " + callMe() + ".";
 }
 // The way into the day: someone they love shows up, gets ready, and the journal opens around them. A tap skips it.
 function carryIntoDay(who, mood, quiet) {
@@ -3969,7 +3955,7 @@ function sleepWell(close, asking) {
   // The touch that brings the question up must not answer it as well.
   const answer = (text, then) => h("button", {onClick:e => { e.stopPropagation(); if(Date.now() - askedAt > 500) then(); }}, text);
   const over = h("div", {className:"lights-out sleepwell", role:"dialog", "aria-modal":"true", "aria-label":"Sleep well", tabindex:"-1"},
-    h("p", null, "Sleep well, " + CONFIG.userName + "."),
+    h("p", null, "Sleep well, " + callMe() + "."),
     h("div", {className:"wake", role:"group", "aria-label":"It's bedtime"}, h("b", null, "It's bedtime."), h("span", null, "Do you want to go back into your journal?"), answer("Stay asleep", settle), answer("Open my journal", wake)));
   document.body.append(over); over.focus({preventScroll:true});
   over.addEventListener("pointerdown", ask);
@@ -4034,7 +4020,7 @@ function renderGoodbye(modal, kind) {
   modal.append(airOf(night ? "stars" : "lanterns"), h("div", {className:"steps-top"}, h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")),
     h("div", {className:"step"},
       picture,
-      h("h2", null, words.see || "Good night, " + CONFIG.userName),
+      h("h2", null, words.see || "Good night, " + callMe()),
       bedtime ? h("p", {className:"bye-next line"}, bedtime.line) : null,
       h("p", {className:"bye-next"}, words.next),
       quote ? h("div", {className:"bye-quote"}, bookOf(quote), h("p", null, "“" + quote[0] + "”", h("span", {"data-book":quote[2]}, quote[1]))) : null,
@@ -5045,7 +5031,7 @@ const PART_WORDS = [
   ["people", /\b(famil(y|ies)|friends?|mom|mum|dad|mother|father|parents|sister|brother|siblings?|cousins?|aunt|uncle|grand\w+|kids?|son|daughter|birthday)\b/i],
   ["mind", /\b(meditat\w*|therap\w*|journal\w*|read(ing)?|books?|pray\w*|breath\w*|learn\w*|study\w*|course|rest|calm|mind\w*)\b/i],
   ["work", /\b(videos?|edit\w*|clients?|posts?|meetings?|emails?|projects?|work|job|business|launch|invoices?|website|app|career|boss|deadline)\b/i],
-  ["fun", /\b(play\w*|music|guitar|piano|paint\w*|draw\w*|trip|travel\w*|vacation|games?|gaming|movies?|concert|beach|hik\w*|fun|garden\w*|cook\w*|danc\w*|hobb\w*|creative|photo\w*)\b/i],
+  ["fun", /\b(play\w*|music|guitar|piano|paint\w*|draw\w*|trip|travel\w*|vacation|games?|gaming|movies?|concert|beach|hik\w*|fun|garden\w*|cook\w*|danc\w*|hobb\w*|basketball|soccer|football|tennis|volleyball|baseball|creative|photo\w*)\b/i],
 ];
 function partOfWords(text) {
   const words = " " + sameName(text) + " ", known = myWorld().find(w => w.kind !== "aim" && w.name.length > 2 && words.includes(" " + sameName(w.name) + " "));
@@ -5111,7 +5097,7 @@ function learn(mentions, at) {
   const ask = [];
   (mentions || []).forEach(x => {
     const name = x.name.trim(), kind = KINDS.find(k => k.label === x.kind) || kindOf({});
-    if(!name || [sameName(CONFIG.userName), "me", "myself"].includes(sameName(name))) return;
+    if(!name || [sameName(CONFIG.userName), sameName(callMe()), "me", "myself"].includes(sameName(name))) return;
     const relation = x.relation.trim().replace(/^my /i, "");
     const same = withRole(name);
     if(same.length > 1) return; // "my cat" with two cats could be either
@@ -5481,7 +5467,7 @@ const LANDS = {
     [[.62, .5], [-.5, -.62]].forEach(([from, to]) => fillOf(g, "rgba(255,222,170,.16)", () => { line(from, -half, half); line(to, half, -half); }));
     fillOf(g, "rgba(92,42,12,.42)", () => { line(BELT + .33, -half, half); line(BELT - .33, half, -half); });
     [BELT + .33, BELT - .33].forEach(up => { g.strokeStyle = "rgba(255,226,178,.4)"; g.lineWidth = .016; g.beginPath(); line(up, -half, half); g.stroke(); });
-    nameOn(g, CONFIG.userName, turn);
+    nameOn(g, callMe(), turn);
     pass([[.8, -.5, .3], [3, .3, .34], [5.2, -.2, .36]], t * .16 - 7 * spinLeft(t), "rgba(255,240,214,.2)", .2);
     g.restore();
   }},
@@ -5745,7 +5731,7 @@ function renderWorldMap(open) {
     });
     drawLand(g, "you", mx, my, 39 * k * you, t); // last, so the others come out from behind you
   });
-  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", role:"img", "aria-label":CONFIG.userName}));
+  return h("div", {className:"world-map"}, canvas, ...buttons, h("div", {className:"world-me", role:"img", "aria-label":callMe()}));
 }
 // One part, opened: its world in the middle and what belongs to it around that.
 function renderPart(section, list, count, open) {
@@ -6613,9 +6599,9 @@ function updateTalk() {
   if(showResult) { drawResult(); return; }
   const put = (cls, text) => { const el = screen.querySelector(cls); el.textContent = text; el.hidden = !text; };
   put("h1", voice.ask ? voice.ask.question
-    : kind === "day" ? "What's going on, " + CONFIG.userName + "?"
-    : kind === "night" ? (voice.date === night || (isToday && new Date().getHours() >= 18) ? "Good night, " + CONFIG.userName : "Night rundown")
-    : isToday && new Date().getHours() < 12 ? "Good morning, " + CONFIG.userName : "Morning rundown");
+    : kind === "day" ? "What's going on, " + callMe() + "?"
+    : kind === "night" ? (voice.date === night || (isToday && new Date().getHours() >= 18) ? "Good night, " + callMe() : "Night rundown")
+    : isToday && new Date().getHours() < 12 ? "Good morning, " + callMe() : "Morning rundown");
   const invite = kind === "day" && isToday && !voice.ask, lead = screen.querySelector(".talk-lead"), due = invite && mode === "idle" && !waiting ? loopDue() : null;
   if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
   else if(due) { if(lead.dataset.loop !== due.id || !lead.querySelector(".come-back")) { lead.hidden = false; lead.dataset.loop = due.id; lead.replaceChildren(renderLoop(due)); } }
@@ -7592,7 +7578,7 @@ function renderWaitingModal(modal) {
 // ─── SETTINGS ───
 // One glance: a small landscape where the sun and the moon switch between light and dark, and a card for each thing someone may want to change. Every card says in a few
 // words how it is, so most of the time nobody has to open it. `state.openSet` is the page that is open, or null.
-const SET_TONES = {Characters:[243, 165, 130], "Voice setup":[240, 194, 110], Backup:[112, 184, 206], Privacy:[158, 149, 232], Feedback:[214, 142, 178]};
+const SET_TONES = {Name:[244, 200, 120], Characters:[243, 165, 130], "Voice setup":[240, 194, 110], Backup:[112, 184, 206], Privacy:[158, 149, 232], Feedback:[214, 142, 178]};
 const openSet = name => { state.openSet = name; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
 const agoOf = iso => { const min = Math.round((Date.now() - new Date(iso)) / 60000); return min < 1 ? "just now" : min === 1 ? "a minute ago" : min < 60 ? min + " minutes ago" : "at " + new Date(iso).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); };
 // How the backup is doing: a few words for the card, then a title and a line for its page.
@@ -7618,6 +7604,18 @@ function hereToday() {
   return drawing ? {name:who === "cat" ? "The cat" : NAMES[who], drawing} : null;
 }
 const pictureIn = (drawing, view) => { const el = h("div", {className:"scene", "aria-hidden":"true"}); el.innerHTML = '<svg viewBox="' + view + '">' + drawing + "</svg>"; return el; };
+
+// The name Jiya says out loud and on screen. It starts as `CONFIG.userName`, which itself never changes, because storage and file names hang on it. Stays on this device.
+const callMe = () => (DB.get("you").name || "").trim() || CONFIG.userName;
+function setName(wrap) {
+  const hour = new Date().getHours(), day = hour >= 4 && hour < 18, hi = () => (hour >= 4 && hour < 12 ? "Good morning, " : day ? "Hello, " : "Good evening, ") + callMe();
+  const head = setHead("Name", ico(day ? "sun" : "moon"), hi(), "This is how Jiya greets you, from the morning to the night.");
+  const input = h("input", {maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"done", placeholder:CONFIG.userName});
+  input.value = DB.get("you").name || "";
+  input.addEventListener("input", () => { DB.set("you", {name:input.value.trim()}); head.querySelector("h1").textContent = hi(); });
+  input.addEventListener("keydown", e => { if(e.key === "Enter") openSet(null); });
+  wrap.append(head, h("label", {className:"set-field"}, h("span", null, "What should Jiya call you?"), input), h("p", {className:"set-why"}, "Your name, a nickname, anything you like to hear. Leave it empty to go back to " + CONFIG.userName + "."));
+}
 
 // Light and dark are one landscape: the sun rises on the left while the moon goes down on the right, and the other way around. In the dark a window lights up in the
 // little house. Nobody has to notice that. `state.skyAt` keeps where they are, because switching the theme builds the page again.
@@ -7653,7 +7651,7 @@ function skySwitch() {
   return h("div", {className:"sky-switch", role:"group", "aria-label":"Light or dark"}, canvas, side("light", "Light"), side("dark", "Dark"));
 }
 
-const SET_PAGES = {Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy, Feedback:wrap => setFeedback(wrap)};
+const SET_PAGES = {Name:setName, Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy, Feedback:wrap => setFeedback(wrap)};
 function renderSettingsPage(wrap) {
   wrap.classList.add("at-settings");
   const page = SET_PAGES[state.openSet];
@@ -7663,7 +7661,7 @@ function renderSettingsPage(wrap) {
   const tile = (name, symbol, title, small, needs) => h("button", {className:"set-tile" + (needs ? " needs" : "") + (name === "Feedback" ? " wide" : ""), style:"--c:" + SET_TONES[name], onClick:() => openSet(name)}, h("i", {"aria-hidden":"true"}, symbol), h("span", null, h("b", null, title), h("small", null, small)));
   const backup = tile("Backup", ico("cloud"), "Backup", back.small, back.needs);
   backup.classList.add("set-live"); backup.update = () => { const now = backupSays(); backup.querySelector("small").textContent = now.small; backup.classList.toggle("needs", !!now.needs); };
-  wrap.append(pageTitle("Settings"), skySwitch(), h("div", {className:"set-tiles"},
+  wrap.append(pageTitle("Settings"), h("button", {className:"set-name", onClick:() => { openSet("Name"); document.querySelector(".set-field input")?.focus(); }}, h("span", null, "Jiya calls you ", h("b", null, callMe())), ico("pen")), skySwitch(), h("div", {className:"set-tiles"},
     tile("Characters", here ? pictureIn(here.drawing, "62 12 96 96") : ico("people"), "Characters", here ? here.name + " today" : "Who keeps you company"),
     tile("Voice setup", ico("mic"), "Voice", s.groqKey || s.deepgramKey ? "Ready" : "Not set up yet", !s.groqKey && !s.deepgramKey),
     backup, tile("Privacy", ico("lock"), "Privacy", "Who can see what"),
