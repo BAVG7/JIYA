@@ -263,12 +263,22 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .part-head p{text-align:center;text-wrap:balance;margin-top:6px;color:var(--text2);font-size:16px;line-height:1.4}
 .links.mid{justify-content:center}
 .part-head .facts{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.part-head .link{margin-top:2px}
-.world-map.times{cursor:pointer}.deck.short .thought{min-height:142px;padding:18px 22px}.deck.short .thought-text{margin-bottom:14px;font-size:16px;line-height:1.5}
-.times-label{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:600;color:var(--text2);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--bg2),0 0 5px var(--bg2),0 0 8px var(--bg2),0 0 8px var(--bg2)}
+.world-map.times{cursor:pointer}
+.times-label{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;min-height:30px;padding:0 12px;border-radius:15px;font:500 13px "DM Sans",sans-serif;color:var(--text2);white-space:nowrap;text-shadow:0 0 3px var(--bg2),0 0 5px var(--bg2),0 0 8px var(--bg2),0 0 8px var(--bg2);transition:color .4s,background .4s}
+.times-label[aria-pressed=true]{color:var(--text);font-weight:700;background:color-mix(in srgb,var(--teal) 24%,var(--bg2));text-shadow:none}
 .times-label.late{animation:label-in .8s .9s both}@keyframes label-in{from{opacity:0}}
-.times-sum{align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:-8px 0 0;text-align:center;font-size:16px;font-weight:500;color:var(--text)}
+.times-head{text-align:center;font-size:15px;line-height:1.4;color:var(--text2);margin:0}
+.deck.bits{gap:10px;align-items:stretch;animation:label-in .6s both}
+.bit{flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;width:100%;min-width:0;padding:14px 16px 12px;border-radius:22px;text-align:left;font:400 15px/1.45 "DM Sans",sans-serif;color:var(--text);background:color-mix(in srgb,var(--teal) 13%,transparent)}
+.deck.two .bit{flex-basis:calc(50% - 5px)}.bit:active{opacity:.7}
+.bit-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.bit-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;font-size:13px;color:var(--text2)}.bit-foot .ico{font-size:15px}
+.bit-full{padding:18px 22px 8px;border-radius:26px;background:color-mix(in srgb,var(--teal) 13%,transparent);animation:unfold .45s cubic-bezier(.2,.7,.2,1) both}@keyframes unfold{from{opacity:0;transform:scale(.95)}}
+.bit-full .bit-words{display:block;width:100%;text-align:left;font:400 16px/1.5 "DM Sans",sans-serif;color:var(--text);overflow-wrap:anywhere}.bit-full.alone .bit-text{-webkit-line-clamp:6}.bit-full:not(.alone) .bit-text{-webkit-line-clamp:none;display:block}
+.bit-full .bit-foot{padding-top:4px;min-height:44px}.bit-full .bit-fold{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;color:var(--text2)}.bit-fold .ico{rotate:180deg}
+.times-sum{align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;text-align:center;font:500 14px "DM Sans",sans-serif;color:var(--text2);scroll-margin-top:70px}
 .times-sum .ico{color:var(--gold);transition:rotate .4s}.times-sum[aria-expanded=true] .ico{rotate:180deg}
-.one-top{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 -6px}.one-top .world-back{align-self:center}.times-sum+.card{margin-top:0!important}
+.one-top{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 -6px}.one-top .world-back{align-self:center}.times-all .card:first-child{margin-top:4px!important}
 .times-count{margin-left:auto;font:500 14px "DM Sans",sans-serif;color:var(--text2)}
 .times-row{justify-content:flex-start;align-items:baseline}.times-day{flex:0 0 58px;color:var(--text2);font-size:14px}
 .times-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
@@ -4685,7 +4695,7 @@ function timesOf(w) {
     });
   });
   // Painful things are counted, but nobody reads them here by surprise.
-  return out.sort((a, b) => a.at < b.at ? 1 : -1).map(x => isRaw(x.m.text) ? {...x, m:{type:"thought", categories:[], text:"Something heavy. Tap if you want to open that day."}} : x);
+  return out.sort((a, b) => a.at < b.at ? 1 : -1).map(x => isRaw(x.m.text) ? {...x, m:{type:"thought", categories:[], text:"Something heavy. It stays covered here, and you can open that day if you want to."}} : x);
 }
 
 // Saves what the writer says about a bubble. If the name already has one, the two become one.
@@ -4898,18 +4908,24 @@ const LANDS = {
     for(let i = 0; i < 7; i++) { const up = (t * (.16 + i * .013) + i * .37) % 1; discAt(g, Math.sin(up * 5 + i * 2) * (.04 + .16 * up), .22 - up * .95, .016 * (1 - up * .6), `rgba(255,214,130,${Math.min(1, up * 6) * (1 - up)})`); } // sparks of the fire
     row.filter(p => p.z >= 0).forEach(person);
   }},
-  // One person, on their own page. Now and then they see you and wave.
+  // One person, on their own page. Now and then they see you and wave. Both bones of an arm keep their length and only turn at
+  // the shoulder and the elbow. The elbow bends first, so the hand comes up close to the body, then the upper arm lifts it. It comes down the other way around.
   person:{sky:["#3d3560","#d59a86"], soft:.05, sway:() => [0, 0, 1], draw(g, t) {
     glowAt(g, .42, -.36, .5, "255,226,170", .5); groundOf(g, "#7d5268", .42, .05, 2, .8); groundOf(g, "#55374f", .6, .04, 2.4, 2.2);
-    const shine = g.createLinearGradient(0, -.6, 0, .66), lean = .012 * Math.sin(t * .8), breath = .008 * Math.sin(t * 1.7), at = t % 11, up = Math.max(0, Math.min(1, at / .8, (3.6 - at) / .8)), lift = up * up * (3 - 2 * up);
+    const ease = (from, to) => { const x = Math.max(0, Math.min(1, (at - from) / (to - from))); return x * x * x * (x * (6 * x - 15) + 10); }, at = (t + 10.4) % 12;
+    const fore = ease(0, 1.4) - ease(4.6, 6.2), upper = ease(.35, 1.7) - ease(4.2, 5.7), swing = (ease(1.3, 2) - ease(3.7, 4.5)) * Math.sin((at - 1.3) * 5.4);
+    const shine = g.createLinearGradient(0, -.6, 0, .66), lean = .012 * Math.sin(t * .8) - .014 * upper, breath = .008 * Math.sin(t * 1.7);
     shine.addColorStop(0, "#fffbe6"); shine.addColorStop(1, "#ffcf80");
     glowAt(g, 0, .02, .85, "255,214,150", .42);
     [-1, 1].forEach(k => limb(g, shine, .13, [k * .075 + lean, .3], [k * .085, .66]));
-    const arm = (k, hand) => { const from = [k * .13 + lean, -.17 - breath], elbow = jointOf(from, hand, .21, hand[1] < from[1] ? k : -k); limb(g, shine, .085, from, elbow, hand); };
-    arm(-1, [-.24 + lean, .2]);
-    const turn = 1.32 - lift * 2.3 + lift * Math.sin(at * 7) * .16; arm(1, [.13 + lean + Math.cos(turn) * .39, -.17 + Math.sin(turn) * .39]);
+    // Angles from hanging straight down, outward: 1.57 is level with the shoulder, 3.14 is straight up.
+    const arm = (k, a, b) => { const from = [k * .125 + lean, -.17 - breath], elbow = [from[0] + k * Math.sin(a) * .2, from[1] + Math.cos(a) * .2]; const hand = [elbow[0] + k * Math.sin(b) * .19, elbow[1] + Math.cos(b) * .19], near = (p, q, much) => [p[0] + (q[0] - p[0]) * much, p[1] + (q[1] - p[1]) * much];
+      g.strokeStyle = shine; g.lineWidth = .092; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(...from); g.lineTo(...near(from, elbow, .6)); g.quadraticCurveTo(...elbow, ...near(elbow, hand, .4)); g.lineTo(...hand); g.stroke(); }; // a soft elbow, not a corner
+    const hang = .02 * Math.sin(t * .8 - .6);
+    arm(-1, .26 + hang, .1 + hang * 1.6);
+    arm(1, .26 - hang + 1.02 * upper + .05 * swing, .1 - hang * 1.6 + 2.72 * fore + .3 * swing);
     fillOf(g, shine, () => { const x = lean, top = -.27 - breath; g.moveTo(x, top); g.bezierCurveTo(x + .17, top, x + .15, .02, x + .17, .3); g.bezierCurveTo(x + .17, .42, x - .17, .42, x - .17, .3); g.bezierCurveTo(x - .15, .02, x - .17, top, x, top); });
-    discAt(g, lean * 1.6, -.44 - breath, .155, shine);
+    discAt(g, lean * 1.6 + .012 * upper, -.44 - breath, .155, shine);
   }},
   // A pet that sits and watches, and moves its tail. A dog wags it, a cat lets it curl.
   pet:{sky:["#3d3560","#d59a86"], soft:.05, sway:() => [0, 0, 1], draw:(g, t) => drawPet(g, t, false)},
@@ -5271,61 +5287,109 @@ function renderPart(section, list, count, open) {
       left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", color:section.color, animationDelay:-i * 2.1 + "s"}}, h("span", null, p.w.name))));
 }
 // One person or thing in the middle, and a small light for every time it came up: this week closest, then this month, then earlier.
-// `look.at` is the light that belongs to the card below. `pick` runs when a light is tapped.
-const TIMES = [{a:76, b:64, days:7, label:"This week"}, {a:112, b:91, days:28, label:"This month"}, {a:147, b:119, days:1e9, label:"Earlier"}];
-function renderTimes(w, times, section, look, pick) {
+// This week shines the most, and the longer ago, the softer the light, but always easy to see. `look.on` has the lights that
+// belong to the words below, and those are bigger. `pickLight` and `pickLane` run on a tap.
+const TIMES = [{a:76, b:64, days:7, label:"This week", r:4.5, lit:1, halo:.5}, {a:112, b:91, days:28, label:"This month", r:3.5, lit:.78, halo:.24}, {a:147, b:119, days:1e9, label:"Earlier", r:2.9, lit:.56, halo:.1}];
+function lanesOf(times) {
+  const now = new Date(today() + "T12:00:00"), rows = TIMES.map(() => []);
+  times.forEach((x, i) => { const age = Math.round((now - new Date(x.date + "T12:00:00")) / 864e5); rows[TIMES.findIndex(l => age < l.days)].push(i); });
+  return rows;
+}
+function renderTimes(w, rows, section, look, pickLight, pickLane) {
   const W = 330, H = 274, kind = kindOf(w), id = w.kind === "pet" ? (/\b(dog|pup\w*)\b/i.test(w.relation + " " + w.name) ? "dog" : "pet") : kind.person ? "person" : section.id;
-  const now = new Date(today() + "T12:00:00"), age = x => Math.round((now - new Date(x.date + "T12:00:00")) / 864e5), rows = TIMES.map(() => []);
-  times.slice(0, 400).forEach((x, i) => rows[TIMES.findIndex(l => age(x) < l.days)].push(i));
   // A lane with many lights turns into a belt, so it visibly fills up over time.
-  const lights = rows.flatMap((row, l) => row.map((i, n) => ({i, l, at:-Math.PI / 2 + (n + .5) / row.length * Math.PI * 2 + l * .8, off:row.length > 16 ? (chance(i + 3) - .5) * Math.min(18, row.length * .5) : 0})));
+  const lights = rows.map(row => row.filter(i => i < MOST_LIGHTS)).flatMap((row, l) => row.map((i, n) => ({i, l, at:-Math.PI / 2 + (n + .5) / row.length * Math.PI * 2 + l * .8, off:row.length > 16 ? (chance(i + 3) - .5) * Math.min(18, row.length * .5) : 0})));
   const still = stillness(), light = getTheme() === "light", ink = light ? "38,98,96" : "196,236,228", css = getComputedStyle(document.documentElement), tone = css.getPropertyValue(section.color.slice(4, -1)).trim();
-  if(state.timesClock?.id !== w.id) state.timesClock = {id:w.id, t:still ? 20 : 0}; // opens once, not again when the list below folds out
+  if(state.timesClock?.id !== w.id) state.timesClock = {id:w.id, t:still ? 20 : 0}; // opens once, not again when the page is drawn again
   const clock = state.timesClock, opening = clock.t < 1;
   let spots = [];
-  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, wide, tall, dt) => {
+  const canvas = alive(h("canvas", {role:"img", "aria-label":"A light for each time " + w.name + " came up: " + TIMES.map((l, i) => rows[i].length + " " + l.label.toLowerCase()).join(", ")}), (g, wide, tall, dt) => {
     if(!still) clock.t += dt;
     const t = clock.t, k = wide / W, mx = wide / 2, my = tall / 2, open = 1 - (1 - Math.min(1, t / 1.6)) ** 3;
     TIMES.forEach((l, i) => { g.beginPath(); g.ellipse(mx, my, l.a * k * open, l.b * k * open, 0, 0, 7); g.strokeStyle = `rgba(${ink},${[.5, .32, .2][i]})`; g.lineWidth = 1.2; g.stroke(); });
-    spots = lights.map(p => { const l = TIMES[p.l], at = p.at + TURN * t - (1 - open) * 2; return {i:p.i, x:mx + Math.cos(at) * (l.a + p.off) * k * open, y:my + Math.sin(at) * (l.b + p.off) * k * open}; });
-    spots.forEach(p => {
-      const on = p.i === look.at, r = (on ? 5.5 : lights.length > 60 ? 2.6 : 3.6) * k;
-      g.globalAlpha = on ? .55 : .28; discAt(g, p.x, p.y, r * (on ? 2.3 : 2), tone); g.globalAlpha = 1;
-      discAt(g, p.x, p.y, r, light ? tone : "#fff6e0"); if(on) discAt(g, p.x, p.y, r * .5, light ? "#fff" : tone);
+    spots = lights.map(p => { const l = TIMES[p.l], at = p.at + TURN * t - (1 - open) * 2; return {i:p.i, l, x:mx + Math.cos(at) * (l.a + p.off) * k * open, y:my + Math.sin(at) * (l.b + p.off) * k * open}; });
+    spots.forEach(({i, l, x, y}) => {
+      const on = look.on.has(i), r = (l.r * (lights.length > 60 ? .8 : 1) + (on ? 1.5 : 0)) * k, far = r * (l.lit === 1 ? 3.6 + .4 * Math.sin(t * 1.1 + i * 2) : 2.8);
+      const c = g.createRadialGradient(x, y, 0, x, y, far); c.addColorStop(0, tone); c.addColorStop(1, tone + "00"); // the shine around it, out to the same color with nothing left of it
+      g.globalAlpha = Math.min(1, l.halo + (on ? .22 : 0)); discAt(g, x, y, far, c);
+      g.globalAlpha = Math.min(1, l.lit + (on ? .25 : 0)); discAt(g, x, y, r, light ? tone : "#fff6e0"); if(light && l.lit === 1) discAt(g, x, y, r * .45, "#fff");
+      g.globalAlpha = 1;
     });
     drawLand(g, id, mx, my, 42 * k * open, t);
   });
-  return h("div", {className:"world-map times", role:"img", "aria-label":"A light for each time " + w.name + " came up: " + TIMES.map((l, i) => rows[i].length + " " + l.label.toLowerCase()).join(", "), style:{aspectRatio:W + "/" + H}, onClick:e => {
+  const names = TIMES.map((l, i) => rows[i].length ? h("button", {className:"times-label" + (opening ? " late" : ""), "aria-pressed":String(i === look.lane), style:{top:(H / 2 + l.b) / H * 100 + "%"}, onClick:e => { e.stopPropagation(); pickLane(i); }}, l.label) : null);
+  look.mark = () => names.forEach((n, i) => n?.setAttribute("aria-pressed", String(i === look.lane)));
+  return h("div", {className:"world-map times", style:{aspectRatio:W + "/" + H}, onClick:e => {
     const box = canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, near = spots.map(p => ({i:p.i, d:Math.hypot(p.x - x, p.y - y)})).sort((a, b) => a.d - b.d)[0];
-    if(near && near.d < 26) pick(near.i);
-  }}, canvas, ...TIMES.map((l, i) => rows[i].length ? h("span", {className:"times-label" + (opening ? " late" : ""), style:{top:(H / 2 + l.b) / H * 100 + "%"}}, l.label) : null));
+    if(near && near.d < 20) return pickLight(near.i);
+    const out = Math.hypot((x - box.width / 2) / TIMES[1].a, (y - box.height / 2) / TIMES[1].b) * W / box.width; // 1 is right on the middle lane
+    const lane = TIMES.map((l, i) => ({i, d:Math.abs(out - (l.a / TIMES[1].a + l.b / TIMES[1].b) / 2)})).sort((a, b) => a.d - b.d)[0];
+    if(lane.d < .17 && rows[lane.i].length) pickLane(lane.i);
+  }}, canvas, ...names);
 }
+const MOST_LIGHTS = 400;
 // The page of one person or thing: who or what it is, and every time it came up.
 function renderOne(wrap, w, section, edit) {
-  const times = timesOf(w), kind = kindOf(w), CARDS = 12, look = {at:0};
+  const times = timesOf(w), kind = kindOf(w), rows = lanesOf(times), look = {on:new Set(), lane:0};
   const role = sameName(w.relation) === sameName(w.name) ? "" : w.relation.trim(), notes = w.notes.map(n => n.text.trim()).filter(x => x && !isRaw(x)).slice(-2);
   const means = role ? (kind.person && role.split(" ").length < 4 && !/^(my|your|the|an?) /i.test(role) ? "Your " + role : role[0].toUpperCase() + role.slice(1)) : kind.id === "person" ? "" : kind.label;
   wrap.appendChild(h("div", {className:"part-head bloom"}, pageTitle(w.named ? w.name : w.name[0].toUpperCase() + w.name.slice(1)), means ? h("p", null, means) : h("button", {className:"link", onClick:edit}, "Who are they to you?"),
     notes.length ? h("p", {className:"facts"}, notes.map(x => /[.!?]$/.test(x) ? x : x + ".").join(" ")) : null));
-  const cards = deck(times.slice(0, CARDS).map(({m, date}) => ({m, when:fmtS(date), onClick:() => goToDay(date)})), true);
-  cards.classList.add("short");
-  cards.addEventListener("scroll", () => { const step = cards.children[1] ? cards.children[1].offsetLeft - cards.children[0].offsetLeft : 1; look.at = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4 ? cards.children.length - 1 : Math.round(cards.scrollLeft / step); }, {passive:true});
-  const list = () => { state.worldAll = !state.worldAll; render(); };
-  wrap.appendChild(renderTimes(w, times, section, look, i => { if(i < CARDS && !state.worldAll) cards.children[i].scrollIntoView({behavior:stillness() ? "auto" : "smooth", block:"nearest", inline:"start"}); else if(!state.worldAll) list(); }));
-  const first = times[times.length - 1], year = first && first.date.slice(0, 4) !== today().slice(0, 4);
-  const since = first && "Came up " + times.length + " times since " + new Date(first.date + "T12:00:00").toLocaleDateString("en-US", {month:"long", ...(year ? {year:"numeric"} : {day:"numeric"})});
-  wrap.appendChild(times.length > 1 ? h("button", {className:"times-sum", "aria-expanded":String(!!state.worldAll), onClick:list}, since, ico("down")) : h("p", {className:"times-sum"}, first ? "Came up once" : "Nothing yet. It shows up here when you talk about " + (!kind.person ? "it" : w.named ? w.name : "them") + "."));
-  if(first && !state.worldAll) wrap.appendChild(cards);
-  if(first && state.worldAll) { // everything, month by month
+  if(state.worldPick?.id !== w.id) state.worldPick = {id:w.id, lane:0, open:null};
+  const pick = state.worldPick; // which stretch of time is shown, and which words are unfolded
+  if(!rows[pick.lane].length) { pick.lane = Math.max(0, rows.findIndex(row => row.length)); pick.open = null; }
+  const head = h("p", {className:"times-head", "aria-live":"polite"}), words = h("div");
+  let cards = null, along = null;
+  const step = () => cards.children[1] ? cards.children[1].offsetLeft - cards.children[0].offsetLeft : 1;
+  const inView = () => { // the lights of the cards you can see
+    const row = rows[pick.lane], first = cards?.clientWidth ? Math.min(Math.round(cards.scrollLeft / step()), Math.max(0, row.length - 2)) : 0;
+    look.on = new Set(row.slice(first, first + 2));
+  };
+  const full = (i, alone) => { // one of them, with all its words
+    const {m, date} = times[i];
+    look.on = new Set([i]);
+    words.replaceChildren(h("div", {className:"bit-full" + (alone ? " alone" : "")},
+      alone ? h("p", {className:"bit-words"}, h("span", {className:"bit-text"}, m.text)) : h("button", {className:"bit-words", "aria-expanded":"true", onClick:fold}, h("span", {className:"bit-text"}, m.text)),
+      h("div", {className:"bit-foot"}, h("span", null, fmtS(date)), h("button", {className:"link", onClick:() => goToDay(date)}, "Open this day"), alone ? null : h("button", {className:"bit-fold", "aria-label":"Fold it up again", onClick:fold}, ico("down")))));
+  };
+  const unfold = i => { along = cards?.isConnected ? cards.scrollLeft : null; pick.open = i; full(i); };
+  const fold = () => { const i = pick.open; pick.open = null; words.replaceChildren(cards); cards.scrollLeft = along ?? rows[pick.lane].indexOf(i) * step(); inView(); };
+  const show = () => {
+    const row = rows[pick.lane], n = row.length, often = n === 1 ? "once" : n === 2 ? "twice" : n + " times", sooner = rows.slice(0, pick.lane).some(x => x.length);
+    look.lane = pick.lane; look.mark?.();
+    head.textContent = "Came up " + (!pick.lane ? often + " this week" : pick.lane === 1 ? (sooner ? (n === 1 ? "once more" : n + " more times") : often) + " this month" : often + (sooner ? " before that" : ", a while ago"));
+    along = null;
+    cards = h("div", {className:"deck bits" + (n === 2 ? " two" : "")}, ...row.slice(0, MOST_LIGHTS).map(i => h("button", {className:"bit", "aria-expanded":"false", onClick:() => unfold(i)},
+      h("span", {className:"bit-text"}, times[i].m.text), h("span", {className:"bit-foot"}, h("span", null, fmtS(times[i].date)), ico("down")))));
+    cards.addEventListener("scroll", inView, {passive:true});
+    if(n === 1) return full(row[0], true);
+    if(pick.open !== null && row.includes(pick.open)) return full(pick.open);
+    pick.open = null; words.replaceChildren(cards); inView();
+  };
+  const pickLane = l => { if(l === pick.lane && pick.open === null) return; pick.lane = l; pick.open = null; show(); };
+  const pickLight = i => { const l = rows.findIndex(row => row.includes(i)); pick.lane = l; pick.open = i; show(); };
+  look.lane = pick.lane;
+  wrap.appendChild(renderTimes(w, rows, section, look, pickLight, pickLane));
+  if(!times.length) { head.textContent = "Nothing yet. It shows up here when you talk about " + (!kind.person ? "it" : w.named ? w.name : "them") + "."; wrap.appendChild(head); return; }
+  show(); wrap.append(head, words);
+  if(times.length < 3) return;
+  const first = times[times.length - 1], year = first.date.slice(0, 4) !== today().slice(0, 4), all = h("div", {className:"times-all"});
+  const fill = () => { // everything, month by month
+    all.replaceChildren(); if(!state.worldAll) return;
     const months = new Map(); times.forEach(x => { const key = x.date.slice(0, 7); if(!months.has(key)) months.set(key, []); months.get(key).push(x); });
-    months.forEach((rows, key) => wrap.appendChild(h("section", {className:"card"}, h("div", {className:"card-title"}, new Date(key + "-01T12:00:00").toLocaleDateString("en-US", {month:"long", year:"numeric"}), h("span", {className:"times-count"}, rows.length === 1 ? "once" : rows.length + " times")),
-      ...rows.map(({m, date}) => h("button", {className:"world-row times-row", onClick:() => goToDay(date)}, h("span", {className:"times-day"}, fmtS(date).replace(/ \w+ /, " ").replace(",", "")), h("span", {className:"times-text"}, m.text))))));
-  }
+    months.forEach((list, key) => all.appendChild(h("section", {className:"card"}, h("div", {className:"card-title"}, new Date(key + "-01T12:00:00").toLocaleDateString("en-US", {month:"long", year:"numeric"}), h("span", {className:"times-count"}, list.length === 1 ? "once" : list.length + " times")),
+      ...list.map(({m, date}) => h("button", {className:"world-row times-row", onClick:() => goToDay(date)}, h("span", {className:"times-day"}, fmtS(date).replace(/ \w+ /, " ").replace(",", "")), h("span", {className:"times-text"}, m.text))))));
+  };
+  const more = h("button", {className:"times-sum", "aria-expanded":String(!!state.worldAll), onClick:() => {
+    state.worldAll = !state.worldAll; more.setAttribute("aria-expanded", String(state.worldAll)); fill();
+    if(state.worldAll) more.scrollIntoView({behavior:stillness() ? "auto" : "smooth", block:"start"});
+  }}, "All " + times.length + " times since " + new Date(first.date + "T12:00:00").toLocaleDateString("en-US", {month:"long", ...(year ? {year:"numeric"} : {day:"numeric"})}), ico("down"));
+  fill(); wrap.append(more, all);
 }
 function renderWorld(wrap) {
   const mentions = worldMentions(), count = w => (mentions.get(w.id) || []).length;
   const all = myWorld().sort((a, b) => count(b) - count(a)), section = SECTIONS.find(s => s.id === state.worldSection);
-  const go = (id, legend, one) => () => { state.worldSection = id; state.worldLegend = !!legend; state.worldOne = one || null; state.timesClock = null; state.worldAll = false; render(); scrollTo(0, 0); };
+  const go = (id, legend, one) => () => { state.worldSection = id; state.worldLegend = !!legend; state.worldOne = one || null; state.timesClock = state.worldPick = null; state.worldAll = false; render(); scrollTo(0, 0); };
   const open = w => go(section.id, false, w.id)(), back = section || state.worldLegend;
   let one = section && state.world.find(w => w.id === state.worldOne);
   for(let n = 0; one?.into && n < 9; n++) one = state.world.find(w => w.id === one.into); // two bubbles that turned out to be the same
