@@ -1033,6 +1033,7 @@ html[data-theme="light"] .talk.day .talk-orb::before{inset:-9%;background:radial
 <script>
 // ─── Per-user config (change this block for each instance) ───
 const CONFIG = {
+  testMode: true, // Jimmy tests: whoever already wrote here is not asked to set Jiya up again
   userName: "Jimmy",
   loves: ["anime","pirates","hero","elements","sport","pirates","anime","elements","hero","water","hero","elements","pirates","anime","food","water","hero","food","sport"], // which LIBRARIES the drawings come from. Named more often means shown more often
   driveFolderId: "1lyseV6ilLZLovnGNHNofo7Q8o-46bhOy",
@@ -1457,7 +1458,10 @@ function driveInit() {
         client_id: CONFIG.clientId,
         scope: DRIVE_SCOPE,
         prompt: "",
+        // Google's window was blocked or closed. Without this nobody would ever hear about it, and "Saving" stayed forever.
+        error_callback: () => noToken(),
         callback: (response) => {
+          clearTimeout(tokenTimer); noToken = () => {};
           if(response.error) {
             // Silent refresh failed (e.g. PWA cookie jar stale). Don't error-nag
             // the user — flip to needsAuth so they can one-tap reconnect.
@@ -1510,6 +1514,7 @@ function driveInit() {
         state.drive.signedIn = true; // optimistic — callback will correct if silent fails
         state.drive.silentAttempted = true;
         setDriveStatus("syncing"); // briefly show we're trying
+        waitForToken(() => { state.drive.signedIn = false; setDriveStatus("needsAuth"); render(); });
         state.drive.tokenClient.requestAccessToken({prompt: ""});
       } else {
         render();
@@ -1526,7 +1531,17 @@ function clearCachedToken() {
   DB.set("driveToken", {});
 }
 
+// Asking Google for a new key can fail without a word, for example when the phone blocks its window.
+// So whoever asks also says what to do when no answer comes, and "noToken" does that once.
+let tokenTimer = 0, noToken = () => {};
+function waitForToken(giveUp) {
+  clearTimeout(tokenTimer);
+  noToken = () => { clearTimeout(tokenTimer); noToken = () => {}; giveUp(); };
+  tokenTimer = setTimeout(() => noToken(), 25000);
+}
+
 function driveSignIn(silent) {
+  noToken = () => {}; // a tap on Reconnect that is closed again changes nothing
   if(!state.drive.tokenClient) {
     setDriveStatus("error", "Drive not initialized");
     return;
@@ -1575,7 +1590,10 @@ function ensureFreshToken() {
     // Token is stale. Try ONE silent refresh. If it fails, surface needsAuth
     // and reject cleanly so the caller can route to a friendly UI state.
     const oldCallback = state.drive.tokenClient.callback;
+    // If Google does answer late, the ordinary callback still takes the key and backs up.
+    waitForToken(() => { state.drive.tokenClient.callback = oldCallback; clearCachedToken(); reject(new Error("NEEDS_AUTH")); });
     state.drive.tokenClient.callback = (response) => {
+      clearTimeout(tokenTimer); noToken = () => {};
       state.drive.tokenClient.callback = oldCallback;
       if(response.error) {
         clearCachedToken();
