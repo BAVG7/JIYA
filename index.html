@@ -2107,11 +2107,12 @@ const LANTERNS = [[126, 158, 214], [164, 152, 218], [222, 160, 184], [244, 180, 
 function monthOfLights(days) {
   const written = days.filter(wrote), blank = new Date(days[0] + "T12:00:00").getDay(), still = stillness(), light = getTheme() === "light";
   if(!written.includes(state.histDay)) state.histDay = written[written.length - 1] || null;
+  let drop = null; // the light they just tapped: it dips into the water and leaves a ripple
   const lights = new Map(), dayOf = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"long"});
   const grid = h("div", {className:"lights"}, ...Array.from({length:blank}, () => h("span")), ...days.map(d => {
     const number = String(+d.slice(8)), state_ = d === today() ? " today" : d > today() ? " ahead" : "";
     if(!wrote(d)) return h("span", {className:"lantern none" + state_}, h("i", null, number));
-    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern" + state_, "aria-label":fmtS(d) + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => go(written.indexOf(d))}, h("i", {style:{background:"rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}}, number));
+    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern" + state_, "aria-label":fmtS(d) + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => { drop = {d, age:0}; go(written.indexOf(d)); }}, h("i", {style:{background:"rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}}, number));
     lights.set(d, el); return el;
   }));
   // The water: one wave for each week. It carries the lanterns, so they rise and sink with it.
@@ -2119,6 +2120,7 @@ function monthOfLights(days) {
   const water = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!w) return;
     if(!still) state.tide = (state.tide || 0) + dt;
+    if(drop && (drop.age += dt) > 1.6 || still) drop = null;
     const t = state.tide || 0, rows = Math.ceil((blank + days.length) / 7), high = grid.offsetHeight / rows, wide = grid.offsetWidth / 7, side = (w - grid.offsetWidth) / 2, top = (tall - grid.offsetHeight) / 2;
     for(let r = 0; r < rows; r++) for(let k = 0; k < 3; k++) {
       const y = top + (r + .5) * high + (k - 1) * 6, c = g.createLinearGradient(0, 0, w, 0), rgb = light ? "150,104,74" : "214,196,230"; [[0, 0], [.14, .26], [.86, .26], [1, 0]].forEach(([at, much]) => c.addColorStop(at, `rgba(${rgb},${k === 1 ? much : much * .5})`));
@@ -2126,7 +2128,8 @@ function monthOfLights(days) {
     }
     days.forEach((d, i) => {
       const el = lights.get(d); if(!el) return;
-      const at = blank + i, r = Math.floor(at / 7), x = side + (at % 7 + .5) * wide, lift = waveAt(r, x, t - .5), y = top + (r + .5) * high + lift, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay;
+      const at = blank + i, r = Math.floor(at / 7), x = side + (at % 7 + .5) * wide, dip = drop && drop.d === d ? 7 * Math.sin(drop.age * 8) * Math.exp(-drop.age * 3.2) : 0, lift = waveAt(r, x, t - .5) + dip, y = top + (r + .5) * high + lift, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay;
+      if(drop && drop.d === d) [0, .22].forEach(late => { const p = (drop.age - late) / 1.2; if(p <= 0 || p >= 1) return; const wide = 16 + 40 * Math.sqrt(p); g.strokeStyle = `rgba(${light ? rgb.map(v => Math.round(v * .7)) : rgb},${.8 * (1 - p)})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y - dip + 13, wide, wide * .36, 0, 0, 7); g.stroke(); });
       glowAt(g, x, y, on ? 36 : 27, rgb.join(","), (light ? .5 : .42) + (on ? .3 : 0) + .06 * Math.sin(t * .9 + i)); // its light
       g.save(); g.translate(x, y + 17); g.scale(1, .3); glowAt(g, 0, 0, 19, rgb.join(","), .4); g.restore(); // and its light on the water
       el.firstChild.style.transform = `translateY(${lift.toFixed(2)}px)` + (on ? " scale(1.16)" : "");
