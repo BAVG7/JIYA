@@ -698,6 +698,8 @@ html[data-theme="light"] .lights{--dim:var(--bg);--lit:50%}.lights{--dim:#2a1714
 .lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.lantern.has:not(.on) i{background-color:color-mix(in srgb,var(--c) var(--lit),var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.2),transparent 58%)}html[data-theme="light"] .lantern.has:not(.on){color:#2b2236;text-shadow:none}
 .lantern.none{color:var(--text2)}.lantern.none i{background:none!important;font-weight:500}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--text2)}
 .warmth{display:flex;align-items:center;justify-content:center;gap:10px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth .scale{position:relative;display:flex;justify-content:space-between;width:104px}.warmth .scale::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--line);opacity:.65}.warmth i{position:relative;width:12px;height:12px;border-radius:50%}
+/* A soft light on the color of the day in front. It is a hole that glides over the same colors as the line, so on its way it always has the color of where it is. */
+.warmth b{position:absolute;left:-12px;right:-12px;top:50%;height:36px;margin-top:-18px;pointer-events:none;background:var(--glide);opacity:.3;-webkit-mask:radial-gradient(closest-side,#000,transparent) no-repeat 50% 50%/36px 36px;mask:radial-gradient(closest-side,#000,transparent) no-repeat 50% 50%/36px 36px;transition:-webkit-mask-position 2.6s cubic-bezier(.45,.05,.3,1),mask-position 2.6s cubic-bezier(.45,.05,.3,1),opacity 2.6s}.warmth b[data-tone="0"]{-webkit-mask-position:0 50%;mask-position:0 50%}.warmth b[data-tone="2"]{-webkit-mask-position:100% 50%;mask-position:100% 50%}.warmth b[data-tone=""]{opacity:0}@media(prefers-reduced-motion:reduce){.warmth b{transition:none}}
 .day-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(41vw,180px)) 12px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}.day-cards::-webkit-scrollbar{display:none}
 .day-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(82vw,360px);min-height:200px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:22px 24px 10px;border-radius:34px;color:#fff;text-shadow:0 1px 7px rgba(0,0,0,.35);opacity:.5;filter:blur(3px);transition:opacity .35s,filter .35s;cursor:pointer}.day-card.front{opacity:1;filter:none;cursor:auto}
 .day-card::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(closest-side,var(--sun),transparent);transform:translate(26%,var(--high));animation:warmth 7s ease-in-out infinite alternate}
@@ -2171,15 +2173,17 @@ function monthOfLights(days) {
   const settle = () => {
     if(!row.clientWidth) return;
     const mid = row.scrollLeft, i = cards.reduce((best, _, n) => Math.abs(spot(n) - mid) < Math.abs(spot(best) - mid) ? n : best, 0);
-    state.histDay = written[i];
+    state.histDay = written[i]; glide.dataset.tone = toneOf(state.days[written[i]]) ?? "";
     cards.forEach((c, n) => c.classList.toggle("front", n === i)); lights.forEach((el, d) => { el.classList.toggle("on", d === state.histDay); el.setAttribute("aria-pressed", String(d === state.histDay)); });
   };
+  // A little extra for whoever notices: on the scale, a soft light glides to the color of the day in front.
+  const rgbs = LANTERNS.map(c => "rgb(" + c.join(",") + ")"), glide = h("b", {"data-tone":toneOf(state.days[written[at()]]) ?? ""});
   const start = at();
   cards[start].classList.add("front");
   row.addEventListener("scroll", settle, {passive:true}); dragRow(row, at, go, cards.length);
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(start); settle(); });
   return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)),
-    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + LANTERNS.map(c => "rgb(" + c.join(",") + ")").join(",") + ")"}, ...LANTERNS.map(c => h("i", {style:{background:"rgb(" + c.join(",") + ")"}}))), ico("sun")), row];
+    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + rgbs.join(",") + ");--glide:linear-gradient(90deg," + rgbs[0] + " 18px," + rgbs[1] + " 50%," + rgbs[2] + " calc(100% - 18px))"}, glide, ...rgbs.map(c => h("i", {style:{background:c}}))), ico("sun")), row];
 }
 
 // Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
