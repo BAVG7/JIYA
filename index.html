@@ -810,9 +810,9 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .more-info summary::-webkit-details-marker{display:none}
 
 /* Goals grow on one tree: a fruit for every goal, with its words beside it */
-.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
+.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
 .tree::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
-.climber{position:absolute;left:0;top:0;width:51px;transform-origin:25.5px 31.9px;z-index:2;margin:0;pointer-events:none;color:var(--text)}.climber svg{stroke-width:3.2}.climber.whole{width:56px}
+.climber{position:absolute;left:0;top:0;width:56px;margin:0;pointer-events:none;z-index:2;color:var(--text)}.climber svg{stroke-width:3.2}
 .tree-row{position:relative;display:flex;align-items:flex-start;min-height:var(--row);transition:opacity .9s}.tree-row.leaving{opacity:0;pointer-events:none}
 .tree-fruit{flex:0 0 104px;height:var(--row);-webkit-tap-highlight-color:transparent}.tree-fruit:focus-visible{outline:2px solid var(--gold);outline-offset:-8px;border-radius:26px}
 .tree-main{flex:1;min-width:0;min-height:var(--row);display:flex;flex-direction:column;justify-content:center}
@@ -7084,147 +7084,198 @@ function drawFruit(g, x, y, o, rgb, green, light) {
   if(check > 0) { const p = [[-4.6, .4], [-1.4, 3.7], [5, -3.6]], first = Math.min(1, check / .35), then = Math.max(0, (check - .35) / .65); g.strokeStyle = "#1d1526"; g.lineWidth = 2.7; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(x + p[0][0], y + p[0][1]); g.lineTo(x + p[0][0] + 3.2 * first, y + p[0][1] + 3.3 * first); if(then) g.lineTo(x + p[1][0] + 6.4 * then, y + p[1][1] - 7.3 * then); g.stroke(); }
 }
 // ─── Who climbs the tree ───
-// Whoever is with them today climbs to what they just finished and sits down beside it. In the week and the month, everyone who was there when something got done sits
-// with it. One body for everyone, with their own head and colors, so a new character can climb without a new drawing. Some never climb: they wait at the foot.
-const AT_THE_FOOT = ["crab", "turtle"], FLOATS = ["bison", "professor"], heads = new Map(); // the two that float go up as they are, wheels and all
-function headOf(who) { // the parts of a drawing that belong to the head: everything that touches the face
-  if(heads.has(who)) return heads.get(who);
-  const box = h("div", {className:"scene", style:"position:absolute;width:220px;visibility:hidden;pointer-events:none"}), art = drawingOf(who, "steady"); box.innerHTML = '<svg viewBox="0 0 220 150">' + art + "</svg>"; document.body.appendChild(box);
-  const own = box.querySelector("g.head"), round = [...box.querySelectorAll("circle.skin"), ...box.querySelectorAll("circle")].find(c => +c.getAttribute("r") >= 19 && +c.getAttribute("r") <= 21 && +c.getAttribute("cx") > 95 && +c.getAttribute("cx") < 145);
-  let found = null;
-  if(own) found = {x:110, y:72, parts:own.outerHTML};
-  else if(round) {
-    const x = +round.getAttribute("cx"), y = +round.getAttribute("cy");
-    found = {x, y, parts:[...round.parentNode.children].filter(e => { if(e === round) return true; if(!e.getBBox || /glow|aura|flame|gust|bolt|steam|sea|hops/.test(e.getAttribute("class") || "")) return false; const b = e.getBBox(); return b.x > x - 54 && b.x + b.width < x + 54 && b.y + b.height < y + 48 && b.y < y + 16 && b.x < x + 15 && b.x + b.width > x - 15; }).filter(e => who !== "sailor" || !/#ecc04f/.test(e.outerHTML)).map(e => e.outerHTML).join("")};
+// Whoever is with them today goes up to what they just finished and sits down beside it. In the week and the month, everyone who was there when something got done sits
+// with it. They look like themselves: `lookOf()` cuts the whole figure (outfit, cape, hair) and their things (`CUT`) out of their own drawing, and only arms and legs are
+// drawn here, because those move. So a change in a drawing changes them here too.
+const AT_THE_FOOT = ["crab", "turtle"], SIZE = .39, looks = new Map();
+// Their things: [where in the drawing, the spot it is held by, how far it reaches]. Paths count children, like in HANDS.
+const CUT = {guardian:{shield:["12", 144, 106, 28]}, wings:{wings:["4.0", 110, 98, 98], shield:["4.10,4.11,4.12,4.13", 142, 112, 22]}, thunder:{hammer:["14.1,14.2", 145, 74, 54]},
+  archer:{bow:["8.1,8.2", 160, 96, 48]}, musician:{violin:["9", 76, 104, 46]}, doctor:{pack:["7,8,9", 166, 126, 24]}, tea:{pot:["12,13", 170, 118, 34]}, boomerang:{blade:["12", 148, 60, 34]},
+  sniper:{sling:["6", 154, 106, 36]}, hoops:{ball:["11", 156, 0, 14]}, soccer:{ball:["11", 152, 118, 15]}, football:{ball:["5.11", 138, 108, 24]}, lift:{bar:["6.1,6.2,6.3", 110, 33, 84]},
+  air:{staff:["5.1.0,5.1.1", 152, 56, 66]}, lemur:{wings:["3.1", 110, 104, 62]}, tiny:{ant:["4.1,4.2,4.3,4.4", 112, 141, 76]}};
+// Figures the rule in `lookOf()` can't find by itself. After "@" is how far those parts move.
+const FIGURE = {cat:["3,4,5,6", 110, 134], lemur:["3.0,3.2,3.3,3.4,3.5,3.8", 110, 124], flyer:["5.0.2;5.1,5.2,5.3@-28,-12", 110, 124]};
+// How high the hips are above a branch and above the ground, for whoever doesn't simply sit and stand.
+const PERCH = {cat:[2.5, 2.5], lemur:[4.7, 4.7], professor:[10.5, 10.5], tiny:[0, 0]}, perchOf = who => PERCH[who] || [1, 14.5];
+// The colors of sleeves and trousers, when it isn't their skin: [arms, legs]. "suit" is the color of what they wear.
+const SLEEVES = {powerUp:[0, "suit"], rival:["suit", "suit"], swinger:["#e23b3b", "#e23b3b"], inventor:["suit", "#e9b93f"], thunder:[0, "suit"], wings:["suit", "suit"], archer:[0, "suit"], ember:[0, "suit"], cook:["suit", "suit"], panther:["suit", "suit"], claws:["suit", "suit"],
+  spy:["suit", "suit"], silverArm:["suit", "suit"], guardian:["suit", "suit"], android:["suit", "suit"], scarlet:["suit", "suit"], magnet:["suit", "suit"], flyer:["suit", "suit"], builder:[0, 0], helmsman:[0, 0], tea:["suit", "suit"], cat:["suit", "suit"], football:["suit", "#f4ecd8"], tide:["suit", "suit"], boomerang:["suit", "suit"], earth:[0, "suit"], swordsman:["suit", "suit"], musician:["suit", "suit"], sister:["suit", "suit"], tiny:["suit", "suit"]};
+// Bodies that are built differently: how wide the shoulders are, how thick and long the arms and legs, and what is at the end of an arm.
+const BUILD = {giant:{wide:11, arm:7, leg:6.2, bone:9.4, fist:[0, 4.8]}, helmsman:{wide:10.5, arm:4.2, leg:3.6}, tea:{wide:10}, builder:{wide:6, fore:["suit", 7.6], fist:[0, 4.4]}, football:{wide:8, arm:3}, inventor:{arm:3.2, leg:3.2, fist:["#e9b93f", 2.4]}, claws:{fist:["#2c55a5", 2.9]}, cat:{wide:4, arm:4.2, leg:4.2, bone:5}, lemur:{}, tiny:{}};
+function lookOf(who) {
+  if(looks.has(who)) return looks.get(who);
+  const art = drawingOf(who, "steady"), box = h("div", {className:"scene", style:"position:absolute;width:220px;visibility:hidden;pointer-events:none"}); box.innerHTML = '<svg viewBox="0 0 220 150">' + art + "</svg>"; document.body.appendChild(box);
+  const root = box.firstChild.firstChild, at = path => path.split(".").reduce((n, i) => n && n.children[i], root), color = name => (art.match(new RegExp("--" + name + ":(#\\w+)")) || [])[1];
+  const whole = e => { let html = e.outerHTML; for(let p = e.parentNode; p !== root; p = p.parentNode) { const move = p.getAttribute("transform"); if(move) html = '<g transform="' + move + '">' + html + "</g>"; } return html; };
+  const look = {x:110, y:124, figure:"", cape:"", vars:root.getAttribute("style") || "", things:{}, skin:color("skin") || color("suit") || "#d8a47c", suit:color("suit") || color("skin") || "#8b8f9c"};
+  const round = [...box.querySelectorAll("circle.skin"), ...box.querySelectorAll("circle")].find(c => +c.getAttribute("r") >= 19 && +c.getAttribute("r") <= 21 && +c.getAttribute("cx") > 95 && +c.getAttribute("cx") < 145);
+  if(FIGURE[who]) {
+    const [parts, x, y] = FIGURE[who]; Object.assign(look, {x, y, figure:parts.split(";").map(part => { const [paths, move] = part.split("@"), html = paths.split(",").map(p => at(p)?.outerHTML || "").join(""); return move ? '<g transform="translate(' + move + ')">' + html + "</g>" : html; }).join("")});
+    if(who === "flyer") look.cape = at("5.0.0").outerHTML;
+  } else if(round) {
+    let level = round.parentNode; while(level !== root && ![...level.children].some(e => e.matches("path.suit,path.skin") && e.getBBox().height > 24)) level = level.parentNode;
+    const body = [...level.children].find(e => e.matches("path.suit") && e.getBBox().height > 20) || [...level.children].find(e => e.matches("path.skin") && e.getBBox().height > 24), torso = body ? body.getBBox() : {x:94, y:84, width:32, height:44};
+    // Keep what they wear and their head. Arms and legs are plain lines, and things they hold are off to the side.
+    const theirs = e => {
+      const name = e.getAttribute("class") || "", style = e.getAttribute("style") || "", b = e.getBBox(), mid = b.x + b.width / 2 - torso.x - torso.width / 2, end = b.y + b.height;
+      if(e === round || e === body) return true;
+      if(/glow|aura|flame|gust|bolt|steam|sea|cape/.test(name)) return false;
+      if(e.tagName === "g") return e.contains(round) || !!e.querySelector(".hairs") || /face|ties/.test(name);
+      if(/hairs|band/.test(name) || end <= 84 && Math.abs(mid) < 26 && b.width < 90) return true;
+      if(/soft/.test(name)) return end < 130 && b.width < 45;
+      if(/suit|skin/.test(name)) return Math.abs(mid) < 22 && b.y < 120;
+      if(!style) return false; if(/--hair/.test(style)) return true;
+      return /fill:/.test(style) ? Math.abs(mid) < 14 && b.width <= 60 && b.y < 126 : Math.abs(mid) < 10 && b.width <= 34 && b.height <= 50 && b.y < 118;
+    };
+    const kids = [...level.children].filter(e => e.getBBox); if(who === "scholar") kids.splice(kids.findIndex(e => /^M110 104Q98/.test(e.getAttribute("d") || "")), 1); // the book is put away
+    look.figure = kids.filter(theirs).map(e => e.outerHTML).join(""); look.cape = kids.filter(e => e.matches(".cape")).map(e => e.outerHTML).join("");
+    if(who === "sailor") look.figure = look.figure.replace(/<g transform="translate\(0 -5\)">.*?<\/g>/, ""); // the hat hangs on their back
+    look.x = torso.x + torso.width / 2; look.y = Math.min(128, torso.y + torso.height) - 4;
   }
-  box.remove();
-  const color = name => (art.match(new RegExp("--" + name + ":(#\\w+)")) || [])[1];
-  if(found) Object.assign(found, {suit:color("suit") || color("skin") || "#8b8f9c", cape:color("cape"), skin:own ? color("suit") || "#969ca8" : color("skin") || color("suit") || "#d8a47c", vars:(art.match(/style="(--[^"]+)"/) || [])[1] || ""});
-  if(found && who === "musician") found.parts = AFRO + found.parts; // the hat sits on it
-  heads.set(who, found); return found;
+  Object.entries(CUT[who] || {}).forEach(([name, [paths, x, y, reach]]) => { look.things[name] = {x, y, reach, parts:paths.split(",").map(p => at(p) ? whole(at(p)) : "").join("")}; });
+  box.remove(); looks.set(who, look); return look;
+}
+// One piece as a picture, in this theme's colors (or the night's). It is ready a moment later, and until then nothing is drawn.
+function pictureOf(c, name) {
+  const {look, ink, quiet, pale} = c, key = name + ink + quiet; c.pictures = look.pictures = look.pictures || {}; if(look.pictures[key]) return look.pictures[key];
+  const thing = look.things[name], [x, y, w, tall] = thing ? [thing.x - thing.reach, thing.y - thing.reach, thing.reach * 2, thing.reach * 2] : [look.x - 62, look.y - 142, 124, 168], parts = thing ? thing.parts : look[name], img = new Image();
+  const css = "svg{fill:none;stroke:" + ink + ";color:" + ink + ";stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.suit{fill:var(--suit)}.cape{fill:var(--cape)}.hairs{fill:var(--hair)}.skin{fill:var(--skin,#c98d60)}.band{stroke:var(--band," + ink + ");stroke-width:5}.face{stroke:#1f110b}.tail{stroke:#969ca8;stroke-width:7}.soft{opacity:.45;stroke-width:2.4}"
+    + (quiet ? ".suit,.cape,.hairs,[style*=fill]{fill:" + quiet + "!important}.skin{fill:" + pale + "}.face,.band,.tail,[style*=stroke]{stroke:" + ink + "!important}" : "");
+  img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [x, y, w, tall].join(" ") + '" width="' + w * 2 + '" height="' + tall * 2 + '"><style>' + css + '</style><g style="' + look.vars + '">' + parts + "</g></svg>");
+  return look.pictures[key] = {img, x:x - (thing ? thing.x : look.x), y:y - (thing ? thing.y : look.y), w, tall};
 }
 function climberOf(who, hush) {
-  const head = AT_THE_FOOT.includes(who) || FLOATS.includes(who) ? null : headOf(who), el = h("div", {className:"scene climber" + (hush ? " hush" : ""), "aria-hidden":"true"});
-  el.innerHTML = head ? '<svg viewBox="' + (head.x - 60) + " " + (head.y - 75) + ' 120 130"><g style="' + head.vars + '">' + head.parts + "</g></svg>" : '<svg viewBox="0 0 220 150">' + drawingOf(who, "steady").replace(BACKDROP, "") + "</svg>";
-  if(!head) el.classList.add("whole");
-  return {who, el, head, hush, way:WAY[who] || "climb", quiet:hush && ofRgb(mixRgb(...["--bg", "--text"].map(k => { const hex = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); }), .38))};
+  const hex = k => { const v = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); return [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)); }, bg = hex("--bg"), text = hex("--text"), c = {who, hush, way:WAY[who] || "climb", ink:ofRgb(text), quiet:hush && ofRgb(mixRgb(bg, text, .38)), pale:hush && ofRgb(mixRgb(bg, text, .16)), bend:[], face:1};
+  if(who === "bison" || AT_THE_FOOT.includes(who)) { c.el = h("div", {className:"scene climber" + (hush ? " hush" : ""), "aria-hidden":"true"}); c.el.innerHTML = '<svg viewBox="0 0 220 150">' + drawingOf(who, "steady").replace(BACKDROP, "") + "</svg>"; }
+  else c.look = lookOf(who);
+  return c;
 }
-// How each of them gets up the tree. Whoever isn't here climbs by hand. Everything has a cause: the arm reaches the branch before it pulls, water lifts from below,
-// a jump starts and lands on a branch, and a ball is always in a hand, on a foot or on its way back from the branch it hit.
-const WAY = {sailor:"stretch", swinger:"web", tide:"lift", earth:"lift", runner:"run", spark:"run", hoops:"hop", soccer:"hop", football:"hop", giant:"hop", sprint:"hop", cook:"hop",
-  powerUp:"fly", rival:"fly", flyer:"fly", wings:"fly", inventor:"fly", thunder:"fly", android:"fly", scarlet:"fly", magnet:"fly", air:"fly", ember:"fly", lemur:"fly"};
-const PACE = {climb:34, stretch:74, web:58, lift:46, run:92, hop:46, fly:60};
-// What they carry, out of the way on their back. Drawn from the neck down, behind the body. `rod` is a line with an edge, `is` gives the color (or the night's).
+// How each of them gets up the tree. Whoever isn't here climbs by hand. Everything has a cause: the arm (or the rope) reaches the branch before it pulls, water lifts from
+// below, a jump starts and lands on a branch, wheels and feet push off the trunk, and a ball is always in a hand, on a foot or on its way back from the branch it hit.
+const WAY = {sailor:"stretch", swinger:"web", archer:"rope", tide:"lift", earth:"lift", runner:"run", spark:"run", sprint:"run", musician:"run", professor:"roll", tiny:"ride", hoops:"hop", soccer:"hop", football:"hop", giant:"hop", cook:"hop",
+  powerUp:"fly", rival:"fly", flyer:"fly", wings:"fly", inventor:"fly", thunder:"fly", android:"fly", scarlet:"fly", magnet:"fly", air:"fly", ember:"fly", lemur:"fly", scholar:"fly"};
+const PACE = {climb:34, stretch:74, web:58, rope:54, lift:46, run:92, roll:52, ride:40, hop:46, fly:60};
+// What they carry on their back, drawn from the shoulders down. Someone who climbs has their back to us, so then it is in front of the body, and else behind it.
 const PACK = {
-  sailor:(g, rod, is, ink) => { discAt(g, -4, 4, 11, ink); discAt(g, -4, 4, 9.8, is("#ecc04f")); discAt(g, -4, 4, 6.4, is("#d9312e")); discAt(g, -4, 4, 5, is("#f0cb66")); },
-  swordsman:(g, rod, is) => [["#f4f1ea", -.3], ["#c43a3a", -.5], ["#7b5bb0", -.7]].forEach(([color, a]) => { const x = Math.cos(a), y = Math.sin(a); rod([[-x * 18, 8 - y * 18], [x * 11, 8 + y * 11]], is("#3a3340"), 2); rod([[x * 12, 8 + y * 12], [x * 20, 8 + y * 20]], is(color), 2); }),
-  archer:(g, rod, is) => { rod([[4, 12], [10, -3]], is("#6b4a33"), 4.5); rod([[10, -4], [12.5, -10]], is("#e9e2d0"), 1); rod([[8, -4], [9, -10]], is("#e9e2d0"), 1); const bow = []; for(let i = 0; i <= 10; i++) bow.push([-5 - 9 * Math.sin(i / 10 * Math.PI), -7 + i * 2.6]); rod(bow, is("#8d63d8"), 2); rod([bow[0], bow[10]], is("#e9e2d0"), .5); },
-  guardian:(g, rod, is, ink) => { discAt(g, -3, 6, 12, ink); [["#c43a3a", 11], ["#f1ede4", 8.4], ["#c43a3a", 6], ["#2f5fb0", 3.6]].forEach(([color, r]) => discAt(g, -3, 6, r, is(color))); },
-  boomerang:(g, rod, is) => rod([[-13, 10], [-9, -4], [6, -8]], is("#a9d3f0"), 4),
-  spy:(g, rod, is) => { rod([[-9, 14], [10, -5]], is("#7fd4ff"), 1.8); rod([[9, 14], [-10, -5]], is("#7fd4ff"), 1.8); },
-  sniper:(g, rod, is) => { rod([[-9, 14], [-11, 6]], is("#8a5a34"), 2); rod([[-15.5, -1], [-11, 6], [-8, -2]], is("#8a5a34"), 2); },
-  navigator:(g, rod, is) => rod([[-12, 17], [11, -13]], is("#6fb2ff"), 2.2),
-  fisher:(g, rod, is) => { rod([[-9, 17], [13, -21]], is("#a9743f"), 1.6); rod([[-9, 17], [-6.5, 12.7]], is("#4a3a30"), 2.6); },
-  musician:(g, rod, is, ink) => { rod([[-3, 4], [11, -11]], is("#4a3128"), 2.2); [[-10, 11, 7], [-5, 6, 5]].forEach(([x, y, r]) => discAt(g, x, y, r + 1.2, ink)); [[-10, 11, 7], [-5, 6, 5]].forEach(([x, y, r]) => discAt(g, x, y, r, is("#a8602f"))); },
-  doctor:(g, rod, is) => { rod([[-9, 4], [-9, 11]], is("#5ba4c9"), 11); rod([[-10.5, 7.5], [-7.5, 7.5]], is("#ffffff"), 2); },
-  scholar:(g, rod, is) => { rod([[-9, 6], [-9, 12]], is("#8a5a86"), 8); rod([[-6, 6], [-6, 12]], is("#f4ecd8"), 1); },
-  tea:(g, rod, is) => { rod([[-15, 7], [-18, 4]], is("#6fae9b"), 2); discAt(g, -9, 9, 6.5, is("#6fae9b")); rod([[-11, 2.5], [-7, 2.5]], is("#4f8f7d"), 1.6); },
-  cabbages:(g, rod, is) => { [[-13, 2], [-6, 0]].forEach(([x, y]) => discAt(g, x, y, 4.8, is("#8fcf6a"))); rod([[-14, 7], [-12.5, 13], [-5, 13], [-3.5, 7]], is("#a9743f"), 3); },
-  cat:(g, rod, is) => rod([[-3, 13], [-11, 14], [-15, 8], [-13, 2]], is("#969ca8"), 3)
+  sailor:({g, is, ink}) => { discAt(g, -4, 3, 11.5, ink); discAt(g, -4, 3, 10.3, is("#ecc04f")); discAt(g, -4, 3, 6.6, is("#d9312e")); discAt(g, -4, 3, 5.2, is("#f0cb66")); },
+  swordsman:({rod, is}) => [["#f4f1ea", -.3], ["#c43a3a", -.5], ["#7b5bb0", -.7]].forEach(([color, a]) => { const x = Math.cos(a), y = Math.sin(a); rod([[-x * 18, 8 - y * 18], [x * 11, 8 + y * 11]], is("#3a3340"), 2); rod([[x * 12, 8 + y * 12], [x * 20, 8 + y * 20]], is(color), 2); }),
+  guardian:({thing, air}) => thing("shield", -2.5 + 2.5 * air, 6.5, 0),
+  archer:({thing, c, bowOut}) => bowOut || thing("bow", -7, 6, Math.PI),
+  boomerang:({thing}) => thing("blade", -8, 4, -.5, 1),
+  spy:({rod, is}) => { rod([[-9, 15], [10, -5]], is("#7fd4ff"), 1.8); rod([[9, 15], [-10, -5]], is("#7fd4ff"), 1.8); },
+  sniper:({thing}) => thing("sling", -8, 9, -.5, .8),
+  navigator:({rod, is}) => rod([[-12, 18], [12, -14]], is("#8fc7ea"), 2.2),
+  fisher:({rod, is}) => { rod([[-9, 17], [13, -21]], is("#a9743f"), 1.6); rod([[-9, 17], [-6.5, 12.7]], is("#4a3a30"), 2.6); },
+  musician:({thing}) => thing("violin", -6, 8, .5, .9),
+  doctor:({thing}) => thing("pack", -7, 7, 0, .9),
+  tea:({thing}) => thing("pot", -13, 9, 0, .8),
+  air:({thing}) => thing("staff", -3, 2, -.9, .8),
+  cabbages:({g, rod, is}) => { [[-14, 2], [-7, 0]].forEach(([x, y]) => discAt(g, x, y, 4.8, is("#8fcf6a"))); rod([[-15, 7], [-13.5, 13], [-6, 13], [-4.5, 7]], is("#a8733f"), 3); }
 };
-// What is too heavy to take up stays at the foot of the tree.
-const LEFT_BELOW = {lift:(g, rod, is, ink) => { rod([[-12, -7], [12, -7]], is("#cfd6de"), 1.6); [-11, 11].forEach(x => { discAt(g, x, -7, 7.2, ink); discAt(g, x, -7, 6, is("#4f7fc4")); discAt(g, x, -7, 2.4, is("#f2c14e")); }); }};
-const seatedAt = (c, ground) => c.row ? {hands:[[0, 0], [-7, -.5]], feet:[[-1, 13], [-6, 12.5]], out:13} : {hands:[[0, 0], [-6, 1]], feet:[[3.5, 13.5], [-3.5, 13.5]], out:13};
-// Where someone is at this moment: sitting or standing (`rest` is 1), or on the way (0). All points count from the hip.
+// Where someone is at this moment: sitting or standing (`rest` is 1), or on the way (0). All points count from the hip. `el` and `kn` are where elbows and knees point.
 function poseOf(c, tree, t, ground) {
-  const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rest = easy(c.rest), trip = c.trip, sit = seatedAt(c, ground), swing = c.still ? 0 : Math.sin(t * 1.1);
-  const hy = ground - c.h, half = tree.half(hy), home = [tree.x(hy) - half - sit.out, hy], neck = [0, -12];
-  sit.hands[0] = [sit.out + 1, -8]; if(c.row) { sit.feet[0][0] += 1.6 * swing; sit.feet[1][0] -= 1.6 * swing; }
-  let p = trip ? trip.p : 1, way = c.way, H = c.h, go = {hip:null, hands:[[8, -14], [-8, -14]], feet:[[2.5, 14], [-2.5, 14]], tilt:0, behind:false, grip:null, ball:null};
+  const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rest = easy(c.rest), {trip, way, who} = c, swing = c.still ? 0 : Math.sin(t * 1.1), build = BUILD[who] || {}, extra = (build.wide || 5) - 5, out = 13 + extra * .7, sx = 5 + extra;
+  const hy = ground - c.h, half = tree.half(hy), ride = who === "tiny", home = [tree.x(hy) - half - (ride ? 21 : out), hy], sit = {hands:[[out + 1, -8], c.row ? [-7 - extra * 1.2, -.5] : [-6 - extra * 1.3, 1]], feet:c.row ? [[-1 + 1.6 * swing + extra * .4, 13], [-6 - 1.6 * swing - extra * .4, 12.5]] : [[3.5 + extra * .4, 13.5], [-3.5 - extra * .4, 13.5]]};
+  if(who === "cat") sit.feet = [[4, 1], [-4, 1]];
+  const outward = [[1, -.2], [-1, -.2]], toTrunk = [[.8, -.8], [.8, -.8]], sitting = c.row ? [[-1, -.4], [-1, -.4]] : outward;
+  let H = c.h, go = {hip:null, hands:[[9, 1], [-9, 1]], feet:[[2.5, 14], [-2.5, 14]], tilt:0, behind:false, grip:null, ball:null, kn:outward, el:null, puff:0}; const p = trip ? trip.p : 1;
   if(trip) {
-    const {from, want} = trip, up = want > from, far = want - from;
+    const {from, want} = trip, up = want > from, far = want - from, move = Math.sin(p * Math.PI);
     if(way === "climb") {
-      H = from + far * p; const y = ground - H, w = tree.half(y), x = tree.x(y), hip = [x - w - 7, y];
-      const hold = (off, reach) => { const v = (H - off) / 12, n = Math.floor(v), at = (n + easy((v - n - .5) / .5)) * 12 + off; return Math.min(13.5, H - at - 3.4 + reach); }, grip = (off, reach, over) => [w + 7 + w * over, Math.min(H - 1, hold(off, reach))];
-      Object.assign(go, {hip, hands:[grip(0, -15, -.5), grip(6, -15, .35)], feet:[grip(6, 11, -.7), grip(0, 11, .1)]});
+      H = from + far * p; const y = ground - H, w = tree.half(y), hip = [tree.x(y) - w - (who === "cat" ? 6 : 7 + extra * .6), y], near = -hip[0] + tree.x(y);
+      const hold = (off, reach) => { const v = (H - off) / 12, n = Math.floor(v), at = (n + easy((v - n - .5) / .5)) * 12 + off; return Math.min(13.5, H - at - 3.4 + reach); }, grip = (off, reach, over) => [near + w * over, Math.min(H - 1, hold(off, reach))];
+      Object.assign(go, who === "cat" ? {hip, hands:[grip(0, -17, -.6), grip(6, -17, .2)], feet:[grip(6, 3, -.8), grip(0, 3, -.2)], tilt:.16 * Math.min(1, move * 4)} : {hip, hands:[grip(0, -15, -.5), grip(6, -15, .35)], feet:[grip(6, 11, -.7), grip(0, 11, .1)]}, {kn:toTrunk});
     } else if(way === "fly") {
-      const e = easy(p), turns = Math.max(1, Math.round(Math.abs(far) / 120)), a = Math.PI + e * turns * 2 * Math.PI * (up ? 1 : -1); H = from + far * e + 5 * Math.sin(p * Math.PI);
-      const y = ground - H, out = tree.half(y) + 13 + 9 * Math.sin(p * Math.PI), speed = Math.sin(p * Math.PI);
-      Object.assign(go, {hip:[tree.x(y) + Math.cos(a) * out, y], tilt:-Math.sin(a) * .34 * speed * (up ? 1 : -1), behind:Math.sin(a) * (up ? 1 : -1) < -.05, hands:[[7, -1], [-11, -20]], feet:[[1.5, 14.5], [-2, 13.5]]});
-      if(["scarlet", "magnet"].includes(c.who)) go.hands = [[13, -8], [-13, -8]]; if(["inventor", "ember", "air"].includes(c.who)) go.hands = [[9, 0], [-9, 0]];
-      if(c.who === "powerUp" || c.who === "rival") go.hands = [[8, 1], [-8, 1]];
-    } else if(way === "stretch" || way === "web") {
-      // up: first the hand gets there, then it pulls. Down: it holds on, lets the body down, and only then lets go
+      const e = easy(p), turns = Math.max(1, Math.round(Math.abs(far) / 120)), a = Math.PI + e * turns * 2 * Math.PI * (up ? 1 : -1); H = from + far * e + 5 * move;
+      const y = ground - H, wide = tree.half(y) + 13 + 9 * move;
+      Object.assign(go, {hip:[tree.x(y) + Math.cos(a) * wide, y], tilt:-Math.sin(a) * .34 * move * (up ? 1 : -1), behind:Math.sin(a) * (up ? 1 : -1) < -.05, feet:[[2, 14.5], [-2, 13.5]]});
+      if(["thunder", "flyer"].includes(who)) go.hands = [[8, 0], [-11, -22]]; if(["scarlet", "magnet", "scholar", "wings"].includes(who)) go.hands = [[15, -11], [-15, -11]]; if(["inventor", "ember"].includes(who)) go.hands = [[11, 1], [-11, 1]];
+    } else if(["stretch", "web", "rope"].includes(way)) {
+      // up: first the hand (or the web, or the arrow with its rope) gets there, then it pulls. Down: it holds on, lets the body down, and only then lets go. The web and the rope wind up by themselves, so the hands stay where they are
       const first = up ? .38 : .7, reach = up ? easy(p / first) : 1 - easy((p - first) / (1 - first)), e = up ? easy((p - first) / (1 - first)) : easy(p / first); H = from + far * e;
-      const y = ground - H, top = ground - Math.max(from, want) - 15, hip = [tree.x(y) - tree.half(y) - 11, y], at = [tree.x(top) - tree.half(top) * .4 - hip[0], top - y], free = [6, -22];
-      const dangle = c.still ? 0 : Math.sin(t * 3) * 1.8 * Math.sin(e * Math.PI);
-      Object.assign(go, {hip, grip:lerp(free, at, reach), hands:[way === "web" ? [3, -21] : free, way === "web" ? lerp([-7, -2], [-6, -16], Math.max(0, Math.min(1, (Math.hypot(...at) - 16) / 26))) : [-7, -2]], feet:[[2.5 + dangle, 14], [-2.5 + dangle, 14.5]]});
+      const y = ground - H, top = ground - Math.max(from, want) - 17, hip = [tree.x(y) - tree.half(y) - 11, y], at = [tree.x(top) - tree.half(top) * .4 - hip[0], top - y], free = [10.5, -21], dangle = c.still ? 0 : Math.sin(t * 3) * 1.8 * Math.sin(e * Math.PI), near = Math.max(0, Math.min(1, (Math.hypot(...at) - 16) / 26));
+      Object.assign(go, {hip, grip:lerp(free, at, reach), hands:way === "stretch" ? [free, [-7, 0]] : [[10.5, -21], lerp([-7, 0], way === "rope" ? [-9, -17] : [8, -14], near)], feet:[[2.5 + dangle, 14], [-2.5 + dangle, 14.5]], kn:way === "stretch" ? outward : toTrunk, aim:way === "rope" && up ? 1 - easy((p - .3) / .12) : 0, reach});
     } else if(way === "lift") {
-      H = from + far * easy(p) + (c.row || p < 1 ? 13 * Math.min(1, Math.sin(p * Math.PI) * 4) : 0); const y = ground - H;
-      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - 13, y], hands:[[11, -12 + 1.5 * Math.sin(t * 3)], [-12, -12 - 1.5 * Math.sin(t * 3)]], feet:[[3.5, 13.5], [-3.5, 13.5]]});
-    } else if(way === "run") {
-      H = from + far * p; const y = ground - H, s = c.still ? 0 : Math.sin(H * .28), lean = easy(Math.sin(p * Math.PI) * 3);
-      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - 13.5, y], tilt:-Math.PI / 2 * lean * (up ? 1 : -1) + (up ? 0 : -Math.PI * lean), hands:[[-10, -5], [-12, -7]], feet:[[7 * s, 13.5 - 3 * Math.max(0, Math.cos(H * .28))], [-7 * s, 13.5 - 3 * Math.max(0, -Math.cos(H * .28))]]});
+      H = from + far * easy(p) + 13 * Math.min(1, move * 4); const y = ground - H, wave = c.still ? 0 : 1.5 * Math.sin(t * 3);
+      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - 13, y], hands:[[13, -14 + wave], [-13, -14 - wave]], feet:[[3.5, 13.5], [-3.5, 13.5]]});
+    } else if(["run", "roll", "ride"].includes(way)) {
+      H = from + far * p; const y = ground - H, s = Math.sin(H * .28), q = Math.cos(H * .28), lean = easy(move * 1.7), sole = {run:13.5, roll:10.5, ride:0}[way];
+      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - sole, y], tilt:-Math.PI / 2 * lean, turn:up ? 1 : -1, feet:[[7 * s, 13.5 - 4 * Math.max(0, q)], [-7 * s, 13.5 - 4 * Math.max(0, -q)]], kn:[[1, -.4], [1, -.4]]});
+      go.hands = who === "sprint" ? [[4 - 8 * s, -7 - 3 * s], [-1 + 8 * s, -7 + 3 * s]] : [[-10, -5], [-14, -8]]; go.el = [[-.8, .8], [-.8, .8]];
     } else if(way === "hop") {
-      const n = trip.stops.length - 1, at = Math.min(n - 1e-4, p * n), i = Math.floor(at), u = at - i, wait = .4, a = trip.stops[i], b = trip.stops[i + 1], v = Math.max(0, (u - wait) / (1 - wait)), bend = v ? 0 : Math.sin(Math.min(1, u / wait) * Math.PI) * 2.6, high = 9 + Math.abs(b - a) * .12;
-      H = a + (b - a) * v + 4 * high * v * (1 - v) - bend; const y = ground - H, hip = [tree.x(y) - tree.half(y) - 13 - 5 * Math.sin(v * Math.PI), y], tuck = Math.sin(v * Math.PI);
-      Object.assign(go, {hip, hands:[[10, -14 - 5 * tuck], [-9, -10 - 8 * tuck]], feet:[[3.5 + 2 * tuck, 13.5 - bend - 5 * tuck], [-3.5, 13.5 - bend - 1.5 * tuck]]});
+      const n = trip.stops.length - 1, at = Math.min(n - 1e-4, p * n), i = Math.floor(at), u = at - i, air = trip.stops[i].air, wait = air ? .3 : .4, a = trip.stops[i].h, b = trip.stops[i + 1].h, v = Math.max(0, (u - wait) / (1 - wait)), crouch = v ? 0 : Math.sin(Math.min(1, u / wait) * Math.PI), bend = crouch * 2.6, high = (who === "cook" ? 4 : 9) + Math.abs(b - a) * .12;
+      H = a + (b - a) * v + 4 * high * v * (1 - v) - bend; const y = ground - H, tuck = Math.sin(v * Math.PI), hip = [tree.x(y) - tree.half(y) - out - 5 * tuck, y];
+      Object.assign(go, {hip, hands:[[10 + extra, -14 - 5 * tuck], [-9 - extra, -10 - 8 * tuck]], feet:[[3.5 + 2 * tuck + extra * .4, 13.5 - bend - 5 * tuck], [-3.5 - extra * .4, 13.5 - bend - 1.5 * tuck]]});
       const drop = v ? 0 : 1 - Math.pow(Math.abs(u / wait * 2 - 1), 2); // out of the hand or off the foot, and back
-      if(c.who === "hoops") { go.ball = [-12, -3 + (12.8 - bend) * (v ? 0 : 1 - Math.abs(u / wait * 2 - 1) ** 1.6)]; go.hands[1] = [-12, -7.5 + (v ? 0 : 3 * Math.sin(Math.min(1, u / wait) * Math.PI))]; }
-      if(c.who === "soccer") { go.ball = [-7, 9 - 16 * drop - 2 * tuck]; go.feet[1] = [-6, 13.5 - bend - 2 * tuck]; }
-      if(c.who === "football") go.hands[1] = [-6, -4]; if(c.who === "cook") go.hands = [[6.5, -1], [-6.5, -1]];
+      if(who === "hoops") { go.ball = [-14, -3 + (12.8 - bend) * (v ? 0 : 1 - Math.abs(u / wait * 2 - 1) ** 1.6)]; go.hands[1] = [-13, -7.5 + (v ? 0 : 3 * Math.sin(Math.min(1, u / wait) * Math.PI))]; }
+      if(who === "soccer") { go.ball = [-7, 9 - 16 * drop - 2 * tuck]; go.feet[1] = [-6, 13.5 - bend - 2 * tuck]; }
+      if(who === "football") go.hands[1] = [-8, -4];
+      if(who === "cook") { go.hands = [[7, 0], [-7, 0]]; if(air) { go.feet[1] = [-4 - 9 * crouch, 13.5 - 4 * crouch]; go.puff = u < .8 ? 1 - u / .8 : 0; go.kick = u; } } // kicks the air to go on up, with their hands in their pockets
     }
   }
-  const k = go.hip ? rest : 1, hip = go.hip ? lerp(go.hip, home, k) : home, mix = (a, b) => a.map((q, i) => lerp(q, b[i], k));
-  const hands = mix(go.hands, sit.hands), feet = mix(go.feet, sit.feet), wave = c.wave > 0 && rest === 1 ? easy(c.wave * 3) * easy((1.7 - c.wave) * 4) : 0, ball = ["hoops", "soccer", "football"].includes(c.who) ? c.who === "football" ? [-6, -5] : lerp(go.ball || [-12, -4], c.row ? [-4, -5] : [-10, c.who === "soccer" ? 9 : -3], k) : null;
+  const k = go.hip ? rest : 1, hip = go.hip ? lerp(go.hip, home, k) : home, mix = (a, b) => a.map((q, i) => lerp(q, b[i], k)), hands = mix(go.hands, sit.hands), feet = mix(go.feet, sit.feet), wave = c.wave > 0 && rest === 1 ? easy(c.wave * 3) * easy((1.7 - c.wave) * 4) : 0;
+  const ball = ["hoops", "soccer", "football"].includes(who) ? who === "football" ? [-8, -5] : lerp(go.ball || [-12, -4], c.row ? [-4, -4] : [-11, who === "soccer" ? 9.5 : -3], k) : null;
   if(c.row && ball && k > .5) hands[1] = lerp(hands[1], [-7, -5], (k - .5) * 2);
-  if(wave) hands[1] = lerp(hands[1], [-11, -21 + 2.5 * Math.sin(t * 9)], wave);
-  return {hip, neck, hands, feet, tilt:go.tilt * (1 - k), behind:go.behind && k < .5, grip:go.grip && k < .6 ? go.grip : null, ball, air:1 - k, k};
+  if(wave) hands[1] = lerp(hands[1], [-12 - extra, -21 + 2.5 * Math.sin(t * 9)], wave);
+  const el = [0, 1].map(i => { const s = i ? -1 : 1, raised = Math.max(0, Math.min(1, (-10.5 - hands[i][1]) / 8)); return go.el && k < .5 ? go.el[i] : [s * (1 - .75 * raised), .55 + .45 * raised]; });
+  return {hip, hands, feet, sx, tilt:go.tilt * (1 - k), turn:go.turn || 1, behind:go.behind && k < .5, grip:go.grip && k < .6 ? go.grip : null, reach:go.reach, aim:go.aim || 0, ball, air:1 - k, k, el, kn:k > .5 ? sitting : go.kn, puff:go.puff, H, build};
 }
-// Two bones of a fixed length between `a` and `b`. `side` says which way the elbow or knee points. Nothing ever stretches, only the captain's arm.
-function boneTo(g, a, b, bone, side) {
-  let dx = b[0] - a[0], dy = b[1] - a[1], far = Math.hypot(dx, dy) || .01; const most = bone * 2 - .05;
-  if(far > most) { dx *= most / far; dy *= most / far; far = most; }
-  const up = Math.sqrt(bone * bone - far * far / 4) * side; g.moveTo(...a); g.lineTo(a[0] + dx / 2 - dy / far * up, a[1] + dy / 2 + dx / far * up); g.lineTo(a[0] + dx, a[1] + dy);
-}
-const FULL_SUIT = ["rival", "cook", "panther", "claws", "spy", "silverArm", "guardian", "android", "swinger", "inventor"];
-function drawClimber(g, c, P, t, ink) {
-  const {head, hush, who} = c, is = color => hush ? c.quiet : color, suit = is(head.suit), skin = is(head.skin), {neck, hands, feet, air} = P, light = (color, a) => hush ? `rgba(200,200,215,${a * .5})` : `rgba(${color},${a})`;
+function drawClimber(g, c, P, t, dt) {
+  const {look, hush, who, ink} = c, is = color => hush ? c.quiet : color, dye = (color, none) => color === "suit" ? is(look.suit) : color ? is(color) : none, skin = hush ? c.pale : look.skin, {hands, feet, air, sx, build} = P, light = (color, a) => hush ? `rgba(200,200,215,${a * .5})` : `rgba(${color},${a})`, sleeves = SLEEVES[who] || [0, 0], arms = dye(sleeves[0], skin), legs = dye(sleeves[1], skin);
   const rod = (points, color, wide) => { g.lineCap = g.lineJoin = "round"; [[wide + 2, ink], [wide, color]].forEach(([w, tone]) => { g.strokeStyle = tone; g.lineWidth = w; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); }); };
-  const line = (pairs, color) => { g.lineCap = g.lineJoin = "round"; [[4.6, ink], [2.3, color]].forEach(([wide, tone]) => { g.strokeStyle = tone; g.lineWidth = wide; g.beginPath(); pairs.forEach(p => boneTo(g, ...p)); g.stroke(); }); };
+  const put = (name, x, y, turn = 0, size = 1) => { const {img, x:px, y:py, w, tall} = pictureOf(c, name); if(!img.complete || !img.naturalWidth) return; g.save(); g.translate(x, y); if(turn) g.rotate(turn); g.scale(SIZE * size, SIZE * size); g.drawImage(img, px, py, w, tall); g.restore(); }, thing = put;
+  // Two bones of a fixed length between `a` and `b`. The joint turns to the side it should point to, never the wrong way.
+  const limb = (n, a, b, bone, point, color, wide, end) => {
+    let dx = b[0] - a[0], dy = b[1] - a[1], far = Math.hypot(dx, dy) || .01; const most = bone * 2 - .05; if(far > most) { dx *= most / far; dy *= most / far; far = most; }
+    const want = -dy * point[0] + dx * point[1] > 0 ? 1 : -1; c.bend[n] = c.bend[n] === undefined || c.still ? want : c.bend[n] + Math.max(-dt * 9, Math.min(dt * 9, want - c.bend[n]));
+    const up = Math.sqrt(bone * bone - far * far / 4) * c.bend[n], mid = [a[0] + dx / 2 - dy / far * up, a[1] + dy / 2 + dx / far * up], tip = [a[0] + dx, a[1] + dy]; rod([a, mid, tip], color, wide);
+    if(end && build.fore) rod([lerp2(mid, tip, .25), lerp2(mid, tip, .8)], dye(build.fore[0]), build.fore[1]); if(end && build.fist) { discAt(g, ...tip, build.fist[1] + 1.1, ink); discAt(g, ...tip, build.fist[1], dye(build.fist[0], skin)); }
+    return {mid, tip};
+  }, lerp2 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   const flame = (x, y, wide, long, color, a) => { long *= 1 + .16 * Math.sin(t * 17 + x); fillOf(g, light(color, a), () => { g.moveTo(x - wide, y); g.quadraticCurveTo(x - wide * .8, y + long * .5, x, y + long); g.quadraticCurveTo(x + wide * .8, y + long * .5, x + wide, y); g.closePath(); }); };
-  g.save(); g.translate(...P.hip); g.rotate(P.tilt);
-  // what lifts them, and what is behind them
-  if(who === "powerUp" || who === "rival") { if(air > .02) { const color = who === "rival" ? "111,178,255" : "255,196,50", f = 1 + .06 * Math.sin(t * 14), dim = P.behind ? .35 : 1; glowAt(g, 0, -8, 30, hush ? "200,200,215" : color, .42 * air * dim); fillOf(g, light(color, .3 * air * dim), () => { g.moveTo(-12, 14); g.bezierCurveTo(-19, -4, -14, -22, -7 * f, -37 * f); g.quadraticCurveTo(-3, -28, 1, -42 * f); g.quadraticCurveTo(4, -28, 9 * f, -35); g.bezierCurveTo(14, -20, 19, -4, 12, 14); g.quadraticCurveTo(0, 20, -12, 14); }); } }
-  if(["flyer", "android", "thunder", "scarlet", "magnet"].includes(who)) { const blow = air * (3 + 2 * Math.sin(t * 5)), long = 13 + 7 * air; g.beginPath(); g.moveTo(-4, neck[1]); g.bezierCurveTo(-9, -5, -10 - blow, 4, -8 - blow, neck[1] + 10 + long); g.quadraticCurveTo(0, neck[1] + 13 + long, 8 - blow, neck[1] + 10 + long); g.bezierCurveTo(9 - blow, 3, 8, -5, 4, neck[1]); g.closePath(); g.fillStyle = is(head.cape || "#b5303a"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke(); }
-  if(who === "wings" || who === "lemur") { const beat = air * Math.sin(t * 8) * .5, color = is(who === "lemur" ? "#cdbba2" : "#d6dee8"), size = .42 + .58 * air; [-1, 1].forEach(s => { g.save(); g.translate(s * 3, neck[1] + 3); g.scale(s * size, size); g.rotate(-.35 * air + beat - .75 * (1 - air)); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(12, -11, 27, -6); g.lineTo(23, 0); g.lineTo(24, 4); g.lineTo(17, 5); g.lineTo(16, 9); g.quadraticCurveTo(7, 9, 0, 6); g.closePath(); g.fillStyle = color; g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2 / size; g.lineJoin = "round"; g.stroke(); g.restore(); }); }
-  if(who === "inventor" || who === "ember") feet.forEach(f => { const c1 = who === "ember" ? "255,130,50" : "120,215,255", c2 = who === "ember" ? "255,214,110" : "235,252,255"; if(air > .02) { flame(f[0], f[1] + 1, 3.2, 15 * air, c1, .75); flame(f[0], f[1] + 1, 1.7, 8 * air, c2, .95); } });
-  if(who === "scarlet" && air > .02) { glowAt(g, 0, 14, 20, hush ? "200,200,215" : "255,70,90", .5 * air); [0, 1, 2].forEach(i => { const a = t * 2.6 + i * 2.1; g.strokeStyle = light("255,90,110", .75 * air); g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 13 + i * 2.4, 13 - i * 2.4, 4, 0, a, a + 1.7); g.stroke(); }); }
-  if(who === "magnet" && air > .02) { g.globalAlpha = air; g.beginPath(); g.ellipse(0, 16.5, 11, 2.8, 0, 0, 7); g.fillStyle = is("#9aa3b0"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1; }
-  if(who === "air" && air > .02) { g.strokeStyle = light("190,232,250", .85 * air); g.lineWidth = 1.3; for(let i = 0; i < 4; i++) { const a = t * 7 + i * 1.57; g.beginPath(); g.ellipse(0, 20, 7, 7 * Math.abs(Math.cos(i * .8)) + 1.5, i * .7, a, a + 3.6); g.stroke(); } }
-  if(who === "spark" && air > .3) [0, 1, 2].forEach(i => { const a = Math.floor(t * 9 + i) * 2.4, x = 11 * Math.cos(a + i), y = -4 + 12 * Math.sin(a + i * 2); g.strokeStyle = light("127,212,255", .9 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + 3); g.lineTo(x + .5, y + 4.5); g.lineTo(x + 3.5, y + 8); g.stroke(); });
-  if(who === "runner" && air > .3) [-9, 0, 8].forEach((x, i) => { g.strokeStyle = light("255,190,140", .4 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - 12, 5 - i * 7); g.lineTo(x - 19 - 3 * Math.sin(t * 9 + i), 5 - i * 7); g.stroke(); });
-  if(PACK[who]) { g.save(); g.translate(...neck); PACK[who](g, rod, is, ink, t); g.restore(); }
-  // the body
-  const metal = who === "silverArm" ? is("#c9d2de") : null, legs = FULL_SUIT.includes(who) || /^(powerUp|thunder|wings|archer|ember)$/.test(who) ? suit : skin, arms = FULL_SUIT.includes(who) ? suit : skin;
-  line([[[2, 0], feet[0], 7.6, 1], [[-2, 0], feet[1], 7.6, 1]], legs);
-  const inHand = who === "thunder" ? hands[1] : null;
-  if(inHand) { const x = inHand[0], y = inHand[1]; rod([[x, y + 2], [x, y - 5]], is("#8a5a34"), 1.6); const top = y + (air > .5 ? -7 : 5); if(air <= .5) rod([[x, y], [x, y + 4]], is("#8a5a34"), 1.6); rod([[x - 3, top], [x + 3, top]], is("#aab4c0"), 5); }
-  line([[[-2.5, neck[1] + 2], hands[1], 7.4, P.k > .5 ? -1 : 1]], metal || arms);
-  g.beginPath(); g.moveTo(-5.4, 2); g.quadraticCurveTo(neck[0] - 6, neck[1] - 1.5, neck[0], neck[1] - 2); g.quadraticCurveTo(neck[0] + 6, neck[1] - 1.5, 5.4, 2); g.closePath(); g.lineJoin = "round"; g.fillStyle = suit; g.fill(); g.strokeStyle = ink; g.lineWidth = 1.3; g.stroke();
-  if(PACK[who] && !["cat", "sailor", "sniper"].includes(who)) { g.strokeStyle = is("#5b4334"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(3.4, neck[1] + 1); g.lineTo(-4.4, -1); g.stroke(); } // the strap that holds it
-  if(who === "sailor") { g.strokeStyle = is("#d9312e"); g.lineWidth = 1.2; g.beginPath(); g.moveTo(-4, neck[1] + 1); g.quadraticCurveTo(0, neck[1] + 4, 4, neck[1] + 1); g.stroke(); }
-  if(P.ball) {
-    const [x, y] = P.ball; g.save(); g.translate(x, y); g.rotate(c.trip && who === "hoops" ? t * 5 : 0);
-    if(who === "football") { g.rotate(-.5); g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(0, -5.5, 6, 0); g.quadraticCurveTo(0, 5.5, -6, 0); g.fillStyle = is("#8c4f2b"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.1; g.stroke(); g.strokeStyle = is("#fff"); g.beginPath(); g.moveTo(-2, 0); g.lineTo(2, 0); g.stroke(); }
-    else { discAt(g, 0, 0, 5.2, ink); discAt(g, 0, 0, 4.2, is(who === "hoops" ? "#ea8a3c" : "#f6f4ef")); g.strokeStyle = who === "hoops" ? "#5a2c12" : ink; g.lineWidth = .9; if(who === "hoops") { g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.moveTo(0, -4); g.lineTo(0, 4); g.stroke(); } else discAt(g, 0, 0, 1.7, "#2b2933"); }
-    g.restore();
+  c.face += Math.max(-dt * 6, Math.min(dt * 6, (P.k > .5 ? 1 : P.turn) - c.face)); if(c.still) c.face = 1;
+  g.save(); g.translate(...P.hip); g.rotate(P.tilt); if(c.face !== 1) g.scale(Math.abs(c.face) < .08 ? .08 : c.face, 1);
+  if(who === "tiny") { // the ant carries them, and its legs do the walking
+    const step = P.H * .5; [[-13, -8], [-4.5, -7], [2, -7], [9, -8]].forEach(([x, y], i) => { const s = air ? Math.sin(step + i * 1.6) : 0; rod([[x, y], [x + (i < 2 ? -3 : 3), y * .5], [x + (i < 2 ? -5 : 5) + 2.4 * s, -Math.max(0, Math.cos(step + i * 1.6)) * 1.6 * (air ? 1 : 0)]], is("#7a4a34"), 1.2); });
+    put("ant", 0, 0, 0, .74); g.save(); g.translate(-1, -15); g.scale(.72, .72); limb(2, [3, 0], [6, 9], 5.4, [1, 0], legs, 2.3); limb(3, [-3, 0], [-6, 9], 5.4, [-1, 0], legs, 2.3); put("figure", 0, 0); limb(0, [5, -10.5], [11, -4], 7.4, [1, .6], arms, 2.3); limb(1, [-5, -10.5], c.wave > 0 && P.k === 1 ? [-12, -21 + 2.5 * Math.sin(t * 9)] : [-10, -4], 7.4, [-1, .6], arms, 2.3); g.restore(); g.restore(); return;
   }
-  if(P.grip && c.way === "stretch") { const [x, y] = P.grip; [[4.6, ink], [2.3, skin]].forEach(([wide, tone]) => { g.strokeStyle = tone; g.lineWidth = wide; g.lineCap = "round"; g.beginPath(); g.moveTo(2.5, neck[1] + 2); g.lineTo(x, y); g.stroke(); }); discAt(g, x, y, 2.9, ink); discAt(g, x, y, 1.9, skin); }
-  else { if(P.grip) { g.strokeStyle = light("240,244,250", .95); g.lineWidth = 1.1; g.beginPath(); g.moveTo(...hands[0]); g.lineTo(...P.grip); g.stroke(); } line([[[2.5, neck[1] + 2], hands[0], 7.4, 1]], arms); }
+  // what lifts them, and what is behind them
+  if(who === "powerUp" || who === "rival") { if(air > .02) { const color = who === "rival" ? "111,178,255" : "255,196,50", f = 1 + .06 * Math.sin(t * 14), dim = P.behind ? .5 : 1; glowAt(g, 0, -10, 32, hush ? "200,200,215" : color, .42 * air * dim); fillOf(g, light(color, .3 * air * dim), () => { g.moveTo(-13, 14); g.bezierCurveTo(-21, -4, -16, -24, -8 * f, -41 * f); g.quadraticCurveTo(-3, -31, 1, -47 * f); g.quadraticCurveTo(5, -31, 10 * f, -39); g.bezierCurveTo(16, -22, 21, -4, 13, 14); g.quadraticCurveTo(0, 20, -13, 14); }); } }
+  if(who === "wings" || who === "lemur") { const beat = air * Math.sin(t * 8), size = who === "lemur" ? .85 + .55 * air : .48 + .42 * air, {img, x, y, w, tall} = pictureOf(c, "wings"); if(img.complete && img.naturalWidth) [-1, 1].forEach(s => { g.save(); g.translate(s * 2, -10 + (who === "lemur" ? 2 : 0)); g.rotate(s * (.28 * beat + (who === "lemur" ? -.35 * air : .9 * (1 - air)))); g.scale(SIZE * size, SIZE * size); const i = img.naturalWidth / 2; g.drawImage(img, s < 0 ? 0 : i, 0, i, img.naturalHeight, s < 0 ? x : 0, y, w / 2, tall); g.restore(); }); }
+  if(who === "scholar" && air > .02) [-1, 1].forEach(s => { const beat = .16 * Math.sin(t * 6); for(let i = 0; i < 6; i++) { g.save(); g.translate(s * 3, -10); g.scale(s, 1); g.rotate(-1.05 + i * .34 + beat * (1 + i * .2)); g.translate(5 + 2 * Math.sin(i / 5 * Math.PI), 0); const long = (17 - i * 1.6) * easy(air * 1.6 - i * .1); fillOf(g, is(i % 2 ? "#f3b9d6" : "#e08fc0"), () => { g.moveTo(0, 0); g.bezierCurveTo(long * .3, -4.2, long * .9, -4, long, 0); g.bezierCurveTo(long * .9, 3.4, long * .3, 3, 0, 0); }); g.strokeStyle = ink; g.lineWidth = .7; g.stroke(); g.restore(); } }); // wings made of petals
+  if(look.cape) { const {img, x, y, w, tall} = pictureOf(c, "cape"); if(img.complete && img.naturalWidth) { g.save(); g.translate(0, -14); g.transform(1 - .12 * air, 0, air * .16 * Math.sin(t * 5), 1 + .22 * air, 0, 0); g.translate(0, 14); g.scale(SIZE, SIZE); g.drawImage(img, x, y, w, tall); g.restore(); } }
+  if((who === "inventor" || who === "ember") && air > .02) feet.concat(who === "inventor" ? hands : []).forEach((f, i) => { const big = i > 1 ? .55 : 1, c1 = who === "ember" ? "255,130,50" : "120,215,255", c2 = who === "ember" ? "255,214,110" : "235,252,255"; flame(f[0], f[1] + 1, 3.4 * big, 16 * air * big, c1, .75); flame(f[0], f[1] + 1, 1.8 * big, 8 * air * big, c2, .95); });
+  if(who === "scarlet" && air > .02) { glowAt(g, 0, 14, 20, hush ? "200,200,215" : "255,70,90", .5 * air); [0, 1, 2].forEach(i => { const a = t * 2.6 + i * 2.1; g.strokeStyle = light("255,90,110", .75 * air); g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 13 + i * 2.4, 13 - i * 2.4, 4, 0, a, a + 1.7); g.stroke(); }); hands.forEach(p => glowAt(g, p[0], p[1], 9, hush ? "200,200,215" : "255,80,100", .8 * air)); }
+  if(who === "magnet" && air > .02) { g.globalAlpha *= air; g.beginPath(); g.ellipse(0, 16.5, 12, 3, 0, 0, 7); g.fillStyle = is("#9aa3b0"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = c.seen; }
+  if(who === "air" && air > .02) { g.strokeStyle = light("150,215,245", .9 * air); g.lineWidth = 1.4; discAt(g, 0, 13, 9.5 * air, light("214,238,250", .28)); for(let i = 0; i < 4; i++) { const a = t * 7 + i * 1.57; g.beginPath(); g.ellipse(0, 13, 9.5 * air, 9.5 * air * (.25 + .75 * Math.abs(Math.cos(i * .8))), i * .7, a, a + 3.4); g.stroke(); } }
+  if(who === "spark" && air > .3) [0, 1, 2].forEach(i => { const a = Math.floor(t * 9 + i) * 2.4, x = 12 * Math.cos(a + i), y = -6 + 13 * Math.sin(a + i * 2); g.strokeStyle = light("127,212,255", .9 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + 3); g.lineTo(x + .5, y + 4.5); g.lineTo(x + 3.5, y + 8); g.stroke(); });
+  if((who === "runner" || who === "sprint") && air > .3) [2, -6, -15].forEach((y, i) => { g.strokeStyle = light(who === "runner" ? "255,190,140" : "255,143,107", .45 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(-15, y); g.lineTo(-23 - 4 * Math.sin(t * 9 + i * 2), y); g.stroke(); });
+  if(who === "professor" && air > .02) [16, 21].forEach((r, i) => [-1, 1].forEach(s => { g.strokeStyle = light("143,182,255", (.75 - .3 * i) * air * (.7 + .3 * Math.sin(t * 4 - i))); g.lineWidth = 1.4; g.beginPath(); g.arc(0, -24, r, s > 0 ? -.5 : Math.PI - .5, s > 0 ? .5 : Math.PI + .5); g.stroke(); })); // it is the mind that does the lifting
+  if(P.puff > 0) { g.strokeStyle = light("255,214,170", .8 * P.puff); g.lineWidth = 1.4; [5, 9].forEach(r => { g.beginPath(); g.arc(feet[1][0] - 2, feet[1][1] + 2, r * (1.3 - .5 * P.puff), 1.2, 3); g.stroke(); }); }
+  const pack = PACK[who] && (() => { g.save(); g.translate(0, -12); PACK[who]({g, rod, is, ink, thing, air, c, bowOut:P.aim > .5}); g.restore(); }), showsBack = c.way === "climb" && air > .5;
+  if(pack) pack(); // also when it is on top of the body, because the head is in front of what sticks out
+  // the body
+  const bone = build.bone || 7.4, wide = build.arm || 2.4, noLegs = ["lemur", "professor"].includes(who) || who === "cat" && air < .5 || who === "air", noArms = who === "lemur" || who === "cat" && air < .5;
+  if(!noLegs) [0, 1].forEach(i => limb(2 + i, [(i ? -2.4 : 2.4) * (1 + (sx - 5) * .16), who === "cat" ? -1 : -1], feet[i], who === "cat" ? 5 : 7.6, P.kn[i], legs, build.leg || 2.4));
+  if(who === "thunder") thing("hammer", ...hands[1], -.35 * air + 2.9 * (1 - air), .9);
+  const metal = who === "silverArm" ? is("#d3dbe5") : null, bladesAt = (hand, arm) => { const a = Math.atan2(arm.tip[1] - arm.mid[1], arm.tip[0] - arm.mid[0]), big = who === "claws"; [-1, 0, 1].forEach(s => rod2([[arm.tip[0] + Math.cos(a) * 1.5 - Math.sin(a) * s * 1.9, arm.tip[1] + Math.sin(a) * 1.5 + Math.cos(a) * s * 1.9], [arm.tip[0] + Math.cos(a + s * .12) * (big ? 10 : 4.4) - Math.sin(a) * s * 1.9, arm.tip[1] + Math.sin(a + s * .12) * (big ? 10 : 4.4) + Math.cos(a) * s * 1.9]], is(big ? "#c3cfdc" : "#cdd3de"), big ? 1.2 : .9)); }, rod2 = (points, color, w) => { g.lineCap = "round"; g.strokeStyle = color; g.lineWidth = w; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); };
+  const arm = i => { const steel = !i && metal, a = limb(i, [i ? -sx : sx, -10.5], hands[i], who === "cat" ? 6 : bone, P.el[i], steel || arms, steel ? 3.8 : wide, true); if(steel) { discAt(g, ...a.tip, 4, ink); discAt(g, ...a.tip, 3, metal); } if((who === "claws" && (air > .05 || i)) || who === "panther" && air > .05) bladesAt(hands[i], a); return a; };
+  if(!noArms) { const a = arm(1); if(who === "wings") thing("shield", a.tip[0] * .7 + a.mid[0] * .3, a.tip[1] * .7 + a.mid[1] * .3, 0, .9); }
+  put("figure", 0, 0);
+  if(who === "professor") { const roll = P.H / 8.5, wheel = (x, y, r, tone) => { g.lineCap = "round"; [[3.6, ink], [1.8, tone]].forEach(([w, s]) => { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }); }; g.strokeStyle = is("#8a93a3"); g.lineWidth = .9; for(let i = 0; i < 4; i++) { const a = roll + i * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * 7.5 - 2, Math.sin(a) * 7.5 + 2); g.lineTo(-Math.cos(a) * 7.5 - 2, -Math.sin(a) * 7.5 + 2); g.stroke(); } wheel(-2, 2, 7.6, is("#c9d2de")); wheel(8.5, 7.4, 2.4, is("#c9d2de")); }
+  if(pack && showsBack) { g.save(); g.beginPath(); g.rect(-40, -15.5, 80, 60); g.clip(); pack(); g.restore(); }
+  if(PACK[who] && !["sailor", "sniper", "air", "archer"].includes(who) && !showsBack) { g.strokeStyle = is("#5b4334"); g.lineWidth = 1.4; g.beginPath(); g.moveTo(3.8, -14); g.lineTo(-4.8, -2); g.stroke(); } // the strap that holds it
+  if(who === "sailor") { g.strokeStyle = is("#8f2320"); g.lineWidth = 1.1; g.beginPath(); g.moveTo(-4, -14.5); g.quadraticCurveTo(0, -11.5, 4, -14.5); g.stroke(); }
+  if(P.ball) thing("ball", ...P.ball, who === "hoops" && c.trip ? t * 5 : 0, who === "football" ? .8 : .95);
+  if(P.grip && c.way === "stretch") { const [x, y] = P.grip; rod([[sx, -10.5], [x, y]], arms, 2.4); discAt(g, x, y, 3, ink); discAt(g, x, y, 2, skin); }
+  else {
+    if(P.grip) { // the web, or the rope that the arrow took up
+      const from = P.aim > .3 ? hands[1] : hands[0]; g.strokeStyle = c.way === "rope" ? is("#d9b98a") : light("240,244,250", .95); if(c.way === "web" && getTheme() === "light") g.strokeStyle = "#8b8f99"; g.lineWidth = c.way === "rope" ? 1.5 : 1.1; g.beginPath(); g.moveTo(...from); g.lineTo(...P.grip); g.stroke();
+      if(c.way === "rope") { const a = Math.atan2(P.grip[1] - from[1], P.grip[0] - from[0]), [x, y] = P.grip, s = Math.sin(a), q = Math.cos(a); rod2([[x - q * 9, y - s * 9], [x + q * 3, y + s * 3]], ink, 1.6); rod2([[x + q * 3 - Math.cos(a - .6) * 3.6, y + s * 3 - Math.sin(a - .6) * 3.6], [x + q * 3, y + s * 3], [x + q * 3 - Math.cos(a + .6) * 3.6, y + s * 3 - Math.sin(a + .6) * 3.6]], ink, 1.4); }
+    }
+    if(!noArms) arm(0); if(P.aim > .5) thing("bow", hands[1][0], hands[1][1], -1.3, .85);
+  }
   g.restore();
-  const s = Math.sin(P.tilt), q = Math.cos(P.tilt), hx = neck[0], hy = neck[1] - 8.5, x = P.hip[0] + hx * q - hy * s, y = P.hip[1] + hx * s + hy * q;
-  c.el.style.transform = `translate(${(x - 47.5).toFixed(1)}px,${(y - 65.9).toFixed(1)}px) rotate(${P.tilt.toFixed(3)}rad)`; c.el.style.zIndex = P.behind ? 0 : 2; // the canvas starts 22 to the left and 34 above the list
 }
 // The water (or the stone) under someone it lifts.
 function drawUnder(g, c, x, ground, tall, t, ink) {
@@ -7239,20 +7290,21 @@ function growTree(rows, kind, crew) {
   const still = stillness(), light = getTheme() === "light", kindOfTree = TREES[kind], green = light ? [96, 150, 92] : [104, 162, 106], bark = light ? [150, 112, 80] : [124, 94, 74], text = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
   const grown = state.trees = state.trees || {}, places = state.climbers = state.climbers || {}, dust = [];
   let t = 0, was = 0, full = null;
+  if(grown[kind] === undefined) rows.forEach(r => ripened.delete(r.goal.id)); // it grows from nothing, so its branches, leaves and fruit do too
   const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!w) return;
     if(!still) t += dt;
-    const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? spots[0] - 6 : ground - 46, high = ground - top;
-    was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, it always reaches the top, also when a row unfolds
+    const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? 2 : ground - 46, high = ground - top;
+    was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, it stays grown, also when a row unfolds
     const done = rows.length ? rows.reduce((sum, r) => sum + (ripened.get(r.goal.id) || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.6));
     const tip = ground - was, up = y => (ground - y) / Math.max(1, high), young = rows.length ? 1 : .5;
-    const tree = {x:y => 62 + 4 * Math.sin((ground - y) * .017) * Math.min(1, (ground - y) / 50) + (still ? 0 : Math.sin(t * .45 + up(y) * 1.4) * 1.5 * up(y) * up(y)), half:y => kindOfTree.trunk * young * (1 + .22 * full) * (1 - .56 * up(y)) * .5 * (.35 + .65 * easy(was / Math.max(1, high)))};
+    const tree = {x:y => 62 + 4 * Math.sin((ground - y) * .017) * Math.min(1, (ground - y) / 50) + (still ? 0 : Math.sin(t * .45 + up(y) * 1.4) * 1.5 * up(y) * up(y)), half:y => kindOfTree.trunk * young * (1 + .22 * full) * (1 - (rows.length ? .3 : .56) * up(y)) * .5 * (.35 + .65 * easy(was / Math.max(1, high)))};
     const wood = (from, to, bend, wide) => { g.strokeStyle = ofRgb(bark); g.lineCap = "round"; const steps = 8; let [px, py] = from; for(let i = 1; i <= steps; i++) { const q = i / steps, x = (1 - q) * (1 - q) * from[0] + 2 * q * (1 - q) * bend[0] + q * q * to[0], y = (1 - q) * (1 - q) * from[1] + 2 * q * (1 - q) * bend[1] + q * q * to[1]; g.lineWidth = wide * (1 - .62 * q); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y; } };
     const spray = (x, y, angle, many, wide, size, seed) => { for(let i = 0; i < many; i++) { const a = angle + (many > 1 ? i / (many - 1) - .5 : 0) * wide, s = .8 + .35 * chance(seed + i * 3); drawLeaf(g, x, y, a + (still ? 0 : .06 * Math.sin(t * .9 + seed + i)), kindOfTree.leaf * s * size, mixRgb(green, i % 2 ? [150, 190, 96] : [60, 130, 104], .22)); } };
     fillOf(g, `rgba(${light ? "120,86,56" : "190,150,110"},.16)`, () => g.ellipse(tree.x(ground), ground, 30, 4.5, 0, Math.PI, 0));
     // branches first, so the trunk covers where they start
     rows.forEach((r, i) => {
-      const y = spots[i], id = r.goal.id, from = Math.min(ground, y + 13); r.born = Math.min(1, (r.born ?? (ripened.has(id) ? 1 : 0)) + (tip <= from ? dt / .9 : 0));
+      const y = r.y = spots[i], id = r.goal.id, from = Math.min(ground, y + 13); r.born = Math.min(1, (r.born ?? (ripened.has(id) ? 1 : 0)) + (tip <= from ? dt / .9 : 0));
       const much = r.much = still ? 1 : easy(r.born), want = r.goal.done ? 1 : 0; let o = ripened.get(id) || 0;
       if(still) o = want; else if(r.born > .7) o = want > o ? Math.min(1, o + dt / 1.5) : Math.max(0, o - dt / .7);
       if(r.born >= 1 || still) ripened.set(id, o); r.o = o;
@@ -7263,41 +7315,48 @@ function growTree(rows, kind, crew) {
       spray(left[0], left[1], Math.PI + .3, 2 + Math.round(4 * k), 1 + 1.8 * k, much * (.6 + .4 * k), i * 7 + 3);
     });
     // everyone moves before the trunk is drawn, because whoever flies around it is behind it for a moment
-    const poses = [], drawnAt = (c, P) => { g.globalAlpha = c.seen; if(c.seen > .02) drawClimber(g, c, P, t, text); g.globalAlpha = 1; };
+    const poses = [], drawnAt = (c, P) => { g.globalAlpha = c.seen; if(c.seen > .02) drawClimber(g, c, P, t, dt); g.globalAlpha = 1; };
     crew.forEach(c => {
       const at = c.goal && rows.find(r => r.goal === c.goal), seat = at && at.gone === undefined && at.seat; c.still = still;
-      if(!c.head) {
-        const to = seat && FLOATS.includes(c.who) ? ground - seat - 2 : 0, id = to ? c.goal.id : "", old = rows.find(r => r.goal.id === places[kind + c.who]), rise = c.rise = c.rise || {from:old && old.seat ? ground - old.seat - 2 : 0, p:1, id:old ? old.goal.id : ""};
+      if(c.el) {
+        const to = seat && c.who === "bison" ? ground - seat - 2 : 0, id = to ? c.goal.id : "", old = rows.find(r => r.goal.id === places[kind + c.who]), rise = c.rise = c.rise || {from:old && old.seat ? ground - old.seat - 2 : 0, p:1, id:old ? old.goal.id : ""};
         if(rise.id !== id && was >= high) { rise.from = c.h || rise.from; rise.id = id; rise.p = c.lead ? 0 : 1; } if(still) rise.p = 1; else rise.p = Math.min(1, rise.p + dt * 42 / (Math.abs(to - rise.from) + 30));
         c.h = rise.id === id ? rise.from + (to - rise.from) * easy(rise.p) : rise.from; places[kind + c.who] = rise.id; const up = Math.min(1, c.h / 20);
         c.el.style.transform = `translate(-17px,${(ground - 69 - c.h + (still ? 0 : up * 2 * Math.sin(t * 1.3))).toFixed(1)}px)`; c.el.style.opacity = c.lead ? easy(was / 60) : at ? at.much || 0 : 0; return;
       }
-      const target = seat ? c.goal.id : "", want = seat ? ground - seat + 1 : 14.5, key = kind + c.who, kept = places[key];
-      if(c.h === undefined) { c.rest = 1; c.at = kept !== undefined ? kept : c.lead ? "" : target; c.h = 14.5; const row = rows.find(r => r.goal.id === c.at); if(row && row.seat) c.h = ground - row.seat + 1; else if(c.at !== target) c.at = ""; }
+      const target = seat ? c.goal.id : "", [perch, stand] = perchOf(c.who), want = seat ? ground - seat + perch : stand, key = kind + c.who, kept = places[key];
+      if(c.h === undefined) { c.rest = 1; c.at = kept !== undefined ? kept : c.lead ? "" : target; c.h = stand; const row = rows.find(r => r.goal.id === c.at); if(row && row.seat) c.h = ground - row.seat + perch; else if(c.at !== target) c.at = ""; }
       if(still || !c.lead) { c.at = target; c.trip = null; }
       if(c.at === target && !c.trip) { c.h = want; c.row = !!seat; c.rest = Math.min(1, c.rest + dt / .45); if(c.rest === 1 && c.wave > 0) c.wave -= dt; }
       else if(was >= high) {
-        if(!c.trip) { const low = Math.min(c.h, want), top = Math.max(c.h, want), stand = r => ground - r.seat + 14.5, between = rows.filter(r => r.seat && ground - r.seat + 1 > low + 2 && ground - r.seat + 1 < top - 2).map(stand).sort((a, b) => a - b); if(want < c.h) between.reverse(); c.trip = {id:target, from:c.h, want, p:0, sat:c.row, sits:!!seat, stops:[c.h + (c.row ? 13.5 : 0), ...between, want + (seat ? 13.5 : 0)]}; c.wave = 0; }
-        const trip = c.trip; if(trip.id === target) { trip.want = want; trip.stops[trip.stops.length - 1] = want + (seat ? 13.5 : 0); }
+        if(!c.trip) {
+          const low = Math.min(c.h, want), high = Math.max(c.h, want), between = rows.filter(r => r.seat && ground - r.seat + 1 > low + 2 && ground - r.seat + 1 < high - 2).map(r => ({h:ground - r.seat + 14.5})).sort((a, b) => a.h - b.h); if(want < c.h) between.reverse();
+          let stops = [{h:c.h + (c.row ? 13.5 : 0)}, ...between, {h:want + (seat ? 13.5 : 0)}]; if(c.who === "cook") stops = stops.flatMap((s, i) => i ? [{h:(stops[i - 1].h + s.h) / 2, air:true}, s] : [s]);
+          c.trip = {id:target, from:c.h, want, p:0, sits:!!seat, stops}; c.wave = 0;
+        }
+        const trip = c.trip; if(trip.id === target) { trip.want = want; trip.stops[trip.stops.length - 1].h = want + (seat ? 13.5 : 0); }
         if(c.rest > 0 && !trip.p) c.rest = Math.max(0, c.rest - dt / .4);
         else if(c.way !== "lift" || trip.p || c.under >= trip.from - 1) trip.p = Math.min(1, trip.p + dt * PACE[c.way] / (Math.abs(trip.want - trip.from) + 26));
         if(trip.p >= .5) { c.h = trip.want; c.row = trip.sits; }
         if(trip.p >= 1) { c.rest = Math.min(1, c.rest + dt / .45); if(c.rest === 1) { c.at = trip.id; c.trip = null; c.wave = c.lead && trip.id ? 1.7 : 0; } }
       }
-      places[key] = c.at; c.seen = c.lead ? 1 : at ? at.much || 0 : 1; c.el.style.opacity = c.seen;
+      places[key] = c.at; c.seen = c.lead ? 1 : at ? at.much || 0 : 1; 
       const P = poseOf(c, tree, t, ground); poses.push([c, P]);
       if(c.way === "lift") { // water or stone comes up out of the ground until it carries them, and sinks back when they sit
         const feet = ground - P.hip[1] - 14; c.under = c.trip && c.trip.p < 1 ? Math.min(Math.max(0, feet), (c.under || 0) + dt * (c.trip.p ? 400 : 190)) : Math.max(0, (c.under || 0) - dt * 150);
         if(!c.trip?.p && c.trip && c.under >= Math.max(0, feet) - 1) c.under = Math.max(c.under, c.trip.from - 1);
         if(c.under > 1) drawUnder(g, c, P.hip[0], ground, Math.min(c.under, Math.max(0, feet) || c.under), t, text);
       }
-      if(LEFT_BELOW[c.who]) { g.save(); g.translate(27, ground); LEFT_BELOW[c.who](g, (points, color, wide) => { g.lineCap = "round"; [[wide + 2, text], [wide, color]].forEach(([w, tone]) => { g.strokeStyle = tone; g.lineWidth = w; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); }); }, color => c.hush ? c.quiet : color, text); g.restore(); }
+      if(c.who === "lift") { const {img, x, w, tall, y} = pictureOf(c, "bar"); if(img.complete && img.naturalWidth) g.drawImage(img, 38 + x * .34, ground - 7 + y * .34, w * .34, tall * .34); } // too heavy to take up, so it stays at the foot
       if(P.behind) drawnAt(c, P);
     });
     for(let y = ground; y > tip; y -= 3) { const to = Math.max(tip, y - 4), flare = 1 + .5 * Math.max(0, 1 - (ground - y) / 12); g.lineCap = "round"; g.lineWidth = Math.max(1.4, tree.half(y) * 2 * flare); g.strokeStyle = ofRgb(mixRgb(bark, green, .25 * up(y))); g.beginPath(); g.moveTo(tree.x(y), y); g.lineTo(tree.x(to), to); g.stroke(); }
     g.strokeStyle = light ? "rgba(255,244,226,.34)" : "rgba(255,236,214,.16)"; g.lineWidth = 1; g.beginPath(); for(let y = ground - 4; y > tip + 6; y -= 5) g.lineTo(tree.x(y) - tree.half(y) * .4, y); g.stroke();
-    // the crown gets fuller with everything that is done
-    const crown = easy((was - high * .72) / Math.max(1, high * .28)); if(crown > 0) { const x = tree.x(tip), many = rows.length ? 5 + Math.round(8 * full) : 3; spray(x, tip + 5, -Math.PI / 2, many, rows.length ? 2.6 + 1.2 * full : 1.9, crown * (rows.length ? .95 + .3 * full : 1), 91); if(rows.length) spray(x, tip + 1, -Math.PI / 2, 3 + Math.round(3 * full), 1.5, crown * (.8 + .3 * full), 97); }
+    // No goal is on top. The tree has no top at all: it goes on past the last branch and fades out of sight, because there is always more to grow.
+    if(rows.length) {
+      [[53, 1], [43, -1], [34, 1]].forEach(([y, side], i) => { const open = easy((ground - tip - (ground - y)) / 14 + .3); if(open > 0) spray(tree.x(y) + side * tree.half(y) * .6, y, side > 0 ? -.45 : Math.PI + .45, 2 + Math.round(2 * full), .8 + .5 * full, open * (.62 + .2 * full), 91 + i * 5); });
+      g.globalCompositeOperation = "destination-out"; g.fillStyle = fadeTop(g, 26, 64); g.fillRect(0, 0, w, 64); g.globalCompositeOperation = "source-over";
+    } else { const young = easy((was - high * .72) / Math.max(1, high * .28)); if(young > 0) spray(tree.x(tip), tip + 5, -Math.PI / 2, 3, 1.9, young, 91); }
     rows.forEach((r, i) => {
       if(!r.much || r.much < .02) return;
       const y = spots[i], x = 97 + (still ? 0 : .8 * Math.sin(t * .8 + i * 1.7)), rgb = r.rgb;
@@ -7309,7 +7368,34 @@ function growTree(rows, kind, crew) {
     for(const d of dust) { d.age += dt; if(d.age < 0) continue; d.x += d.vx * dt; d.y += d.vy * dt; d.vy *= 1 - dt * .8; d.vx *= 1 - dt * .8; glowAt(g, d.x, d.y, 4.2, mixRgb(d.rgb, [255, 236, 190], .5).map(Math.round).join(","), .8 * Math.max(0, 1 - d.age / 2)); }
     while(dust.length && dust[0].age > 2) dust.shift();
   });
-  canvas.fine = 3; return canvas;
+  canvas.fine = 3; canvas.crew = crew; return canvas;
+}
+
+// Rubs out what is above `gone`, and less and less down to `clear`.
+function fadeTop(g, gone, clear) { const c = g.createLinearGradient(0, 0, 0, clear); c.addColorStop(0, "rgba(0,0,0,1)"); c.addColorStop(gone / clear, "rgba(0,0,0,1)"); c.addColorStop(1, "rgba(0,0,0,0)"); return c; }
+// What is behind the list: soft light through leaves, and a low hill the tree stands on. Every goal that gets ripe adds leaves, and the ones beside it catch its color.
+// It is out of focus and faint, because the words are on top of it.
+function growShade(rows, kind) {
+  const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, green = light ? [104, 158, 98] : [92, 150, 104], leaves = [];
+  let t = 0, here = still || state.trees?.[kind] === Infinity ? 1 : 0, full = null;
+  const canvas = alive(h("canvas", {className:"tree-shade", "aria-hidden":"true"}), (g, w, tall, dt) => {
+    if(!w) return;
+    if(!still) t += dt; here = Math.min(1, here + dt / 3.2);
+    const ground = tall - 49, done = rows.length ? rows.reduce((sum, r) => sum + (r.o || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.2));
+    glowAt(g, w * .86, 24, 230, moon ? "150,150,225" : light ? "255,206,128" : "255,190,130", (light ? .34 : .15) * easy(here) * (.75 + .25 * full + (still ? 0 : .06 * Math.sin(t * .5))));
+    const hill = g.createLinearGradient(0, ground - 20, 0, tall); hill.addColorStop(0, ofRgb(green, light ? .26 : .2)); hill.addColorStop(1, ofRgb(green, 0));
+    fillOf(g, hill, () => { g.moveTo(0, tall); g.lineTo(0, ground + 9); g.quadraticCurveTo(w * .2, ground - 13, w * .5, ground + 2); g.quadraticCurveTo(w * .8, ground + 15, w, ground - 4); g.lineTo(w, tall); });
+    // they hang in from the top and the right, where the fewest words are
+    const many = Math.round(13 + tall / 17);
+    for(let i = 0; i < many; i++) {
+      const turn = i % 3, open = easy(here * 1.8 - .8 * i / many) * (turn ? easy(full * 2.2 - turn + 1) : 1); if(open < .02) continue;
+      const above = i < 13, x = above ? w * ((rows.length ? .4 : .74) + (rows.length ? .6 : .26) * (i + chance(i)) / 13) : w - 34 * chance(i * 5) + 6, y = above ? 20 + 18 * chance(i * 3) : 24 + (ground - 60) * (i - 13 + chance(i * 7)) / (many - 13), near = rows.find(r => r.y !== undefined && Math.abs(r.y - y) < 32), long = (30 + 20 * chance(i * 11)) * open;
+      const a = (above ? Math.PI * (.52 + .3 * chance(i * 13)) : Math.PI * (.78 + .4 * chance(i * 13))) + (still ? 0 : .07 * Math.sin(t * .55 + i * 1.3)), rgb = mixRgb(mixRgb(green, turn === 1 ? [156, 190, 100] : [64, 130, 112], .3), near ? near.rgb : green, near ? .5 * easy(near.o || 0) : 0);
+      g.globalAlpha = (light ? .3 : .24) * (above ? 1 : .75) * open; drawLeaf(g, x, y, a, long, moon ? mixRgb(rgb, [150, 148, 190], .6) : rgb);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; g.fillStyle = fadeTop(g, 22, 62); g.fillRect(0, 0, w, 62); g.translate(0, tall); g.scale(1, -1); g.fillStyle = fadeTop(g, 2, 52); g.fillRect(0, 0, w, 52); g.globalCompositeOperation = "source-over"; // no edge under the buttons or below the hill
+  });
+  canvas.fine = 1; return canvas;
 }
 
 function renderGoals(wrap) {
@@ -7359,10 +7445,10 @@ function renderGoals(wrap) {
     const helped = DB.get("helped"), {off} = castToday(today()), at = new Map();
     rows.filter(r => r.goal.done).sort((a, b) => (a.goal.doneAt || "").localeCompare(b.goal.doneAt || "")).forEach(r => { const who = helped[r.goal.id]; if(who && !off.includes(who) && (who === now || !AT_THE_FOOT.includes(who))) at.set(who, r.goal); });
     if(now && !at.has(now)) at.set(now, null);
-    crew.filter(c => !at.has(c.who)).forEach(c => { c.el.remove(); crew.splice(crew.indexOf(c), 1); });
-    at.forEach((goal, who) => { let c = crew.find(x => x.who === who); if(!c) { c = Object.assign(climberOf(who, hush), {lead:who === now}); if(!c.head && !AT_THE_FOOT.includes(who) && !FLOATS.includes(who)) return; crew.push(c); section.appendChild(c.el); } c.goal = goal; });
+    crew.filter(c => !at.has(c.who)).forEach(c => { c.el?.remove(); crew.splice(crew.indexOf(c), 1); });
+    at.forEach((goal, who) => { let c = crew.find(x => x.who === who); if(!c) { c = Object.assign(climberOf(who, hush), {lead:who === now}); if(!c.el && !c.look.figure) return; crew.push(c); if(c.el) section.appendChild(c.el); } c.goal = goal; });
   };
-  const section = h("section", {className:"tree", "aria-label":title}, growTree(rows, scope, crew), ...rows.map(r => r.el),
+  const section = h("section", {className:"tree", "aria-label":title}, growShade(rows, scope), growTree(rows, scope, crew), ...rows.map(r => r.el),
     list.length ? null : h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("div", {className:"tree-main"}, h("div", {className:"tree-hint"}, "What would you like to do " + when + "?"))),
     list.length > shown.length ? h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null);
   wrap.appendChild(section); gather();
