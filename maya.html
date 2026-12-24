@@ -812,18 +812,19 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .more-info summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;list-style:none;cursor:pointer}
 .more-info summary::-webkit-details-marker{display:none}
 
-/* Goals grow on one plant: a bud for every goal, with its words beside it */
-.vine{--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.vine>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none}
-.vine::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
-.vine-row{position:relative;display:flex;align-items:flex-start;min-height:var(--row);transition:opacity .9s}.vine-row.leaving{opacity:0;pointer-events:none}
-.vine-bud{flex:0 0 104px;height:var(--row);-webkit-tap-highlight-color:transparent}.vine-bud:focus-visible{outline:2px solid var(--gold);outline-offset:-8px;border-radius:26px}
-.vine-main{flex:1;min-width:0;min-height:var(--row);display:flex;flex-direction:column;justify-content:center}
-.vine-text{padding:9px 0;text-align:left;font-size:18px;line-height:1.36;color:var(--text);overflow-wrap:anywhere;transition:color .8s}.vine-text .carried{margin-top:2px;color:var(--text2)}
-.vine-row.done .vine-text{color:var(--text2)}
-.vine-more{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 14px}.vine-more .pill{min-height:44px}
-.vine-hint{padding:9px 0;font-size:18px;color:var(--text2)}
+/* Goals grow on one tree: a fruit for every goal, with its words beside it */
+.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
+.tree::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
+.climber{position:absolute;left:0;top:0;width:51px;transform-origin:25.5px 31.9px;z-index:2;margin:0;pointer-events:none;color:var(--text)}.climber svg{stroke-width:3.2}.climber.whole{width:56px}
+.tree-row{position:relative;display:flex;align-items:flex-start;min-height:var(--row);transition:opacity .9s}.tree-row.leaving{opacity:0;pointer-events:none}
+.tree-fruit{flex:0 0 104px;height:var(--row);-webkit-tap-highlight-color:transparent}.tree-fruit:focus-visible{outline:2px solid var(--gold);outline-offset:-8px;border-radius:26px}
+.tree-main{flex:1;min-width:0;min-height:var(--row);display:flex;flex-direction:column;justify-content:center}
+.tree-text{padding:9px 0;text-align:left;font-size:18px;line-height:1.36;color:var(--text);overflow-wrap:anywhere;transition:color .8s}.tree-text .carried{margin-top:2px;color:var(--text2)}
+.tree-row.done .tree-text{color:var(--text2)}
+.tree-more{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 14px}.tree-more .pill{min-height:44px}
+.tree-hint{padding:9px 0;font-size:18px;color:var(--text2)}
 .goal-add{margin:-34px -6px 0;border:0}.goal-add button{flex:0 0 92px;width:92px;height:56px;margin:0 12px 0 0;font-size:22px}.goal-add input{font-size:18px}
-@media(max-height:760px){.vine{margin-top:-34px;padding-bottom:18px}.vine-text{padding:6px 0;line-height:1.28}.vine-text .carried{margin-top:0}.vine-more{padding-bottom:10px}}
+@media(max-height:760px){.tree{margin-top:-34px;padding-bottom:18px}.tree-text{padding:6px 0;line-height:1.28}.tree-text .carried{margin-top:0}.tree-more{padding-bottom:10px}}
 .goal{padding:10px 0}
 
 /* Settings, one open at a time */
@@ -7040,71 +7041,250 @@ voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list
 
 
 // ─── GOALS ───
-// Goals grow on one plant. An open goal is a bud, a finished one is a flower in the color of the part of life it is about. A bud is never late, it just hasn't
-// opened yet, so nothing here counts, crosses out or hurries. Each list has its own plant: today a thin stem with small blossoms, the week a stronger one, the month a trunk with full flowers.
-const PLANTS = {
-  daily:{stem:2.8, long:14, wide:.74, rings:[[5, 1]]},
-  weekly:{stem:3.8, long:16.5, wide:.42, rings:[[8, 1]]},
-  monthly:{stem:5.6, long:18.5, wide:.36, rings:[[12, 1], [8, .64]]},
-};
-const bloomed = new Map(); // how far the flower of a goal has opened, 0 to 1
-function drawPetal(g, angle, long, wide, rgb, round = .96) {
-  g.save(); g.rotate(angle); const c = g.createLinearGradient(0, 0, 0, -long); c.addColorStop(0, ofRgb(mixRgb(rgb, [60, 26, 50], .34))); c.addColorStop(.55, `rgb(${rgb})`); c.addColorStop(1, ofRgb(mixRgb(rgb, [255, 255, 255], .34)));
-  fillOf(g, c, () => { g.moveTo(0, 0); g.bezierCurveTo(wide * .9, -long * .3, wide * (.35 + .65 * round), -long * round, 0, -long); g.bezierCurveTo(-wide * (.35 + .65 * round), -long * round, -wide * .9, -long * .3, 0, 0); }); g.restore();
-}
-// `o` is how open it is. Closed, the petals lie folded together inside green sepals. They fan out until they make a full circle.
-function drawBloom(g, x, y, o, lean, rgb, plant, green, size = 1) {
-  g.save(); g.translate(x, y); g.scale(size, size);
-  const wide = Math.max(0, Math.min(1, o)), fold = lean * (1 - wide);
-  glowAt(g, 0, wide ? 0 : -8, 15 + 17 * wide, rgb.join(","), .16 + .2 * wide);
-  plant.rings.forEach(([many, part], ring) => { for(let k = 0; k < many; k++) {
-    const i = k % 2 ? many - 1 - (k - 1) / 2 : k / 2, at = many === 1 ? 0 : i / (many - 1) * 2 - 1, full = (i + .5) / many * 2 - 1 + ring / many; // from the outside in, so the middle petal of a bud lies on top
-    drawPetal(g, fold + at * .26 * (1 - wide) + full * Math.PI * wide, (16 + (plant.long - 16) * wide) * part, 5.4 + (plant.long * plant.wide - 5.4) * wide * part, rgb, .7 + .26 * wide);
-  } });
-  if(wide < .75) { const hold = 1 - wide / .75; [-.62, .62, 0].forEach(a => { g.save(); g.rotate(fold + a * (1 + wide)); fillOf(g, ofRgb(a ? green : mixRgb(green, [255, 255, 255], .14), Math.min(1, hold * 1.6)), () => { const l = 10 * (.5 + .5 * hold), w = 4.4; g.moveTo(0, 2.5); g.bezierCurveTo(w, 0, w * .8, -l * .7, 0, -l); g.bezierCurveTo(-w * .8, -l * .7, -w, 0, 0, 2.5); }); g.restore(); }); }
-  if(wide > .45) { const k = (wide - .45) / .55; discAt(g, 0, 0, 4.6 * k, "#e9b04c"); discAt(g, -.8, -.9, 2.7 * k, "#ffdc8e"); }
-  g.restore();
-}
+// Goals grow on one tree, because a tree is for everyone. Every goal is a small green fruit in a soft ring, and when it is done it gets ripe: it fills the ring in the
+// color of the part of life it is about, with a check on it, and its branch gets its leaves. The more is done, the fuller the tree. An open one is never late, it just
+// isn't ripe yet, so nothing here counts, crosses out or hurries. Each list has its own: today a young tree, the week a grown one, the month a big old one.
+const TREES = {daily:{trunk:7, leaf:12}, weekly:{trunk:10.5, leaf:13.5}, monthly:{trunk:15, leaf:15}};
+const ripened = new Map(); // how ripe the fruit of a goal is, 0 to 1
+const easy = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function drawLeaf(g, x, y, angle, long, rgb) {
   if(long < 1) return;
   g.save(); g.translate(x, y); g.rotate(angle); const c = g.createLinearGradient(0, 0, long, 0); c.addColorStop(0, ofRgb(mixRgb(rgb, [16, 40, 32], .3))); c.addColorStop(1, ofRgb(mixRgb(rgb, [220, 255, 200], .18)));
   fillOf(g, c, () => { g.moveTo(0, 0); g.bezierCurveTo(long * .25, -long * .42, long * .75, -long * .34, long, 0); g.bezierCurveTo(long * .7, long * .26, long * .25, long * .3, 0, 0); });
-  g.strokeStyle = ofRgb(mixRgb(rgb, [255, 255, 230], .4), .6); g.lineWidth = .8; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(long * .5, -long * .06, long * .86, 0); g.stroke(); g.restore();
+  g.strokeStyle = ofRgb(mixRgb(rgb, [255, 255, 230], .4), .5); g.lineWidth = .8; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(long * .5, -long * .06, long * .86, 0); g.stroke(); g.restore();
 }
-// The plant behind the list. `rows` are {el, goal, rgb, gone}. It grows out of the ground once for each list, and after that only what is new grows.
-function growPlant(rows, kind) {
-  const still = stillness(), light = getTheme() === "light", plant = PLANTS[kind], green = light ? [92, 146, 92] : [104, 158, 108], wood = kind === "monthly" ? mixRgb(green, light ? [140, 100, 66] : [150, 110, 80], .6) : green;
-  const grown = state.plants = state.plants || {}, dust = [], soft = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-  let t = 0, was = 0;
+// `o` is how ripe it is: from a small hard green one to a big shining one with a check.
+function drawFruit(g, x, y, o, rgb, green, light) {
+  const k = easy(o), r = 5.4 + 6.8 * k, skin = mixRgb(mixRgb(green, rgb, .22), rgb, k);
+  if(k < 1) { g.strokeStyle = light ? `rgba(70,52,40,${.34 * (1 - k)})` : `rgba(255,248,238,${.32 * (1 - k)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, 12.2, 0, 7); g.stroke(); }
+  if(k > .02) glowAt(g, x, y, 28, rgb.map(Math.round).join(","), (light ? .4 : .34) * k);
+  const c = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); c.addColorStop(0, ofRgb(mixRgb(skin, [255, 255, 255], .28 + .2 * k))); c.addColorStop(.6, ofRgb(skin)); c.addColorStop(1, ofRgb(mixRgb(skin, [40, 20, 40], .26))); discAt(g, x, y, r, c);
+  const check = easy((o - .55) / .45);
+  if(check > 0) { const p = [[-4.6, .4], [-1.4, 3.7], [5, -3.6]], first = Math.min(1, check / .35), then = Math.max(0, (check - .35) / .65); g.strokeStyle = "#1d1526"; g.lineWidth = 2.7; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(x + p[0][0], y + p[0][1]); g.lineTo(x + p[0][0] + 3.2 * first, y + p[0][1] + 3.3 * first); if(then) g.lineTo(x + p[1][0] + 6.4 * then, y + p[1][1] - 7.3 * then); g.stroke(); }
+}
+// ─── Who climbs the tree ───
+// Whoever is with them today climbs to what they just finished and sits down beside it. In the week and the month, everyone who was there when something got done sits
+// with it. One body for everyone, with their own head and colors, so a new character can climb without a new drawing. Some never climb: they wait at the foot.
+const AT_THE_FOOT = ["crab", "turtle"], FLOATS = ["bison", "professor"], heads = new Map(); // the two that float go up as they are, wheels and all
+function headOf(who) { // the parts of a drawing that belong to the head: everything that touches the face
+  if(heads.has(who)) return heads.get(who);
+  const box = h("div", {className:"scene", style:"position:absolute;width:220px;visibility:hidden;pointer-events:none"}), art = drawingOf(who, "steady"); box.innerHTML = '<svg viewBox="0 0 220 150">' + art + "</svg>"; document.body.appendChild(box);
+  const own = box.querySelector("g.head"), round = [...box.querySelectorAll("circle.skin"), ...box.querySelectorAll("circle")].find(c => +c.getAttribute("r") >= 19 && +c.getAttribute("r") <= 21 && +c.getAttribute("cx") > 95 && +c.getAttribute("cx") < 145);
+  let found = null;
+  if(own) found = {x:110, y:72, parts:own.outerHTML};
+  else if(round) {
+    const x = +round.getAttribute("cx"), y = +round.getAttribute("cy");
+    found = {x, y, parts:[...round.parentNode.children].filter(e => { if(e === round) return true; if(!e.getBBox || /glow|aura|flame|gust|bolt|steam|sea|hops/.test(e.getAttribute("class") || "")) return false; const b = e.getBBox(); return b.x > x - 54 && b.x + b.width < x + 54 && b.y + b.height < y + 48 && b.y < y + 16 && b.x < x + 15 && b.x + b.width > x - 15; }).filter(e => who !== "sailor" || !/#ecc04f/.test(e.outerHTML)).map(e => e.outerHTML).join("")};
+  }
+  box.remove();
+  const color = name => (art.match(new RegExp("--" + name + ":(#\\w+)")) || [])[1];
+  if(found) Object.assign(found, {suit:color("suit") || color("skin") || "#8b8f9c", cape:color("cape"), skin:own ? color("suit") || "#969ca8" : color("skin") || color("suit") || "#d8a47c", vars:(art.match(/style="(--[^"]+)"/) || [])[1] || ""});
+  if(found && who === "musician") found.parts = AFRO + found.parts; // the hat sits on it
+  heads.set(who, found); return found;
+}
+function climberOf(who, hush) {
+  const head = AT_THE_FOOT.includes(who) || FLOATS.includes(who) ? null : headOf(who), el = h("div", {className:"scene climber" + (hush ? " hush" : ""), "aria-hidden":"true"});
+  el.innerHTML = head ? '<svg viewBox="' + (head.x - 60) + " " + (head.y - 75) + ' 120 130"><g style="' + head.vars + '">' + head.parts + "</g></svg>" : '<svg viewBox="0 0 220 150">' + drawingOf(who, "steady").replace(BACKDROP, "") + "</svg>";
+  if(!head) el.classList.add("whole");
+  return {who, el, head, hush, way:WAY[who] || "climb", quiet:hush && ofRgb(mixRgb(...["--bg", "--text"].map(k => { const hex = getComputedStyle(document.documentElement).getPropertyValue(k).trim(); return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); }), .38))};
+}
+// How each of them gets up the tree. Whoever isn't here climbs by hand. Everything has a cause: the arm reaches the branch before it pulls, water lifts from below,
+// a jump starts and lands on a branch, and a ball is always in a hand, on a foot or on its way back from the branch it hit.
+const WAY = {sailor:"stretch", swinger:"web", tide:"lift", earth:"lift", runner:"run", spark:"run", hoops:"hop", soccer:"hop", football:"hop", giant:"hop", sprint:"hop", cook:"hop",
+  powerUp:"fly", rival:"fly", flyer:"fly", wings:"fly", inventor:"fly", thunder:"fly", android:"fly", scarlet:"fly", magnet:"fly", air:"fly", ember:"fly", lemur:"fly"};
+const PACE = {climb:34, stretch:74, web:58, lift:46, run:92, hop:46, fly:60};
+// What they carry, out of the way on their back. Drawn from the neck down, behind the body. `rod` is a line with an edge, `is` gives the color (or the night's).
+const PACK = {
+  sailor:(g, rod, is, ink) => { discAt(g, -4, 4, 11, ink); discAt(g, -4, 4, 9.8, is("#ecc04f")); discAt(g, -4, 4, 6.4, is("#d9312e")); discAt(g, -4, 4, 5, is("#f0cb66")); },
+  swordsman:(g, rod, is) => [["#f4f1ea", -.3], ["#c43a3a", -.5], ["#7b5bb0", -.7]].forEach(([color, a]) => { const x = Math.cos(a), y = Math.sin(a); rod([[-x * 18, 8 - y * 18], [x * 11, 8 + y * 11]], is("#3a3340"), 2); rod([[x * 12, 8 + y * 12], [x * 20, 8 + y * 20]], is(color), 2); }),
+  archer:(g, rod, is) => { rod([[4, 12], [10, -3]], is("#6b4a33"), 4.5); rod([[10, -4], [12.5, -10]], is("#e9e2d0"), 1); rod([[8, -4], [9, -10]], is("#e9e2d0"), 1); const bow = []; for(let i = 0; i <= 10; i++) bow.push([-5 - 9 * Math.sin(i / 10 * Math.PI), -7 + i * 2.6]); rod(bow, is("#8d63d8"), 2); rod([bow[0], bow[10]], is("#e9e2d0"), .5); },
+  guardian:(g, rod, is, ink) => { discAt(g, -3, 6, 12, ink); [["#c43a3a", 11], ["#f1ede4", 8.4], ["#c43a3a", 6], ["#2f5fb0", 3.6]].forEach(([color, r]) => discAt(g, -3, 6, r, is(color))); },
+  boomerang:(g, rod, is) => rod([[-13, 10], [-9, -4], [6, -8]], is("#a9d3f0"), 4),
+  spy:(g, rod, is) => { rod([[-9, 14], [10, -5]], is("#7fd4ff"), 1.8); rod([[9, 14], [-10, -5]], is("#7fd4ff"), 1.8); },
+  sniper:(g, rod, is) => { rod([[-9, 14], [-11, 6]], is("#8a5a34"), 2); rod([[-15.5, -1], [-11, 6], [-8, -2]], is("#8a5a34"), 2); },
+  navigator:(g, rod, is) => rod([[-12, 17], [11, -13]], is("#6fb2ff"), 2.2),
+  fisher:(g, rod, is) => { rod([[-9, 17], [13, -21]], is("#a9743f"), 1.6); rod([[-9, 17], [-6.5, 12.7]], is("#4a3a30"), 2.6); },
+  musician:(g, rod, is, ink) => { rod([[-3, 4], [11, -11]], is("#4a3128"), 2.2); [[-10, 11, 7], [-5, 6, 5]].forEach(([x, y, r]) => discAt(g, x, y, r + 1.2, ink)); [[-10, 11, 7], [-5, 6, 5]].forEach(([x, y, r]) => discAt(g, x, y, r, is("#a8602f"))); },
+  doctor:(g, rod, is) => { rod([[-9, 4], [-9, 11]], is("#5ba4c9"), 11); rod([[-10.5, 7.5], [-7.5, 7.5]], is("#ffffff"), 2); },
+  scholar:(g, rod, is) => { rod([[-9, 6], [-9, 12]], is("#8a5a86"), 8); rod([[-6, 6], [-6, 12]], is("#f4ecd8"), 1); },
+  tea:(g, rod, is) => { rod([[-15, 7], [-18, 4]], is("#6fae9b"), 2); discAt(g, -9, 9, 6.5, is("#6fae9b")); rod([[-11, 2.5], [-7, 2.5]], is("#4f8f7d"), 1.6); },
+  cabbages:(g, rod, is) => { [[-13, 2], [-6, 0]].forEach(([x, y]) => discAt(g, x, y, 4.8, is("#8fcf6a"))); rod([[-14, 7], [-12.5, 13], [-5, 13], [-3.5, 7]], is("#a9743f"), 3); },
+  cat:(g, rod, is) => rod([[-3, 13], [-11, 14], [-15, 8], [-13, 2]], is("#969ca8"), 3)
+};
+// What is too heavy to take up stays at the foot of the tree.
+const LEFT_BELOW = {lift:(g, rod, is, ink) => { rod([[-12, -7], [12, -7]], is("#cfd6de"), 1.6); [-11, 11].forEach(x => { discAt(g, x, -7, 7.2, ink); discAt(g, x, -7, 6, is("#4f7fc4")); discAt(g, x, -7, 2.4, is("#f2c14e")); }); }};
+const seatedAt = (c, ground) => c.row ? {hands:[[0, 0], [-7, -.5]], feet:[[-1, 13], [-6, 12.5]], out:13} : {hands:[[0, 0], [-6, 1]], feet:[[3.5, 13.5], [-3.5, 13.5]], out:13};
+// Where someone is at this moment: sitting or standing (`rest` is 1), or on the way (0). All points count from the hip.
+function poseOf(c, tree, t, ground) {
+  const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), rest = easy(c.rest), trip = c.trip, sit = seatedAt(c, ground), swing = c.still ? 0 : Math.sin(t * 1.1);
+  const hy = ground - c.h, half = tree.half(hy), home = [tree.x(hy) - half - sit.out, hy], neck = [0, -12];
+  sit.hands[0] = [sit.out + 1, -8]; if(c.row) { sit.feet[0][0] += 1.6 * swing; sit.feet[1][0] -= 1.6 * swing; }
+  let p = trip ? trip.p : 1, way = c.way, H = c.h, go = {hip:null, hands:[[8, -14], [-8, -14]], feet:[[2.5, 14], [-2.5, 14]], tilt:0, behind:false, grip:null, ball:null};
+  if(trip) {
+    const {from, want} = trip, up = want > from, far = want - from;
+    if(way === "climb") {
+      H = from + far * p; const y = ground - H, w = tree.half(y), x = tree.x(y), hip = [x - w - 7, y];
+      const hold = (off, reach) => { const v = (H - off) / 12, n = Math.floor(v), at = (n + easy((v - n - .5) / .5)) * 12 + off; return Math.min(13.5, H - at - 3.4 + reach); }, grip = (off, reach, over) => [w + 7 + w * over, Math.min(H - 1, hold(off, reach))];
+      Object.assign(go, {hip, hands:[grip(0, -15, -.5), grip(6, -15, .35)], feet:[grip(6, 11, -.7), grip(0, 11, .1)]});
+    } else if(way === "fly") {
+      const e = easy(p), turns = Math.max(1, Math.round(Math.abs(far) / 120)), a = Math.PI + e * turns * 2 * Math.PI * (up ? 1 : -1); H = from + far * e + 5 * Math.sin(p * Math.PI);
+      const y = ground - H, out = tree.half(y) + 13 + 9 * Math.sin(p * Math.PI), speed = Math.sin(p * Math.PI);
+      Object.assign(go, {hip:[tree.x(y) + Math.cos(a) * out, y], tilt:-Math.sin(a) * .34 * speed * (up ? 1 : -1), behind:Math.sin(a) * (up ? 1 : -1) < -.05, hands:[[7, -1], [-11, -20]], feet:[[1.5, 14.5], [-2, 13.5]]});
+      if(["scarlet", "magnet"].includes(c.who)) go.hands = [[13, -8], [-13, -8]]; if(["inventor", "ember", "air"].includes(c.who)) go.hands = [[9, 0], [-9, 0]];
+      if(c.who === "powerUp" || c.who === "rival") go.hands = [[8, 1], [-8, 1]];
+    } else if(way === "stretch" || way === "web") {
+      // up: first the hand gets there, then it pulls. Down: it holds on, lets the body down, and only then lets go
+      const first = up ? .38 : .7, reach = up ? easy(p / first) : 1 - easy((p - first) / (1 - first)), e = up ? easy((p - first) / (1 - first)) : easy(p / first); H = from + far * e;
+      const y = ground - H, top = ground - Math.max(from, want) - 15, hip = [tree.x(y) - tree.half(y) - 11, y], at = [tree.x(top) - tree.half(top) * .4 - hip[0], top - y], free = [6, -22];
+      const dangle = c.still ? 0 : Math.sin(t * 3) * 1.8 * Math.sin(e * Math.PI);
+      Object.assign(go, {hip, grip:lerp(free, at, reach), hands:[way === "web" ? [3, -21] : free, way === "web" ? lerp([-7, -2], [-6, -16], Math.max(0, Math.min(1, (Math.hypot(...at) - 16) / 26))) : [-7, -2]], feet:[[2.5 + dangle, 14], [-2.5 + dangle, 14.5]]});
+    } else if(way === "lift") {
+      H = from + far * easy(p) + (c.row || p < 1 ? 13 * Math.min(1, Math.sin(p * Math.PI) * 4) : 0); const y = ground - H;
+      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - 13, y], hands:[[11, -12 + 1.5 * Math.sin(t * 3)], [-12, -12 - 1.5 * Math.sin(t * 3)]], feet:[[3.5, 13.5], [-3.5, 13.5]]});
+    } else if(way === "run") {
+      H = from + far * p; const y = ground - H, s = c.still ? 0 : Math.sin(H * .28), lean = easy(Math.sin(p * Math.PI) * 3);
+      Object.assign(go, {hip:[tree.x(y) - tree.half(y) - 13.5, y], tilt:-Math.PI / 2 * lean * (up ? 1 : -1) + (up ? 0 : -Math.PI * lean), hands:[[-10, -5], [-12, -7]], feet:[[7 * s, 13.5 - 3 * Math.max(0, Math.cos(H * .28))], [-7 * s, 13.5 - 3 * Math.max(0, -Math.cos(H * .28))]]});
+    } else if(way === "hop") {
+      const n = trip.stops.length - 1, at = Math.min(n - 1e-4, p * n), i = Math.floor(at), u = at - i, wait = .4, a = trip.stops[i], b = trip.stops[i + 1], v = Math.max(0, (u - wait) / (1 - wait)), bend = v ? 0 : Math.sin(Math.min(1, u / wait) * Math.PI) * 2.6, high = 9 + Math.abs(b - a) * .12;
+      H = a + (b - a) * v + 4 * high * v * (1 - v) - bend; const y = ground - H, hip = [tree.x(y) - tree.half(y) - 13 - 5 * Math.sin(v * Math.PI), y], tuck = Math.sin(v * Math.PI);
+      Object.assign(go, {hip, hands:[[10, -14 - 5 * tuck], [-9, -10 - 8 * tuck]], feet:[[3.5 + 2 * tuck, 13.5 - bend - 5 * tuck], [-3.5, 13.5 - bend - 1.5 * tuck]]});
+      const drop = v ? 0 : 1 - Math.pow(Math.abs(u / wait * 2 - 1), 2); // out of the hand or off the foot, and back
+      if(c.who === "hoops") { go.ball = [-12, -3 + (12.8 - bend) * (v ? 0 : 1 - Math.abs(u / wait * 2 - 1) ** 1.6)]; go.hands[1] = [-12, -7.5 + (v ? 0 : 3 * Math.sin(Math.min(1, u / wait) * Math.PI))]; }
+      if(c.who === "soccer") { go.ball = [-7, 9 - 16 * drop - 2 * tuck]; go.feet[1] = [-6, 13.5 - bend - 2 * tuck]; }
+      if(c.who === "football") go.hands[1] = [-6, -4]; if(c.who === "cook") go.hands = [[6.5, -1], [-6.5, -1]];
+    }
+  }
+  const k = go.hip ? rest : 1, hip = go.hip ? lerp(go.hip, home, k) : home, mix = (a, b) => a.map((q, i) => lerp(q, b[i], k));
+  const hands = mix(go.hands, sit.hands), feet = mix(go.feet, sit.feet), wave = c.wave > 0 && rest === 1 ? easy(c.wave * 3) * easy((1.7 - c.wave) * 4) : 0, ball = ["hoops", "soccer", "football"].includes(c.who) ? c.who === "football" ? [-6, -5] : lerp(go.ball || [-12, -4], c.row ? [-4, -5] : [-10, c.who === "soccer" ? 9 : -3], k) : null;
+  if(c.row && ball && k > .5) hands[1] = lerp(hands[1], [-7, -5], (k - .5) * 2);
+  if(wave) hands[1] = lerp(hands[1], [-11, -21 + 2.5 * Math.sin(t * 9)], wave);
+  return {hip, neck, hands, feet, tilt:go.tilt * (1 - k), behind:go.behind && k < .5, grip:go.grip && k < .6 ? go.grip : null, ball, air:1 - k, k};
+}
+// Two bones of a fixed length between `a` and `b`. `side` says which way the elbow or knee points. Nothing ever stretches, only the captain's arm.
+function boneTo(g, a, b, bone, side) {
+  let dx = b[0] - a[0], dy = b[1] - a[1], far = Math.hypot(dx, dy) || .01; const most = bone * 2 - .05;
+  if(far > most) { dx *= most / far; dy *= most / far; far = most; }
+  const up = Math.sqrt(bone * bone - far * far / 4) * side; g.moveTo(...a); g.lineTo(a[0] + dx / 2 - dy / far * up, a[1] + dy / 2 + dx / far * up); g.lineTo(a[0] + dx, a[1] + dy);
+}
+const FULL_SUIT = ["rival", "cook", "panther", "claws", "spy", "silverArm", "guardian", "android", "swinger", "inventor"];
+function drawClimber(g, c, P, t, ink) {
+  const {head, hush, who} = c, is = color => hush ? c.quiet : color, suit = is(head.suit), skin = is(head.skin), {neck, hands, feet, air} = P, light = (color, a) => hush ? `rgba(200,200,215,${a * .5})` : `rgba(${color},${a})`;
+  const rod = (points, color, wide) => { g.lineCap = g.lineJoin = "round"; [[wide + 2, ink], [wide, color]].forEach(([w, tone]) => { g.strokeStyle = tone; g.lineWidth = w; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); }); };
+  const line = (pairs, color) => { g.lineCap = g.lineJoin = "round"; [[4.6, ink], [2.3, color]].forEach(([wide, tone]) => { g.strokeStyle = tone; g.lineWidth = wide; g.beginPath(); pairs.forEach(p => boneTo(g, ...p)); g.stroke(); }); };
+  const flame = (x, y, wide, long, color, a) => { long *= 1 + .16 * Math.sin(t * 17 + x); fillOf(g, light(color, a), () => { g.moveTo(x - wide, y); g.quadraticCurveTo(x - wide * .8, y + long * .5, x, y + long); g.quadraticCurveTo(x + wide * .8, y + long * .5, x + wide, y); g.closePath(); }); };
+  g.save(); g.translate(...P.hip); g.rotate(P.tilt);
+  // what lifts them, and what is behind them
+  if(who === "powerUp" || who === "rival") { if(air > .02) { const color = who === "rival" ? "111,178,255" : "255,196,50", f = 1 + .06 * Math.sin(t * 14), dim = P.behind ? .35 : 1; glowAt(g, 0, -8, 30, hush ? "200,200,215" : color, .42 * air * dim); fillOf(g, light(color, .3 * air * dim), () => { g.moveTo(-12, 14); g.bezierCurveTo(-19, -4, -14, -22, -7 * f, -37 * f); g.quadraticCurveTo(-3, -28, 1, -42 * f); g.quadraticCurveTo(4, -28, 9 * f, -35); g.bezierCurveTo(14, -20, 19, -4, 12, 14); g.quadraticCurveTo(0, 20, -12, 14); }); } }
+  if(["flyer", "android", "thunder", "scarlet", "magnet"].includes(who)) { const blow = air * (3 + 2 * Math.sin(t * 5)), long = 13 + 7 * air; g.beginPath(); g.moveTo(-4, neck[1]); g.bezierCurveTo(-9, -5, -10 - blow, 4, -8 - blow, neck[1] + 10 + long); g.quadraticCurveTo(0, neck[1] + 13 + long, 8 - blow, neck[1] + 10 + long); g.bezierCurveTo(9 - blow, 3, 8, -5, 4, neck[1]); g.closePath(); g.fillStyle = is(head.cape || "#b5303a"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke(); }
+  if(who === "wings" || who === "lemur") { const beat = air * Math.sin(t * 8) * .5, color = is(who === "lemur" ? "#cdbba2" : "#d6dee8"), size = .42 + .58 * air; [-1, 1].forEach(s => { g.save(); g.translate(s * 3, neck[1] + 3); g.scale(s * size, size); g.rotate(-.35 * air + beat - .75 * (1 - air)); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(12, -11, 27, -6); g.lineTo(23, 0); g.lineTo(24, 4); g.lineTo(17, 5); g.lineTo(16, 9); g.quadraticCurveTo(7, 9, 0, 6); g.closePath(); g.fillStyle = color; g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2 / size; g.lineJoin = "round"; g.stroke(); g.restore(); }); }
+  if(who === "inventor" || who === "ember") feet.forEach(f => { const c1 = who === "ember" ? "255,130,50" : "120,215,255", c2 = who === "ember" ? "255,214,110" : "235,252,255"; if(air > .02) { flame(f[0], f[1] + 1, 3.2, 15 * air, c1, .75); flame(f[0], f[1] + 1, 1.7, 8 * air, c2, .95); } });
+  if(who === "scarlet" && air > .02) { glowAt(g, 0, 14, 20, hush ? "200,200,215" : "255,70,90", .5 * air); [0, 1, 2].forEach(i => { const a = t * 2.6 + i * 2.1; g.strokeStyle = light("255,90,110", .75 * air); g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 13 + i * 2.4, 13 - i * 2.4, 4, 0, a, a + 1.7); g.stroke(); }); }
+  if(who === "magnet" && air > .02) { g.globalAlpha = air; g.beginPath(); g.ellipse(0, 16.5, 11, 2.8, 0, 0, 7); g.fillStyle = is("#9aa3b0"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1; }
+  if(who === "air" && air > .02) { g.strokeStyle = light("190,232,250", .85 * air); g.lineWidth = 1.3; for(let i = 0; i < 4; i++) { const a = t * 7 + i * 1.57; g.beginPath(); g.ellipse(0, 20, 7, 7 * Math.abs(Math.cos(i * .8)) + 1.5, i * .7, a, a + 3.6); g.stroke(); } }
+  if(who === "spark" && air > .3) [0, 1, 2].forEach(i => { const a = Math.floor(t * 9 + i) * 2.4, x = 11 * Math.cos(a + i), y = -4 + 12 * Math.sin(a + i * 2); g.strokeStyle = light("127,212,255", .9 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + 3); g.lineTo(x + .5, y + 4.5); g.lineTo(x + 3.5, y + 8); g.stroke(); });
+  if(who === "runner" && air > .3) [-9, 0, 8].forEach((x, i) => { g.strokeStyle = light("255,190,140", .4 * air); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - 12, 5 - i * 7); g.lineTo(x - 19 - 3 * Math.sin(t * 9 + i), 5 - i * 7); g.stroke(); });
+  if(PACK[who]) { g.save(); g.translate(...neck); PACK[who](g, rod, is, ink, t); g.restore(); }
+  // the body
+  const metal = who === "silverArm" ? is("#c9d2de") : null, legs = FULL_SUIT.includes(who) || /^(powerUp|thunder|wings|archer|ember)$/.test(who) ? suit : skin, arms = FULL_SUIT.includes(who) ? suit : skin;
+  line([[[2, 0], feet[0], 7.6, 1], [[-2, 0], feet[1], 7.6, 1]], legs);
+  const inHand = who === "thunder" ? hands[1] : null;
+  if(inHand) { const x = inHand[0], y = inHand[1]; rod([[x, y + 2], [x, y - 5]], is("#8a5a34"), 1.6); const top = y + (air > .5 ? -7 : 5); if(air <= .5) rod([[x, y], [x, y + 4]], is("#8a5a34"), 1.6); rod([[x - 3, top], [x + 3, top]], is("#aab4c0"), 5); }
+  line([[[-2.5, neck[1] + 2], hands[1], 7.4, P.k > .5 ? -1 : 1]], metal || arms);
+  g.beginPath(); g.moveTo(-5.4, 2); g.quadraticCurveTo(neck[0] - 6, neck[1] - 1.5, neck[0], neck[1] - 2); g.quadraticCurveTo(neck[0] + 6, neck[1] - 1.5, 5.4, 2); g.closePath(); g.lineJoin = "round"; g.fillStyle = suit; g.fill(); g.strokeStyle = ink; g.lineWidth = 1.3; g.stroke();
+  if(PACK[who] && !["cat", "sailor", "sniper"].includes(who)) { g.strokeStyle = is("#5b4334"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(3.4, neck[1] + 1); g.lineTo(-4.4, -1); g.stroke(); } // the strap that holds it
+  if(who === "sailor") { g.strokeStyle = is("#d9312e"); g.lineWidth = 1.2; g.beginPath(); g.moveTo(-4, neck[1] + 1); g.quadraticCurveTo(0, neck[1] + 4, 4, neck[1] + 1); g.stroke(); }
+  if(P.ball) {
+    const [x, y] = P.ball; g.save(); g.translate(x, y); g.rotate(c.trip && who === "hoops" ? t * 5 : 0);
+    if(who === "football") { g.rotate(-.5); g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(0, -5.5, 6, 0); g.quadraticCurveTo(0, 5.5, -6, 0); g.fillStyle = is("#8c4f2b"); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.1; g.stroke(); g.strokeStyle = is("#fff"); g.beginPath(); g.moveTo(-2, 0); g.lineTo(2, 0); g.stroke(); }
+    else { discAt(g, 0, 0, 5.2, ink); discAt(g, 0, 0, 4.2, is(who === "hoops" ? "#ea8a3c" : "#f6f4ef")); g.strokeStyle = who === "hoops" ? "#5a2c12" : ink; g.lineWidth = .9; if(who === "hoops") { g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.moveTo(0, -4); g.lineTo(0, 4); g.stroke(); } else discAt(g, 0, 0, 1.7, "#2b2933"); }
+    g.restore();
+  }
+  if(P.grip && c.way === "stretch") { const [x, y] = P.grip; [[4.6, ink], [2.3, skin]].forEach(([wide, tone]) => { g.strokeStyle = tone; g.lineWidth = wide; g.lineCap = "round"; g.beginPath(); g.moveTo(2.5, neck[1] + 2); g.lineTo(x, y); g.stroke(); }); discAt(g, x, y, 2.9, ink); discAt(g, x, y, 1.9, skin); }
+  else { if(P.grip) { g.strokeStyle = light("240,244,250", .95); g.lineWidth = 1.1; g.beginPath(); g.moveTo(...hands[0]); g.lineTo(...P.grip); g.stroke(); } line([[[2.5, neck[1] + 2], hands[0], 7.4, 1]], arms); }
+  g.restore();
+  const s = Math.sin(P.tilt), q = Math.cos(P.tilt), hx = neck[0], hy = neck[1] - 8.5, x = P.hip[0] + hx * q - hy * s, y = P.hip[1] + hx * s + hy * q;
+  c.el.style.transform = `translate(${(x - 47.5).toFixed(1)}px,${(y - 65.9).toFixed(1)}px) rotate(${P.tilt.toFixed(3)}rad)`; c.el.style.zIndex = P.behind ? 0 : 2; // the canvas starts 22 to the left and 34 above the list
+}
+// The water (or the stone) under someone it lifts.
+function drawUnder(g, c, x, ground, tall, t, ink) {
+  const top = ground - tall;
+  if(c.who === "earth") { for(let y = ground, i = 0; y > top; i++) { const high = Math.min(13, y - top), wide = 10 + 2 * chance(i + 4), off = (chance(i * 3) - .5) * 3; g.fillStyle = c.hush ? "#77737f" : ["#8d8272", "#7d7466", "#9a8f7e"][i % 3]; g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.rect(x - wide + off, y - high, wide * 2, high); g.fill(); g.stroke(); y -= high; } return; }
+  const wide = y => 7 + 2.4 * Math.sin(y * .09 + t * 7) + 5 * Math.max(0, 1 - (ground - y) / 16), sway = y => 1.7 * Math.sin(y * .05 + t * 4), side = s => { const all = []; for(let y = ground; y > top; y -= 5) all.push([x + sway(y) + s * wide(y), y]); all.push([x + sway(top) + s * 9, top]); return all; };
+  const c1 = g.createLinearGradient(0, ground, 0, top); c1.addColorStop(0, c.hush ? "rgba(170,175,195,.35)" : "rgba(60,150,215,.6)"); c1.addColorStop(1, c.hush ? "rgba(210,214,228,.6)" : "rgba(150,220,250,.9)");
+  fillOf(g, c1, () => { side(-1).forEach(p => g.lineTo(...p)); side(1).reverse().forEach(p => g.lineTo(...p)); }); g.strokeStyle = "rgba(235,250,255,.7)"; g.lineWidth = 1.2; [-3, 2.5].forEach(k => { g.beginPath(); for(let y = ground - 2; y > top + 3; y -= 5) g.lineTo(x + sway(y) + k + Math.sin(y * .12 + t * 8), y); g.stroke(); });
+}
+// The tree behind the list. `rows` are {el, goal, rgb, gone}. It grows out of the ground once for each list, and after that only what is new grows.
+function growTree(rows, kind, crew) {
+  const still = stillness(), light = getTheme() === "light", kindOfTree = TREES[kind], green = light ? [96, 150, 92] : [104, 162, 106], bark = light ? [150, 112, 80] : [124, 94, 74], text = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+  const grown = state.trees = state.trees || {}, places = state.climbers = state.climbers || {}, dust = [];
+  let t = 0, was = 0, full = null;
   const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!w) return;
     if(!still) t += dt;
-    const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? spots[0] : ground - 60, high = ground - top;
-    was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, the stem always reaches the top bud, also when a row unfolds
-    const tip = ground - was, up = y => (ground - y) / Math.max(1, high), X = y => 68 + 8 * Math.sin((ground - y) * .024) * Math.min(1, (ground - y) / 40) + (still ? 0 : Math.sin(t * .5 + up(y) * 1.6) * 2.6 * up(y) * up(y));
-    // the stem: thick at the ground, thin at the top
-    fillOf(g, `rgba(${light ? "120,86,56" : "190,150,110"},.16)`, () => g.ellipse(X(ground), ground, 26, 4, 0, Math.PI, 0));
-    for(let y = ground; y > tip; y -= 4) {
-      const k = up(y), to = Math.max(tip, y - 5); g.lineCap = "round"; g.lineWidth = plant.stem * (1.15 - .55 * k); g.strokeStyle = ofRgb(mixRgb(wood, green, k)); g.beginPath(); g.moveTo(X(y), y); g.lineTo(X(to), to); g.stroke();
-    }
-    g.strokeStyle = "rgba(255,255,240,.22)"; g.lineWidth = .9; g.beginPath(); for(let y = ground - 3; y > tip; y -= 5) g.lineTo(X(y) - plant.stem * .24, y); g.stroke();
-    // leaves sit between the goals, on the free side
-    const between = spots.length ? spots.map((y, i) => (y + (spots[i + 1] ?? ground - 8)) / 2 + 6) : [ground - 22];
-    between.forEach((y, i) => { const side = i % 2 ? 1 : -1, size = soft((y - tip) / 46), sway = still ? 0 : .07 * Math.sin(t * .8 + i * 2.1); [[side, 1], ...(spots.length > 1 && i % 2 ? [] : [[-side, .72]])].forEach(([s, part]) => drawLeaf(g, X(y + (part < 1 ? 9 : 0)), y + (part < 1 ? 9 : 0), s > 0 ? -.5 + sway : Math.PI + .5 - sway, 17 * part * size, green)); });
-    if(!spots.length) { [-1, 1].forEach(s => drawLeaf(g, X(tip), tip + 1, s > 0 ? -.7 : Math.PI + .7, 13 * soft(was / 60), green)); return; }
+    const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? spots[0] - 6 : ground - 46, high = ground - top;
+    was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, it always reaches the top, also when a row unfolds
+    const done = rows.length ? rows.reduce((sum, r) => sum + (ripened.get(r.goal.id) || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.6));
+    const tip = ground - was, up = y => (ground - y) / Math.max(1, high), young = rows.length ? 1 : .5;
+    const tree = {x:y => 62 + 4 * Math.sin((ground - y) * .017) * Math.min(1, (ground - y) / 50) + (still ? 0 : Math.sin(t * .45 + up(y) * 1.4) * 1.5 * up(y) * up(y)), half:y => kindOfTree.trunk * young * (1 + .22 * full) * (1 - .56 * up(y)) * .5 * (.35 + .65 * easy(was / Math.max(1, high)))};
+    const wood = (from, to, bend, wide) => { g.strokeStyle = ofRgb(bark); g.lineCap = "round"; const steps = 8; let [px, py] = from; for(let i = 1; i <= steps; i++) { const q = i / steps, x = (1 - q) * (1 - q) * from[0] + 2 * q * (1 - q) * bend[0] + q * q * to[0], y = (1 - q) * (1 - q) * from[1] + 2 * q * (1 - q) * bend[1] + q * q * to[1]; g.lineWidth = wide * (1 - .62 * q); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y; } };
+    const spray = (x, y, angle, many, wide, size, seed) => { for(let i = 0; i < many; i++) { const a = angle + (many > 1 ? i / (many - 1) - .5 : 0) * wide, s = .8 + .35 * chance(seed + i * 3); drawLeaf(g, x, y, a + (still ? 0 : .06 * Math.sin(t * .9 + seed + i)), kindOfTree.leaf * s * size, mixRgb(green, i % 2 ? [150, 190, 96] : [60, 130, 104], .22)); } };
+    fillOf(g, `rgba(${light ? "120,86,56" : "190,150,110"},.16)`, () => g.ellipse(tree.x(ground), ground, 30, 4.5, 0, Math.PI, 0));
+    // branches first, so the trunk covers where they start
     rows.forEach((r, i) => {
-      const y = spots[i], side = i ? (i % 2 ? 1 : -1) : 0, from = Math.min(ground, y + 17), id = r.goal.id, born = r.born = Math.min(1, (r.born ?? (bloomed.has(id) ? 1 : 0)) + (tip <= from ? dt / .9 : 0)), much = still ? 1 : soft(born);
-      const want = r.goal.done ? 1 : 0; let o = bloomed.has(id) ? bloomed.get(id) : 0;
-      if(still) o = want; else if(born > .7) o = want > o ? Math.min(1, o + dt / 1.7) : Math.max(0, o - dt / .8);
-      if(born >= 1 || still) bloomed.set(id, o);
-      const nod = still ? 0 : Math.sin(t * .75 + i * 1.7), bx = X(from) + side * 17 * much + (side ? nod * .8 : 0), hx = side ? bx : X(y), hy = side ? from + (y - from) * much : y, open = soft(o);
-      if(side) { g.strokeStyle = `rgb(${green})`; g.lineWidth = plant.stem * .62; g.beginPath(); g.moveTo(X(from), from); g.quadraticCurveTo(X(from) + side * 14 * much, from - 1, hx, hy); g.stroke(); }
-      if(r.gone === undefined) { if(much > .02) drawBloom(g, hx, hy, open, side * .34 + nod * .05, r.rgb, plant, green, 1.28 * much * (1 + .07 * Math.sin(Math.PI * soft(o)))); }
-      else { // it came loose: the wind takes it along, and it gets smaller and fades
-        r.gone += dt; const q = Math.min(1, r.gone / 1.5); g.globalAlpha = 1 - soft(q); drawBloom(g, hx + 34 * q * q + 5 * Math.sin(q * 7), hy - 10 * q - 40 * q * q, open, side * .34 + q * 2.4, r.rgb, plant, green, 1.28 - .5 * q); g.globalAlpha = 1;
-      }
-      if(r.burst && o > .55) { r.burst = false; for(let n = 0; n < 9; n++) dust.push({x:hx, y:hy, vx:(chance(n * 3 + i) - .5) * 26, vy:-16 - 20 * chance(n * 5 + i), age:-n * .05, rgb:r.rgb}); }
+      const y = spots[i], id = r.goal.id, from = Math.min(ground, y + 13); r.born = Math.min(1, (r.born ?? (ripened.has(id) ? 1 : 0)) + (tip <= from ? dt / .9 : 0));
+      const much = r.much = still ? 1 : easy(r.born), want = r.goal.done ? 1 : 0; let o = ripened.get(id) || 0;
+      if(still) o = want; else if(r.born > .7) o = want > o ? Math.min(1, o + dt / 1.5) : Math.max(0, o - dt / .7);
+      if(r.born >= 1 || still) ripened.set(id, o); r.o = o;
+      if(much < .02) return;
+      const k = easy(o), x = tree.x(from), end = [x + (97 - x) * much, from + (y - 12 - from) * much], seat = r.seat = Math.min(ground - 6, y + 13), left = [x - 33 * much, seat - 5 * much];
+      wood([x, from], end, [x + 22 * much, from - 2], kindOfTree.trunk * .5); wood([x, seat + 3], left, [x - 16 * much, seat + 3], kindOfTree.trunk * .52);
+      spray(end[0], end[1], -.5, 2 + Math.round(5 * k), .9 + 2.5 * k, much * (.62 + .42 * k), i * 7);
+      spray(left[0], left[1], Math.PI + .3, 2 + Math.round(4 * k), 1 + 1.8 * k, much * (.6 + .4 * k), i * 7 + 3);
     });
+    // everyone moves before the trunk is drawn, because whoever flies around it is behind it for a moment
+    const poses = [], drawnAt = (c, P) => { g.globalAlpha = c.seen; if(c.seen > .02) drawClimber(g, c, P, t, text); g.globalAlpha = 1; };
+    crew.forEach(c => {
+      const at = c.goal && rows.find(r => r.goal === c.goal), seat = at && at.gone === undefined && at.seat; c.still = still;
+      if(!c.head) {
+        const to = seat && FLOATS.includes(c.who) ? ground - seat - 2 : 0, id = to ? c.goal.id : "", old = rows.find(r => r.goal.id === places[kind + c.who]), rise = c.rise = c.rise || {from:old && old.seat ? ground - old.seat - 2 : 0, p:1, id:old ? old.goal.id : ""};
+        if(rise.id !== id && was >= high) { rise.from = c.h || rise.from; rise.id = id; rise.p = c.lead ? 0 : 1; } if(still) rise.p = 1; else rise.p = Math.min(1, rise.p + dt * 42 / (Math.abs(to - rise.from) + 30));
+        c.h = rise.id === id ? rise.from + (to - rise.from) * easy(rise.p) : rise.from; places[kind + c.who] = rise.id; const up = Math.min(1, c.h / 20);
+        c.el.style.transform = `translate(-17px,${(ground - 69 - c.h + (still ? 0 : up * 2 * Math.sin(t * 1.3))).toFixed(1)}px)`; c.el.style.opacity = c.lead ? easy(was / 60) : at ? at.much || 0 : 0; return;
+      }
+      const target = seat ? c.goal.id : "", want = seat ? ground - seat + 1 : 14.5, key = kind + c.who, kept = places[key];
+      if(c.h === undefined) { c.rest = 1; c.at = kept !== undefined ? kept : c.lead ? "" : target; c.h = 14.5; const row = rows.find(r => r.goal.id === c.at); if(row && row.seat) c.h = ground - row.seat + 1; else if(c.at !== target) c.at = ""; }
+      if(still || !c.lead) { c.at = target; c.trip = null; }
+      if(c.at === target && !c.trip) { c.h = want; c.row = !!seat; c.rest = Math.min(1, c.rest + dt / .45); if(c.rest === 1 && c.wave > 0) c.wave -= dt; }
+      else if(was >= high) {
+        if(!c.trip) { const low = Math.min(c.h, want), top = Math.max(c.h, want), stand = r => ground - r.seat + 14.5, between = rows.filter(r => r.seat && ground - r.seat + 1 > low + 2 && ground - r.seat + 1 < top - 2).map(stand).sort((a, b) => a - b); if(want < c.h) between.reverse(); c.trip = {id:target, from:c.h, want, p:0, sat:c.row, sits:!!seat, stops:[c.h + (c.row ? 13.5 : 0), ...between, want + (seat ? 13.5 : 0)]}; c.wave = 0; }
+        const trip = c.trip; if(trip.id === target) { trip.want = want; trip.stops[trip.stops.length - 1] = want + (seat ? 13.5 : 0); }
+        if(c.rest > 0 && !trip.p) c.rest = Math.max(0, c.rest - dt / .4);
+        else if(c.way !== "lift" || trip.p || c.under >= trip.from - 1) trip.p = Math.min(1, trip.p + dt * PACE[c.way] / (Math.abs(trip.want - trip.from) + 26));
+        if(trip.p >= .5) { c.h = trip.want; c.row = trip.sits; }
+        if(trip.p >= 1) { c.rest = Math.min(1, c.rest + dt / .45); if(c.rest === 1) { c.at = trip.id; c.trip = null; c.wave = c.lead && trip.id ? 1.7 : 0; } }
+      }
+      places[key] = c.at; c.seen = c.lead ? 1 : at ? at.much || 0 : 1; c.el.style.opacity = c.seen;
+      const P = poseOf(c, tree, t, ground); poses.push([c, P]);
+      if(c.way === "lift") { // water or stone comes up out of the ground until it carries them, and sinks back when they sit
+        const feet = ground - P.hip[1] - 14; c.under = c.trip && c.trip.p < 1 ? Math.min(Math.max(0, feet), (c.under || 0) + dt * (c.trip.p ? 400 : 190)) : Math.max(0, (c.under || 0) - dt * 150);
+        if(!c.trip?.p && c.trip && c.under >= Math.max(0, feet) - 1) c.under = Math.max(c.under, c.trip.from - 1);
+        if(c.under > 1) drawUnder(g, c, P.hip[0], ground, Math.min(c.under, Math.max(0, feet) || c.under), t, text);
+      }
+      if(LEFT_BELOW[c.who]) { g.save(); g.translate(27, ground); LEFT_BELOW[c.who](g, (points, color, wide) => { g.lineCap = "round"; [[wide + 2, text], [wide, color]].forEach(([w, tone]) => { g.strokeStyle = tone; g.lineWidth = w; g.beginPath(); points.forEach(p => g.lineTo(...p)); g.stroke(); }); }, color => c.hush ? c.quiet : color, text); g.restore(); }
+      if(P.behind) drawnAt(c, P);
+    });
+    for(let y = ground; y > tip; y -= 3) { const to = Math.max(tip, y - 4), flare = 1 + .5 * Math.max(0, 1 - (ground - y) / 12); g.lineCap = "round"; g.lineWidth = Math.max(1.4, tree.half(y) * 2 * flare); g.strokeStyle = ofRgb(mixRgb(bark, green, .25 * up(y))); g.beginPath(); g.moveTo(tree.x(y), y); g.lineTo(tree.x(to), to); g.stroke(); }
+    g.strokeStyle = light ? "rgba(255,244,226,.34)" : "rgba(255,236,214,.16)"; g.lineWidth = 1; g.beginPath(); for(let y = ground - 4; y > tip + 6; y -= 5) g.lineTo(tree.x(y) - tree.half(y) * .4, y); g.stroke();
+    // the crown gets fuller with everything that is done
+    const crown = easy((was - high * .72) / Math.max(1, high * .28)); if(crown > 0) { const x = tree.x(tip), many = rows.length ? 5 + Math.round(8 * full) : 3; spray(x, tip + 5, -Math.PI / 2, many, rows.length ? 2.6 + 1.2 * full : 1.9, crown * (rows.length ? .95 + .3 * full : 1), 91); if(rows.length) spray(x, tip + 1, -Math.PI / 2, 3 + Math.round(3 * full), 1.5, crown * (.8 + .3 * full), 97); }
+    rows.forEach((r, i) => {
+      if(!r.much || r.much < .02) return;
+      const y = spots[i], x = 97 + (still ? 0 : .8 * Math.sin(t * .8 + i * 1.7)), rgb = r.rgb;
+      if(r.gone === undefined) { g.strokeStyle = ofRgb(bark); g.lineWidth = 1.5; g.beginPath(); g.moveTo(97, y - 12); g.lineTo(x, y - 5 * r.much); g.stroke(); g.globalAlpha = r.much; drawFruit(g, x, y, r.o, rgb, green, light); g.globalAlpha = 1; }
+      else { r.gone += dt; const q = r.gone; g.globalAlpha = 1 - easy(q / .75); drawFruit(g, x + 3 * q, y + 150 * q * q, r.o, rgb, green, light); g.globalAlpha = 1; } // it came loose, so it falls, and it is gone before it lands
+      if(r.burst && r.o > .5) { r.burst = false; for(let n = 0; n < 9; n++) dust.push({x, y, vx:(chance(n * 3 + i) - .5) * 30, vy:-14 - 20 * chance(n * 5 + i), age:-n * .05, rgb}); }
+    });
+    poses.forEach(([c, P]) => P.behind || drawnAt(c, P));
     for(const d of dust) { d.age += dt; if(d.age < 0) continue; d.x += d.vx * dt; d.y += d.vy * dt; d.vy *= 1 - dt * .8; d.vx *= 1 - dt * .8; glowAt(g, d.x, d.y, 4.2, mixRgb(d.rgb, [255, 236, 190], .5).map(Math.round).join(","), .8 * Math.max(0, 1 - d.age / 2)); }
     while(dust.length && dust[0].age > 2) dust.shift();
   });
@@ -7120,7 +7300,7 @@ function renderGoals(wrap) {
   }[scope];
   wrap.appendChild(pageTitle("Goals"));
   wrap.appendChild(h("div", {className:"switch"}, ...[["daily","Today"],["weekly","Week"],["monthly","Month"]].map(([id, label]) =>
-    h("button", {className:scope === id ? "on" : "", "aria-pressed":String(scope === id), onClick:() => { state.goalScope = id; state.openGoal = null; state.newGoal = ""; state.allGoals = false; state.plants = null; render(); }}, label))));
+    h("button", {className:scope === id ? "on" : "", "aria-pressed":String(scope === id), onClick:() => { state.goalScope = id; state.openGoal = null; state.newGoal = ""; state.allGoals = false; state.trees = null; render(); }}, label))));
 
   const list = (store[key] || []).filter(g => !g.killed), shown = state.allGoals ? list : list.slice(0, 5);
   const input = h("input", {placeholder:"Add a goal", "aria-label":"Add a goal: " + title});
@@ -7138,23 +7318,34 @@ function renderGoals(wrap) {
   const rows = shown.map(g => {
     const part = SECTIONS.find(s => s.id === partOfGoal(g)), color = css.getPropertyValue(part ? part.color.slice(4, -1) : "--gold").trim(), open = state.openGoal === g.id, row = {goal:g, rgb:mixRgb(toRgb(color), [255, 255, 255], .32).map(Math.round)};
     const show = () => { row.el.classList.toggle("done", !!g.done); bud.setAttribute("aria-pressed", String(!!g.done)); bud.setAttribute("aria-label", (g.done ? "Not done: " : "Done: ") + g.text); };
-    const tick = () => { tickGoal(g); row.burst = g.done && !stillness(); saveGoals(); if(open) { state.openGoal = null; render(); } else show(); };
-    const bud = h("button", {className:"vine-bud", onClick:tick});
-    row.el = h("div", {className:"vine-row"}, bud, h("div", {className:"vine-main"},
-      h("button", {className:"vine-text", "aria-expanded":String(open), onClick:() => { state.openGoal = open ? null : g.id; render(); }}, g.text, carried(g)),
-      open ? h("div", {className:"vine-more"},
+    const tick = () => { tickGoal(g); row.burst = g.done && !stillness(); keepHelper(g); saveGoals(); if(open) { state.openGoal = null; render(); } else { show(); gather(); } };
+    const bud = h("button", {className:"tree-fruit", onClick:tick});
+    row.el = h("div", {className:"tree-row"}, bud, h("div", {className:"tree-main"},
+      h("button", {className:"tree-text", "aria-expanded":String(open), onClick:() => { state.openGoal = open ? null : g.id; render(); }}, g.text, carried(g)),
+      open ? h("div", {className:"tree-more"},
         h("button", {className:"pill", onClick:tick}, withIcon(g.done ? "back" : "check", g.done ? "Not yet" : "Done")),
-        // It is let go right away. The flower only takes its time to leave.
+        // It is let go right away. The fruit only takes its time to fall.
         h("button", {className:"pill", "aria-label":"Let this goal go: " + g.text, onClick:() => {
           killGoal(store, g.id); state.openGoal = null; saveGoals(); row.gone = 0; row.el.classList.add("leaving");
-          setTimeout(() => { if(state.view === "goals" && row.el.isConnected) render(); }, stillness() ? 0 : 1500);
+          setTimeout(() => { if(state.view === "goals" && row.el.isConnected) render(); }, stillness() ? 0 : 1000);
         }}, "Let it go")) : null));
     show(); return row;
   });
-  wrap.appendChild(h("section", {className:"vine", "aria-label":title}, growPlant(rows, scope), ...rows.map(r => r.el),
-    list.length ? null : h("div", {className:"vine-row"}, h("div", {className:"vine-bud"}), h("div", {className:"vine-main"}, h("div", {className:"vine-hint"}, "What would you like to do " + when + "?"))),
-    list.length > shown.length ? h("div", {className:"vine-row"}, h("div", {className:"vine-bud"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null));
-  wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the plant, where a new one would go into the ground
+  // Who is on the tree: everyone sits with the last thing that got done on their day, and today's companion is always there.
+  const hour = new Date().getHours(), hush = hour >= 21 || hour < 4, now = companionOf({mood:"steady"}).who, crew = [];
+  const keepHelper = g => { const helped = DB.get("helped"); if(g.done && now) helped[g.id] = now; else delete helped[g.id]; const ids = Object.keys(helped); ids.slice(0, Math.max(0, ids.length - 300)).forEach(id => delete helped[id]); DB.set("helped", helped); };
+  const gather = () => {
+    const helped = DB.get("helped"), {off} = castToday(today()), at = new Map();
+    rows.filter(r => r.goal.done).sort((a, b) => (a.goal.doneAt || "").localeCompare(b.goal.doneAt || "")).forEach(r => { const who = helped[r.goal.id]; if(who && !off.includes(who) && (who === now || !AT_THE_FOOT.includes(who))) at.set(who, r.goal); });
+    if(now && !at.has(now)) at.set(now, null);
+    crew.filter(c => !at.has(c.who)).forEach(c => { c.el.remove(); crew.splice(crew.indexOf(c), 1); });
+    at.forEach((goal, who) => { let c = crew.find(x => x.who === who); if(!c) { c = Object.assign(climberOf(who, hush), {lead:who === now}); if(!c.head && !AT_THE_FOOT.includes(who) && !FLOATS.includes(who)) return; crew.push(c); section.appendChild(c.el); } c.goal = goal; });
+  };
+  const section = h("section", {className:"tree", "aria-label":title}, growTree(rows, scope, crew), ...rows.map(r => r.el),
+    list.length ? null : h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("div", {className:"tree-main"}, h("div", {className:"tree-hint"}, "What would you like to do " + when + "?"))),
+    list.length > shown.length ? h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null);
+  wrap.appendChild(section); gather();
+  wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the tree, where a seed would go
 }
 
 // Settings open one at a time.
