@@ -66,7 +66,7 @@ html[data-theme="light"]{
   --orange-soft-border:rgba(200,136,52,.4);
 }
 /* On cream, a thin see-through color turns gray or beige. So in light mode everything to tap or fill in is a white sheet with a clear edge, and colors are mixed with white, never with the page. */
-html[data-theme="light"] :where(input,textarea,.panel,.entry,.opt,.pill,.btn-ghost,.btn-some,.switch,.set-line,.cast-one){box-shadow:var(--lift)}
+html[data-theme="light"] :where(input,textarea,.panel,.mark,.entry,.opt,.pill,.btn-ghost,.btn-some,.switch,.set-line,.cast-one){box-shadow:var(--lift)}
 html[data-theme="light"] .steps.night{--edge:rgba(87,78,168,.36)}html[data-theme="light"] .steps.morning{--edge:rgba(176,84,44,.34)}html[data-theme="light"] :is(.writing,.goal-add){--lift:0 0 #0000}html[data-theme="light"] .step .pill.add,html[data-theme="light"] .opt.on,html[data-theme="light"] .pill.on{box-shadow:none}html[data-theme="light"] .opt.on{background:color-mix(in srgb,var(--tone) 24%,var(--sheet-white))}html[data-theme="light"] .pill.on{background:color-mix(in srgb,var(--honey) 30%,var(--sheet-white))}html[data-theme="light"] .step .pill.add{border-color:rgba(110,74,36,.55)}
 html[data-sky="night"]{--glow:var(--moon)}
 html,body{color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
@@ -704,10 +704,10 @@ body{background:none}
 .panel-top{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px 12px;text-align:left}
 .panel-top strong{flex:1;font-family:var(--serif);font-size:22px;line-height:1.1}.panel-top time{font-size:14px;color:var(--text2)}
 /* Morning and night: a symbol and its name, no boxes. A ring still has to be filled in, a full sun or moon opens what was said. Below them the one thing that comes next. */
-.now{margin:-36px 0 -22px}.now .waiting{margin:0}.marks{display:flex;justify-content:center;gap:20px}
+.now{margin:-36px 0 -22px}.now .waiting{margin:0}.marks{display:flex;gap:12px;margin-top:-14px}
 .at-today{min-height:calc(100vh - var(--safe-top) - var(--safe-bot) - 140px);min-height:calc(100dvh - var(--safe-top) - var(--safe-bot) - 140px);padding-bottom:22px}
-.at-today .empty{margin:auto 0;font-family:var(--serif);font-size:23px;line-height:1.35}.at-today .thought{min-height:clamp(210px,calc(100dvh - 472px),400px);padding:26px}.at-today .thought-text{font-size:21px;line-height:1.5;-webkit-line-clamp:5}.at-today .thought-foot{font-size:14px}.at-today:has(.day-note) .thought{min-height:clamp(190px,28dvh,300px)}
-.mark{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px;font-size:15px;color:var(--text2)}.mark .sky{width:18px;height:18px}.waiting .sky{margin:0 1px}
+.at-today .empty{margin:auto 0;font-family:var(--serif);font-size:23px;line-height:1.35}.at-today .sky-panel{scroll-margin:70px 0 130px}.at-today .thought{min-height:clamp(150px,calc(100dvh - 512px),400px);padding:26px}.at-today .thought-text{font-size:21px;line-height:1.5;-webkit-line-clamp:5}.at-today .thought-foot{font-size:14px}.at-today:has(.day-note) .thought{min-height:clamp(190px,28dvh,300px)}
+.mark{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 4px;border-radius:18px;background:var(--soft);font-size:14px;font-weight:600;line-height:1.25;color:var(--text);transition:transform .15s}.mark:active{transform:scale(.975)}.mark[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px var(--gold)}.mark .sky{flex:none}.mark .sky{width:18px;height:18px}.waiting .sky{margin:0 1px}
 .mark .sky.unlit{background:none;box-shadow:inset 0 0 0 2px var(--orange)}.mark .sky.night.unlit{box-shadow:inset 0 0 0 2px var(--purple)}
 .glance{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
 .glance.side{flex-direction:row;align-items:center;justify-content:space-between}
@@ -2132,14 +2132,15 @@ function renderToday(wrap) {
   if(!isToday) wrap.appendChild(h("div", {className:"day-note"}, editable ? null : "Read-only",
     h("button", {className:"link", onClick:() => goToDay(today())}, "Back to today")));
 
-  // ─── Morning and night: a small sun and moon under the date, far away from the mic ───
+  // ─── Morning and night: under the cards, each with its full name ───
   const m = d.morning, n = d.night;
   const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = nightStarted(d);
   const start = kind => openTalk(kind, kind === "night" && isToday && currentNight() || state.dayDate); // after midnight it is still about the day before
-  const mark = (kind, name, done) => done || editable ? h("button", {className:"mark", ...(done ? {"aria-expanded":String(state.openRundown === kind), "aria-label":name + " rundown"} : {}), onClick:() => {
+  const mark = (kind, name, done) => done || editable ? h("button", {className:"mark", "aria-label":name + " rundown" + (done ? "" : ", not done yet"), ...(done ? {"aria-expanded":String(state.openRundown === kind)} : {}), onClick:() => {
     if(!done) return start(kind);
     state.openRundown = state.openRundown === kind ? null : kind; render();
-  }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), name) : null;
+    document.querySelector(".at-today .sky-panel")?.scrollIntoView({block:"nearest", behavior:stillness() ? "auto" : "smooth"});
+  }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), h("span", null, name + " rundown")) : null;
   // One thing to do next, never more: the morning, then a goal that waits, then the night. Skipping it is fine, and nothing is ever late.
   const hour = new Date().getHours(), night = currentNight() || state.dayDate;
   const due = !isToday ? null : hour >= 4 && hour < 12 ? !hasMorning && "morning" : (hour >= 18 || hour < 4) && !nightStarted(state.days[night]) && "night";
@@ -2147,13 +2148,11 @@ function renderToday(wrap) {
   const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : waits ? renderWaiting(waits) : null;
   const marks = [due === "morning" ? null : mark("morning", "Morning", hasMorning), due === "night" ? null : mark("night", "Night", hasNight)].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
-    h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase() + " rundown", onClick:() => { state.openRundown = null; render(); }},
+    h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase(), onClick:() => { state.openRundown = null; render(); }},
       h("span", {className:"sky " + kind}), h("strong", null, name), at ? h("time", null, fmtTime(at)) : null),
     h("div", {className:"panel-more"}, glance, more, rundownLinks(kind)));
 
-  if(marks.length || guide) wrap.appendChild(h("div", {className:"now"}, marks.length ? h("div", {className:"marks"}, ...marks) : null, guide));
-  if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning", m.loggedAt, null, renderMorningContent()));
-  if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night", n.loggedAt, renderNightGlance(), renderNightContent()));
+  if(guide) wrap.appendChild(h("div", {className:"now"}, guide));
 
   // Today is one swipe away from the talk page. Earlier days get their own way in.
   if(editable && !isToday) wrap.appendChild(h("div", {className:"row"},
@@ -2164,6 +2163,9 @@ function renderToday(wrap) {
   const shown = [...d.moments].sort((a, b) => new Date(b.at) - new Date(a.at));
   wrap.appendChild(shown.length ? h("section", {className:"card"}, deck(shown.map(x => ({m:x, when:fmtTime(x.at), onClick:editable ? () => openModal({type:"entry", id:x.id}) : null}))))
     : empty(isToday ? "Tap the mic and say what's going on." : "Nothing that day."));
+  if(marks.length) wrap.appendChild(h("div", {className:"marks"}, ...marks));
+  if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning rundown", m.loggedAt, null, renderMorningContent()));
+  if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night rundown", n.loggedAt, renderNightGlance(), renderNightContent()));
 }
 
 function renderNightGlance() {
@@ -7028,10 +7030,19 @@ function savedQuestion(m, r, back) {
     const has = m.categories || [], on = !has.includes(id); m.categories = on ? [...has, id] : has.filter(x => x !== id); keep(); if(on) bigWave(r.air, isle, 64);
   })), okay()];
   if(field === "feeling") return [h("h2", null, "How did it feel?"), said, h("div", {className:"pills saved-feels"}, ...FEELINGS.map(label => h("button", {className:"pill" + (m.feeling === label ? " on" : ""), "aria-pressed":String(m.feeling === label), onClick:() => { m.feeling = m.feeling === label ? null : label; keep(); back(); }}, label)))];
+  if(field === "delete") return [h("h2", null, "Delete this entry?"), h("span", {className:"ask-hint"}, "It can't be brought back."), said, h("button", {className:"btn btn-next", onClick:back}, "Keep it"),
+    h("button", {className:"btn btn-skip", onClick:() => {
+      const day = state.days[r.date]; day.moments = day.moments.filter(x => x.id !== m.id); r.ids = r.ids.filter(id => id !== m.id); forgetLoops(m.id); forgetMe(m.id); keep();
+      if(state.dayDate === r.date) initDay();
+      entryOpen = null; toast("Deleted");
+      if(day.moments.some(x => r.ids.includes(x.id))) return back();
+      voice.result = null; updateTalk(); render();
+    }}, "Delete it")];
   const ta = h("textarea", {className:"quiet", rows:4, "aria-label":"Your words"}); ta.value = m.text; let timer;
   ta.addEventListener("input", e => { ripple(r.air, ta, e); if(!ta.value.trim()) return; m.text = ta.value.trim(); clearTimeout(timer); timer = setTimeout(keep, 300); }); // an empty box never erases the entry
   fitWords(ta, innerHeight > 760 ? 9 : 6);
-  return [h("h2", null, "Your words"), ta, h("button", {className:"btn btn-next", onClick:() => { clearTimeout(timer); keep(); back(); }}, "Done")];
+  return [h("h2", null, "Your words"), ta, h("button", {className:"btn btn-next", onClick:() => { clearTimeout(timer); keep(); back(); }}, "Done"),
+    h("button", {className:"btn btn-skip", onClick:() => { clearTimeout(timer); keep(); entryOpen.field = "delete"; r.enter = true; drawResult(); }}, "Delete this entry")];
 }
 const setType = (m, id) => { m.type = id; delete m.maybeType; delete m.unsorted; };
 
