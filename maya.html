@@ -521,7 +521,8 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .visit.by-lake{--veil:rgba(15,11,18,.74),rgba(15,11,18,.5);z-index:510}html[data-sky="night"] .visit{--bg:#15132a}
 html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,252,246,.95),rgba(255,244,229,.9)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,254,251,.9),rgba(255,250,242,.62)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
-.visit-who p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
+.visit-who .friend-says{margin:10px 24px 6px;font-size:25px;line-height:1.25;color:var(--text);text-wrap:balance;animation:friend-says .7s .7s ease-out both}@keyframes friend-says{from{opacity:0;transform:translateY(8px)}}
+.visit-who>p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.friend-says{font-family:var(--serif);font-weight:700}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
 .visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}
 html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
@@ -585,7 +586,7 @@ html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:
 @keyframes breath-in{0%,44%,100%{opacity:0}8%,34%{opacity:1}}
 @keyframes breath-out{0%,42%,98%{opacity:0}52%,88%{opacity:1}}
 @media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:34px}.bye.morning.brief .step > h2{font-size:38px}.brief .bye-next{font-size:19px;margin-top:10px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
-@media(prefers-reduced-motion:reduce){.scene .x-stay{opacity:1}.visit::before,.visit-who{animation:none}.visit.leaving .visit-who{transform:none;filter:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
+@media(prefers-reduced-motion:reduce){.visit-who .friend-says{animation:none}.scene .x-stay{opacity:1}.visit::before,.visit-who{animation:none}.visit.leaving .visit-who{transform:none;filter:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
 @media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.step h2.then{margin-top:22px}.living{height:100px}.living.sleep{height:140px}.rate-says.word{height:48px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
@@ -3695,9 +3696,9 @@ function friendFor(list) {
   if(!now.who) return null;
   const move = about === "hard" ? "here" : hush ? "lean" : !now.logs ? about.find(k => ["train", "eat", "gather"].includes(k)) || "signature" : about.find(k => k !== now.last) || "signature";
   DB.set("companion", {...now, logs:now.logs + 1, last:move});
-  return drawFriend(now.who, move, hush, !now.logs && about !== "hard");
+  return drawFriend(now.who, move, hush, !now.logs && about !== "hard", saysAfter(now.who, list, about, move, hush, now.logs));
 }
-function drawFriend(who, move, hush, meet) {
+function drawFriend(who, move, hush, meet, line) {
   if(move === "cheer" && CHEERS[who] === "own" && !doing(who, move)) move = "signature";
   const plan = hush && move !== "here" ? null : doing(who, move), d = plan ? sceneOf(who, move) : "", [front = "", behind = ""] = !plan ? [] : plan.fx || (["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d", ownOf(who), who).slice(1));
   const scene = h("div", {className:"scene" + (hush ? " hush" : "") + (["train", "cheer", "signature", "power"].includes(move) ? "" : " rests") + (["here", "lean", "heavy"].includes(move) ? " soft-day" : ""), "aria-hidden":"true"});
@@ -3705,7 +3706,48 @@ function drawFriend(who, move, hush, meet) {
   // They can be drawn a moment before they are shown, so the move waits until they are really there.
   const since = performance.now(), begin = () => requestAnimationFrame(() => { if(!scene.isConnected) { if(performance.now() - since < 5000) begin(); return; } useHands(scene.firstChild, plan).go(0, plan.from); surround(scene.firstChild, plan, plan.from, front, behind); });
   if(plan) begin();
-  return h("div", {className:"friend"}, scene, meet ? h("div", {className:"talk-sub"}, "With you today: " + (NAMES[who] || GROUPS.cat)) : null);
+  return h("div", {className:"friend"}, scene, line ? h("p", {className:"friend-says", role:"status"}, line) : null, meet ? h("div", {className:"talk-sub"}, "With you today: " + (NAMES[who] || GROUPS.cat)) : null);
+}
+// ─── What they say after a log ───
+// One short line below the character, in their own voice, picked on the phone from these lists. Their own line comes first, then the way of their nature, so someone new can talk from the first day.
+// The keys are the ones of aboutLog(), `here` is a hard day. Two ways to say it are split by |. At most six words. On a hard day no advice and no cheering up. Never a line from a film, a show or a book, and nothing about how much someone eats or how they look.
+const TALKS_LIKE = {
+  athlete:"train:Good work out there|That counts;eat:Halftime snack|Save me a seat;gather:Good team you've got;power:Good warm-up|Your body heard that;love:That's a good one;cheer:That's on the board|Nice one;focus:Good effort|One play at a time;warm:Good day to be out;think:I hear you|Good to talk it out;here:I'm right here|Sitting this one out with you",
+  fighter:"train:Good training|I felt that;eat:Now I'm hungry too;gather:Good ones to have around;power:Good breath|Steady now;love:Hold on to that one;cheer:Well fought|That was all you;focus:Good focus;warm:A good quiet day;think:I hear you|Fair point;here:I'm staying right here|Nothing to fight right now",
+  protector:"train:Solid work|Strong stuff;eat:Smells good over here;gather:Good people to have around;power:Good. You matter too;love:Worth protecting, that one;cheer:Well earned|I saw that;focus:Good work today;warm:All quiet. I like it;think:I hear you|I'm listening;here:I've got time|You're not alone here",
+  maker:"train:Well made, that one;eat:Made with care, I bet;gather:Good people make good days;power:Good care, good craft;love:That's one to keep;cheer:Nicely done|That turned out well;focus:Good work|Piece by piece;warm:A good day to make things;think:Worth writing down|I hear you;here:The work can wait|I'm here. Take your time",
+  sea:"train:The deck shook;eat:Save me a plate;gather:That's a good crew;power:Calm water;love:That's real treasure;cheer:Now that's treasure;focus:Good heading;warm:Good wind today;think:I hear you|Room for that on board;here:Dropping anchor with you|We'll float here a while",
+  element:"train:Good flow;eat:That warms you up;gather:Good company;power:In and out. Good;love:That's a warm one;cheer:That was something|I felt that one;focus:Steady and sure;warm:A calm day;think:I hear you|Let it settle;here:I'm here with you|No need to move",
+  mind:"train:Body and mind. Nice;eat:That sounded good;gather:Good minds around you;power:Quiet mind. Good;love:I can feel that one;cheer:Well thought out|Nicely done;focus:Clear thinking;warm:A clear, calm day;think:Take your time, I'm listening|I hear you;here:No need to explain|Staying close",
+  animal:"train:I watched the whole thing;eat:Is some of that mine?;gather:Do they pet animals?;power:Long stretch;love:That's a cozy one;cheer:A big happy wiggle;focus:I kept your seat warm;warm:Good sun today;think:Hm? Go on;here:Curled up next to you|Lean on me",
+};
+const TALKS = {
+  hoops:"train:Good run today;gather:That's a good squad;cheer:Nothing but net;focus:Good footwork;here:Sitting this one with you|I'm right here", soccer:"train:Good run out there;cheer:Back of the net;focus:Good passing;here:No rush. I'm here", football:"train:Good work out there;gather:That's a good huddle;cheer:That's a touchdown;focus:One yard at a time;here:I'm right here|Taking a knee with you",
+  sprint:"train:Quick feet today;gather:Good relay team;cheer:Right through the tape;focus:Stride by stride;here:No rush today", lift:"train:Strong work;cheer:Clean lift;focus:Solid set;here:Set it down here|I'm right here",
+  powerUp:"train:I felt that from here;eat:Is there more?;cheer:Look at that light;here:Just sitting here with you", rival:"train:Not bad. Not bad at all;love:Hm. That's a good one;cheer:Fine. That was impressive;think:Hm. Fair point;here:I'm staying. No speeches", runner:"train:Fast and steady;eat:One more bowl for me;cheer:Knew it. Nice one;here:I'll stay a while",
+  fisher:"gather:Good folks you've got;cheer:What a catch;warm:Perfect day to fish;here:Let's just sit here", spark:"train:Full charge;love:That lit me up;cheer:I felt that one;focus:Quick work;here:I'll sit with you", swordsman:"train:Clean form;eat:And then a nap;cheer:Sharp;think:Worth sitting with;here:Swords down. I'm here",
+  claws:"train:Good sweat;eat:Now that's a meal;cheer:Alright. That was good;think:Yeah. I get that;here:Claws are away. I'm here", panther:"train:Quick and quiet;cheer:Standing tall;focus:Steady hands;here:I'm beside you",
+  guardian:"train:Solid work;gather:That's a good team;cheer:Well earned;here:Shield's down. I'm here", thunder:"train:The ground felt that;eat:A proper feast;cheer:The sky heard that;warm:Clear skies;here:The storm can wait", flyer:"cheer:Way up there;focus:Steady climb;warm:The view's good today;here:I landed to sit here", wings:"gather:Good flock;cheer:That had some lift;warm:Nice wind today;here:Wings folded. I'm here",
+  spy:"cheer:Noted. Nicely done;focus:Smooth work;think:Your secret's safe;here:You're not alone here", silverArm:"train:Good and strong;eat:That hits the spot;cheer:Solid;here:I've got time", archer:"cheer:Right on target;focus:Good aim;warm:Nothing to aim at today;here:Bow's down. I'm here", boomerang:"eat:Best part of the plan;cheer:That came back around;focus:Good plan;here:I'll stick around",
+  swinger:"eat:Smells good up here;cheer:Nailed the landing;warm:The city looks good today;here:Mask off. Just me", sister:"eat:Can I have a bite?;gather:You've got good people;cheer:Told you. You're good;here:Scoot over. I'm here", tiny:"eat:Smells good down here;cheer:Small step, big win;focus:Little by little;here:Small, but I'm here", giant:"train:Strong. Very strong;eat:Good food;cheer:Big one;warm:Nice and quiet;here:It's just me now",
+  cook:"eat:Now we're talking;gather:Full table, good table;love:That's the secret ingredient;cheer:That's the good stuff;focus:Now that's cooking;here:I'll keep something warm", navigator:"cheer:Right on course;focus:Good heading;warm:Clear skies today;think:I'll mark that down;here:We'll wait out the weather", scholar:"cheer:One for the book;focus:A good chapter;warm:A good page today;think:That's worth writing down;here:No words needed",
+  sniper:"train:I'm tired just watching;cheer:Right on the mark;focus:Good eye;here:Not going anywhere", doctor:"train:Your heart liked that;power:Good medicine;cheer:That did some good;here:I'm here. Take your time", builder:"train:Built to last;cheer:That was super;focus:Solid build;here:Tools down. I'm here", musician:"love:That's a sweet tune;cheer:That's a high note;focus:Right in tempo;warm:A good rhythm today;here:We can sit in quiet",
+  inventor:"eat:Can't build one of those;cheer:It works. Nice;focus:Clean work;think:Let me run that back;here:Everything's off. I'm here", cabbages:"eat:Any cabbage in that?;cheer:Nothing fell off the cart;warm:A good day at the market;here:The cart can wait", tea:"train:And now, tea;eat:Goes well with tea;gather:Good company, good tea;love:Small things are big;cheer:That deserves a cup;warm:A good day for tea;think:Let it steep a while;here:Tea's warm. I'm here",
+  sailor:"eat:Save me a plate;cheer:Now that's treasure;here:Dropping anchor with you", helmsman:"cheer:Smooth sailing;focus:Steady as you go;here:I'll keep us steady",
+  air:"power:Deep breath. Good;cheer:That felt like flying;warm:Good breeze today;think:Let it drift a bit;here:Just breathing with you", tide:"power:Good and calm;cheer:What a wave;warm:Calm water today;think:It comes in waves;here:I'll stay, like the shore", earth:"train:The ground felt that;cheer:Rock solid;focus:Stone by stone;think:That has some weight;here:I'm not moving", ember:"train:That's some heat;cheer:That's a bright one;focus:Good fire;here:Keeping you warm",
+  scarlet:"love:That one glows;cheer:A little bit of magic;think:I can feel that;here:I'm here, quietly", professor:"focus:Fine thinking;here:No need to explain", magnet:"train:Strong as steel;gather:Good people stick;cheer:That has some pull;here:Staying close", android:"love:That's a good feeling;cheer:Beautifully done;think:I was wondering that too;here:Staying here with you",
+  bison:"eat:Is there hay?;cheer:A big happy rumble;warm:Good day to fly;here:Lean on me", lemur:"eat:Any fruit left?;cheer:Ears up for that;here:Curled up next to you", cat:"train:I watched. Then I napped;love:Purr;cheer:Purr;focus:I sat on your papers;gather:They may pet me;warm:Good sun spot today;think:Slow blink;here:Mind if I lie here?",
+};
+const TALKS_AT_NIGHT = ["That's safe here now", "Kept for you till morning", "Safe and sound"];
+const linesFor = (who, what) => { for(const from of [TALKS[who], TALKS_LIKE[NATURE[who]]]) { const part = (from || "").split(";").find(x => x.startsWith(what + ":")); if(part) return part.slice(what.length + 1).split("|"); } return []; };
+const ABOUT_BODY = /\b(weigh\w*|calori\w*|diet\w*|fat|skinny|thin|starv\w*|binge\w*|purg\w*|fasting|pounds|lbs?|kgs?)\b/i, GLAD = ["win", "gratitude", "Happy", "Calm", "Hopeful", "Proud", "Excited", "Loved", "Grateful"];
+// Empty means quiet. That is so for anything raw or worried about food or the body, and for every third log of the day, so the lines stay something special.
+// Nice lines only come when it surely was nice. Otherwise they only show that they are listening.
+function saysAfter(who, list, about, move, hush, logs) {
+  if(about === "heavy" || about === "crisis" || logs % 3 === 2 || list.some(m => isRaw(m.text) || ABOUT_BODY.test(m.text) || (ATE.test(m.text) || WORKED_OUT.test(m.text)) && NOT_THIS.test(m.text))) return "";
+  const glad = list.some(m => GLAD.includes(m.type) || GLAD.includes(m.feeling)), what = about === "hard" ? "here" : about.includes(move) ? move : about[0];
+  const all = about === "hard" ? linesFor(who, "here") : hush ? TALKS_AT_NIGHT : glad || what === "train" ? linesFor(who, what) : what === "eat" ? [] : linesFor(who, "think"); // a meal can be a lonely one
+  return all.length ? all[(dayNumber(today()) + logs) % all.length] : "";
 }
 // In a crisis there is no character, only the help.
 function afterLog(list, then) {
