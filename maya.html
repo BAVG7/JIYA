@@ -396,7 +396,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .scene svg{display:block;width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .scene .fill{fill:color-mix(in srgb,currentColor 15%,var(--bg))}
 .scene .cover,.scene .moonpart{fill:color-mix(in srgb,currentColor 46%,var(--bg))}
-.scene .suit,.scene .blanket{fill:var(--suit)}.scene .cape{fill:var(--cape)}.scene .hairs{fill:var(--hair)}.scene .skin{fill:var(--skin,#c98d60)}
+.scene .suit,.scene .blanket{fill:var(--suit)}.scene .cape{fill:var(--cape)}.scene .hairs{fill:var(--hair)}.scene .skin{fill:var(--lit,var(--skin,#c98d60))}
 .scene .band{stroke:var(--band,currentColor)}.scene .bolt{stroke:var(--bolt,currentColor)}.scene .aura{stroke:var(--aura,currentColor)}.scene .flame{fill:var(--aura);stroke:none;opacity:.3;transform-origin:50% 100%;animation:s-flame .5s ease-in-out infinite alternate}
 .scene .whirl{animation:s-spin .8s linear infinite}.scene .reaches{transform-origin:100% 100%;animation:s-reach 2.6s ease-in-out infinite}.scene .sea{stroke:#4aa8d8}.scene .rain{stroke:#6fb1d6}
 .scene .face{stroke:#1f110b}.scene .glow{stroke:none}.scene .tail{stroke:#969ca8}
@@ -3183,9 +3183,15 @@ function lovesOf(date) {
 }
 // Small line drawings in one hand. They are our own characters: never a real one, only the same spirit.
 // `painted` gives a drawing its own colours: suit, hair, cape, and the glow behind it.
+// Dark skin gets good light, the way a good portrait does it: a warm light falls on the face, the edges stay as deep as they are,
+// and behind them it is a little brighter. The darker the skin, the more light, so the eyes and the mouth are always easy to see. Never lighten the skin itself.
+const lightFor = skin => { const [r, g, b] = [1, 3, 5].map(i => parseInt((skin || "#ffffff").slice(i, i + 2), 16)), dark = 1 - (.299 * r + .587 * g + .114 * b) / 150; return dark > 0 ? Math.min(1, .35 + dark * 1.3) : 0; };
+const towards = (hex, to, k) => "rgb(" + [1, 3, 5].map((n, i) => { const v = parseInt(hex.slice(n, n + 2), 16); return Math.round(v + (to[i] - v) * k); }) + ")";
+const litSkin = skin => { const much = lightFor(skin), on = (k, to) => towards(skin, to, k * much);
+  return much ? '<radialGradient id="lit' + skin.slice(1) + '" cx=".46" cy=".5" r=".6"><stop offset="0" stop-color="' + on(.48, [246, 164, 104]) + '"/><stop offset=".45" stop-color="' + on(.36, [240, 150, 90]) + '"/><stop offset="1" stop-color="' + skin + '"/></radialGradient>' : ""; };
 const painted = (colors, drawing) => {
-  const id = "glow" + colors.glow.slice(1);
-  return '<g style="' + Object.entries(colors).map(([k, v]) => "--" + k + ":" + v).join(";") + '"><radialGradient id="' + id + '"><stop offset="0" stop-color="' + colors.glow + '" stop-opacity=".5"/><stop offset="1" stop-color="' + colors.glow + '" stop-opacity="0"/></radialGradient><circle class="glow" cx="110" cy="80" r="112" fill="url(#' + id + ')"/>' + drawing + "</g>";
+  const much = lightFor(colors.skin), id = "glow" + colors.glow.slice(1) + (much ? "lit" : ""), pale = towards(colors.glow, [255, 255, 255], .55), stop = (at, color, a) => '<stop offset="' + at + '" stop-color="' + color + '" stop-opacity="' + a + '"/>';
+  return '<g style="' + Object.entries(colors).map(([k, v]) => "--" + k + ":" + v).join(";") + ";--lit:" + (much ? "url(#lit" + colors.skin.slice(1) + ")" : "initial") + '"><defs><radialGradient id="' + id + '"' + (much ? ' cy=".42" r=".42"' : "") + '>' + (much ? stop(0, pale, .28 + .3 * much) + stop(.2, pale, .24 + .26 * much) + stop(.46, colors.glow, .3) : stop(0, colors.glow, .5)) + stop(1, colors.glow, 0) + '</radialGradient>' + litSkin(colors.skin) + '</defs><circle class="glow" cx="110" cy="80" r="112" fill="url(#' + id + ')"/>' + drawing + "</g>";
 };
 const HEAD = (eyes, ownMouth) => '<circle class="skin" cx="110" cy="62" r="20"/><g class="face">' + (eyes || '<g class="blinks"><path d="M103 59v3M117 59v3"/></g>') + (ownMouth ? "" : '<path d="M104 69q6 5 12 0"/>') + "</g>";
 const BODY = '<path d="M102 126v14M118 126v14"/><path class="suit" d="M94 128Q91 86 110 84Q129 86 126 128Z"/>', GROUND = '<path class="soft" d="M52 141h116"/>', HAPPY = '<path d="M99 62q3.500-4 7 0M114 62q3.500-4 7 0"/>';
@@ -3237,7 +3243,7 @@ const FOOD_GLOW = {noodles:"#ff8f5c", tacos:"#ffb347", joumou:"#ff9a3c", griot:"
 const foodScenes = Object.fromEntries(Object.keys(FOODS).map(k => [k, painted({glow:FOOD_GLOW[k]}, GROUND + '<g class="nods">' + FOODS[k]() + '</g>')])), foodAsleep = k => '<g class="breathes">' + GROUND + FOODS[k](true) + '</g>';
 // Rich dark skin stays dark, with the same gentle face as everyone, in a deeper line so it reads.
 // Never big white eyes or a wide white mouth on dark skin: up close that looks like an old racist cartoon.
-const DEEP_FACE = '<g style="stroke:#0c0402;stroke-width:3.4"><g class="blinks"><path d="M103 60v3M117 60v3"/></g><path d="M104 69q6 5 12 0"/></g>';
+const DEEP_FACE = '<g style="stroke:#0c0402;stroke-width:3.4"><g class="blinks"><path d="M103 60v3M117 60v3"/><path style="stroke:#fff8ee;stroke-width:1.500" d="M103.700 60.200v.1M117.700 60.200v.1"/></g><path d="M104 69q6 5 12 0"/></g>';
 const LIBRARIES = {
   anime:{
     powerUp:painted({skin:"#f3cba2", suit:"#f9a51f", hair:"#ffcf33", aura:"#ffc21f", glow:"#ffc21f"}, '<path class="flame" d="M58 140Q34 104 56 66Q58 82 68 84Q60 40 92 8Q88 34 100 40Q108 14 128 2Q122 34 140 46Q156 30 154 14Q182 58 160 86Q172 84 174 70Q186 108 162 140Z"/><path class="aura" d="M66 134V96M54 124V92M154 134V96M166 124V92M78 60V34M142 60V34"/><path class="aura b" d="M60 84V56M160 84V56M72 118V104M148 118V104"/>' + GROUND + BODY + ink("#2f55b8", "M101 86L110 100L119 86Q110 82 101 86Z") + '<path style="stroke:#2f55b8;stroke-width:6" d="M95 113H125M106 116L102 126"/><path d="M96 98L82 108L90 118M124 98L138 108L130 118"/>' + HEAD(STERN) + '<g class="hair">' + TALL + '</g>'),
@@ -3625,7 +3631,7 @@ const standing = art => art.replace(/<path class="stride" d="[^"]*"\/><path clas
 // Whoever is always on the move, or on fire, comes to rest for a quiet log (see .rests in the styles).
 const sceneOf = (who, move, mood = "steady") => { let d = drawingOf(who, mood); if(!["train", "cheer", "signature"].includes(move)) d = who === "flyer" ? LANDED : ["runner", "sprint", "football"].includes(who) ? standing(d) : d; return ["here", "lean", "heavy"].includes(move) ? softFace(d) : ["bison", "tiny"].includes(who) && ["gather", "focus"].includes(move) ? riders(who, move, d) : d; };
 function moveOf(who, move) {
-  const d = sceneOf(who, move, move === "cheer" || move === "signature" ? "bright" : move === "heavy" ? "low" : "steady"), c = (d.match(/stop-color="(#\w+)"/) || [])[1] || "#ffc53d";
+  const d = sceneOf(who, move, move === "cheer" || move === "signature" ? "bright" : move === "heavy" ? "low" : "steady"), c = (d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d";
   const [act, front, behind] = move === "signature" ? SIGNATURE[who](c, d) : (SHARED[move] || SHARED.lean)(c, OWN[who], who);
   return (d.match(BACKDROP) || []).join("") + (behind || "") + '<g class="act ' + (WHEELS.includes(who) && /sway|tilt|lean|bob|jump/.test(act) ? "roll" : act).split(" ").map(a => "act-" + a).join(" ") + '">' + d.replace(BACKDROP, "") + '</g>' + (front || "");
 }
@@ -3674,7 +3680,7 @@ function friendFor(list) {
 }
 function drawFriend(who, move, hush, meet) {
   if(move === "cheer" && CHEERS[who] === "own" && !doing(who, move)) move = "signature";
-  const plan = hush && move !== "here" ? null : doing(who, move), d = plan ? sceneOf(who, move) : "", [front = "", behind = ""] = !plan ? [] : plan.fx || (["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/stop-color="(#\w+)"/) || [])[1] || "#ffc53d", OWN[who], who).slice(1));
+  const plan = hush && move !== "here" ? null : doing(who, move), d = plan ? sceneOf(who, move) : "", [front = "", behind = ""] = !plan ? [] : plan.fx || (["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d", OWN[who], who).slice(1));
   const scene = h("div", {className:"scene" + (hush ? " hush" : "") + (["train", "cheer", "signature", "power"].includes(move) ? "" : " rests") + (["here", "lean", "heavy"].includes(move) ? " soft-day" : ""), "aria-hidden":"true"});
   scene.innerHTML = '<svg viewBox="0 -24 220 188">' + (plan ? d : moveOf(who, move)) + "</svg>";
   // They can be drawn a moment before they are shown, so the move waits until they are really there.
@@ -3723,7 +3729,7 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on =
 // feet stay on the floor, legs lift what is heavy, a thing stays in the hand that holds it, and fire has to catch first.
 // READY is what arrives by itself, as "path:how@seconds". A path counts children inside the drawing, so "3.7-8" is
 // parts 7 and 8 of part 3. A second value is what is there before, such as hair under a helmet, and a third what covers it.
-const BARE = (hair, skin) => '<g style="' + (hair ? "--hair:" + hair[0] + ";" : "") + (skin ? "--skin:" + skin : "") + '">';
+const BARE = (hair, skin) => '<g style="' + (hair ? "--hair:" + hair[0] + ";" : "") + (skin ? "--lit:initial;--skin:" + skin : "") + '">';
 const READY = {
   powerUp:"2-4:burst@1.56", rival:"2-4:burst@1.82", spark:"4-6:fade@1.5", navigator:"8-9:gather@1.5", scholar:"12-13:sprout@2.1",
   builder:["", '<path class="face" d="M103 59v3M117 59v3"/>', "9.0"], musician:"12-13:fade@3", thunder:"3-4:fade@1.9", guardian:"2:fade@2.6", flyer:"2-3:fade@.7",
@@ -4240,7 +4246,7 @@ function getReady(svg, who, mood) {
   // Only they hop, never the ground they stand on.
   if(!plan) { const own = [...root.children].slice(2).filter(el => !/\b(gust|soft|sea|steam)\b/.test(el.getAttribute("class") || "")); if(own.length) hands.wrap(own, "readied").style.setProperty("--at", done + "s"); }
   // Something flies off at the end, but never water: drops around a face look like tears.
-  const c = (svg.innerHTML.match(/stop-color="(#\w+)"/) || [])[1], from = who === "hoops" ? 3.5 : plan ? done - .8 : done - .3;
+  const c = (svg.innerHTML.match(/--glow:\s*(#\w+)/) || [])[1], from = who === "hoops" ? 3.5 : plan ? done - .8 : done - .3;
   surround(svg, plan, 0, OWN[who].shape === "drop" ? "" : burst(() => SHAPES[OWN[who].shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s"));
   return done;
 }
@@ -7509,9 +7515,9 @@ function lookOf(who) {
 function pictureOf(c, name) {
   const {look, ink, quiet, pale} = c, key = name + ink + quiet; c.pictures = look.pictures = look.pictures || {}; if(look.pictures[key]) return look.pictures[key];
   const thing = look.things[name], [x, y, w, tall] = thing ? [thing.x - thing.reach, thing.y - thing.reach, thing.reach * 2, thing.reach * 2] : [look.x - 62, look.y - 142, 124, 168], parts = thing ? thing.parts : look[name], img = new Image();
-  const css = "svg{fill:none;stroke:" + ink + ";color:" + ink + ";stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.suit{fill:var(--suit)}.cape{fill:var(--cape)}.hairs{fill:var(--hair)}.skin{fill:var(--skin,#c98d60)}.band{stroke:var(--band," + ink + ");stroke-width:5}.face{stroke:#1f110b}.tail{stroke:#969ca8;stroke-width:7}.soft{opacity:.45;stroke-width:2.4}"
+  const css = "svg{fill:none;stroke:" + ink + ";color:" + ink + ";stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.suit{fill:var(--suit)}.cape{fill:var(--cape)}.hairs{fill:var(--hair)}.skin{fill:var(--lit,var(--skin,#c98d60))}.band{stroke:var(--band," + ink + ");stroke-width:5}.face{stroke:#1f110b}.tail{stroke:#969ca8;stroke-width:7}.soft{opacity:.45;stroke-width:2.4}"
     + (quiet ? ".suit,.cape,.hairs,[style*=fill]{fill:" + quiet + "!important}.skin{fill:" + pale + "}.face,.band,.tail,[style*=stroke]{stroke:" + ink + "!important}" : "");
-  img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [x, y, w, tall].join(" ") + '" width="' + w * 2 + '" height="' + tall * 2 + '"><style>' + css + '</style><g style="' + look.vars + '">' + parts + "</g></svg>");
+  img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [x, y, w, tall].join(" ") + '" width="' + w * 2 + '" height="' + tall * 2 + '"><style>' + css + '</style><defs>' + litSkin(look.skin) + '</defs><g style="' + look.vars + '">' + parts + "</g></svg>");
   return look.pictures[key] = {img, x:x - (thing ? thing.x : look.x), y:y - (thing ? thing.y : look.y), w, tall};
 }
 function climberOf(who, hush) {
@@ -7644,6 +7650,7 @@ function drawClimber(g, c, P, t, dt) {
     put("ant", 0, 0, 0, .74); g.save(); g.translate(-1, -15); g.scale(.72, .72); limb(2, [3, 0], [6, 9], 5.4, [1, 0], legs, 2.3); limb(3, [-3, 0], [-6, 9], 5.4, [-1, 0], legs, 2.3); put("figure", 0, 0); limb(0, [5, -10.5], [11, -4], 7.4, [1, .6], arms, 2.3); limb(1, [-5, -10.5], c.wave > 0 && P.k === 1 ? [-12, -21 + 2.5 * Math.sin(t * 9)] : [-10, -4], 7.4, [-1, .6], arms, 2.3); g.restore(); g.restore(); return;
   }
   // what lifts them, and what is behind them
+  const glowing = !hush && lightFor(look.skin); if(glowing) glowAt(g, 0, (62 - look.y) * SIZE, 19, "255,226,186", (getTheme() === "light" ? .5 : .42) * glowing);
   if(who === "powerUp" || who === "rival") { if(air > .02) { const color = who === "rival" ? "111,178,255" : "255,196,50", f = 1 + .06 * Math.sin(t * 14), dim = P.behind ? .5 : 1; glowAt(g, 0, -10, 32, hush ? "200,200,215" : color, .42 * air * dim); fillOf(g, light(color, .3 * air * dim), () => { g.moveTo(-13, 14); g.bezierCurveTo(-21, -4, -16, -24, -8 * f, -41 * f); g.quadraticCurveTo(-3, -31, 1, -47 * f); g.quadraticCurveTo(5, -31, 10 * f, -39); g.bezierCurveTo(16, -22, 21, -4, 13, 14); g.quadraticCurveTo(0, 20, -13, 14); }); } }
   if(who === "wings" || who === "lemur") { const beat = air * Math.sin(t * 8), size = who === "lemur" ? .85 + .55 * air : .48 + .42 * air, {img, x, y, w, tall} = pictureOf(c, "wings"); if(img.complete && img.naturalWidth) [-1, 1].forEach(s => { g.save(); g.translate(s * 2, -10 + (who === "lemur" ? 2 : 0)); g.rotate(s * (.28 * beat + (who === "lemur" ? -.35 * air : .9 * (1 - air)))); g.scale(SIZE * size, SIZE * size); const i = img.naturalWidth / 2; g.drawImage(img, s < 0 ? 0 : i, 0, i, img.naturalHeight, s < 0 ? x : 0, y, w / 2, tall); g.restore(); }); }
   if(look.cape) { const {img, x, y, w, tall} = pictureOf(c, "cape"); if(img.complete && img.naturalWidth) { g.save(); g.translate(0, -14); g.transform(1 - .12 * air, 0, air * .16 * Math.sin(t * 5), 1 + .22 * air, 0, 0); g.translate(0, 14); g.scale(SIZE, SIZE); g.drawImage(img, x, y, w, tall); g.restore(); } }
