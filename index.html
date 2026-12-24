@@ -502,10 +502,15 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .friend .scene{width:auto;margin:-60px -20px 0;padding-top:60px;--sides:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);--floor:linear-gradient(#000 91%,transparent);-webkit-mask-image:var(--sides),var(--floor);-webkit-mask-composite:source-in;mask-image:var(--sides),var(--floor);mask-composite:intersect}
 .friend .scene svg{width:min(56vw,216px);margin:0 auto}
 .friend .scene.hush{color:#a9a0ea}html[data-theme="light"] .friend .scene.hush{color:#4d4797}
-.visit{position:fixed;z-index:60;left:50%;top:50%;translate:0 -50%;width:300px;margin-left:-150px;padding:44px 20px 18px;pointer-events:none;border-radius:36px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--soft),0 14px 44px rgba(0,0,0,.28);transition:opacity .6s,transform .6s;animation:visit-in .5s ease-out}
-.visit.by-lake{--bg:#261c28;z-index:510}html[data-theme="light"] .visit.by-lake{--bg:#fffaf2}html[data-sky="night"]:not([data-theme="light"]) .visit.by-lake{--bg:#201c34}
-.visit.leaving{opacity:0;transform:translateY(14px)}
-@keyframes visit-in{from{opacity:0;transform:translateY(24px) scale(.92)}}
+.visit{--bg:#17121c;--veil:rgba(15,11,18,.9),rgba(15,11,18,.8);position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.visit::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 50% 50%,var(--veil));animation:fadeIn .8s ease both;transition:opacity .8s}
+.visit.by-lake{--veil:rgba(15,11,18,.74),rgba(15,11,18,.5);z-index:510}html[data-sky="night"] .visit{--bg:#15132a}
+html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,248,236,.95),rgba(248,232,212,.86)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,249,238,.93),rgba(246,210,170,.68)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
+.visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
+.visit-who p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
+.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
+.modal-bg.fading{opacity:0;transition:opacity .42s ease}
+@keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
 .scene .act{transform-box:view-box;transform-origin:110px 140px;animation:2.4s .35s ease-in-out both}
 .scene :is(.act-spin,.act-flip,.act-loop,.act-fade){transform-origin:110px 88px}
 .scene .act-grow{animation-name:a-grow}.scene .act-jump{animation-name:a-jump}.scene .act-spin{animation-name:a-spin}.scene .act-flip{animation-name:a-flip}.scene .act-dash{animation-name:a-dash}.scene .act-slam{animation-name:a-slam}.scene .act-strike{animation-name:a-strike}.scene .act-float{animation-name:a-float}.scene .act-shake{animation-name:a-shake}.scene .act-fade{animation-name:a-fade}.scene .act-tiny{animation-name:a-tiny}.scene .act-loop{animation-name:a-loop}.scene .act-swoop{animation-name:a-swoop}.scene .act-launch{animation-name:a-launch}.scene .act-scuttle{animation-name:a-scuttle}.scene .act-sway{animation-name:a-sway}.scene .act-bob{animation-name:a-bob}.scene .act-tilt{animation-name:a-tilt}.scene .act-roll{animation-name:a-roll;animation-duration:3.2s}.scene .act-nibble{animation-name:a-nibble;animation-duration:3.2s}.scene .eaten{animation:eaten 3.6s .35s both}.scene .act-run{animation-name:a-run;animation-duration:3.4s}.scene .act-run :is(.runs,.stride){animation-duration:.34s}
@@ -562,7 +567,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 @keyframes breath-in{0%,44%,100%{opacity:0}8%,34%{opacity:1}}
 @keyframes breath-out{0%,42%,98%{opacity:0}52%,88%{opacity:1}}
 @media(max-height:700px){.bye .step{margin-top:0}.scene{width:230px;margin-bottom:10px}.bye-quote{margin-top:34px}.bye.morning.brief .step > h2{font-size:38px}.brief .bye-next{font-size:19px;margin-top:10px}.breath{margin-top:20px}.bye .step .btn{margin-top:22px}}
-@media(prefers-reduced-motion:reduce){.scene .x-stay{opacity:1}.visit{animation:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
+@media(prefers-reduced-motion:reduce){.scene .x-stay{opacity:1}.visit::before,.visit-who{animation:none}.visit.leaving .visit-who{transform:none;filter:none}.scene .stays{display:none}.scene *,.bye .step > *{animation:none!important}.scene .flies{transform:translate(166px,52px)}.scene .ball{transform:translateY(110px)}.breath span{position:static;display:inline;animation:none}.breath span + span::before{content:" "}}
 .step input[type=time]{display:block;margin:24px auto 0;min-width:170px;text-align:center;font-size:22px!important}
 @media(max-height:700px){.step{margin-top:18px}.step h2{font-size:28px}.step h2.then{margin-top:22px}.living{height:100px}.living.sleep{height:140px}.rate-says.word{height:48px}.opts{gap:8px;margin-top:18px}.opt{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.step.enter{animation:none}}
@@ -879,9 +884,9 @@ html[data-theme="light"] .write-kind{--ink:oklch(.52 calc(var(--k)*1.05) var(--h
 .writing .step .pill{background:var(--sheet);border-color:var(--sheet-edge)}.writing .step .pill.add{background:color-mix(in srgb,var(--under) 45%,transparent);border-color:color-mix(in srgb,var(--text2) 60%,transparent)}
 .write-isles{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;margin-top:22px}
 .write-isle{width:33.33%;min-height:88px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 3px;font-size:14.5px;line-height:1.2;text-align:center;color:var(--text)}
-.isle-ball{position:relative;display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;font-size:25px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 24%,transparent),transparent 74%),var(--card);box-shadow:var(--shade);transition:transform .3s,background .3s,box-shadow .3s,color .3s}
+.isle-ball{position:relative;display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;font-size:25px;color:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 66%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 36%,transparent),color-mix(in srgb,var(--c) 9%,transparent) 80%),var(--card);box-shadow:var(--shade);transition:transform .3s,background .3s,box-shadow .3s,color .3s}
 .isle-ball i{position:absolute;right:-3px;top:-3px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:13px;background:var(--honey);color:var(--honey-ink);transform:scale(0);transition:transform .25s}
-.write-isle.on{font-weight:600}.write-isle.on .isle-ball{transform:scale(1.06);border-color:var(--c);background:color-mix(in srgb,var(--c) 40%,var(--under));color:color-mix(in srgb,var(--c) 40%,var(--text));box-shadow:0 0 26px 0 color-mix(in srgb,var(--c) 45%,transparent)}.write-isle.on .isle-ball i{transform:none}
+.write-isle.on{font-weight:600}.write-isle.on .isle-ball{transform:scale(1.06);border-color:var(--c);background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--c) 46%,#fffaf0),color-mix(in srgb,var(--c) 88%,#fffaf0) 78%);color:#2a1a10;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 26%,transparent),0 0 30px 2px color-mix(in srgb,var(--c) 55%,transparent)}.write-isle.on .isle-ball i{transform:none}
 .write-more{margin-top:8px}.write-more .write-open:empty{display:none}.step .write-open{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.step .write-more .pill.on{color:var(--gold)}.writing .step .write-more .pill.on{border-color:var(--gold)}
 .write-saved{position:absolute;left:0;right:0;top:calc(50% - 194px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 4.9s ease both}.write-saved.brief{animation-duration:2.3s}.write-saved.up{top:calc(40% + 74px);animation-duration:1.45s}
 @keyframes write-saved{0%,17%{opacity:0;transform:translateY(8px)}26%,92%{opacity:1;transform:none}100%{opacity:0}}
@@ -2874,7 +2879,7 @@ function writePage(modal, form, back) {
 }
 function renderWriting(modal) {
   const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
-  if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
+  if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), form.met ? "" : h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
   const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
   const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : "what"); });
   form.much = () => Math.min(1, said().length / 200);
@@ -2885,9 +2890,10 @@ function renderWriting(modal) {
     if(stillness() || list && aboutLog(list) === "crisis") { toast(text); after(); if(list) afterLog(list); return; }
     form.much = () => 1; form.sent = text;
     // The light lands, and then whoever is with them today is there, in the middle. It is one moment, and a tap ends it.
-    const guest = list ? visit(list, 1050) : null; form.brief = !guest; render();
-    const timer = setTimeout(after, guest ? 4900 : list ? 2300 : 1450);
-    form.skip = () => { clearTimeout(timer); guest?.leave(); after(); };
+    const end = () => { document.querySelector(".modal-bg")?.classList.add("fading"); setTimeout(after, 420); };
+    const guest = list ? visit(list, {wait:1050, says:text, rgb:form.rgb, gone:end, from:() => form.light.shore + (form.light.low - form.light.shore) * .42}) : null; form.brief = !guest; form.met = !!guest; render();
+    const timer = guest ? 0 : setTimeout(end, list ? 1950 : 1300);
+    form.skip = () => { form.skip = null; clearTimeout(timer); if(guest) guest.leave(); else end(); };
   };
   if(step === "words") {
     const ta = h("textarea", {placeholder:"Start anywhere. One word is enough.", "aria-label":"What's going on?", rows:innerHeight > 700 ? 5 : 4}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")), paper = renderPaper(form, ta);
@@ -3603,15 +3609,36 @@ function drawFriend(who, move, hush, meet) {
 function afterLog(list) {
   if(aboutLog(list) === "crisis") { state.modal = {type:"care"}; render(); } else visit(list);
 }
-// For a log typed straight into the journal: a short visit that never blocks a tap.
-function visit(list, wait = 0) {
+// For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
+// light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
+function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone} = {}) {
   document.querySelector(".visit")?.remove();
   const friend = friendFor(list);
   if(!friend) return null;
-  const over = h("div", {className:"visit" + (wait ? " by-lake" : "")}, friend); let gone = false;
-  const leave = () => { if(gone) return; gone = true; over.classList.add("leaving"); setTimeout(() => over.remove(), 700); };
-  setTimeout(() => { if(!gone) document.body.append(over); }, wait);
-  setTimeout(leave, wait + 4100);
+  const still = stillness(), clock = {t:0, left:0}; let over = null, ended = false;
+  const lights = Array.from({length:["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
+  // Two layers, so the lights pass behind them and in front of them.
+  const layer = front => alive(Object.assign(h("canvas", {className:"air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
+    if(!front) { clock.t += dt; if(ended) clock.left += dt; }
+    const pale = getTheme() === "light", x0 = w / 2, y0 = tall / 2, size = Math.min(w * .4, 172), start = from ? from() : tall - 84, away = easy(clock.left / .8);
+    if(!front) { const glow = pale ? mixRgb(rgb, [255, 236, 200], .4) : rgb; glowAt(g, x0, y0, size * (1.5 + .06 * Math.sin(clock.t * 1.4) + .5 * away), glow.map(Math.round).join(), (pale ? .5 : .3) * easy(clock.t / .9) * (1 - away)); }
+    lights.forEach(q => {
+      const k = easy((clock.t - q.late) / 1.05), turn = q.a + clock.t * q.fast + 2.2 * (1 - k), near = Math.sin(turn); if(k <= 0 || (near > 0) !== front) return;
+      const x = x0 + Math.cos(turn) * size * q.wide * k * (1 + .7 * away), up = y0 + q.y * size * .62 + near * 16 + Math.sin(clock.t * .9 + q.a) * 5, y = start + (up - start) * k - away * away * (90 + 120 * q.warm);
+      const a = Math.min(1, k * 1.6) * (1 - away) * (.62 + .3 * near) * (.75 + .25 * Math.sin(clock.t * 2.1 + q.a * 3)), c = q.warm > .6 ? (pale ? [236, 160, 52] : [255, 226, 160]) : pale ? rgb.map(v => v * .84) : mixRgb(rgb, [255, 255, 250], .3), r = q.r * (1 + .3 * near);
+      glowAt(g, x, y, r * 5, c.map(Math.round).join(), a * .5); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], pale ? .25 : .55), a));
+    });
+  });
+  const leave = () => {
+    if(ended) return; ended = true; removeEventListener("pointerdown", leave);
+    over?.classList.add("leaving"); setTimeout(() => over?.remove(), 850); setTimeout(() => gone?.(), over && !still ? 520 : 0); // the page comes back while the last lights go
+  };
+  setTimeout(() => {
+    if(ended) return;
+    over = h("div", {className:"visit" + (from ? " by-lake" : "")}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
+    document.body.append(over); if(!from) addEventListener("pointerdown", leave);
+    setTimeout(leave, 4300);
+  }, wait);
   return {leave};
 }
 // ─── Getting ready for the day ───
