@@ -262,6 +262,16 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 .world-bubble.long{font-size:12px}
 .part-head p{text-align:center;text-wrap:balance;margin-top:6px;color:var(--text2);font-size:16px;line-height:1.4}
 .links.mid{justify-content:center}
+.part-head .facts{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.part-head .link{margin-top:2px}
+.world-map.times{cursor:pointer}.deck.short .thought{min-height:142px;padding:18px 22px}.deck.short .thought-text{margin-bottom:14px;font-size:16px;line-height:1.5}
+.times-label{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:600;color:var(--text2);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--bg2),0 0 5px var(--bg2),0 0 8px var(--bg2),0 0 8px var(--bg2)}
+.times-label.late{animation:label-in .8s .9s both}@keyframes label-in{from{opacity:0}}
+.times-sum{align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:-8px 0 0;text-align:center;font-size:16px;font-weight:500;color:var(--text)}
+.times-sum .ico{color:var(--gold);transition:rotate .4s}.times-sum[aria-expanded=true] .ico{rotate:180deg}
+.one-top{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 -6px}.one-top .world-back{align-self:center}.times-sum+.card{margin-top:0!important}
+.times-count{margin-left:auto;font:500 14px "DM Sans",sans-serif;color:var(--text2)}
+.times-row{justify-content:flex-start;align-items:baseline}.times-day{flex:0 0 58px;color:var(--text2);font-size:14px}
+.times-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .content:has(.world-map),.content:has(.legend){gap:10px}.content:has(.world-map) .card{margin-top:22px}
 .legend-row{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;text-align:left;font-size:15px;line-height:1.35;color:var(--text2)}
 .legend-row strong{display:block;font-size:17px;color:var(--text)}
@@ -1756,7 +1766,7 @@ const ICONS = {
   world:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.7" fill="currentColor" stroke="none"/>',
   flame:'<path d="M12 3.5c.6 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2 1.8 2.2-.3-2.8-.3-5.6 1.2-8z"/>',
   pen:'<path d="M4.5 19.5l1-4L16 5a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/>',
-  left:'<path d="M14.5 5.5L8 12l6.5 6.5"/>', right:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  left:'<path d="M14.5 5.5L8 12l6.5 6.5"/>', down:'<path d="M5.5 9L12 15.5 18.5 9"/>', right:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
   plus:'<path d="M12 5.5v13M5.5 12h13"/>', check:'<path d="M5.5 12.5l4.3 4.3L18.5 8"/>', close:'<path d="M7 7l10 10M17 7L7 17"/>',
   bolt:'<path d="M13 3.5L6 13.5h5l-1 7 7-10h-5z"/>', bed:'<path d="M3.5 18.5v-12M3.5 15.5h17v3M20.5 15.5v-2.5a3 3 0 0 0-3-3h-7v5.5"/><circle cx="7" cy="11.5" r="1.7"/>',
   star:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.5-4.8-2.7L7.2 19l1-5.5-4-3.8 5.4-.7z"/>',
@@ -1821,7 +1831,7 @@ function render() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
-  const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
+  const place = state.view + (state.view === "today" ? state.dayDate : state.view === "summary" ? state.sumOpen : state.view === "world" ? [state.worldSection, state.worldOne, state.worldLegend] : ""), settled = place === shownPlace, along = settled ? app.querySelector(".deck")?.scrollLeft : 0;
   shownPlace = place;
   app.classList.toggle("settled", settled); // the same page drawn again doesn't fade in again
   app.innerHTML = "";
@@ -4659,6 +4669,25 @@ function worldMentions() {
   return by;
 }
 
+// Every time one person or thing came up, newest first. Typed entries were never sorted, so those are searched for the name.
+// It counts how often something came up, never how often it was done: "skipped soccer" is in here too.
+function timesOf(w) {
+  const safe = x => x.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), whole = (x, how) => new RegExp("(^|[^\\p{L}\\p{N}])" + safe(x) + "(?![\\p{L}\\p{N}])", how), kind = kindOf(w);
+  const looks = [w.name.trim().length > 2 ? whole(w.name, kind.person && w.named ? "u" : "iu") : null, kind.person && w.relation && withRole(w.relation).length === 1 ? whole("my " + w.relation, "iu") : null].filter(Boolean);
+  const named = text => looks.some(re => re.test(text || "")), ids = new Set([w.id, ...state.world.filter(x => x.into === w.id).map(x => x.id)]), about = x => (x.about || []).some(id => ids.has(id)), out = [];
+  Object.entries(state.days).forEach(([date, day]) => {
+    (day.moments || []).forEach(m => { if(about(m) || (!m.about && named(m.text))) out.push({date, at:m.at, m}); });
+    ["morning", "night"].forEach(part => {
+      const said = day[part], talks = said?.talks || [];
+      if(!said || !(talks.some(about) || (!talks.length && named(said.text)))) return;
+      const line = ((said.text || "").match(/[^.!?]+[.!?]*/g) || []).find(named)?.trim();
+      out.push({date, at:talks.find(about)?.at || said.loggedAt || date + "T12:00:00", m:{type:"thought", categories:[], text:line || "Came up in your " + part + " rundown."}});
+    });
+  });
+  // Painful things are counted, but nobody reads them here by surprise.
+  return out.sort((a, b) => a.at < b.at ? 1 : -1).map(x => isRaw(x.m.text) ? {...x, m:{type:"thought", categories:[], text:"Something heavy. Tap if you want to open that day."}} : x);
+}
+
 // Saves what the writer says about a bubble. If the name already has one, the two become one.
 function settleBubble(w, {name, relation, kind}) {
   name = name.trim();
@@ -4754,6 +4783,18 @@ const limb = (g, color, wide, ...points) => { g.strokeStyle = color; g.lineWidth
 function jointOf([ax, ay], [bx, by], long, side) {
   const dx = bx - ax, dy = by - ay, d = Math.max(.001, Math.hypot(dx, dy)), out = Math.sqrt(Math.max(0, long * long - d * d / 4));
   return [(ax + bx) / 2 + dy / d * out * side, (ay + by) / 2 - dx / d * out * side];
+}
+function drawPet(g, t, dog) {
+  glowAt(g, .42, -.36, .5, "255,226,170", .5); groundOf(g, "#7d5268", .42, .05, 2, .8); groundOf(g, "#55374f", .6, .04, 2.4, 2.2);
+  const shine = g.createLinearGradient(0, -.5, 0, .66), breath = .01 * Math.sin(t * 1.5), tip = dog ? Math.sin(t * 6) * .13 * (Math.sin(t * .6) > -.2 ? 1 : .2) : Math.sin(t * .9) * .1, tilt = .1 * Math.sin(t * .35);
+  shine.addColorStop(0, "#fffbe6"); shine.addColorStop(1, "#ffcf80");
+  glowAt(g, 0, .1, .85, "255,214,150", .42);
+  g.strokeStyle = shine; g.lineWidth = .085; g.lineCap = "round"; g.beginPath(); g.moveTo(.2, .56); g.bezierCurveTo(.46, .6, .5, .34, .42 + tip, .12); g.stroke(); // tail
+  fillOf(g, shine, () => { g.moveTo(-.05, -.16 - breath); g.bezierCurveTo(.2, -.12, .3, .26, .29, .5); g.bezierCurveTo(.28, .66, -.24, .66, -.26, .6); g.bezierCurveTo(-.22, .3, -.26, -.1, -.05, -.16 - breath); });
+  g.save(); g.translate(-.06, -.27 - breath); g.rotate(tilt);
+  if(dog) { fillOf(g, shine, () => g.ellipse(0, .01, .18, .195, 0, 0, 7)); [-1, 1].forEach(k => fillOf(g, "#f3b968", () => g.ellipse(k * .19, .02, .062, .16, k * -.22, 0, 7))); }
+  else { [-1, 1].forEach(k => fillOf(g, shine, () => { g.moveTo(k * .19, -.02); g.lineTo(k * .17, -.29); g.lineTo(k * .02, -.14); })); fillOf(g, shine, () => g.ellipse(0, 0, .2, .175, 0, 0, 7)); }
+  g.restore();
 }
 // The shape of the brain in the water, seen from the side: where there is smoke, and where the folds let less of it through.
 // Painted once. The water shader turns it into smoke, so nobody ever sees this picture itself.
@@ -4857,6 +4898,22 @@ const LANDS = {
     for(let i = 0; i < 7; i++) { const up = (t * (.16 + i * .013) + i * .37) % 1; discAt(g, Math.sin(up * 5 + i * 2) * (.04 + .16 * up), .22 - up * .95, .016 * (1 - up * .6), `rgba(255,214,130,${Math.min(1, up * 6) * (1 - up)})`); } // sparks of the fire
     row.filter(p => p.z >= 0).forEach(person);
   }},
+  // One person, on their own page. Now and then they see you and wave.
+  person:{sky:["#3d3560","#d59a86"], soft:.05, sway:() => [0, 0, 1], draw(g, t) {
+    glowAt(g, .42, -.36, .5, "255,226,170", .5); groundOf(g, "#7d5268", .42, .05, 2, .8); groundOf(g, "#55374f", .6, .04, 2.4, 2.2);
+    const shine = g.createLinearGradient(0, -.6, 0, .66), lean = .012 * Math.sin(t * .8), breath = .008 * Math.sin(t * 1.7), at = t % 11, up = Math.max(0, Math.min(1, at / .8, (3.6 - at) / .8)), lift = up * up * (3 - 2 * up);
+    shine.addColorStop(0, "#fffbe6"); shine.addColorStop(1, "#ffcf80");
+    glowAt(g, 0, .02, .85, "255,214,150", .42);
+    [-1, 1].forEach(k => limb(g, shine, .13, [k * .075 + lean, .3], [k * .085, .66]));
+    const arm = (k, hand) => { const from = [k * .13 + lean, -.17 - breath], elbow = jointOf(from, hand, .21, hand[1] < from[1] ? k : -k); limb(g, shine, .085, from, elbow, hand); };
+    arm(-1, [-.24 + lean, .2]);
+    const turn = 1.32 - lift * 2.3 + lift * Math.sin(at * 7) * .16; arm(1, [.13 + lean + Math.cos(turn) * .39, -.17 + Math.sin(turn) * .39]);
+    fillOf(g, shine, () => { const x = lean, top = -.27 - breath; g.moveTo(x, top); g.bezierCurveTo(x + .17, top, x + .15, .02, x + .17, .3); g.bezierCurveTo(x + .17, .42, x - .17, .42, x - .17, .3); g.bezierCurveTo(x - .15, .02, x - .17, top, x, top); });
+    discAt(g, lean * 1.6, -.44 - breath, .155, shine);
+  }},
+  // A pet that sits and watches, and moves its tail. A dog wags it, a cat lets it curl.
+  pet:{sky:["#3d3560","#d59a86"], soft:.05, sway:() => [0, 0, 1], draw:(g, t) => drawPet(g, t, false)},
+  dog:{sky:["#3d3560","#d59a86"], soft:.05, sway:() => [0, 0, 1], draw:(g, t) => drawPet(g, t, true)},
   // Someone at their desk, late, with the city outside the window.
   work:{sky:["#22365c","#5877aa"], soft:.045, sway:() => [0, 0, 1], draw(g, t) {
     g.save(); g.beginPath(); g.roundRect(-.62, -.72, .98, .72, .05); g.clip();
@@ -5213,12 +5270,71 @@ function renderPart(section, list, count, open) {
     ...spots.map((p, i) => h("button", {className:"world-bubble" + (Math.max(...p.w.name.split(" ").map(s => s.length)) > 8 ? " long" : ""), "aria-label":p.w.name + ", " + (p.w.relation || kindOf(p.w).label), onClick:() => open(p.w), style:{
       left:(W / 2 + p.x) / W * 100 + "%", top:(H / 2 + p.y) / H * 100 + "%", width:p.r * 2 / W * 100 + "%", color:section.color, animationDelay:-i * 2.1 + "s"}}, h("span", null, p.w.name))));
 }
+// One person or thing in the middle, and a small light for every time it came up: this week closest, then this month, then earlier.
+// `look.at` is the light that belongs to the card below. `pick` runs when a light is tapped.
+const TIMES = [{a:76, b:64, days:7, label:"This week"}, {a:112, b:91, days:28, label:"This month"}, {a:147, b:119, days:1e9, label:"Earlier"}];
+function renderTimes(w, times, section, look, pick) {
+  const W = 330, H = 274, kind = kindOf(w), id = w.kind === "pet" ? (/\b(dog|pup\w*)\b/i.test(w.relation + " " + w.name) ? "dog" : "pet") : kind.person ? "person" : section.id;
+  const now = new Date(today() + "T12:00:00"), age = x => Math.round((now - new Date(x.date + "T12:00:00")) / 864e5), rows = TIMES.map(() => []);
+  times.slice(0, 400).forEach((x, i) => rows[TIMES.findIndex(l => age(x) < l.days)].push(i));
+  // A lane with many lights turns into a belt, so it visibly fills up over time.
+  const lights = rows.flatMap((row, l) => row.map((i, n) => ({i, l, at:-Math.PI / 2 + (n + .5) / row.length * Math.PI * 2 + l * .8, off:row.length > 16 ? (chance(i + 3) - .5) * Math.min(18, row.length * .5) : 0})));
+  const still = stillness(), light = getTheme() === "light", ink = light ? "38,98,96" : "196,236,228", css = getComputedStyle(document.documentElement), tone = css.getPropertyValue(section.color.slice(4, -1)).trim();
+  if(state.timesClock?.id !== w.id) state.timesClock = {id:w.id, t:still ? 20 : 0}; // opens once, not again when the list below folds out
+  const clock = state.timesClock, opening = clock.t < 1;
+  let spots = [];
+  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, wide, tall, dt) => {
+    if(!still) clock.t += dt;
+    const t = clock.t, k = wide / W, mx = wide / 2, my = tall / 2, open = 1 - (1 - Math.min(1, t / 1.6)) ** 3;
+    TIMES.forEach((l, i) => { g.beginPath(); g.ellipse(mx, my, l.a * k * open, l.b * k * open, 0, 0, 7); g.strokeStyle = `rgba(${ink},${[.5, .32, .2][i]})`; g.lineWidth = 1.2; g.stroke(); });
+    spots = lights.map(p => { const l = TIMES[p.l], at = p.at + TURN * t - (1 - open) * 2; return {i:p.i, x:mx + Math.cos(at) * (l.a + p.off) * k * open, y:my + Math.sin(at) * (l.b + p.off) * k * open}; });
+    spots.forEach(p => {
+      const on = p.i === look.at, r = (on ? 5.5 : lights.length > 60 ? 2.6 : 3.6) * k;
+      g.globalAlpha = on ? .55 : .28; discAt(g, p.x, p.y, r * (on ? 2.3 : 2), tone); g.globalAlpha = 1;
+      discAt(g, p.x, p.y, r, light ? tone : "#fff6e0"); if(on) discAt(g, p.x, p.y, r * .5, light ? "#fff" : tone);
+    });
+    drawLand(g, id, mx, my, 42 * k * open, t);
+  });
+  return h("div", {className:"world-map times", role:"img", "aria-label":"A light for each time " + w.name + " came up: " + TIMES.map((l, i) => rows[i].length + " " + l.label.toLowerCase()).join(", "), style:{aspectRatio:W + "/" + H}, onClick:e => {
+    const box = canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, near = spots.map(p => ({i:p.i, d:Math.hypot(p.x - x, p.y - y)})).sort((a, b) => a.d - b.d)[0];
+    if(near && near.d < 26) pick(near.i);
+  }}, canvas, ...TIMES.map((l, i) => rows[i].length ? h("span", {className:"times-label" + (opening ? " late" : ""), style:{top:(H / 2 + l.b) / H * 100 + "%"}}, l.label) : null));
+}
+// The page of one person or thing: who or what it is, and every time it came up.
+function renderOne(wrap, w, section, edit) {
+  const times = timesOf(w), kind = kindOf(w), CARDS = 12, look = {at:0};
+  const role = sameName(w.relation) === sameName(w.name) ? "" : w.relation.trim(), notes = w.notes.map(n => n.text.trim()).filter(x => x && !isRaw(x)).slice(-2);
+  const means = role ? (kind.person && role.split(" ").length < 4 && !/^(my|your|the|an?) /i.test(role) ? "Your " + role : role[0].toUpperCase() + role.slice(1)) : kind.id === "person" ? "" : kind.label;
+  wrap.appendChild(h("div", {className:"part-head bloom"}, pageTitle(w.named ? w.name : w.name[0].toUpperCase() + w.name.slice(1)), means ? h("p", null, means) : h("button", {className:"link", onClick:edit}, "Who are they to you?"),
+    notes.length ? h("p", {className:"facts"}, notes.map(x => /[.!?]$/.test(x) ? x : x + ".").join(" ")) : null));
+  const cards = deck(times.slice(0, CARDS).map(({m, date}) => ({m, when:fmtS(date), onClick:() => goToDay(date)})), true);
+  cards.classList.add("short");
+  cards.addEventListener("scroll", () => { const step = cards.children[1] ? cards.children[1].offsetLeft - cards.children[0].offsetLeft : 1; look.at = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4 ? cards.children.length - 1 : Math.round(cards.scrollLeft / step); }, {passive:true});
+  const list = () => { state.worldAll = !state.worldAll; render(); };
+  wrap.appendChild(renderTimes(w, times, section, look, i => { if(i < CARDS && !state.worldAll) cards.children[i].scrollIntoView({behavior:stillness() ? "auto" : "smooth", block:"nearest", inline:"start"}); else if(!state.worldAll) list(); }));
+  const first = times[times.length - 1], year = first && first.date.slice(0, 4) !== today().slice(0, 4);
+  const since = first && "Came up " + times.length + " times since " + new Date(first.date + "T12:00:00").toLocaleDateString("en-US", {month:"long", ...(year ? {year:"numeric"} : {day:"numeric"})});
+  wrap.appendChild(times.length > 1 ? h("button", {className:"times-sum", "aria-expanded":String(!!state.worldAll), onClick:list}, since, ico("down")) : h("p", {className:"times-sum"}, first ? "Came up once" : "Nothing yet. It shows up here when you talk about " + (!kind.person ? "it" : w.named ? w.name : "them") + "."));
+  if(first && !state.worldAll) wrap.appendChild(cards);
+  if(first && state.worldAll) { // everything, month by month
+    const months = new Map(); times.forEach(x => { const key = x.date.slice(0, 7); if(!months.has(key)) months.set(key, []); months.get(key).push(x); });
+    months.forEach((rows, key) => wrap.appendChild(h("section", {className:"card"}, h("div", {className:"card-title"}, new Date(key + "-01T12:00:00").toLocaleDateString("en-US", {month:"long", year:"numeric"}), h("span", {className:"times-count"}, rows.length === 1 ? "once" : rows.length + " times")),
+      ...rows.map(({m, date}) => h("button", {className:"world-row times-row", onClick:() => goToDay(date)}, h("span", {className:"times-day"}, fmtS(date).replace(/ \w+ /, " ").replace(",", "")), h("span", {className:"times-text"}, m.text))))));
+  }
+}
 function renderWorld(wrap) {
   const mentions = worldMentions(), count = w => (mentions.get(w.id) || []).length;
   const all = myWorld().sort((a, b) => count(b) - count(a)), section = SECTIONS.find(s => s.id === state.worldSection);
-  const open = w => openModal({type:"bubble", id:w.id, draft:{name:w.name, relation:w.relation, kind:w.kind}});
-  const go = (id, legend) => () => { state.worldSection = id; state.worldLegend = !!legend; state.worldAll = false; render(); scrollTo(0, 0); };
-  const back = section || state.worldLegend;
+  const go = (id, legend, one) => () => { state.worldSection = id; state.worldLegend = !!legend; state.worldOne = one || null; state.timesClock = null; state.worldAll = false; render(); scrollTo(0, 0); };
+  const open = w => go(section.id, false, w.id)(), back = section || state.worldLegend;
+  let one = section && state.world.find(w => w.id === state.worldOne);
+  for(let n = 0; one?.into && n < 9; n++) one = state.world.find(w => w.id === one.into); // two bubbles that turned out to be the same
+  if(one && !one.removed) {
+    const home = sectionOf(one);
+    const edit = () => openModal({type:"bubble", id:one.id, draft:{name:one.name, relation:one.relation, kind:one.kind}});
+    wrap.appendChild(h("div", {className:"one-top"}, h("button", {className:"world-back", onClick:go(home.id)}, ico("left"), home.label), h("button", {className:"link", onClick:edit}, "Change")));
+    return renderOne(wrap, one, home, edit);
+  }
   wrap.appendChild(h("button", {className:"world-back", onClick:back ? go(null) : () => { state.view = "today"; render(); }}, ico("left"), back ? "Your world" : "Today"));
   if(state.worldLegend) { // what every bubble stands for
     wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
@@ -5254,9 +5370,6 @@ function renderBubbleModal(modal) {
     if(w.notes.length) modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"18px"}}, "What Jiya has learned"));
     w.notes.forEach(n => modal.appendChild(h("div", {className:"world-row"}, h("span", null, n.text),
       h("button", {className:"modal-close", "aria-label":"Forget: " + n.text, onClick:() => { w.notes = w.notes.filter(x => x !== n); saveWorld(); render(); }}, "×"))));
-    const seen = (worldMentions().get(w.id) || []).slice(0, 5);
-    if(seen.length) modal.appendChild(h("div", {className:"rundown-label", style:{marginTop:"18px"}}, "Lately"));
-    seen.forEach(x => modal.appendChild(h("div", {style:{fontSize:"14px",lineHeight:"1.5",marginBottom:"10px"}}, h("span", {style:{color:"var(--text2)"}}, fmtS(x.date) + " · "), x.text)));
   }
   modal.appendChild(h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:closeModal}, "Done"));
   if(w) modal.appendChild(h("button", {className:"btn btn-ghost", style:{marginTop:"10px"}, onClick:() => {
