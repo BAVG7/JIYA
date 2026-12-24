@@ -688,9 +688,6 @@ body{background:none}
 .trend .caption{margin:0 0 14px}
 
 /* Tiles */
-.goal-dots{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-.goal-dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--text3)}
-.goal-dots i.on{background:var(--green);border-color:var(--green)}
 
 /* Days as circles */
 .beads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px;justify-items:center}
@@ -815,12 +812,19 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .more-info summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;list-style:none;cursor:pointer}
 .more-info summary::-webkit-details-marker{display:none}
 
-/* Goals, one list at a time */
-.goal-list>.goal-dots{justify-content:center;margin:0 0 18px}
+/* Goals grow on one plant: a bud for every goal, with its words beside it */
+.vine{--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.vine>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none}
+.vine::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
+.vine-row{position:relative;display:flex;align-items:flex-start;min-height:var(--row);transition:opacity .9s}.vine-row.leaving{opacity:0;pointer-events:none}
+.vine-bud{flex:0 0 104px;height:var(--row);-webkit-tap-highlight-color:transparent}.vine-bud:focus-visible{outline:2px solid var(--gold);outline-offset:-8px;border-radius:26px}
+.vine-main{flex:1;min-width:0;min-height:var(--row);display:flex;flex-direction:column;justify-content:center}
+.vine-text{padding:9px 0;text-align:left;font-size:18px;line-height:1.36;color:var(--text);overflow-wrap:anywhere;transition:color .8s}.vine-text .carried{margin-top:2px;color:var(--text2)}
+.vine-row.done .vine-text{color:var(--text2)}
+.vine-more{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 14px}.vine-more .pill{min-height:44px}
+.vine-hint{padding:9px 0;font-size:18px;color:var(--text2)}
+.goal-add{margin:-34px -6px 0;border:0}.goal-add button{flex:0 0 92px;width:92px;height:56px;margin:0 12px 0 0;font-size:22px}.goal-add input{font-size:18px}
+@media(max-height:760px){.vine{margin-top:-34px;padding-bottom:18px}.vine-text{padding:6px 0;line-height:1.28}.vine-text .carried{margin-top:0}.vine-more{padding-bottom:10px}}
 .goal{padding:10px 0}
-.goal-main{flex:1;min-width:0}
-.goal-main .goal-text{width:100%;text-align:left}
-.goal-add{margin-top:18px}
 
 /* Settings, one open at a time */
 /* The small mic for words that go into a box */
@@ -7036,18 +7040,87 @@ voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list
 
 
 // ─── GOALS ───
-const goalDots = goals => h("span", {className:"goal-dots", role:"img", "aria-label":goals.filter(g => g.done).length + " of " + goals.length + " done"}, ...goals.slice(0, 10).map(g => h("i", {className:g.done ? "on" : ""})));
+// Goals grow on one plant. An open goal is a bud, a finished one is a flower in the color of the part of life it is about. A bud is never late, it just hasn't
+// opened yet, so nothing here counts, crosses out or hurries. Each list has its own plant: today a thin stem with small blossoms, the week a stronger one, the month a trunk with full flowers.
+const PLANTS = {
+  daily:{stem:2.8, long:14, wide:.74, rings:[[5, 1]]},
+  weekly:{stem:3.8, long:16.5, wide:.42, rings:[[8, 1]]},
+  monthly:{stem:5.6, long:18.5, wide:.36, rings:[[12, 1], [8, .64]]},
+};
+const bloomed = new Map(); // how far the flower of a goal has opened, 0 to 1
+function drawPetal(g, angle, long, wide, rgb, round = .96) {
+  g.save(); g.rotate(angle); const c = g.createLinearGradient(0, 0, 0, -long); c.addColorStop(0, ofRgb(mixRgb(rgb, [60, 26, 50], .34))); c.addColorStop(.55, `rgb(${rgb})`); c.addColorStop(1, ofRgb(mixRgb(rgb, [255, 255, 255], .34)));
+  fillOf(g, c, () => { g.moveTo(0, 0); g.bezierCurveTo(wide * .9, -long * .3, wide * (.35 + .65 * round), -long * round, 0, -long); g.bezierCurveTo(-wide * (.35 + .65 * round), -long * round, -wide * .9, -long * .3, 0, 0); }); g.restore();
+}
+// `o` is how open it is. Closed, the petals lie folded together inside green sepals. They fan out until they make a full circle.
+function drawBloom(g, x, y, o, lean, rgb, plant, green, size = 1) {
+  g.save(); g.translate(x, y); g.scale(size, size);
+  const wide = Math.max(0, Math.min(1, o)), fold = lean * (1 - wide);
+  glowAt(g, 0, wide ? 0 : -8, 15 + 17 * wide, rgb.join(","), .16 + .2 * wide);
+  plant.rings.forEach(([many, part], ring) => { for(let k = 0; k < many; k++) {
+    const i = k % 2 ? many - 1 - (k - 1) / 2 : k / 2, at = many === 1 ? 0 : i / (many - 1) * 2 - 1, full = (i + .5) / many * 2 - 1 + ring / many; // from the outside in, so the middle petal of a bud lies on top
+    drawPetal(g, fold + at * .26 * (1 - wide) + full * Math.PI * wide, (16 + (plant.long - 16) * wide) * part, 5.4 + (plant.long * plant.wide - 5.4) * wide * part, rgb, .7 + .26 * wide);
+  } });
+  if(wide < .75) { const hold = 1 - wide / .75; [-.62, .62, 0].forEach(a => { g.save(); g.rotate(fold + a * (1 + wide)); fillOf(g, ofRgb(a ? green : mixRgb(green, [255, 255, 255], .14), Math.min(1, hold * 1.6)), () => { const l = 10 * (.5 + .5 * hold), w = 4.4; g.moveTo(0, 2.5); g.bezierCurveTo(w, 0, w * .8, -l * .7, 0, -l); g.bezierCurveTo(-w * .8, -l * .7, -w, 0, 0, 2.5); }); g.restore(); }); }
+  if(wide > .45) { const k = (wide - .45) / .55; discAt(g, 0, 0, 4.6 * k, "#e9b04c"); discAt(g, -.8, -.9, 2.7 * k, "#ffdc8e"); }
+  g.restore();
+}
+function drawLeaf(g, x, y, angle, long, rgb) {
+  if(long < 1) return;
+  g.save(); g.translate(x, y); g.rotate(angle); const c = g.createLinearGradient(0, 0, long, 0); c.addColorStop(0, ofRgb(mixRgb(rgb, [16, 40, 32], .3))); c.addColorStop(1, ofRgb(mixRgb(rgb, [220, 255, 200], .18)));
+  fillOf(g, c, () => { g.moveTo(0, 0); g.bezierCurveTo(long * .25, -long * .42, long * .75, -long * .34, long, 0); g.bezierCurveTo(long * .7, long * .26, long * .25, long * .3, 0, 0); });
+  g.strokeStyle = ofRgb(mixRgb(rgb, [255, 255, 230], .4), .6); g.lineWidth = .8; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(long * .5, -long * .06, long * .86, 0); g.stroke(); g.restore();
+}
+// The plant behind the list. `rows` are {el, goal, rgb, gone}. It grows out of the ground once for each list, and after that only what is new grows.
+function growPlant(rows, kind) {
+  const still = stillness(), light = getTheme() === "light", plant = PLANTS[kind], green = light ? [92, 146, 92] : [104, 158, 108], wood = kind === "monthly" ? mixRgb(green, light ? [140, 100, 66] : [150, 110, 80], .6) : green;
+  const grown = state.plants = state.plants || {}, dust = [], soft = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  let t = 0, was = 0;
+  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
+    if(!w) return;
+    if(!still) t += dt;
+    const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? spots[0] : ground - 60, high = ground - top;
+    was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, the stem always reaches the top bud, also when a row unfolds
+    const tip = ground - was, up = y => (ground - y) / Math.max(1, high), X = y => 68 + 8 * Math.sin((ground - y) * .024) * Math.min(1, (ground - y) / 40) + (still ? 0 : Math.sin(t * .5 + up(y) * 1.6) * 2.6 * up(y) * up(y));
+    // the stem: thick at the ground, thin at the top
+    fillOf(g, `rgba(${light ? "120,86,56" : "190,150,110"},.16)`, () => g.ellipse(X(ground), ground, 26, 4, 0, Math.PI, 0));
+    for(let y = ground; y > tip; y -= 4) {
+      const k = up(y), to = Math.max(tip, y - 5); g.lineCap = "round"; g.lineWidth = plant.stem * (1.15 - .55 * k); g.strokeStyle = ofRgb(mixRgb(wood, green, k)); g.beginPath(); g.moveTo(X(y), y); g.lineTo(X(to), to); g.stroke();
+    }
+    g.strokeStyle = "rgba(255,255,240,.22)"; g.lineWidth = .9; g.beginPath(); for(let y = ground - 3; y > tip; y -= 5) g.lineTo(X(y) - plant.stem * .24, y); g.stroke();
+    // leaves sit between the goals, on the free side
+    const between = spots.length ? spots.map((y, i) => (y + (spots[i + 1] ?? ground - 8)) / 2 + 6) : [ground - 22];
+    between.forEach((y, i) => { const side = i % 2 ? 1 : -1, size = soft((y - tip) / 46), sway = still ? 0 : .07 * Math.sin(t * .8 + i * 2.1); [[side, 1], ...(spots.length > 1 && i % 2 ? [] : [[-side, .72]])].forEach(([s, part]) => drawLeaf(g, X(y + (part < 1 ? 9 : 0)), y + (part < 1 ? 9 : 0), s > 0 ? -.5 + sway : Math.PI + .5 - sway, 17 * part * size, green)); });
+    if(!spots.length) { [-1, 1].forEach(s => drawLeaf(g, X(tip), tip + 1, s > 0 ? -.7 : Math.PI + .7, 13 * soft(was / 60), green)); return; }
+    rows.forEach((r, i) => {
+      const y = spots[i], side = i ? (i % 2 ? 1 : -1) : 0, from = Math.min(ground, y + 17), id = r.goal.id, born = r.born = Math.min(1, (r.born ?? (bloomed.has(id) ? 1 : 0)) + (tip <= from ? dt / .9 : 0)), much = still ? 1 : soft(born);
+      const want = r.goal.done ? 1 : 0; let o = bloomed.has(id) ? bloomed.get(id) : 0;
+      if(still) o = want; else if(born > .7) o = want > o ? Math.min(1, o + dt / 1.7) : Math.max(0, o - dt / .8);
+      if(born >= 1 || still) bloomed.set(id, o);
+      const nod = still ? 0 : Math.sin(t * .75 + i * 1.7), bx = X(from) + side * 17 * much + (side ? nod * .8 : 0), hx = side ? bx : X(y), hy = side ? from + (y - from) * much : y, open = soft(o);
+      if(side) { g.strokeStyle = `rgb(${green})`; g.lineWidth = plant.stem * .62; g.beginPath(); g.moveTo(X(from), from); g.quadraticCurveTo(X(from) + side * 14 * much, from - 1, hx, hy); g.stroke(); }
+      if(r.gone === undefined) { if(much > .02) drawBloom(g, hx, hy, open, side * .34 + nod * .05, r.rgb, plant, green, 1.28 * much * (1 + .07 * Math.sin(Math.PI * soft(o)))); }
+      else { // it came loose: the wind takes it along, and it gets smaller and fades
+        r.gone += dt; const q = Math.min(1, r.gone / 1.5); g.globalAlpha = 1 - soft(q); drawBloom(g, hx + 34 * q * q + 5 * Math.sin(q * 7), hy - 10 * q - 40 * q * q, open, side * .34 + q * 2.4, r.rgb, plant, green, 1.28 - .5 * q); g.globalAlpha = 1;
+      }
+      if(r.burst && o > .55) { r.burst = false; for(let n = 0; n < 9; n++) dust.push({x:hx, y:hy, vx:(chance(n * 3 + i) - .5) * 26, vy:-16 - 20 * chance(n * 5 + i), age:-n * .05, rgb:r.rgb}); }
+    });
+    for(const d of dust) { d.age += dt; if(d.age < 0) continue; d.x += d.vx * dt; d.y += d.vy * dt; d.vy *= 1 - dt * .8; d.vx *= 1 - dt * .8; glowAt(g, d.x, d.y, 4.2, mixRgb(d.rgb, [255, 236, 190], .5).map(Math.round).join(","), .8 * Math.max(0, 1 - d.age / 2)); }
+    while(dust.length && dust[0].age > 2) dust.shift();
+  });
+  canvas.fine = 3; return canvas;
+}
 
 function renderGoals(wrap) {
   const date = state.dayDate, week = weekOf(date), month = monthOf(date), scope = state.goalScope || "daily";
-  const [title, store, key, carried] = {
-    daily:["Today", state.dG, date, g => { const n = dailyGoalStreak(g); return n > 1 ? h("span", {className:"carried"}, "Day " + n) : null; }],
-    weekly:["Week", state.wG, week, g => carriedLabel(g, week)],
-    monthly:["Month", state.mG, month, g => carriedLabel(g, month)],
+  const [title, store, key, carried, when] = {
+    daily:["Today", state.dG, date, g => { const n = dailyGoalStreak(g); return n > 1 ? h("span", {className:"carried"}, "Day " + n) : null; }, "today"],
+    weekly:["Week", state.wG, week, g => carriedLabel(g, week), "this week"],
+    monthly:["Month", state.mG, month, g => carriedLabel(g, month), "this month"],
   }[scope];
   wrap.appendChild(pageTitle("Goals"));
   wrap.appendChild(h("div", {className:"switch"}, ...[["daily","Today"],["weekly","Week"],["monthly","Month"]].map(([id, label]) =>
-    h("button", {className:scope === id ? "on" : "", "aria-pressed":String(scope === id), onClick:() => { state.goalScope = id; state.openGoal = null; state.newGoal = ""; state.allGoals = false; render(); }}, label))));
+    h("button", {className:scope === id ? "on" : "", "aria-pressed":String(scope === id), onClick:() => { state.goalScope = id; state.openGoal = null; state.newGoal = ""; state.allGoals = false; state.plants = null; render(); }}, label))));
 
   const list = (store[key] || []).filter(g => !g.killed), shown = state.allGoals ? list : list.slice(0, 5);
   const input = h("input", {placeholder:"Add a goal", "aria-label":"Add a goal: " + title});
@@ -7060,16 +7133,28 @@ function renderGoals(wrap) {
     state.newGoal = ""; state.allGoals = true; saveGoals(); render();
   };
   input.addEventListener("keydown", e => { if(e.key === "Enter") add(); });
-  wrap.appendChild(h("section", {className:"card goal-list"},
-    list.length > 1 ? goalDots(list) : null,
-    // Tap the words to let a goal go.
-    ...shown.map(g => h("div", {className:"goal"},
-      h("button", {className:"tick" + (g.done ? " on" : ""), "aria-label":(g.done ? "Not done: " : "Done: ") + g.text, "aria-pressed":String(!!g.done), onClick:() => { tickGoal(g); saveGoals(); render(); }}, g.done ? ico("check") : null),
-      h("div", {className:"goal-main"},
-        h("button", {className:"goal-text" + (g.done ? " done" : ""), "aria-expanded":String(state.openGoal === g.id), onClick:() => { state.openGoal = state.openGoal === g.id ? null : g.id; render(); }}, g.text, carried(g)),
-        state.openGoal === g.id ? h("button", {className:"link", "aria-label":"Drop this goal: " + g.text, onClick:() => { killGoal(store, g.id); state.openGoal = null; saveGoals(); render(); }}, "Let it go") : null))),
-    list.length > shown.length ? h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more") : null,
-    h("div", {className:"goal-add"}, input, h("button", {"aria-label":"Add", onClick:add}, ico("plus")))));
+
+  const css = getComputedStyle(document.documentElement), toRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const rows = shown.map(g => {
+    const part = SECTIONS.find(s => s.id === partOfGoal(g)), color = css.getPropertyValue(part ? part.color.slice(4, -1) : "--gold").trim(), open = state.openGoal === g.id, row = {goal:g, rgb:mixRgb(toRgb(color), [255, 255, 255], .32).map(Math.round)};
+    const show = () => { row.el.classList.toggle("done", !!g.done); bud.setAttribute("aria-pressed", String(!!g.done)); bud.setAttribute("aria-label", (g.done ? "Not done: " : "Done: ") + g.text); };
+    const tick = () => { tickGoal(g); row.burst = g.done && !stillness(); saveGoals(); if(open) { state.openGoal = null; render(); } else show(); };
+    const bud = h("button", {className:"vine-bud", onClick:tick});
+    row.el = h("div", {className:"vine-row"}, bud, h("div", {className:"vine-main"},
+      h("button", {className:"vine-text", "aria-expanded":String(open), onClick:() => { state.openGoal = open ? null : g.id; render(); }}, g.text, carried(g)),
+      open ? h("div", {className:"vine-more"},
+        h("button", {className:"pill", onClick:tick}, withIcon(g.done ? "back" : "check", g.done ? "Not yet" : "Done")),
+        // It is let go right away. The flower only takes its time to leave.
+        h("button", {className:"pill", "aria-label":"Let this goal go: " + g.text, onClick:() => {
+          killGoal(store, g.id); state.openGoal = null; saveGoals(); row.gone = 0; row.el.classList.add("leaving");
+          setTimeout(() => { if(state.view === "goals" && row.el.isConnected) render(); }, stillness() ? 0 : 1500);
+        }}, "Let it go")) : null));
+    show(); return row;
+  });
+  wrap.appendChild(h("section", {className:"vine", "aria-label":title}, growPlant(rows, scope), ...rows.map(r => r.el),
+    list.length ? null : h("div", {className:"vine-row"}, h("div", {className:"vine-bud"}), h("div", {className:"vine-main"}, h("div", {className:"vine-hint"}, "What would you like to do " + when + "?"))),
+    list.length > shown.length ? h("div", {className:"vine-row"}, h("div", {className:"vine-bud"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null));
+  wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the plant, where a new one would go into the ground
 }
 
 // Settings open one at a time.
