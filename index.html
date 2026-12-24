@@ -505,11 +505,11 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .visit{--bg:#17121c;--veil:rgba(15,11,18,.9),rgba(15,11,18,.8);position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
 .visit::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 46% at 50% 50%,var(--veil));animation:fadeIn .8s ease both;transition:opacity .8s}
 .visit.by-lake{--veil:rgba(15,11,18,.74),rgba(15,11,18,.5);z-index:510}html[data-sky="night"] .visit{--bg:#15132a}
-html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,248,236,.95),rgba(248,232,212,.86)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,249,238,.93),rgba(246,210,170,.68)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
+html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,252,246,.95),rgba(255,244,229,.9)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,254,251,.9),rgba(255,250,242,.62)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
 .visit-who p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
 .visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}.talk-result.held{opacity:0}.talk-result{transition:opacity .5s ease}
-.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
+html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
 @keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
 .scene .act{transform-box:view-box;transform-origin:110px 140px;animation:2.4s .35s ease-in-out both}
@@ -860,7 +860,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
 /* Writing */
 .modal.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink);--text2:#d3c6ba;--sheet:rgba(255,226,186,.115);--sheet-edge:rgba(255,214,150,.3);--shade:0 16px 40px -20px rgba(0,0,0,.7);--under:#241a26;--card:rgba(48,36,46,.86);background:linear-gradient(#17131f,#2a1d2b 42%,#4a2f33 80%)}
-html[data-theme="light"] .modal.writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 14px 34px -16px rgba(120,76,24,.5);--under:#fffaf2;--card:rgba(255,252,246,.94);background:linear-gradient(#cfe4ea,#f6ebd8 40%,#fdd9ae 80%)}
+html[data-theme="light"] .modal.writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 12px 28px -14px rgba(214,140,84,.42);--under:#fffdf9;--card:rgba(255,254,251,.96);--orange:#e2820f;--pink:#de4f95;--brown:#d96b43;--blue:#3b82dc;--yellow:#cc9a00;--purple:#7c5cd8;--green:#38a653;--teal:#14a591;background:linear-gradient(#c2e7f8,#e9f6fa 22%,#fff7ea 44%,#ffdab2 82%)}
 html[data-sky="night"] .modal.writing{--card:rgba(40,35,62,.86);background:linear-gradient(#12111f,#1f1b36 42%,#383158 80%)}html[data-sky="night"][data-theme="light"] .modal.writing{--card:rgba(253,252,255,.92);background:linear-gradient(#cdd3ee,#e9e5f4 40%,#d6cdec 80%)}
 .writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
 .paper,.writing .step textarea.quiet{background:var(--sheet);box-shadow:var(--shade)}.paper{margin-top:20px;border:1px solid var(--sheet-edge);border-radius:28px;transition:border-color .4s,box-shadow .4s}
@@ -876,7 +876,7 @@ html[data-sky="night"] .modal.writing{--card:rgba(40,35,62,.86);background:linea
 .write-said{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px auto 0;max-width:320px;text-align:center;font-size:16px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere}
 .write-kinds{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin-top:24px}.write-kind:last-child:nth-child(odd){grid-column:1/-1}
 .write-kind{--ink:oklch(.83 var(--k) var(--h));--tint:oklch(.76 var(--k) var(--h)/.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(96px,15dvh,122px);padding:10px 8px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);background:radial-gradient(78% 74% at 50% 24%,var(--tint),transparent),var(--card);box-shadow:var(--shade);transition:transform .25s,opacity .3s,box-shadow .3s,background .3s}
-html[data-theme="light"] .write-kind{--ink:oklch(.52 calc(var(--k)*1.05) var(--h));--tint:oklch(.8 var(--k) var(--h)/.5)}
+html[data-theme="light"] .write-kind{--ink:oklch(.56 calc(var(--k)*1.5) var(--h));--tint:oklch(.86 calc(var(--k)*1.25) var(--h)/.6)}
 .write-kind .ico{margin-bottom:5px;font-size:25px;color:var(--ink)}
 .write-kind b{font-size:17px;font-weight:600}.write-kind small{font-size:14px;line-height:1.3;color:var(--text2)}
 .write-kind.on{transform:scale(1.03);--tint:oklch(.76 var(--k) var(--h)/.6);border-color:var(--ink);box-shadow:0 0 34px 2px oklch(.76 var(--k) var(--h)/.45)}.write-kinds:has(.on) .write-kind:not(.on){opacity:.45}
@@ -2745,6 +2745,8 @@ function closeModal() { if(voice.rec?.kind === "draft") stopTalking(); keepTyped
 // What someone writes becomes a light, the same one that floats on the water in History later. It waits at the top of the page, grows a little with the words, takes the color
 // of what it is, and when it is saved it goes down onto the water. One question per page: the words, what it is, what it is about.
 const WRITE_TONES = {win:[250, 204, 100], gratitude:[242, 160, 130], thought:[128, 170, 226], feeling:[128, 170, 226], rant:[128, 170, 226], struggle:[190, 160, 128], loss:[132, 134, 222], goal:[116, 196, 136]}, WRITE_WAITING = [255, 214, 150];
+// On a light page a soft color turns gray over blue water, and mixing in brown makes it mud. So there it gets purer instead of darker, with white light under it.
+const clearOf = c => { const mid = (c[0] + c[1] + c[2]) / 3, [r, g, b] = c.map(v => Math.max(0, Math.min(255, mid + (v - mid) * 1.75))); return [r, r > g && g > b ? g - (g - b) * .16 : g, b]; }; // warm ones a little warmer, or yellow turns green over blue
 // In pairs, wherever someone picks one: what was good, what was hard, then what is on their mind and what comes next. Each line is what they would say themselves.
 const KIND_ORDER = ["win", "gratitude", "struggle", "loss", "thought"], inPairs = types => [...types].sort((a, b) => KIND_ORDER.indexOf(a.id) - KIND_ORDER.indexOf(b.id));
 // The same colors for the cards, as hue and strength. The theme gives them all one lightness, so none of them pushes forward and they sit in the light of the lake.
@@ -2789,13 +2791,14 @@ function writeLight(form, top) {
     const low = L.away < .25 ? keys ? Math.max(260, Math.min(tall, keys - canvas.getBoundingClientRect().top)) : L.lowTo : tall, shore = L.away < .25 ? low - Math.min(150, low * .32) : tall * .8, glide = still || !L.low ? 1 : 1 - Math.exp(-dt * 6); L.lowTo = low;
     L.low = (L.low || 0) + (low - (L.low || 0)) * glide; L.shore = (L.shore || 0) + (shore - (L.shore || 0)) * glide;
     if(L.hear > .3 && L.t - L.drop > .4) { L.drop = L.t; L.rings.push({x:w * (.5 + .16 * (Math.random() - .5)), d:.24 + .34 * Math.random(), t:0, much:L.hear}); }
-    const H = L.shore, deep = L.low - H, t = L.t, warm = night ? pick([112, 98, 190], [178, 164, 226]) : pick([214, 122, 66], [255, 190, 116]), tone = pale ? mixRgb(L.rgb, [226, 132, 30], .3) : L.rgb, rgb = ofRgb(tone, 1).slice(5, -3), line = (c, a) => ofRgb(c, Math.max(0, a));
+    const H = L.shore, deep = L.low - H, t = L.t, warm = night ? pick([112, 98, 190], [178, 164, 226]) : pick([214, 122, 66], [255, 190, 116]), tone = pale ? clearOf(L.rgb) : L.rgb, rgb = ofRgb(tone, 1).slice(5, -3), line = (c, a) => ofRgb(c, Math.max(0, a));
     g.save(); g.translate(w / 2, H); g.scale(1, .55); glowAt(g, 0, 0, w * .95, warm.join(), pick(.42, .6) + .05 * Math.sin(t * .4)); g.restore();
-    fillOf(g, ofRgb(night ? pick([44, 38, 72], [176, 172, 208]) : pick([62, 38, 44], [198, 204, 184]), pick(.6, .62)), () => hill(g, w, H, tall * .075, .76));
-    fillOf(g, ofRgb(night ? pick([34, 30, 58], [158, 156, 196]) : pick([46, 30, 40], [172, 188, 164]), pick(.75, .7)), () => hill(g, w, H, tall * .052, .2));
-    const water = g.createLinearGradient(0, H, 0, L.low); water.addColorStop(0, ofRgb(night ? pick([66, 58, 110], [206, 200, 232]) : pick([104, 62, 50], [252, 218, 178]))); water.addColorStop(.4, ofRgb(night ? pick([40, 36, 72], [184, 184, 220]) : pick([54, 38, 52], [206, 216, 208]))); water.addColorStop(1, ofRgb(pick([24, 20, 36], night ? [160, 164, 208] : [158, 200, 208])));
+    fillOf(g, ofRgb(night ? pick([44, 38, 72], [176, 172, 208]) : pick([62, 38, 44], [206, 226, 186]), pick(.6, .85)), () => hill(g, w, H, tall * .075, .76));
+    fillOf(g, ofRgb(night ? pick([34, 30, 58], [158, 156, 196]) : pick([46, 30, 40], [172, 214, 176]), pick(.75, .85)), () => hill(g, w, H, tall * .052, .2));
+    const water = g.createLinearGradient(0, H, 0, L.low); water.addColorStop(0, ofRgb(night ? pick([66, 58, 110], [206, 200, 232]) : pick([104, 62, 50], [255, 236, 210]))); water.addColorStop(.4, ofRgb(night ? pick([40, 36, 72], [184, 184, 220]) : pick([54, 38, 52], [208, 239, 245]))); water.addColorStop(1, ofRgb(pick([24, 20, 36], night ? [160, 164, 208] : [126, 205, 230])));
     g.fillStyle = water; g.fillRect(0, H, w, tall - H + 1);
     g.save(); g.translate(w / 2, H); g.scale(1, .1); glowAt(g, 0, 0, w * .6, (pale ? [255, 250, 236] : mixRgb(warm, [255, 220, 180], .3)).map(Math.round).join(), pick(.4, .8)); g.restore(); // haze, so sky and water have no hard line between them
+    if(pale) { g.save(); g.translate(w / 2, H + deep * .4); g.scale(.34, 1); glowAt(g, 0, 0, deep * .8, "255,253,246", .85); g.restore(); glowAt(g, w / 2, top(), 96, "255,253,246", form.sent ? 0 : .9); }
     g.save(); g.translate(w / 2, H + deep * .4); g.scale(.3, 1); glowAt(g, 0, 0, deep * .75, rgb, pick(.12, .2) + .16 * L.size + .1 * L.beat + .25 * L.hear); g.restore();
     for(let i = 0; i < 26; i++) { // light broken up by small waves
       const d = .04 + .94 * chance(i * 3 + 1), near = i % 2 === 0, x = w * (.5 + (chance(i * 7 + 2) - .5) * (near ? .1 + .3 * d : 1.05)) + Math.sin(t * .22 + i) * 9, a = Math.max(0, Math.sin(t * (.45 + .3 * chance(i)) + i * 2.1)), long = (5 + 20 * d) * (.7 + .5 * chance(i * 5));
@@ -2812,17 +2815,19 @@ function writeLight(form, top) {
       });
     });
     others.forEach((m, i) => { // what was already said today
-      const c = WRITE_TONES[m.type] || WRITE_WAITING, d = [.3, .52, .74, .2, .46, .8, .62][i], x = w * [.2, .82, .33, .66, .08, .7, .93][i] + Math.sin(t * .17 + i * 2) * 5, flat = H + deep * d + Math.sin(t * .7 + i * 1.9) * 1.6, r = 2.4 + 3 * d;
+      const c = pale ? clearOf(WRITE_TONES[m.type] || WRITE_WAITING) : WRITE_TONES[m.type] || WRITE_WAITING, d = [.3, .52, .74, .2, .46, .8, .62][i], x = w * [.2, .82, .33, .66, .08, .7, .93][i] + Math.sin(t * .17 + i * 2) * 5, flat = H + deep * d + Math.sin(t * .7 + i * 1.9) * 1.6, r = 2.4 + 3 * d;
       const y = flat - L.rings.reduce((n, q) => n + (q.reach ? 4 : 2.4) * q.much * (1 - q.t / life(q)) * Math.exp(-(((Math.hypot(x - q.x, (flat - q.y) / .24) - q.r) / 12) ** 2)), 0); // a ring that passes lifts it a little
-      glowAt(g, x, y, r * 6, ofRgb(pale ? mixRgb(c, [120, 70, 20], .15) : c, 1).slice(5, -3), pick(.42, .5)); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], .6), .95));
-      g.save(); g.translate(x, y + r * 2.6); g.scale(.5, 1.5); glowAt(g, 0, 0, r * 2.4, c.join(), pick(.34, .4)); g.restore();
+      if(pale) glowAt(g, x, y, r * 6.5, "255,253,248", 1);
+      glowAt(g, x, y, r * (pale ? 5 : 6), c.map(Math.round).join(), pick(.42, .7)); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], pick(.6, .15)), .95)); if(pale) discAt(g, x, y, r * .5, "rgba(255,255,250,.95)");
+      g.save(); g.translate(x, y + r * 2.6); g.scale(.5, 1.5); glowAt(g, 0, 0, r * 2.4, c.map(Math.round).join(), pick(.34, .5)); g.restore();
     });
     // Saved: it goes down onto the water, and where it lands a wave goes out. A goal rises instead, up to the tree.
     const goal = form.kind === "goal", land = H + deep * .42, p = easy(L.sent / (goal ? .65 : .9)), up = goal ? Math.max(0, L.sent - .85) : 0;
     if(!goal && L.sent > .8 && !L.landed) { L.landed = true; L.beat = 1; L.rings.push({x:w / 2, d:.42, t:0, much:1, reach:170}); }
     const y0 = top() + ((goal ? tall * .4 : land) - top()) * p - up * up * 260, big = (1 + .06 * Math.sin(t * .9) + .16 * L.beat + .5 * L.hear) * (goal ? 1 + 1.5 * p : 1 + .9 * Math.sin(Math.PI * p) - .3 * p), on = Math.max(0, 1 - up / .5);
+    if(pale) glowAt(g, w / 2, y0, (38 + 52 * L.size) * big * 1.5, "255,253,246", .8 * on);
     [[1.45, .2, .3], [1, .22, .3], [.6, .2, .3]].forEach(([k, dim, bright]) => glowAt(g, w / 2, y0, (38 + 52 * L.size) * big * k, rgb, pick(dim, bright) * on)); // three soft ones, so it has no edge
-    const r = (9 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .8), on)); c.addColorStop(.5, ofRgb(mixRgb(L.rgb, [255, 255, 250], .3), .92 * on)); c.addColorStop(1, ofRgb(L.rgb, 0)); discAt(g, w / 2, y0, r, c);
+    const r = (9 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .8), on)); c.addColorStop(.5, ofRgb(mixRgb(tone, [255, 255, 250], .3), .92 * on)); c.addColorStop(1, ofRgb(tone, 0)); discAt(g, w / 2, y0, r, c);
   });
 }
 // The sheet to write on, with a mic in its corner. Talking adds to what is already there, so a thought can start in writing and end out loud. The words only land here: nothing is saved or sorted until they choose to.
@@ -3602,7 +3607,9 @@ function drawFriend(who, move, hush, meet) {
   const plan = doing(who, move), d = plan ? drawingOf(who, "steady") : "", [, front = "", behind = ""] = !plan || ["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/stop-color="(#\w+)"/) || [])[1] || "#ffc53d", OWN[who], who);
   const scene = h("div", {className:"scene" + (hush ? " hush" : ""), "aria-hidden":"true"});
   scene.innerHTML = '<svg viewBox="0 -24 220 188">' + (plan ? d : moveOf(who, move)) + "</svg>";
-  if(plan) requestAnimationFrame(() => { if(!scene.isConnected) return; useHands(scene.firstChild, plan).go(0, plan.from); surround(scene.firstChild, plan, plan.from, move === "focus" ? "" : front, move === "focus" ? front : behind); });
+  // They can be drawn a moment before they are shown, so the move waits until they are really there.
+  const since = performance.now(), begin = () => requestAnimationFrame(() => { if(!scene.isConnected) { if(performance.now() - since < 5000) begin(); return; } useHands(scene.firstChild, plan).go(0, plan.from); surround(scene.firstChild, plan, plan.from, move === "focus" ? "" : front, move === "focus" ? front : behind); });
+  if(plan) begin();
   return h("div", {className:"friend"}, scene, meet ? h("div", {className:"talk-sub"}, "With you today: " + (NAMES[who] || GROUPS.cat)) : null);
 }
 // In a crisis there is no character, only the help.
@@ -3621,11 +3628,11 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on =
   const layer = front => alive(Object.assign(h("canvas", {className:"air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
     if(!front) { clock.t += dt; if(ended) clock.left += dt; }
     const pale = getTheme() === "light", x0 = w / 2, y0 = tall / 2, size = Math.min(w * .4, 172), start = from ? from() : tall - 84, away = easy(clock.left / .8);
-    if(!front) { const glow = pale ? mixRgb(rgb, [255, 236, 200], .4) : rgb; glowAt(g, x0, y0, size * (1.5 + .06 * Math.sin(clock.t * 1.4) + .5 * away), glow.map(Math.round).join(), (pale ? .5 : .3) * easy(clock.t / .9) * (1 - away)); }
+    if(!front) { if(pale) glowAt(g, x0, y0, size * 1.7, "255,254,250", .95 * easy(clock.t / .9) * (1 - away)); else glowAt(g, x0, y0, size * (1.5 + .06 * Math.sin(clock.t * 1.4) + .5 * away), rgb.map(Math.round).join(), .3 * easy(clock.t / .9) * (1 - away)); }
     lights.forEach(q => {
       const k = easy((clock.t - q.late) / 1.05), turn = q.a + clock.t * q.fast + 2.2 * (1 - k), near = Math.sin(turn); if(k <= 0 || (near > 0) !== front) return;
       const x = x0 + Math.cos(turn) * size * q.wide * k * (1 + .7 * away), up = y0 + q.y * size * .62 + near * 16 + Math.sin(clock.t * .9 + q.a) * 5, y = start + (up - start) * k - away * away * (90 + 120 * q.warm);
-      const a = Math.min(1, k * 1.6) * (1 - away) * (.62 + .3 * near) * (.75 + .25 * Math.sin(clock.t * 2.1 + q.a * 3)), c = q.warm > .6 ? (pale ? [236, 160, 52] : [255, 226, 160]) : pale ? rgb.map(v => v * .84) : mixRgb(rgb, [255, 255, 250], .3), r = q.r * (1 + .3 * near);
+      const a = Math.min(1, k * 1.6) * (1 - away) * (.62 + .3 * near) * (.75 + .25 * Math.sin(clock.t * 2.1 + q.a * 3)), c = q.warm > .6 ? (pale ? [255, 178, 40] : [255, 226, 160]) : pale ? clearOf(rgb) : mixRgb(rgb, [255, 255, 250], .3), r = q.r * (1 + .3 * near);
       glowAt(g, x, y, r * 5, c.map(Math.round).join(), a * .5); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], pale ? .25 : .55), a));
     });
   });
