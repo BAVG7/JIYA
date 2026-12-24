@@ -511,6 +511,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,248,236,.95),rgba(248,232,212,.86)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,249,238,.93),rgba(246,210,170,.68)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
 .visit-who p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
+.visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}.talk-result.held{opacity:0}.talk-result{transition:opacity .5s ease}
 .visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
 @keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
@@ -525,7 +526,6 @@ html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,248,236,.95),rgba(2
 .scene .x-shot{animation-name:x-shot;animation-duration:.8s;animation-timing-function:linear}.scene .x-arc{animation:x-arc .8s calc(.5s + var(--d,0s)) both}.scene .x-reach{animation-name:x-reach;animation-duration:.9s;transform-origin:0 50%}
 .scene .x-orbit{transform-box:view-box;transform-origin:110px 80px;animation-name:x-orbit;animation-duration:2.3s;animation-timing-function:ease-in-out}
 /* Once it has played, changing an entry doesn't play it again */
-.rested .scene .act{animation:none}.rested .scene .act-turns .hairs{animation:none}.rested .scene .fx{animation:none}.rested .scene .x-stay{opacity:1}
 @keyframes a-grow{0%,100%{transform:none}16%{transform:scale(1.05,.9)}42%,74%{transform:scale(1.26)}50%{transform:scale(1.22)}58%{transform:scale(1.27)}66%{transform:scale(1.23)}}
 @keyframes a-jump{0%,100%{transform:none}12%{transform:scale(1.06,.88);animation-timing-function:cubic-bezier(.2,.7,.5,1)}30%{transform:translateY(-38px);animation-timing-function:cubic-bezier(.5,0,.8,.3)}48%{transform:scale(1.06,.9);animation-timing-function:cubic-bezier(.2,.7,.5,1)}62%{transform:translateY(-20px);animation-timing-function:cubic-bezier(.5,0,.8,.3)}76%{transform:scale(1.03,.96)}}
 @keyframes a-spin{0%,100%{transform:none}15%{transform:scaleX(-1)}30%{transform:none}45%{transform:translateY(-14px) scaleX(-1)}60%{transform:translateY(-14px)}78%{transform:scaleX(-1)}}
@@ -2870,7 +2870,7 @@ function renderWriting(modal) {
     form.much = () => 1; form.sent = text;
     // The light lands, and then whoever is with them today is there, in the middle. It is one moment, and a tap ends it.
     const end = () => { document.querySelector(".modal-bg")?.classList.add("fading"); setTimeout(after, 420); };
-    const guest = list ? visit(list, {wait:1050, says:text, rgb:form.rgb, gone:end, from:() => form.light.shore + (form.light.low - form.light.shore) * .42}) : null; form.brief = !guest; form.met = !!guest; render();
+    const guest = list ? visit(list, {wait:1050, says:text, rgb:form.rgb, gone:end, on:"by-lake", from:() => form.light.shore + (form.light.low - form.light.shore) * .42}) : null; form.brief = !guest; form.met = !!guest; render();
     const timer = guest ? 0 : setTimeout(end, list ? 1950 : 1300);
     form.skip = () => { form.skip = null; clearTimeout(timer); if(guest) guest.leave(); else end(); };
   };
@@ -3590,7 +3590,7 @@ function afterLog(list) {
 }
 // For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
 // light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
-function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone} = {}) {
+function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = ""} = {}) {
   document.querySelector(".visit")?.remove();
   const friend = friendFor(list);
   if(!friend) return null;
@@ -3614,8 +3614,8 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone} = {}
   };
   setTimeout(() => {
     if(ended) return;
-    over = h("div", {className:"visit" + (from ? " by-lake" : "")}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
-    document.body.append(over); if(!from) addEventListener("pointerdown", leave);
+    over = h("div", {className:"visit " + on, ...(on === "on-talk" ? {onClick:leave} : {})}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
+    document.body.append(over); if(!on) addEventListener("pointerdown", leave);
     setTimeout(leave, 4300);
   }, wait);
   return {leave};
@@ -6344,7 +6344,7 @@ function saveEntries(r, heard, c) {
 }
 function addResult(out) {
   const old = voice.result && voice.result.date === out.date ? voice.result : null;
-  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person} : out;
+  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person, met:old.met} : out;
 }
 // Typed text takes the same path as speech, without the listening.
 async function sortTyped(text) {
@@ -6410,11 +6410,14 @@ function drawResult() {
   const row = (...kids) => h("div", {className:"entry-row"}, ...kids);
   const button = (label, onClick, cls) => h("button", {className:"btn " + (cls || "btn-ghost"), onClick}, label);
   const crisis = IN_CRISIS.test(found.map(m => m.text).join(" "));
-  if(r.friend === undefined) r.friend = friendFor(found);
-  else r.friend?.classList.add("rested");
+  // The same moment as after writing: first whoever is with them today, then what was saved. Once per talk, so an answer to a question doesn't bring them back.
+  if(!r.met) {
+    r.met = true;
+    r.held = !crisis && !!visit(found, {says:"Saved", rgb:WRITE_TONES[found[0]?.type], from:() => r.from || innerHeight * .6, on:"on-talk", gone:() => { r.held = false; document.querySelector(".talk-result")?.classList.remove("held"); }});
+  }
+  box.classList.toggle("held", !!r.held);
   if(crisis) { r.goals = []; r.people = []; r.person = null; r.question = ""; } // nothing else to answer now
   const parts = [
-    r.friend,
     h("h1", null, crisis ? CARE.see : "Saved " + found.length + (found.length === 1 ? " thing" : " things")),
     h("div", {className:"talk-sub" + (crisis ? " care" : "")}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : "I couldn't sort this one. What is it?"),
     ...found.map(m => renderEntry(m, r.date, drawResult)),
@@ -6747,6 +6750,7 @@ function updateTalk() {
   if(mode !== "idle") screen.classList.add("ready");
   const s = voiceSettings(), ready = s.groqKey || s.deepgramKey;
   const showResult = mode === "idle" && !!voice.result;
+  if(showResult && !voice.result.met) { const orb = screen.querySelector(".talk-orb").getBoundingClientRect(); if(orb.height) voice.result.from = orb.top + orb.height / 2; } // their light rises from the mic
   screen.querySelector(".talk-face").hidden = showResult;
   screen.querySelector(".talk-result").hidden = !showResult;
   updateTalkSync();
