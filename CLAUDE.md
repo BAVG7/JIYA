@@ -65,6 +65,7 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - Motion is slow and small (5 seconds or longer), never carries information by itself, and stops with `prefers-reduced-motion`. The sparkles (`#dust`) pause when nobody can see them.
 
 - **No emojis anywhere in the interface.** Use the thin line icons in `ICONS` through `ico(name)` or `withIcon(name, text)`.
+- **Nothing may look washed out in light mode.** On cream, a thin see-through color turns gray or beige, and yellow or white melts into the page. So everything to tap or fill in is a white sheet with a clear edge (`--soft`, `--edge`, `--lift`), a tint is mixed with white (`--sheet-white`), never with transparent, and lights use deeper colors there (`lanterns()`, `LANTERNS_LIGHT`). Anything white or yellow needs something behind it to stand out from, such as the sky on the look-back pages. Check words at 4.5 to 1 (large ones and icons 3 to 1) in light by day, light in the evening and dark.
 - No boxes around sections. A `.card` is just space and a serif title. Use a tinted `.sky-panel`, `.tile` or `.thought` only for something to tap.
 - Headings, big numbers and quotes use `var(--serif)`. Everything else is DM Sans, 14px or larger (times under a thought are 13px, bottom bar labels 12px).
 - `--gold` is for words and lines. `--honey` with `--honey-ink` is for anything filled in, such as the mic and main buttons. The logo and app icon stay peach.

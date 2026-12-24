@@ -56,15 +56,18 @@ function themeFor(choice) {
 html[data-theme="light"]{
   --bg:#f5ede0;--bg2:#fbf6ec;--bg3:#ede2cf;--border:#d9ccb5;--border2:#c4b398;
   --gold:#85570f;--gold-dim:#85570f40;--honey:#f4b33f;--honey-ink:#33200a;--lamp:250,190,56;--lamp-in:.72;--lamp-mid:.36;--lamp-out:.11;--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
-  --green:#5a9e5a;--red:#b85555;--blue:#5a82b8;--purple:#6a5ca8;--orange:#c88834;--teal:#5a9e8a;--yellow:#b89824;--pink:#b05a88;--brown:#8a6a4a;
+  --green:#2c7f42;--red:#b0403f;--blue:#2b68bd;--purple:#6549c0;--orange:#96500a;--teal:#0e7769;--yellow:#8a6500;--pink:#b5347a;--brown:#935426;
   --shadow-soft:0 2px 6px rgba(90,70,40,.08);
-  --sun:240,140,50;--moon:110,102,191;--glow:var(--sun);--glow-strength:.24;--soft:rgba(110,80,40,.075);--hair:rgba(90,65,35,.14);
+  --sun:240,140,50;--moon:110,102,191;--glow:var(--sun);--glow-strength:.24;--soft:rgba(255,253,248,.88);--hair:rgba(90,60,25,.24);--edge:rgba(150,98,36,.34);--sheet-white:#fffdf8;--lift:0 0 0 1px var(--edge),0 8px 18px -14px rgba(120,76,24,.5);
   --gold-soft-bg:rgba(160,133,86,.1);
   --gold-soft-bg-strong:rgba(160,133,86,.18);
   --red-soft-bg:rgba(184,85,85,.1);
   --orange-soft-bg:rgba(200,136,52,.12);
   --orange-soft-border:rgba(200,136,52,.4);
 }
+/* On cream, a thin see-through color turns gray or beige. So in light mode everything to tap or fill in is a white sheet with a clear edge, and colors are mixed with white, never with the page. */
+html[data-theme="light"] :where(input,textarea,.panel,.entry,.opt,.pill,.btn-ghost,.btn-some,.switch,.set-line,.cast-one){box-shadow:var(--lift)}
+html[data-theme="light"] .steps.night{--edge:rgba(87,78,168,.36)}html[data-theme="light"] .steps.morning{--edge:rgba(176,84,44,.34)}html[data-theme="light"] :is(.writing,.switch.quiet,.goal-add){--lift:0 0 #0000}html[data-theme="light"] .step .pill.add,html[data-theme="light"] .opt.on,html[data-theme="light"] .pill.on{box-shadow:none}html[data-theme="light"] .opt.on{background:color-mix(in srgb,var(--tone) 24%,var(--sheet-white))}html[data-theme="light"] .pill.on{background:color-mix(in srgb,var(--honey) 30%,var(--sheet-white))}html[data-theme="light"] .step .pill.add{border-color:rgba(110,74,36,.55)}
 html[data-sky="night"]{--glow:var(--moon)}
 html,body{color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 body{padding-top:var(--safe-top);padding-bottom:calc(84px + var(--safe-bot))}
@@ -162,7 +165,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 @media(prefers-reduced-motion:reduce){.ask-caught b{animation:none}}
 .ask-dots{display:flex;gap:9px;margin-top:auto;padding-top:14px}
 .ask-dots i{width:6px;height:6px;border-radius:50%;background:var(--text);opacity:.2;transition:opacity .6s,background .6s}
-.ask-dots i.past{opacity:.55}
+.ask-dots i.past{opacity:.55}html[data-theme="light"] .ask-dots i:not(.on,.past){opacity:.34}html[data-theme="light"] .slab-dots i:not(.on){opacity:.36}
 .ask-dots i.on{opacity:1;background:var(--mic)}
 .talk-space{margin-bottom:auto}
 .talk-orb{width:min(68vw,36vh,290px);aspect-ratio:1;border-radius:50%;flex-shrink:0;margin-top:8px}
@@ -275,6 +278,7 @@ html[data-theme="light"] .saved-dots i{box-shadow:inset 0 0 0 1px rgba(80,50,20,
 .world-bubble{padding:0 4px;font-size:14px;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 13%,transparent) 72%);animation:float 11s ease-in-out infinite,flowy 13s ease-in-out infinite;transform:none;translate:-50% -50%}
 @keyframes flowy{0%,100%{border-radius:54% 46% 52% 48%/48% 54% 46% 52%}33%{border-radius:46% 54% 45% 55%/55% 46% 54% 45%}66%{border-radius:52% 48% 56% 44%/45% 52% 48% 55%}}
 .world-bubble span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--text)}
+html[data-theme="light"] .world-bubble{background:radial-gradient(circle at 34% 28%,color-mix(in srgb,currentColor 12%,#fff),color-mix(in srgb,currentColor 42%,#fff) 88%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 55%,transparent),0 10px 20px -14px currentColor}
 .world-bubble.long{font-size:12px}
 .part-head p{text-align:center;text-wrap:balance;margin-top:6px;color:var(--text2);font-size:16px;line-height:1.4}
 .links.mid{justify-content:center}
@@ -286,7 +290,7 @@ html[data-theme="light"] .saved-dots i{box-shadow:inset 0 0 0 1px rgba(80,50,20,
 .times-head{text-align:center;font-size:15px;line-height:1.4;color:var(--text2);margin:0}
 .deck.bits{gap:10px;align-items:stretch;animation:label-in .6s both}
 .bit{flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;width:100%;min-width:0;padding:14px 16px 12px;border-radius:22px;text-align:left;font:400 15px/1.45 "DM Sans",sans-serif;color:var(--text);background:color-mix(in srgb,var(--bit,var(--gold)) 11%,transparent)}
-.deck.two .bit{flex-basis:calc(50% - 5px)}.bit:active{opacity:.7}
+html[data-theme="light"] :not(.room) .bit{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bit,var(--gold)) 34%,transparent)}.deck.two .bit{flex-basis:calc(50% - 5px)}.bit:active{opacity:.7}
 .bit-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .bit-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;font-size:13px;color:var(--text2)}.bit-foot .ico{font-size:15px}
 .bit-full{padding:18px 22px 8px;border-radius:26px;background:color-mix(in srgb,var(--bit,var(--gold)) 11%,transparent);animation:unfold .45s cubic-bezier(.2,.7,.2,1) both}@keyframes unfold{from{opacity:0;transform:scale(.95)}}
@@ -343,7 +347,7 @@ html[data-theme="light"] .saved-dots i{box-shadow:inset 0 0 0 1px rgba(80,50,20,
 .living.sleep{height:176px}
 html:not([data-theme="light"]) .step input[type=time]{color-scheme:dark}
 .faces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;--rough:#8fb0d6;--neutral:#b3a8cb;--good:#93bd9f;--fire:#d8c078}
-html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52;--fire:#ab7600}
+html[data-theme="light"] .faces{--rough:#2b68bd;--neutral:#6f52b8;--good:#2c7f42;--fire:#a86a00}html[data-theme="light"] .faces button:not(.on) span{background:color-mix(in srgb,var(--own) 22%,var(--sheet-white));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--own) 45%,transparent)}
 .faces button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0;font-size:16px;font-weight:600;color:var(--text);transition:opacity .35s}
 .faces .rough{--own:var(--rough)}.faces .neutral{--own:var(--neutral)}.faces .good{--own:var(--good)}.faces .fire{--own:var(--fire)}
 .faces span{width:66px;height:66px;border-radius:50%;color:var(--own);background:color-mix(in srgb,var(--own) 20%,transparent);transition:background .35s,color .35s}
@@ -375,7 +379,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 .bye .step > *{animation:bye-in 1.1s ease-out both}
 .bye .step > h2{animation-delay:.7s}.bye .step > .bye-next{animation-delay:1.6s}.bye .step > .bye-quote,.bye .step > .breath{animation-delay:2.8s}.bye .step > .btn{animation-delay:3.4s}
 @keyframes bye-in{from{opacity:0;transform:translateY(8px)}}
-.modal.looking{--mic:var(--honey);--mic-ink:var(--honey-ink)}.looking .step{margin-top:0!important}.look{flex:1;height:0;min-height:230px;width:calc(100% + 48px);margin:0 -24px}.look.week{max-height:min(58vh,440px);margin-top:auto}.modal.looking .look.week~.btn-skip{margin-bottom:auto}.modal.looking .step > .btn{flex-shrink:0;margin-top:26px;animation-delay:1.6s}.modal.looking .step > .btn-skip{margin-top:6px}
+.modal.looking{--mic:var(--honey);--mic-ink:var(--honey-ink)}.looking .step{margin-top:0!important}html[data-theme="light"] .modal.looking{background:linear-gradient(#a9d8f2,#d3ecf6 34%,#fff4e0 62%,#ffd9ae)}html[data-sky="night"][data-theme="light"] .modal.looking{background:linear-gradient(#b9bfe6,#dcd8f1 40%,#e9e2f6 66%,#d3c8ee)}.look{flex:1;height:0;min-height:230px;width:calc(100% + 48px);margin:0 -24px}.look.week{max-height:min(58vh,440px);margin-top:auto}.modal.looking .look.week~.btn-skip{margin-bottom:auto}.modal.looking .step > .btn{flex-shrink:0;margin-top:26px;animation-delay:1.6s}.modal.looking .step > .btn-skip{margin-top:6px}
 .bye-next{margin:12px auto 0;max-width:310px;font-size:18px;line-height:1.5;color:var(--text)}
 .bye-next.line{font-family:var(--serif);font-size:23px;line-height:1.3}
 /* What Jiya says is the big part. The quote and its book stay small below it. */
@@ -673,7 +677,7 @@ html{background:radial-gradient(130% 440px at 50% -90px,rgba(var(--glow),var(--g
 html[data-place="world"]{background:radial-gradient(150% 760px at 50% 38%,#17383a,transparent) no-repeat #0a1516}
 html[data-place="world"][data-theme="light"]{background:radial-gradient(150% 760px at 50% 38%,#f2f8f5,transparent) no-repeat #d3e4e1}
 html[data-place="world"] #app{--bg:#0d1b1c;--bg2:#112122;--bg3:#172a2b;--border:#213a3b;--border2:#2f4b4c;--text2:#9db3b0;--soft:rgba(200,232,228,.07);--hair:rgba(200,232,228,.12)}
-html[data-place="world"][data-theme="light"] #app{--bg:#e3eeeb;--bg2:#eff6f4;--bg3:#d2e2df;--border:#bcd2ce;--border2:#a2bdb8;--text2:#46605d;--soft:rgba(30,90,88,.08);--hair:rgba(30,90,88,.16)}
+html[data-place="world"][data-theme="light"] #app{--bg:#e3eeeb;--bg2:#eff6f4;--bg3:#d2e2df;--border:#bcd2ce;--border2:#a2bdb8;--text2:#3d5653;--soft:rgba(252,255,254,.86);--hair:rgba(20,80,78,.26);--edge:rgba(20,96,92,.32);--sheet-white:#fbfffe}
 body{background:none}
 #dust{position:absolute;top:0;left:0;width:100%;height:400px;z-index:-1;pointer-events:none}
 .settled .card{animation:none}
@@ -725,8 +729,8 @@ body{background:none}
 .beads.letters{font-size:13px;color:var(--text3);margin-bottom:6px}.letters span{position:relative}.letters small{position:absolute;left:100%;bottom:.05em;font-size:.76em}
 .at-history .page-title{display:flex;flex-direction:column-reverse}.at-history .day-nav .page-title p{margin:0 0 2px}
 .month{margin-top:-24px}.month .letters{color:var(--text2)}.water{position:relative}.water canvas{position:absolute;left:calc(50% - 50vw);top:-20px;width:100vw;height:calc(100% + 40px);pointer-events:none}
-html[data-theme="light"] .lights{--dim:var(--bg);--lit:50%}.lights{--dim:#2a1714;--lit:54%;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
-.lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.lantern.has:not(.on) i{background-color:color-mix(in srgb,var(--c) var(--lit),var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.2),transparent 58%)}html[data-theme="light"] .lantern.has:not(.on){color:#2b2236;text-shadow:none}
+html[data-theme="light"] .lights{--dim:#fffaf0;--lit:62%}.lights{--dim:#2a1714;--lit:54%;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.lantern.has:not(.on) i{background-color:color-mix(in srgb,var(--c) var(--lit),var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.2),transparent 58%)}html[data-theme="light"] .lantern.has:not(.on){color:#1d1528;text-shadow:none}html[data-theme="light"] .lantern.has i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 90%,#40200a)}html[data-theme="light"] .lantern.has.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--text2)}
 .lantern.none{color:var(--text2)}.lantern.none i{background:none!important;font-weight:500}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--text2)}
 .warmth{display:flex;align-items:center;justify-content:center;gap:10px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth .scale{position:relative;display:flex;justify-content:space-between;width:104px}.warmth .scale::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line);opacity:.34;filter:blur(.7px)}.warmth i{position:relative;width:12px;height:12px;border-radius:50%}
 .warmth canvas{position:absolute;left:-14px;top:50%;width:132px;height:36px;margin-top:-18px;pointer-events:none;opacity:.8}.warmth .scale i{background:color-mix(in srgb,var(--c) 66%,var(--bg))}
@@ -748,7 +752,7 @@ html[data-theme="light"] .lights{--dim:var(--bg);--lit:50%}.lights{--dim:#2a1714
 /* One thought at a time */
 .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px;scroll-padding:0 22px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .deck::-webkit-scrollbar{display:none}
-.thought{flex:0 0 86%;scroll-snap-align:start;min-height:196px;padding:22px;border-radius:28px;text-align:left;display:flex;flex-direction:column;background:color-mix(in srgb,currentColor 10%,transparent)}
+.thought{flex:0 0 86%;scroll-snap-align:start;min-height:196px;padding:22px;border-radius:28px;text-align:left;display:flex;flex-direction:column;background:color-mix(in srgb,currentColor 10%,transparent)}html[data-theme="light"] .thought{background:linear-gradient(165deg,color-mix(in srgb,currentColor 26%,var(--sheet-white)),color-mix(in srgb,currentColor 9%,var(--sheet-white)) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 38%,transparent),0 14px 26px -20px currentColor}
 .deck.one .thought{flex-basis:100%}
 .thought-top{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
 .thought-text{margin:0 0 24px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:17px;line-height:1.55;color:var(--text)}
@@ -780,17 +784,17 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .sign i::before,.sign i::after{content:"";position:absolute;inset:0;z-index:-1}.sign:active{opacity:.7}
 @media(max-width:350px){.sign i{width:46px;height:46px;font-size:20px}.slab-words .sign small{font-size:11.5px}.sign{font-size:14px}.signs .ring-btn .ring{width:46px;height:46px}.signs .ring-btn{font-size:13px}}
 .sign-win small{color:#ffe08f}.sign-win i{color:#5a3a00}.sign-win i::before{clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(135deg,#fffbe2,#ffd866 30%,#c98a1a 68%,#ffe9a0)}.sign-win i::after{inset:6px;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 130% 0/300% 100% no-repeat,linear-gradient(150deg,#ffe58c,#eeb033 55%,#ffd566);animation:glint 8s ease-in-out infinite}@keyframes glint{0%,60%{background-position:130% 0,0 0}90%,to{background-position:-30% 0,0 0}}
-.sign-gratitude small{color:#ffbccb}.sign-gratitude i{color:#7a2544}.sign-gratitude i::before{border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff1e4,#ffc3b0 42%,#f58ba0)}.sign-gratitude i::after{inset:-16px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,160,.75),transparent);z-index:-2;animation:warmth 5s ease-in-out infinite alternate}
+.sign-gratitude small{color:#ffdbe3}.sign-gratitude i{color:#7a2544}.sign-gratitude i::before{border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff1e4,#ffc3b0 42%,#f58ba0)}.sign-gratitude i::after{inset:-16px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,176,160,.75),transparent);z-index:-2;animation:warmth 5s ease-in-out infinite alternate}
 .sign-struggle small{color:#ffd9b8}.sign-struggle i{color:#fff0e0}.sign-struggle i::before{border-radius:58% 42% 52% 48%/54% 58% 42% 46%;background:radial-gradient(circle at 32% 24%,#c9ab90,#8a6d58 46%,#493a34);box-shadow:inset -3px -5px 9px rgba(0,0,0,.4),0 5px 10px rgba(0,0,0,.4)}.sign-struggle:nth-child(2) i::before{border-radius:46% 54% 44% 56%/60% 46% 54% 40%}
 .sign-loss small{color:#cbe5ff}.sign-loss i{color:#fff;padding-top:7px}.sign-loss i::before{inset:9px 7px 1px 9px;border-radius:0 50% 50% 50%;transform:rotate(45deg);background:radial-gradient(circle at 60% 66%,#a9d3fa,#5c8fc2 55%,#35597f);box-shadow:0 0 12px rgba(150,200,250,.35)}
 .sign-goal small{color:#e2dbff}.sign-goal i{color:#3d3076}.sign-goal i::before{border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#d8ccff 50%,#a996ec)}
-.room-say{margin:-18px 6px 30px;text-align:center;font:600 21px/1.35 var(--serif);text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.room-felt .beads.letters{color:#fff;font-weight:600;text-shadow:0 0 6px rgba(60,16,60,.75)}.room-felt .bloom-part h3{color:#fff;text-shadow:0 0 12px rgba(70,20,60,.8),0 1px 3px rgba(70,20,60,.6)}.room-felt .rings.picked .ring-btn:not(.on){opacity:.84}.slab-well .slab-words p,.slab-well .slab-words p *{text-shadow:0 0 9px rgba(3,54,36,.95),0 1px 3px rgba(3,54,36,.8)}.room-felt .caption{color:#ffdfea!important}.room-say{margin:-18px 6px 30px;text-align:center;font:600 21px/1.35 var(--serif);text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 @keyframes say{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.slab-more{align-self:center;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-more .ico{font-size:14px}
+.slab-more{align-self:center;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-felt .slab-more{min-height:40px;margin-bottom:2px;padding:0 16px;border-radius:20px;background:rgba(66,28,72,.5)}.slab-more .ico{font-size:14px}
 .slab-dots{display:flex;justify-content:center;gap:9px;margin:-66px 0 0;position:relative}.slab-dots i{width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.22;transition:opacity .3s,scale .3s}.slab-dots .on{opacity:.85;scale:1.25}
 @media(max-height:700px){.slab-in{min-height:340px;padding-top:32px;padding-bottom:18px}.slab-words{gap:16px}.slab h2{font-size:33px;margin-bottom:18px}.slab-words .slab-say{font-size:24px}}
 .bloom-part+.bloom-part{margin-top:36px}.bloom-part h3{display:flex;align-items:center;gap:4px;font:700 25px/1.2 var(--serif);margin:0 0 14px}.bloom-part h3 .ico{font-size:21px}
-.room{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px;padding:34px 22px 40px;border-radius:40px;min-height:calc(100vh - 270px);color:#fff;--text:#fff;--text2:rgba(255,255,255,.86);--text3:rgba(255,255,255,.62);--gold:#ffe3ab;--border2:rgba(255,255,255,.26);--pink:#ffbcd4;--orange:#ffcb8c;--purple:#d6c8ff;--green:#a9f2c9;--bg:#17352a}
+.room{position:relative;isolation:isolate;overflow:hidden;margin:0 -12px;padding:34px 22px 40px;border-radius:40px;min-height:calc(100vh - 270px);color:#fff;--text:#fff;--text2:rgba(255,255,255,.86);--text3:rgba(255,255,255,.88);--gold:#ffe3ab;--border2:rgba(255,255,255,.26);--pink:#ffbcd4;--orange:#ffcb8c;--purple:#d6c8ff;--green:#a9f2c9;--bg:#17352a}
 .room-felt{border-radius:0;margin:0 -20px;padding:52px 34px 56px}.room-felt .deck{margin:0 -12px;padding:0 12px;scroll-padding:0 12px}.room-well{box-shadow:0 0 36px 2px rgba(70,236,162,.28)}.room>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.room h1,.room h3{text-shadow:0 1px 10px rgba(0,0,0,.4)}.room .bloom-head h1{color:#fff}
 .room .bit,.room .bit-full{position:relative;isolation:isolate;overflow:hidden;text-shadow:0 1px 5px rgba(0,0,0,.35)}
 .kind-thought h3{color:#ffdcc6}.kind-thought .bit,.kind-thought .bit-full{background:linear-gradient(165deg,rgba(104,76,132,.88),rgba(66,46,92,.88))}
@@ -801,9 +805,9 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .kind-win .bit::before,.kind-win .bit-full::before{content:"";position:absolute;z-index:-1;inset:5px;clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);background:radial-gradient(90% 80% at 80% 110%,rgba(255,200,92,.5),transparent),linear-gradient(150deg,#a2640e,#744006 60%,#91570b)}
 .kind-win .bit::after,.kind-win .bit-full::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;background:linear-gradient(105deg,transparent,rgba(255,246,214,.42),transparent);transform:translateX(-120%);animation:gleam 9s ease-in-out infinite}.kind-win .bit:nth-child(2n)::after{animation-delay:1.1s}@keyframes gleam{0%,55%{transform:translateX(-120%)}80%,to{transform:translateX(290%)}}
 .kind-gratitude h3{color:#ffcbd6}.kind-gratitude .bit,.kind-gratitude .bit-full{background:linear-gradient(160deg,#a8446a,#8a3a62);box-shadow:inset 0 1.5px 0 rgba(255,226,226,.35)}
-.kind-gratitude .bit::before,.kind-gratitude .bit-full::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(95% 95% at 92% 112%,#ffc48e,rgba(240,124,116,.8) 40%,transparent);animation:warmth 6s ease-in-out infinite alternate}@keyframes warmth{from{opacity:.55}to{opacity:1}}
+.kind-gratitude .bit::before,.kind-gratitude .bit-full::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(95% 95% at 92% 112%,#ffc48e,rgba(226,100,100,.62) 40%,transparent);animation:warmth 6s ease-in-out infinite alternate}@keyframes warmth{from{opacity:.55}to{opacity:1}}
 .kind-goals h3{color:#e2dbff}
-.switch.quiet{background:none;padding:0;gap:6px;margin:-34px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}
+.switch.quiet{background:none;padding:0;gap:6px;margin:-34px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}html[data-theme="light"] .switch.quiet .on{box-shadow:inset 0 0 0 1px var(--edge)}
 .bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}}
 .bloom-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px}
@@ -844,8 +848,9 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}
 .waiting i{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);background:radial-gradient(circle at 46% 44%,#a5d3a1 0,#68a26a 5px,transparent 6px)}
 .waiting-why{font-size:16px;line-height:1.5;color:var(--text2);margin-bottom:12px}.waiting-choice{display:flex;align-items:center;gap:15px;width:100%;min-height:64px;padding:11px 18px;margin-top:9px;border-radius:20px;text-align:left;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 34%,transparent);background:radial-gradient(120% 170% at 0 50%,rgba(var(--c),.3),rgba(var(--c),.11) 62%,rgba(var(--c),.07));transition:transform .15s}.waiting-choice:active{transform:scale(.975);background:rgba(var(--c),.38)}
+html[data-theme="light"] .waiting-choice{border-color:color-mix(in srgb,rgb(var(--c)) 75%,#8a5a20 25%);background:linear-gradient(90deg,rgba(var(--c),.38),rgba(var(--c),.12)) var(--sheet-white)}html[data-theme="light"] .waiting i{border-color:#6f8f5e}
 .waiting-choice i{flex:0 0 16px;height:16px;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.75),transparent 46%),rgb(var(--c));box-shadow:0 0 14px 2px rgba(var(--c),.45)}.waiting-choice span{flex:1;min-width:0}.waiting-choice small{color:color-mix(in srgb,var(--text) 76%,transparent)}
-.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.on-weekly{--row:clamp(56px,(100dvh - 454px)/5,74px);padding-bottom:66px}.tree.on-monthly{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0;opacity:.44}html[data-theme="light"] .tree>.tree-forest{opacity:.5}.on-weekly .tree-seed{bottom:26px}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
+.tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.on-weekly{--row:clamp(56px,(100dvh - 454px)/5,74px);padding-bottom:66px}.tree.on-monthly{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0;opacity:.44}html[data-theme="light"] .tree>.tree-forest{opacity:.68}.on-weekly .tree-seed{bottom:26px}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
 .tree-part{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2)}.tree-part i{width:10px;height:10px;border-radius:50%}
 .tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
 .tree::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 12%,var(--border2) 60%,transparent)}
@@ -888,7 +893,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
 /* Writing */
 .writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink);--text2:#d3c6ba;--sheet:rgba(255,226,186,.115);--sheet-edge:rgba(255,214,150,.3);--shade:0 16px 40px -20px rgba(0,0,0,.7);--under:#241a26;--card:rgba(48,36,46,.86);background:linear-gradient(#17131f,#2a1d2b 42%,#4a2f33 80%)}
-html[data-theme="light"] .writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 12px 28px -14px rgba(214,140,84,.42);--under:#fffdf9;--card:rgba(255,254,251,.96);--orange:#e2820f;--pink:#de4f95;--brown:#d96b43;--blue:#3b82dc;--yellow:#cc9a00;--purple:#7c5cd8;--green:#38a653;--teal:#14a591;background:linear-gradient(#c2e7f8,#e9f6fa 22%,#fff7ea 44%,#ffdab2 82%)}
+html[data-theme="light"] .writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 12px 28px -14px rgba(214,140,84,.42);--under:#fffdf9;--card:rgba(255,254,251,.96);--orange:#d97708;--pink:#d63c88;--brown:#c9552d;--blue:#3b82dc;--yellow:#a67a00;--purple:#7c5cd8;--green:#23863c;--teal:#0b8d7b;background:linear-gradient(#c2e7f8,#e9f6fa 22%,#fff7ea 44%,#ffdab2 82%)}
 html[data-sky="night"] .writing{--card:rgba(40,35,62,.86);background:linear-gradient(#12111f,#1f1b36 42%,#383158 80%)}html[data-sky="night"][data-theme="light"] .writing{--card:rgba(253,252,255,.92);background:linear-gradient(#cdd3ee,#e9e5f4 40%,#d6cdec 80%)}
 .writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
 .paper,.writing .step textarea.quiet{background:var(--sheet);box-shadow:var(--shade)}.paper{margin-top:20px;border:1px solid var(--sheet-edge);border-radius:28px;transition:border-color .4s,box-shadow .4s}
@@ -925,14 +930,15 @@ html[data-theme="light"] .write-kind{--ink:oklch(.56 calc(var(--k)*1.5) var(--h)
 .sky-switch{position:relative;display:flex;height:clamp(150px,24dvh,220px);border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px var(--hair)}
 .sky-switch canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .sky-switch button{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:13px;font-size:16px;font-weight:600}
-.sky-says{margin:-8px 0 -4px;text-wrap:balance;text-align:center;font-size:14px;color:var(--text2)}.sky-switch span{min-width:min(84px,26vw);padding:7px 13px;border-radius:18px;text-align:center;color:#2c3a26;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
+.sky-says{margin:-8px 0 -4px;text-wrap:balance;text-align:center;font-size:14px;color:var(--text2)}html[data-theme="light"] .sky-switch span{color:#12200c}.sky-switch span{min-width:min(84px,26vw);padding:7px 13px;border-radius:18px;text-align:center;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
 .sky-switch [aria-pressed="true"] span{background:rgba(255,250,238,.86)}html[data-theme="dark"] .sky-switch [aria-pressed="true"] span{background:#c9c3f0;color:#1a1834}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.8s}.sky-switch{view-transition-name:sky}::view-transition-old(sky){display:none}::view-transition-new(sky){animation:none}
 .set-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .set-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:128px;padding:14px 10px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 30%,transparent);background:radial-gradient(90% 90% at 50% 18%,rgba(var(--c),.24),rgba(var(--c),.08) 72%,rgba(var(--c),.05));transition:transform .15s}
+html[data-theme="light"] .set-tile{border-color:color-mix(in srgb,rgb(var(--c)) 72%,#8a5a20 28%);background:radial-gradient(90% 90% at 50% 18%,rgba(var(--c),.46),rgba(var(--c),.16) 78%) var(--sheet-white)}
 .set-tile:active,.set-line:is(button):active{transform:scale(.975)}
 .set-tile i,.set-head i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;overflow:hidden;font-size:22px;color:color-mix(in srgb,rgb(var(--c)) 78%,#fff);background:rgba(var(--c),.17)}
-html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(var(--c)) 46%,#2a1c10);background:rgba(var(--c),.34)}
+html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(var(--c)) 34%,#2a1c10);background:color-mix(in srgb,rgb(var(--c)) 62%,#fff)}
 .set-tile i .scene{width:52px;margin:0;color:var(--text)}.set-tile i svg{display:block}.set-tile i .scene *{animation:none!important}
 .set-tile b{display:block;font-size:17px;font-weight:600}.set-tile small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 72%,transparent)}
 .set-tile.needs small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--orange);vertical-align:1px}
@@ -2197,6 +2203,8 @@ function renderHistory(wrap) {
 // `toneOf()` is 0 (blue), 1 (green) or 2 (gold), or null when they never said how it was.
 const toneOf = day => { const r = day.night.rating ?? null, m = day.morning.mood ?? null; return r !== null ? (r < 4 ? 0 : r < 7 ? 1 : 2) : m !== null ? (m > 2 ? 0 : m === 2 ? 1 : 2) : null; };
 const LANTERNS = [[116, 122, 224], [92, 206, 142], [252, 206, 98]], WEATHER = [["rain", "a rainy day"], ["sprout", "a good day"], ["sun", "a sunny day"]], PLAIN = [206, 200, 220];
+// On a light page the soft ones melt into the cream, yellow first. There they are deeper, never darker with brown.
+const LANTERNS_LIGHT = [[96, 98, 226], [44, 176, 106], [247, 170, 18]], PLAIN_LIGHT = [168, 156, 196], lanterns = () => getTheme() === "light" ? LANTERNS_LIGHT : LANTERNS, lanternOf = day => lanterns()[toneOf(day)] || (getTheme() === "light" ? PLAIN_LIGHT : PLAIN);
 // The light on the scale, on its way from color `a` to color `b`. `p` is how far the cards have moved, 0 to 1.
 // It is diffused, like an LED behind frosted glass: strongest in the middle, and it melts away on every side. Nothing here may have an edge, or it looks like a stick sliding through.
 // In a ball it is gathered, on its way it stretches out. A ball shines as much as the light that is in it at that moment.
@@ -2204,7 +2212,7 @@ function drawPipe(g, tall, a, b, p, light) {
   const part = x => Math.max(0, Math.min(1, x)), soft = x => { x = part(x); return x * x * (3 - 2 * x); }, y = tall / 2, X = tone => 20 + tone * 46;
   const ball = (tone, full) => {
     if(full <= .01) return;
-    const c = LANTERNS[tone].join(","), glow = g.createRadialGradient(X(tone), y, 0, X(tone), y, 7);
+    const c = lanterns()[tone].join(","), glow = g.createRadialGradient(X(tone), y, 0, X(tone), y, 7);
     [[0, 1], [.5, .8], [.8, .35], [1, 0]].forEach(([at, much]) => glow.addColorStop(at, `rgba(${c},${much * full})`));
     glowAt(g, X(tone), y, 15, c, (light ? .2 : .16) * full); discAt(g, X(tone), y, 7, glow);
   };
@@ -2212,7 +2220,7 @@ function drawPipe(g, tall, a, b, p, light) {
   if(a === null || b === null) { if(a !== null) ball(a, 1 - soft(p * 2)); else ball(b, soft(p * 2 - 1)); return; } // a day without a color: it fades where it is
   const mid = X(a) + (X(b) - X(a)) * soft(p), wide = 8 + (Math.abs(b - a) === 2 ? 34 : 24) * Math.sin(Math.PI * part(p)), much = x => { const d = Math.abs(x - mid) / wide; return d < 1 ? Math.pow(Math.cos(d * Math.PI / 2), 2) : 0; };
   const along = g.createLinearGradient(X(0), 0, X(2), 0);
-  for(let i = 0; i <= 32; i++) { const t = i / 16, k = Math.min(1, Math.floor(t)), c = LANTERNS[k].map((v, n) => Math.round(v + (LANTERNS[k + 1][n] - v) * (t - k))); along.addColorStop(i / 32, `rgba(${c},${much(X(t)).toFixed(3)})`); }
+  for(let i = 0; i <= 32; i++) { const t = i / 16, k = Math.min(1, Math.floor(t)), c = lanterns()[k].map((v, n) => Math.round(v + (lanterns()[k + 1][n] - v) * (t - k))); along.addColorStop(i / 32, `rgba(${c},${much(X(t)).toFixed(3)})`); }
   g.fillStyle = along; [13, 11, 9, 7, 5, 3].forEach((high, i) => { g.globalAlpha = [.04, .05, .07, .11, .18, .26][i]; g.fillRect(X(0), y - high / 2, X(2) - X(0), high); }); g.globalAlpha = 1;
   [0, 1, 2].forEach(tone => ball(tone, much(X(tone)) * (tone === a || tone === b ? 1 : .55)));
 }
@@ -2224,7 +2232,7 @@ function monthOfLights(days) {
   const grid = h("div", {className:"lights" + (blank + days.length > 35 ? " six" : "")}, ...Array.from({length:blank}, () => h("span")), ...days.map(d => {
     const number = String(+d.slice(8)), state_ = d === today() ? " today" : d > today() ? " ahead" : "";
     if(!wrote(d)) return h("span", {className:"lantern none" + state_}, h("i", null, number));
-    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern has" + state_, "aria-label":fmtS(d) + (toneOf(state.days[d]) !== null ? ", " + WEATHER[toneOf(state.days[d])][1] : "") + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => { drop = {d, age:0}; go(written.indexOf(d)); }}, h("i", {style:"--c:rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}, number));
+    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern has" + state_, "aria-label":fmtS(d) + (toneOf(state.days[d]) !== null ? ", " + WEATHER[toneOf(state.days[d])][1] : "") + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => { drop = {d, age:0}; go(written.indexOf(d)); }}, h("i", {style:"--c:rgb(" + lanternOf(state.days[d]).join(",") + ")"}, number));
     lights.set(d, el); return el;
   }));
   // The water: one wave for each week. It carries the lanterns, so they rise and sink with it.
@@ -2235,13 +2243,13 @@ function monthOfLights(days) {
     if(drop && (drop.age += dt) > 1.6 || still) drop = null;
     const t = state.tide || 0, rows = Math.ceil((blank + days.length) / 7), high = grid.offsetHeight / rows, wide = grid.offsetWidth / 7, side = (w - grid.offsetWidth) / 2, top = (tall - grid.offsetHeight) / 2;
     for(let r = 0; r < rows; r++) for(let k = 0; k < 3; k++) {
-      const y = top + (r + .5) * high + (k - 1) * 6, c = g.createLinearGradient(0, 0, w, 0), rgb = light ? "150,104,74" : "214,196,230"; [[0, 0], [.14, .26], [.86, .26], [1, 0]].forEach(([at, much]) => c.addColorStop(at, `rgba(${rgb},${k === 1 ? much : much * .5})`));
+      const y = top + (r + .5) * high + (k - 1) * 6, c = g.createLinearGradient(0, 0, w, 0), rgb = light ? "150,104,74" : "214,196,230"; [[0, 0], [.14, light ? .4 : .26], [.86, light ? .4 : .26], [1, 0]].forEach(([at, much]) => c.addColorStop(at, `rgba(${rgb},${k === 1 ? much : much * .5})`));
       g.strokeStyle = c; g.lineWidth = 1.1; g.beginPath(); for(let x = 0; x <= w + 6; x += 7) g.lineTo(x, y + waveAt(r, x, t - k * .5)); g.stroke();
     }
     g.save(); g.globalCompositeOperation = "destination-out"; days.forEach((d, i) => { if(!lights.has(d)) glowAt(g, side + ((blank + i) % 7 + .5) * wide, top + (Math.floor((blank + i) / 7) + .5) * high, 23, "0,0,0", 1); }); g.restore(); // nothing runs through a bare number
     days.forEach((d, i) => {
       const el = lights.get(d); if(!el) return;
-      const at = blank + i, r = Math.floor(at / 7), px = side + (at % 7 + .5) * wide, py = top + (r + .5) * high, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay, now = d === today(), own = n => chance(i * 7 + n);
+      const at = blank + i, r = Math.floor(at / 7), px = side + (at % 7 + .5) * wide, py = top + (r + .5) * high, rgb = lanternOf(state.days[d]), on = d === state.histDay, now = d === today(), own = n => chance(i * 7 + n);
       const ripple = (p, much, far) => { if(p <= 0 || p >= 1) return; const big = 16 + far * Math.sqrt(p); g.strokeStyle = `rgba(${light ? rgb.map(v => Math.round(v * .7)) : rgb},${much * (1 - p)})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(px, py + 13, big, big * .36, 0, 0, 7); g.stroke(); };
       let dx, dy, size = 1, shine;
       if(on) { dx = 2.6 * Math.sin(t * .7); dy = -5 + 1.8 * Math.sin(t * 1.4); size = 1.2; shine = .78 + .08 * Math.sin(t * 1.4); } // the picked one has come up out of the water and floats in a slow eight
@@ -2264,7 +2272,7 @@ function monthOfLights(days) {
     const [best] = wordsOfWeek(said, 1), own = [day.night.text, day.morning.text].find(x => x && x.trim() && !isRaw(x)), words = best ? best.text : own || (said.length || day.night.text || day.morning.text ? "Something heavy. It stays covered here." : "");
     return h("section", {className:"day-card tone-" + (tone ?? "none"), "aria-label":fmtS(d), onClick:e => { if(!e.target.closest("button") || i !== at()) go(i); }},
       h("div", {className:"day-top"}, h("h2", null, dayOf(d), h("small", null, fmtS(d).split(", ").pop())),
-        mood !== null ? ring("mood" + mood, moodShare(mood), "#ffd3e0", "Mood", MOODS[mood].l) : null, rating !== null ? ring(WEATHER[tone][0], (rating + 1) / 10, ["#d6d8ff", "#c4f5d6", "#ffe7ae"][tone], "Day", rating + 1 + " out of 10") : null),
+        mood !== null ? ring("mood" + mood, moodShare(mood), "#ffe6ee", "Mood", MOODS[mood].l) : null, rating !== null ? ring(WEATHER[tone][0], (rating + 1) / 10, ["#d6d8ff", "#c4f5d6", "#fff0c4"][tone], "Day", rating + 1 + " out of 10") : null),
       words ? h("p", null, words) : null,
       h("button", {className:"day-open", onClick:() => { if(i !== at()) return; goToDay(d); state.histBack = d; }}, "Open this day", ico("right")));
   });
@@ -2304,7 +2312,7 @@ function monthOfLights(days) {
   row.addEventListener("scroll", settle, {passive:true}); dragRow(row, at, go, cards.length);
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(start); settle(); });
   return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)),
-    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + LANTERNS.map(c => "rgb(" + c.join(",") + ")").join(",") + ")"}, ...LANTERNS.map(c => h("i", {style:"--c:rgb(" + c.join(",") + ")"})), pipe), ico("sun")), row];
+    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + lanterns().map(c => "rgb(" + c.join(",") + ")").join(",") + ")"}, ...lanterns().map(c => h("i", {style:"--c:rgb(" + c.join(",") + ")"})), pipe), ico("sun")), row];
 }
 
 // Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
@@ -2751,11 +2759,11 @@ function closeModal() { if(voice.rec?.kind === "draft") stopTalking(); keepTyped
 // Only days that were written are there, evenly spread, so nothing ever looks missing. No numbers, and none of their words: those wait until someone opens them.
 function lookLights(monthly, days, name) {
   const light = getTheme() === "light", still = stillness(), part = x => Math.max(0, Math.min(1, x)), soft = x => { x = part(x); return x * x * (3 - 2 * x); }, n = days.length;
-  const lines = light ? "150,104,74" : "214,196,230", rgbOf = d => LANTERNS[toneOf(state.days[d])] || PLAIN, dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short"});
+  const lines = light ? "40,104,150" : "214,196,230", rgbOf = d => lanternOf(state.days[d]), dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short"});
   const wave = (x, t) => 4 * Math.sin(x * .02 + t * .7) + 2 * Math.sin(x * .047 + t * 1.1 + 2);
   let t = still ? 60 : 0;
   const water = (g, w, y) => { for(let k = -2; k < 3; k++) {
-    const c = g.createLinearGradient(0, 0, w, 0), much = .3 - .09 * Math.abs(k); [[0, 0], [.2, much], [.8, much], [1, 0]].forEach(([at, a]) => c.addColorStop(at, `rgba(${lines},${a})`));
+    const c = g.createLinearGradient(0, 0, w, 0), much = (light ? .5 : .3) - .09 * Math.abs(k); [[0, 0], [.2, much], [.8, much], [1, 0]].forEach(([at, a]) => c.addColorStop(at, `rgba(${lines},${a})`));
     g.strokeStyle = c; g.lineWidth = 1.1; g.beginPath(); for(let x = 0; x <= w + 6; x += 6) g.lineTo(x, y + k * 9 + wave(x, t - k * .5)); g.stroke();
   } };
   const lantern = (g, x, y, r, rgb, much) => {
@@ -2764,9 +2772,9 @@ function lookLights(monthly, days, name) {
     const pale = rgb.map(v => Math.round(v + (255 - v) * .55)), c = g.createRadialGradient(x - r * .25, y - r * .3, r * .1, x, y, r); c.addColorStop(0, `rgb(${pale})`); c.addColorStop(1, `rgb(${rgb})`); discAt(g, x, y, r, c); g.restore();
   };
   const week = (g, w, tall) => {
-    const y = tall * .64, gap = Math.min(52, (w - 40) / 7), here = soft((t - .2) / 2.6), sun = light ? "255,190,96" : "255,176,96";
+    const y = tall * .64, gap = Math.min(52, (w - 40) / 7), here = soft((t - .2) / 2.6), sun = light ? "255,168,52" : "255,176,96";
     // the week goes down like a sun: soft light on the horizon, without an edge
-    g.save(); g.beginPath(); g.rect(0, 0, w, y + 12); g.clip(); glowAt(g, w / 2, y + 12, Math.min(w * .52, tall * .62), sun, (light ? .5 : .26) * here); glowAt(g, w / 2, y + 12, Math.min(w * .24, tall * .3), light ? "255,240,200" : "255,214,150", (light ? .9 : .36) * here); g.restore();
+    g.save(); g.beginPath(); g.rect(0, 0, w, y + 12); g.clip(); glowAt(g, w / 2, y + 12, Math.min(w * .52, tall * .62), sun, (light ? .8 : .26) * here); glowAt(g, w / 2, y + 12, Math.min(w * .24, tall * .3), light ? "255,240,200" : "255,214,150", (light ? .9 : .36) * here); g.restore();
     g.save(); g.translate(w / 2, y + 12); g.scale(1, .3); g.beginPath(); g.rect(-w, 0, w * 2, tall); g.clip(); glowAt(g, 0, 0, w * .4, sun, (light ? .34 : .18) * here); g.restore();
     water(g, w, y + 12);
     days.forEach((d, i) => {
@@ -2774,14 +2782,14 @@ function lookLights(monthly, days, name) {
       const p = (age - .75) / 1.4; if(p > 0 && p < 1 && !still) { const big = 12 + 34 * Math.sqrt(p); g.strokeStyle = `rgba(${light ? rgb.map(v => Math.round(v * .7)) : rgb},${.6 * (1 - p)})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + 14, big, big * .34, 0, 0, 7); g.stroke(); }
       g.save(); g.translate(x, y + 17); g.scale(1, .3); glowAt(g, 0, 0, 20, rgb.join(","), .45 * up); g.restore();
       lantern(g, x, at, 13, rgb, up);
-      g.globalAlpha = soft((age - .9) / .7); g.fillStyle = light ? "#5e4c3c" : "#cfc3b4"; g.font = '500 14px "DM Sans",sans-serif'; g.textAlign = "center"; g.fillText(dayName(d), x, y + 56); g.globalAlpha = 1;
+      g.globalAlpha = soft((age - .9) / .7); g.fillStyle = light ? "#3c3026" : "#cfc3b4"; g.font = '500 14px "DM Sans",sans-serif'; g.textAlign = "center"; g.fillText(dayName(d), x, y + 56); g.globalAlpha = 1;
     });
   };
   const month = (g, w, tall) => {
     const R = Math.min(w * .37, tall * .36, 160), cx = w / 2, cy = tall * .47, low = tall - 26, all = soft((t - .6) / 3), r = R * .72; water(g, w, low);
     glowAt(g, cx, cy, R * 1.5, light ? "255,250,232" : "196,186,255", (light ? .7 : .2) * all); // the moon gets its light from the days that arrive
-    const c = g.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); (light ? ["#fffdf6", "#f6ead6"] : ["#efeaff", "#bcb3ea"]).forEach((x, i) => c.addColorStop(i, x));
-    g.globalAlpha = .25 + .75 * all; discAt(g, cx, cy, r, c); [[-.52, -.42, .15], [.5, .5, .19], [.58, -.36, .09], [-.42, .6, .1]].forEach(([x, y, k]) => discAt(g, cx + x * r, cy + y * r, k * r, light ? "rgba(214,184,146,.2)" : "rgba(120,108,190,.18)"));
+    const c = g.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); (light ? ["#ffffff", "#ffeec4"] : ["#efeaff", "#bcb3ea"]).forEach((x, i) => c.addColorStop(i, x));
+    g.globalAlpha = .25 + .75 * all; discAt(g, cx, cy, r, c); [[-.52, -.42, .15], [.5, .5, .19], [.58, -.36, .09], [-.42, .6, .1]].forEach(([x, y, k]) => discAt(g, cx + x * r, cy + y * r, k * r, light ? "rgba(226,176,96,.3)" : "rgba(120,108,190,.18)"));
     g.fillStyle = light ? "#7a4e12" : "#2b2550"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.round(r * .4)}px "Cormorant Garamond",serif`; g.fillText(name, cx, cy); g.textBaseline = "alphabetic"; g.globalAlpha = 1;
     days.forEach((d, i) => {
       const up = soft((t - .3 - i * Math.min(.25, 1.3 / n)) / 2.3), a = i / n * Math.PI * 2 - Math.PI / 2 + t * .012, far = R * 1.07 + 2 * Math.sin(t * .7 + i * 1.9), x0 = w * (.18 + .64 * chance(i * 3 + 1)), y0 = low + wave(x0, t);
@@ -4673,7 +4681,7 @@ function airOf(kind) {
     const c = light ? [58,150,190] : [92,176,212], base = tall * (.8 + i * .06);
     g.beginPath(); g.moveTo(0, tall);
     for(let x = 0; x <= w + 6; x += 6) g.lineTo(x, base + Math.sin(x * (.012 + i * .003) + t * (.42 - i * .08) + i * 2) * 8 + Math.sin(x * .027 - t * .3 + i) * 3);
-    g.lineTo(w, tall); g.closePath(); g.fillStyle = ofRgb(c, light ? .15 : .1); g.fill();
+    g.lineTo(w, tall); g.closePath(); if(light) { g.fillStyle = "rgba(255,255,255,.5)"; g.fill(); } g.fillStyle = ofRgb(light ? [48,168,222] : c, light ? .34 : .1); g.fill();
     for(let n = 0; n < 5; n++) { // first light on the water
       const x = w * ((n * .23 + i * .11 + .05) % 1) + Math.sin(t * .2 + n) * 10, a = Math.max(0, Math.sin(t * .6 + n * 1.9 + i * 2.6));
       g.strokeStyle = ofRgb(light ? [255,255,255] : [255,200,164], a * (light ? .7 : .22)); g.lineWidth = 1.8; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 9, base + 15 + n % 3 * 5); g.lineTo(x + 9, base + 15 + n % 3 * 5); g.stroke();
@@ -4739,12 +4747,12 @@ function slideArrows(g, s, x, y, r, color) {
 const ENERGY_RGB = {dark:[[132,190,238],[116,208,196],[240,216,122],[251,180,80],[255,140,62]], light:[[38,134,226],[0,164,150],[240,178,0],[255,146,0],[255,92,12]]};
 // A line that flows after the finger: almost still and blue when drained, up to a wild one that ends in a sun.
 function drawEnergy(g, s, w, tall, edge, light) {
-  const list = ENERGY_RGB[light ? "light" : "dark"], idle = light ? [150,124,100] : [178,160,144], y = tall / 2, {p, t, x} = s, sure = s.sure;
+  const list = ENERGY_RGB[light ? "light" : "dark"], idle = light ? [206,132,62] : [178,160,144], y = tall / 2, {p, t, x} = s, sure = s.sure;
   const color = mixRgb(idle, alongRgb(list, p), sure), near = i => Math.max(0, 1 - Math.abs(p * 4 - i)) * sure;
   // What is left of the way
-  g.strokeStyle = ofRgb(idle, light ? .42 : .34); g.lineWidth = 5;
+  g.strokeStyle = ofRgb(idle, light ? .6 : .34); g.lineWidth = 5;
   g.beginPath(); g.moveTo(sure > .5 ? Math.min(x, w - edge) : edge, y); g.lineTo(w - edge, y); g.stroke();
-  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(at > x || sure < .5) { g.fillStyle = ofRgb(idle, light ? .75 : .6); g.beginPath(); g.arc(at, y, 5, 0, 7); g.fill(); } }
+  for(let i = 0; i < 5; i++) { const at = edge + i / 4 * (w - edge * 2); if(at > x || sure < .5) { g.fillStyle = ofRgb(idle, light ? 1 : .6); g.beginPath(); g.arc(at, y, 5, 0, 7); g.fill(); } }
   // The line itself
   const from = edge - 8, long = x - from;
   if(sure > .02 && long > 2) {
@@ -4808,8 +4816,8 @@ function drawSleep(g, s, w, tall, edge, light) {
   const {p, t, x} = s, sure = s.sure, rest = .5 + (p - .5) * sure, toss = 1 - rest, k = tall / 176;
   const ink = s.window ? [250,212,190] : light ? [92,78,150] : [186,178,240], moon = mixRgb(s.window ? [214,176,172] : light ? [236,230,244] : [170,164,190], s.window ? [255,240,212] : light ? [255,248,222] : [232,226,255], sure);
   if(light) { // a soft cloud of dusk behind it, or nothing could glow on a light page
-    const a = .42 + .3 * rest * sure, sky = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    [[0, 1], [.3, .95], [.5, .8], [.7, .5], [.85, .2], [1, 0]].forEach(([at, k]) => sky.addColorStop(at, ofRgb([112,98,186], a * k)));
+    const a = .66 + .22 * rest * sure, sky = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    [[0, 1], [.3, .95], [.5, .8], [.7, .5], [.85, .2], [1, 0]].forEach(([at, k]) => sky.addColorStop(at, ofRgb([98,82,204], a * k)));
     g.save(); g.translate(w / 2, tall * .44); g.scale(w * .66, tall * .44); g.fillStyle = sky; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
   }
   const path = q => ((s.window ? 96 : 110) - (s.window ? 62 : 66) * Math.sin(q * Math.PI / 2)) * k, y = path((x - edge) / (w - edge * 2)), r = (s.window ? 21 : 17) + s.pop * 3;
@@ -8054,14 +8062,14 @@ function fadeTop(g, gone, clear) { const c = g.createLinearGradient(0, 0, 0, cle
 // What is behind the list: soft light through leaves, and a low hill the tree stands on. Every goal that gets ripe adds leaves, and the ones beside it catch its color.
 // It is out of focus and faint, because the words are on top of it.
 function growShade(rows, kind) {
-  const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, green = light ? [104, 158, 98] : [92, 150, 104], leaves = [];
+  const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, green = light ? [78, 158, 78] : [92, 150, 104], leaves = [];
   let t = 0, here = still || state.trees?.[kind] === Infinity ? 1 : 0, full = null;
   const canvas = alive(h("canvas", {className:"tree-shade", "aria-hidden":"true"}), (g, w, tall, dt) => {
     if(!w) return;
     if(!still) t += dt; here = Math.min(1, here + dt / 3.2);
     const ground = tall - 49, done = rows.length ? rows.reduce((sum, r) => sum + (r.o || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.2));
     glowAt(g, w * .86, 24, 230, moon ? "150,150,225" : light ? "255,206,128" : "255,190,130", (light ? .34 : .15) * easy(here) * (.75 + .25 * full + (still ? 0 : .06 * Math.sin(t * .5))));
-    const hill = g.createLinearGradient(0, ground - 20, 0, tall); hill.addColorStop(0, ofRgb(green, light ? .26 : .2)); hill.addColorStop(1, ofRgb(green, 0));
+    const hill = g.createLinearGradient(0, ground - 20, 0, tall); hill.addColorStop(0, ofRgb(green, light ? .34 : .2)); hill.addColorStop(1, ofRgb(green, 0));
     fillOf(g, hill, () => { g.moveTo(0, tall); g.lineTo(0, ground + 9); g.quadraticCurveTo(w * .2, ground - 13, w * .5, ground + 2); g.quadraticCurveTo(w * .8, ground + 15, w, ground - 4); g.lineTo(w, tall); });
     // they hang in from the top and the right, where the fewest words are
     const many = Math.round(13 + tall / 17);
@@ -8069,7 +8077,7 @@ function growShade(rows, kind) {
       const turn = i % 3, open = easy(here * 1.8 - .8 * i / many) * (turn ? easy(full * 2.2 - turn + 1) : 1); if(open < .02) continue;
       const above = i < 13, x = above ? w * ((rows.length ? .4 : .74) + (rows.length ? .6 : .26) * (i + chance(i)) / 13) : w - 34 * chance(i * 5) + 6, y = above ? 20 + 18 * chance(i * 3) : 24 + (ground - 60) * (i - 13 + chance(i * 7)) / (many - 13), near = rows.find(r => r.y !== undefined && Math.abs(r.y - y) < 32), long = (30 + 20 * chance(i * 11)) * open;
       const a = (above ? Math.PI * (.52 + .3 * chance(i * 13)) : Math.PI * (.78 + .4 * chance(i * 13))) + (still ? 0 : .07 * Math.sin(t * .55 + i * 1.3)), rgb = mixRgb(mixRgb(green, turn === 1 ? [156, 190, 100] : [64, 130, 112], .3), near ? near.rgb : green, near ? .5 * easy(near.o || 0) : 0);
-      g.globalAlpha = (light ? .3 : .24) * (above ? 1 : .75) * open; drawLeaf(g, x, y, a, long, moon ? mixRgb(rgb, [150, 148, 190], .6) : rgb);
+      g.globalAlpha = (light ? .4 : .24) * (above ? 1 : .75) * open; drawLeaf(g, x, y, a, long, moon ? mixRgb(rgb, [150, 148, 190], .6) : rgb);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; g.fillStyle = fadeTop(g, 22, 62); g.fillRect(0, 0, w, 62); g.translate(0, tall); g.scale(1, -1); g.fillStyle = fadeTop(g, 2, 52); g.fillRect(0, 0, w, 52); // no edge under the buttons or below the hill
     if(w < innerWidth - 12) [1, -1].forEach(s => { g.save(); g.translate(s > 0 ? 0 : w, 0); g.scale(s, 1); g.rotate(-Math.PI / 2); g.fillStyle = fadeTop(g, 2, 90); g.fillRect(-tall, 0, tall, 90); g.restore(); }); // on a wide screen the sides melt away too
@@ -8233,7 +8241,7 @@ function renderWaitingModal(modal) {
   if(!g) { setTimeout(closeModal); return; }
   const finish = said => { askedEnough(); saveGoals(); state.modal = null; render(); updateTalk(); toast(said); };
   // The same scale as History: gold, green, and indigo, with one step in between. From closest to today to letting it go, and none of them is the good or the bad one.
-  const [blue, green, gold] = LANTERNS, choice = (rgb, name, why, go) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick:go}, h("i", {"aria-hidden":"true"}), h("span", null, h("b", null, name), h("small", null, why)));
+  const [blue, green, gold] = lanterns(), choice = (rgb, name, why, go) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick:go}, h("i", {"aria-hidden":"true"}), h("span", null, h("b", null, name), h("small", null, why)));
   modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, g.text), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
   if(form.smaller) {
     const input = h("input", {"aria-label":"A smaller step", placeholder:"A smaller step", maxlength:"120"}), save = () => { const text = input.value.trim(); if(!text) return input.focus(); turnGoalInto(g, text, state.dG, today()); finish("A smaller step it is"); };

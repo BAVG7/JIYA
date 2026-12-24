@@ -87,6 +87,7 @@ Together they say: this isn't only for feelings. Goals, plans, family and dreams
 ## Small life in the empty space
 
 - Every rundown page has one very quiet movement in its empty lower part: lanterns rising on the first morning page and the closing words, blue water under "What's on your mind", a few stars at night. It never sits behind text someone has to read, and it stands still when the phone asks for less motion.
+- Nothing may look washed out in light mode. Boxes and cards are white sheets with a clear edge, colors are pure and mixed with white, and the lights of the days are deeper there. Yellow and white need something behind them, such as a sky.
 - In light mode the sleep page gets a soft cloud of dusk behind the moon, because nothing can glow on cream.
 
 ## Ease
