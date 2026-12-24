@@ -81,7 +81,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .header-btn:disabled{opacity:.25}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px}
 .brand-mark{width:42px;height:42px;border-radius:11px;display:block}
-.streak{font-size:14px;color:var(--text2);padding:8px 0 0 8px;white-space:nowrap;line-height:1.3}.streak small{display:block;font-size:13px;opacity:.85}
+.streak{justify-self:start;display:flex;flex-direction:column;align-items:center;padding:4px 0 0 6px;color:var(--text2);white-space:nowrap;line-height:1.15}.streak .with-icon{gap:3px;font-size:21px;font-weight:600;color:var(--text)}.streak .ico{font-size:17px;color:var(--gold)}.streak small{margin-top:1px;font-size:11.5px;opacity:.8}
 .sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .sync-dot.sync-idle{background:var(--text4)}
 .sync-dot.sync-syncing{background:var(--yellow);animation:pulse 1s infinite}
@@ -695,23 +695,24 @@ body{background:none}
 /* Days as circles */
 .beads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px;justify-items:center}
 .beads.letters{font-size:13px;color:var(--text3);margin-bottom:6px}
+.at-history .page-title{display:flex;flex-direction:column-reverse}.at-history .day-nav .page-title p{margin:0 0 2px}
 .month{margin-top:-24px}.month .letters{color:var(--text2)}.water{position:relative}.water canvas{position:absolute;left:calc(50% - 50vw);top:-20px;width:100vw;height:calc(100% + 40px);pointer-events:none}
-.lights{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
-.lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 612px)/5,47px);display:flex;align-items:center;justify-content:center;color:#2b2236}.lantern i{width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)!important;background-blend-mode:normal}
+html[data-theme="light"] .lights{--dim:var(--bg)}.lights{--dim:#33191a;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on):not(.today) i{background-color:color-mix(in srgb,var(--c) 78%,var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.34),transparent 58%)}
 .lantern.none{color:var(--text2)}.lantern.none i{background:none!important;font-weight:500}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--gold)}.lantern.on i{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
-.warmth{display:flex;justify-content:center;gap:20px;margin:-24px 0;color:var(--text2);font-size:14px;line-height:20px}.warmth span{display:flex;align-items:center;gap:7px}.warmth i{width:11px;height:11px;border-radius:50%}
+.warmth{display:flex;align-items:center;justify-content:center;gap:9px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth i{width:12px;height:12px;border-radius:50%}
 .day-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(41vw,180px)) 12px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}.day-cards::-webkit-scrollbar{display:none}
 .day-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(82vw,360px);min-height:200px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:22px 24px 10px;border-radius:34px;color:#fff;text-shadow:0 1px 7px rgba(0,0,0,.35);opacity:.5;filter:blur(3px);transition:opacity .35s,filter .35s;cursor:pointer}.day-card.front{opacity:1;filter:none;cursor:auto}
 .day-card::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(closest-side,var(--sun),transparent);transform:translate(26%,var(--high));animation:warmth 7s ease-in-out infinite alternate}
 .day-top{display:flex;align-items:center;gap:12px}.day-top h2{flex:1;min-width:0;font:700 27px/1.1 var(--serif)}.day-top small{display:block;margin-top:3px;font:500 14px/1.3 "DM Sans",sans-serif;opacity:.9}.day-top .ring{width:44px;height:44px;font-size:17px}
 .day-card p{margin:14px 0 4px;font-size:17px;line-height:1.42;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .day-open{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;font-size:15px;font-weight:600;color:#fff}.day-open .ico{font-size:14px}
-.tone-2{background:linear-gradient(165deg,#1c5f4c,#2b7a5a 60%,#184f43);--sun:rgba(122,226,158,.6);--high:-2%}.tone-1{background:linear-gradient(165deg,#85522c,#a56e30 60%,#754528);--sun:rgba(244,184,84,.5);--high:-6%}.tone-0{background:linear-gradient(165deg,#2c4a7a,#3a5f94 60%,#25406b);--sun:rgba(128,176,244,.55);--high:26%}.tone-none{background:linear-gradient(165deg,#544c6c,#665c7c 60%,#494260);--sun:rgba(206,198,226,.45);--high:12%}
-.six .lantern{height:39px;height:clamp(32px,(100dvh - 612px)/6,47px)}.six .lantern i{width:30px;height:30px}
+.tone-1{background:linear-gradient(165deg,#1c5f4c,#2b7a5a 60%,#184f43);--sun:rgba(122,226,158,.6);--high:-2%}.tone-2{background:linear-gradient(165deg,#85522c,#a56e30 60%,#754528);--sun:rgba(244,184,84,.5);--high:-6%}.tone-0{background:linear-gradient(165deg,#2c4a7a,#3a5f94 60%,#25406b);--sun:rgba(128,176,244,.55);--high:26%}.tone-none{background:linear-gradient(165deg,#544c6c,#665c7c 60%,#494260);--sun:rgba(206,198,226,.45);--high:12%}
+.six .lantern{height:39px;height:clamp(32px,(100dvh - 610px)/6,47px)}.six .lantern i{width:30px;height:30px}
 /* On a short screen the month moves closer together, so it and the card of the day are always in view at once. */
 @media(max-height:810px){
-.at-history{gap:30px;padding-bottom:0}.at-history .day-nav h1{font-size:34px}.at-history .page-title{display:flex;align-items:baseline;justify-content:center;gap:9px;padding:0}.at-history .day-nav .page-title p{margin:0}
-.month{margin-top:-26px}.beads.letters{margin-bottom:0}.warmth{margin:-20px 0}.lantern{height:clamp(33px,(100dvh - 432px)/5,47px)}.six .lantern{height:clamp(32px,(100dvh - 432px)/6,47px)}
+.at-history{gap:30px;padding-bottom:0}.at-history .day-nav h1{font-size:34px}.at-history .page-title{padding:0}.at-history .day-nav .page-title p{font-size:14px;line-height:1.1}
+.month{margin-top:-26px}.beads.letters{margin-bottom:0}.warmth{margin:-20px 0}.lantern{height:clamp(33px,(100dvh - 448px)/5,47px)}.six .lantern{height:clamp(32px,(100dvh - 448px)/6,47px)}
 .day-cards{padding-bottom:4px}.day-card{min-height:148px;padding:15px 20px 4px;border-radius:28px}.day-card p{margin:8px 0 0;font-size:16px;-webkit-line-clamp:2}.day-top h2{font-size:23px}.day-top h2 small{margin-top:1px}.day-top .ring{width:40px;height:40px}}
 @media(max-height:620px){.lantern i,.six .lantern i{width:29px;height:29px;font-size:14px}.day-card{min-height:124px}.day-card p{-webkit-line-clamp:1}.day-open{min-height:40px}}
 
@@ -1934,7 +1935,7 @@ function renderHeader() {
     : sync.status === "synced" && sync.lastSyncAt ? "Synced " + new Date(sync.lastSyncAt).toLocaleTimeString() : sync.status;
   const settings = open => { state.openSet = open || null; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
   return h("div", {className:"header"},
-    h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null, streak > 1 ? h("small", null, "day streak") : null),
+    h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null, streak > 1 ? h("small", null, "Day Streak") : null),
     h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:"Jiya"})),
     h("div", {className:"header-end"},
       // Only shows when the backup needs something (see .sync-btn). One tap reconnects when the Drive session is stale.
@@ -2086,11 +2087,11 @@ function renderHistory(wrap) {
 }
 
 // ─── A month of lights ───
-// Every day someone wrote is a lantern on the water. There are no bad days here, only rain, sun and growth: rain is a hard day, and it helps things grow too.
-// Three colors far apart, so nobody has to think about them, and all just as bright: no day looks like it matters less.
-// `toneOf()` is 0 (rain), 1 (sun) or 2 (growth), or null when they never said how it was.
+// Every day someone wrote is a lantern on the water. Blue is a hard day, green a good one and gold the best: from rain to sun, never red, and no day is called bad.
+// Three colors far apart, so nobody has to think about them. Today and the picked day stand out, all the others are just as bright as each other.
+// `toneOf()` is 0 (blue), 1 (green) or 2 (gold), or null when they never said how it was.
 const toneOf = day => { const r = day.night.rating ?? null, m = day.morning.mood ?? null; return r !== null ? (r < 4 ? 0 : r < 7 ? 1 : 2) : m !== null ? (m > 2 ? 0 : m === 2 ? 1 : 2) : null; };
-const LANTERNS = [[104, 158, 236], [252, 206, 98], [92, 206, 142]], WEATHER = [["rain", "Rain"], ["sun", "Sun"], ["sprout", "Growth"]], PLAIN = [206, 200, 220];
+const LANTERNS = [[104, 158, 236], [92, 206, 142], [252, 206, 98]], WEATHER = [["rain", "a rainy day"], ["sprout", "a good day"], ["sun", "a sunny day"]], PLAIN = [206, 200, 220];
 function monthOfLights(days) {
   const written = days.filter(wrote), blank = new Date(days[0] + "T12:00:00").getDay(), still = stillness(), light = getTheme() === "light";
   if(!written.includes(state.histDay)) state.histDay = written[written.length - 1] || null;
@@ -2099,7 +2100,7 @@ function monthOfLights(days) {
   const grid = h("div", {className:"lights" + (blank + days.length > 35 ? " six" : "")}, ...Array.from({length:blank}, () => h("span")), ...days.map(d => {
     const number = String(+d.slice(8)), state_ = d === today() ? " today" : d > today() ? " ahead" : "";
     if(!wrote(d)) return h("span", {className:"lantern none" + state_}, h("i", null, number));
-    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern" + state_, "aria-label":fmtS(d) + (toneOf(state.days[d]) !== null ? ", " + WEATHER[toneOf(state.days[d])][1] : "") + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => { drop = {d, age:0}; go(written.indexOf(d)); }}, h("i", {style:{background:"rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}}, number));
+    const rating = state.days[d].night.rating ?? null, el = h("button", {className:"lantern has" + state_, "aria-label":fmtS(d) + (toneOf(state.days[d]) !== null ? ", " + WEATHER[toneOf(state.days[d])][1] : "") + (rating !== null ? ", " + (rating + 1) + " out of 10" : ""), onClick:() => { drop = {d, age:0}; go(written.indexOf(d)); }}, h("i", {style:"--c:rgb(" + (LANTERNS[toneOf(state.days[d])] || PLAIN).join(",") + ")"}, number));
     lights.set(d, el); return el;
   }));
   // The water: one wave for each week. It carries the lanterns, so they rise and sink with it.
@@ -2116,11 +2117,18 @@ function monthOfLights(days) {
     g.save(); g.globalCompositeOperation = "destination-out"; days.forEach((d, i) => { if(!lights.has(d)) glowAt(g, side + ((blank + i) % 7 + .5) * wide, top + (Math.floor((blank + i) / 7) + .5) * high, 23, "0,0,0", 1); }); g.restore(); // nothing runs through a bare number
     days.forEach((d, i) => {
       const el = lights.get(d); if(!el) return;
-      const at = blank + i, r = Math.floor(at / 7), x = side + (at % 7 + .5) * wide, dip = drop && drop.d === d ? 7 * Math.sin(drop.age * 8) * Math.exp(-drop.age * 3.2) : 0, lift = waveAt(r, x, t - .5) + dip, y = top + (r + .5) * high + lift, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay;
-      if(drop && drop.d === d) [0, .22].forEach(late => { const p = (drop.age - late) / 1.2; if(p <= 0 || p >= 1) return; const wide = 16 + 40 * Math.sqrt(p); g.strokeStyle = `rgba(${light ? rgb.map(v => Math.round(v * .7)) : rgb},${.8 * (1 - p)})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y - dip + 13, wide, wide * .36, 0, 0, 7); g.stroke(); });
-      glowAt(g, x, y, on ? 36 : 27, rgb.join(","), (light ? .5 : .42) + (on ? .3 : 0) + .06 * Math.sin(t * .9 + i)); // its light
-      g.save(); g.translate(x, y + 17); g.scale(1, .3); glowAt(g, 0, 0, 19, rgb.join(","), .4); g.restore(); // and its light on the water
-      el.firstChild.style.transform = `translateY(${lift.toFixed(2)}px)` + (on ? " scale(1.16)" : "");
+      const at = blank + i, r = Math.floor(at / 7), px = side + (at % 7 + .5) * wide, py = top + (r + .5) * high, rgb = LANTERNS[toneOf(state.days[d])] || PLAIN, on = d === state.histDay, now = d === today(), own = n => chance(i * 7 + n);
+      const ripple = (p, much, far) => { if(p <= 0 || p >= 1) return; const big = 16 + far * Math.sqrt(p); g.strokeStyle = `rgba(${light ? rgb.map(v => Math.round(v * .7)) : rgb},${much * (1 - p)})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(px, py + 13, big, big * .36, 0, 0, 7); g.stroke(); };
+      let dx, dy, size = 1, shine;
+      if(on) { dx = 2.6 * Math.sin(t * .7); dy = -5 + 1.8 * Math.sin(t * 1.4); size = 1.2; shine = .72 + .08 * Math.sin(t * 1.4); } // the picked one has come up out of the water and floats in a slow eight
+      else if(now) { dx = 0; dy = .6 * waveAt(r, px, t - .5); size = 1.05 + .05 * Math.sin(t * 1.3); shine = .42 + .12 * Math.sin(t * 1.3); } // today breathes
+      else { dx = 1.8 * Math.sin(t * (.28 + .3 * own(1)) + own(2) * 7); dy = .45 * waveAt(r, px, t - .5) + (1.4 + 1.8 * own(3)) * Math.sin(t * (.45 + .75 * own(4)) + own(5) * 7); shine = .15; } // all the others bob at a pace of their own
+      if(drop && drop.d === d) { dy += 7 * Math.sin(drop.age * 8) * Math.exp(-drop.age * 3.2); [0, .22].forEach(late => ripple((drop.age - late) / 1.2, .8, 40)); }
+      if(now && !still) ripple(t % 5 / 2.6, .5, 26); // and sends out a small ripple now and then
+      const x = px + dx, y = py + dy;
+      glowAt(g, x, y, on ? 40 : now ? 32 : 25, rgb.join(","), shine * (light ? 1.15 : 1)); // its light
+      g.save(); g.translate(x, py + 17); g.scale(1, .3); glowAt(g, 0, 0, on ? 22 : 18, rgb.join(","), on ? .6 : now ? .45 : .2); g.restore(); // and its light on the water
+      el.firstChild.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${size.toFixed(3)})`;
     });
   });
   water.fine = 2;
@@ -2132,7 +2140,7 @@ function monthOfLights(days) {
     const [best] = wordsOfWeek(said, 1), own = [day.night.text, day.morning.text].find(x => x && x.trim() && !isRaw(x)), words = best ? best.text : own || (said.length || day.night.text || day.morning.text ? "Something heavy. It stays covered here." : "");
     return h("section", {className:"day-card tone-" + (tone ?? "none"), "aria-label":fmtS(d), onClick:e => { if(!e.target.closest("button") || i !== at()) go(i); }},
       h("div", {className:"day-top"}, h("h2", null, dayOf(d), h("small", null, fmtS(d).split(", ").pop())),
-        mood !== null ? ring("mood" + mood, moodShare(mood), "#ffd3e0", "Mood", MOODS[mood].l) : null, rating !== null ? ring(WEATHER[tone][0], (rating + 1) / 10, ["#cfe3ff", "#ffe7ae", "#c4f5d6"][tone], "Day", rating + 1 + " out of 10") : null),
+        mood !== null ? ring("mood" + mood, moodShare(mood), "#ffd3e0", "Mood", MOODS[mood].l) : null, rating !== null ? ring(WEATHER[tone][0], (rating + 1) / 10, ["#cfe3ff", "#c4f5d6", "#ffe7ae"][tone], "Day", rating + 1 + " out of 10") : null),
       words ? h("p", null, words) : null,
       h("button", {className:"day-open", onClick:() => { if(i !== at()) return; goToDay(d); state.histBack = d; }}, "Open this day", ico("right")));
   });
@@ -2150,7 +2158,7 @@ function monthOfLights(days) {
   row.addEventListener("scroll", settle, {passive:true}); dragRow(row, at, go, cards.length);
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(start); settle(); });
   return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)),
-    h("div", {className:"warmth"}, ...WEATHER.map(([, name], i) => h("span", null, h("i", {style:{background:"rgb(" + LANTERNS[i].join(",") + ")"}}), name))), row];
+    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in blue, to a good day in green, to a sunny day in gold"}, ico("rain"), ...LANTERNS.map(c => h("i", {style:{background:"rgb(" + c.join(",") + ")"}})), ico("sun")), row];
 }
 
 // Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
