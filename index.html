@@ -65,7 +65,7 @@ html[data-theme="light"]{
 }
 /* On cream, a thin see-through color turns gray or beige. So in light mode everything to tap or fill in is a white sheet with a clear edge, and colors are mixed with white, never with the page. */
 html[data-theme="light"] :where(input,textarea,.panel,.entry,.opt,.pill,.btn-ghost,.btn-some,.switch,.set-line,.cast-one){box-shadow:var(--lift)}
-html[data-theme="light"] .steps.night{--edge:rgba(87,78,168,.36)}html[data-theme="light"] .steps.morning{--edge:rgba(176,84,44,.34)}html[data-theme="light"] :is(.writing,.switch.quiet,.goal-add){--lift:0 0 #0000}html[data-theme="light"] .step .pill.add,html[data-theme="light"] .opt.on,html[data-theme="light"] .pill.on{box-shadow:none}html[data-theme="light"] .opt.on{background:color-mix(in srgb,var(--tone) 24%,var(--sheet-white))}html[data-theme="light"] .pill.on{background:color-mix(in srgb,var(--honey) 30%,var(--sheet-white))}html[data-theme="light"] .step .pill.add{border-color:rgba(110,74,36,.55)}
+html[data-theme="light"] .steps.night{--edge:rgba(87,78,168,.36)}html[data-theme="light"] .steps.morning{--edge:rgba(176,84,44,.34)}html[data-theme="light"] :is(.writing,.goal-add){--lift:0 0 #0000}html[data-theme="light"] .step .pill.add,html[data-theme="light"] .opt.on,html[data-theme="light"] .pill.on{box-shadow:none}html[data-theme="light"] .opt.on{background:color-mix(in srgb,var(--tone) 24%,var(--sheet-white))}html[data-theme="light"] .pill.on{background:color-mix(in srgb,var(--honey) 30%,var(--sheet-white))}html[data-theme="light"] .step .pill.add{border-color:rgba(110,74,36,.55)}
 html[data-sky="night"]{--glow:var(--moon)}
 html,body{color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
 body{padding-top:var(--safe-top);padding-bottom:calc(84px + var(--safe-bot))}
@@ -625,8 +625,10 @@ html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:
 .nav-btn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--text2);transition:color .2s}
 .nav-btn .ico{width:24px;height:24px}
 .nav-btn.active{color:var(--gold);font-weight:600}
-.nav-talk{width:64px;height:64px;margin:0 6px 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;color:var(--honey-ink);background:var(--honey);box-shadow:0 0 0 6px var(--gold-soft-bg),0 0 30px rgba(var(--glow),.45);transition:transform .15s}
+.nav-talk{width:64px;height:64px;margin:0 6px 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;color:var(--honey-ink);background:var(--honey);box-shadow:0 0 0 6px var(--gold-soft-bg),0 0 30px rgba(var(--glow),.45);transition:transform .15s;animation:mic-breath 6s ease-in-out infinite}
 .nav-talk:active{transform:scale(.94)}
+/* It breathes very slowly. `scale` is apart from `transform`, so a tap can still press it. */
+@keyframes mic-breath{0%,to{scale:1}50%{scale:1.075}}@media(prefers-reduced-motion:reduce){.nav-talk{animation:none}}
 
 /* Toast */
 .toast{position:fixed;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);max-width:88vw;background:var(--text);color:var(--bg);padding:11px 22px;border-radius:24px;font-size:15px;font-weight:600;text-align:center;z-index:700;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -644,7 +646,7 @@ html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:
 .switch{display:flex;align-self:center;padding:4px;border-radius:24px;background:var(--soft);margin-top:-12px}
 .switch button{min-width:104px;min-height:40px;border-radius:20px;font-size:15px;font-weight:600;color:var(--text2)}
 .switch button.on{background:var(--honey);color:var(--honey-ink)}
-.trend+.trend{margin-top:20px}
+.switch button{min-width:min(104px,27vw)}:is(.at-summary,.at-history) .day-nav .page-title{padding:0}.switch.spans{margin:-26px 0 -22px}.at-history .switch.spans{margin-bottom:-10px}.trend+.trend{margin-top:20px}
 .trend-head{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px}
 .trend-bars,.trend-days{display:flex;gap:6px}
 .trend-bars{height:52px}
@@ -690,12 +692,11 @@ body{background:none}
 .sky-panel.night{background:linear-gradient(115deg,rgba(var(--moon),.24),rgba(var(--moon),.08))}
 .panel-top{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px 12px;text-align:left}
 .panel-top strong{flex:1;font-family:var(--serif);font-size:22px;line-height:1.1}.panel-top time{font-size:14px;color:var(--text2)}
-/* Morning, night and your world: a symbol and its name, no boxes. A ring still has to be filled in, a full sun or moon opens what was said. */
-.marks{display:flex;justify-content:space-evenly;margin-top:auto}
-.content:has(.marks){min-height:calc(100vh - var(--safe-top) - var(--safe-bot) - 140px);min-height:calc(100dvh - var(--safe-top) - var(--safe-bot) - 140px);padding-bottom:22px}
-.content:has(.marks) .empty{margin:auto 0;font-family:var(--serif);font-size:23px;line-height:1.35}.content:has(.marks) .thought{min-height:clamp(210px,38dvh,350px);padding:26px}.content:has(.marks) .thought-text{font-size:21px;line-height:1.5;-webkit-line-clamp:5}.content:has(.marks) .thought-foot{font-size:14px}.content:has(.marks):has(.day-note) .thought{min-height:clamp(190px,28dvh,300px)}
-.mark{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-width:92px;min-height:74px;padding:8px 4px;font-size:15px;color:var(--text2)}
-.mark .ico{width:27px;height:27px;color:var(--gold)}
+/* Morning and night: a symbol and its name, no boxes. A ring still has to be filled in, a full sun or moon opens what was said. Below them the one thing that comes next. */
+.now{margin:-36px 0 -22px}.now .waiting{margin:0}.marks{display:flex;justify-content:center;gap:20px}
+.at-today{min-height:calc(100vh - var(--safe-top) - var(--safe-bot) - 140px);min-height:calc(100dvh - var(--safe-top) - var(--safe-bot) - 140px);padding-bottom:22px}
+.at-today .empty{margin:auto 0;font-family:var(--serif);font-size:23px;line-height:1.35}.at-today .thought{min-height:clamp(210px,calc(100dvh - 472px),400px);padding:26px}.at-today .thought-text{font-size:21px;line-height:1.5;-webkit-line-clamp:5}.at-today .thought-foot{font-size:14px}.at-today:has(.day-note) .thought{min-height:clamp(190px,28dvh,300px)}
+.mark{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px;font-size:15px;color:var(--text2)}.mark .sky{width:18px;height:18px}.waiting .sky{margin:0 1px}
 .mark .sky.unlit{background:none;box-shadow:inset 0 0 0 2px var(--orange)}.mark .sky.night.unlit{box-shadow:inset 0 0 0 2px var(--purple)}
 .glance{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
 .glance.side{flex-direction:row;align-items:center;justify-content:space-between}
@@ -742,10 +743,10 @@ html[data-theme="light"] .lights{--dim:#fffaf0;--lit:62%}.lights{--dim:#2a1714;-
 .six .lantern{height:39px;height:clamp(32px,(100dvh - 610px)/6,47px)}.six .lantern i{width:30px;height:30px}
 /* On a short screen the month moves closer together, so it and the card of the day are always in view at once. */
 @media(max-height:810px){
-.at-history{gap:30px;padding-bottom:0}.at-history .day-nav h1{font-size:34px}.at-history .page-title{padding:0}.at-history .day-nav .page-title p{font-size:14px;line-height:1.1}
+.at-history{gap:30px;padding-bottom:0}.at-history .switch.spans{margin:-12px 0 2px}.at-summary .day-nav+.switch.spans{margin-top:-26px}:is(.at-history,.at-summary) .day-nav h1{font-size:34px}.at-history .page-title{padding:0}.at-history .day-nav .page-title p{font-size:14px;line-height:1.1}
 .month{margin-top:-26px}.beads.letters{margin-bottom:0}.warmth{margin:-20px 0}.lantern{height:clamp(33px,(100dvh - 448px)/5,47px)}.six .lantern{height:clamp(32px,(100dvh - 448px)/6,47px)}
 .day-cards{padding-bottom:4px}.day-card{min-height:148px;padding:15px 20px 4px;border-radius:28px}.day-card p{margin:8px 0 0;font-size:16px;-webkit-line-clamp:2}.day-top h2{font-size:23px}.day-top h2 small{margin-top:1px}.day-top .ring{width:40px;height:40px}}
-@media(max-height:620px){.lantern i,.six .lantern i{width:29px;height:29px;font-size:14px}.day-card{min-height:124px}.day-card p{-webkit-line-clamp:1}.day-open{min-height:40px}}
+@media(max-height:720px){.at-history{gap:22px}.at-history .switch.spans{margin:-4px 0 8px}.switch.spans button{min-height:36px}.day-card{min-height:142px;padding-top:16px}.day-card p{margin-top:8px;-webkit-line-clamp:2}.day-open{min-height:40px}}@media(max-height:620px){.lantern i,.six .lantern i{width:29px;height:29px;font-size:14px}.day-card{min-height:124px}.day-card p{-webkit-line-clamp:1}.day-open{min-height:40px}}
 
 /* One thought at a time */
 .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px;scroll-padding:0 22px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
@@ -768,7 +769,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .slab canvas{border-radius:44px}.slab-well canvas{border-radius:0}.slab-felt canvas{inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);border-radius:0}.slab-hard canvas{transform-origin:50% 100%}
 .slab-well .slab-in::before{content:"";position:absolute;inset:14px;border-radius:60px;box-shadow:0 0 38px 14px rgba(70,220,156,.6);opacity:0;transition:opacity .5s}.slab-well.front .slab-in::before{animation:glow-in 6s ease-in-out infinite}.slab.front{z-index:1}@keyframes glow-in{0%,to{opacity:.3}50%{opacity:1}}
 .slab-well .slab-in{padding:50px 40px 44px}.slab-well h2{font-size:min(35px,8.7vw)}.slab:not(.front) button{pointer-events:none}
-.slab-air{position:relative;height:0;margin:0 calc(50% - 50vw) -30px;pointer-events:none}.slab-air i{position:absolute;inset:-60px 0 auto;height:640px;opacity:0;background:radial-gradient(closest-side,var(--glow),transparent)}.slab-air canvas{position:absolute;left:0;top:-110px;width:100%;height:700px}.day-nav,.switch.quiet{position:relative;z-index:1}.slab-air .air-felt{--glow:rgba(222,134,108,.34)}.slab-air .air-hard{--glow:rgba(122,146,172,.32)}.slab-air .air-well{--glow:rgba(38,170,116,.32)}
+.slab-air{position:relative;height:0;margin:0 calc(50% - 50vw) -30px;pointer-events:none}.slab-air i{position:absolute;inset:-60px 0 auto;height:640px;opacity:0;background:radial-gradient(closest-side,var(--glow),transparent)}.slab-air canvas{position:absolute;left:0;top:-110px;width:100%;height:700px}.day-nav,.switch.spans{position:relative;z-index:1}.slab-air .air-felt{--glow:rgba(222,134,108,.34)}.slab-air .air-hard{--glow:rgba(122,146,172,.32)}.slab-air .air-well{--glow:rgba(38,170,116,.32)}
 .slab h2{font:700 38px/1.1 var(--serif);margin:0 0 26px;text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .slab-words{display:flex;flex-direction:column;gap:24px;margin-bottom:10px;font-size:19px;line-height:1.42;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .slab-words p{margin:0;overflow-wrap:anywhere;opacity:0}.slab-words small{display:flex;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:600;margin-bottom:4px}.slab-words small .ico{font-size:17px}
@@ -805,7 +806,6 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .kind-gratitude h3{color:#ffcbd6}.kind-gratitude .bit,.kind-gratitude .bit-full{background:linear-gradient(160deg,#a8446a,#8a3a62);box-shadow:inset 0 1.5px 0 rgba(255,226,226,.35)}
 .kind-gratitude .bit::before,.kind-gratitude .bit-full::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(95% 95% at 92% 112%,#ffc48e,rgba(226,100,100,.62) 40%,transparent);animation:warmth 6s ease-in-out infinite alternate}@keyframes warmth{from{opacity:.55}to{opacity:1}}
 .kind-goals h3{color:#e2dbff}
-.switch.quiet{background:none;padding:0;gap:6px;margin:-34px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}html[data-theme="light"] .switch.quiet .on{box-shadow:inset 0 0 0 1px var(--edge)}
 .bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}}
 .bloom-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px}
@@ -814,7 +814,7 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .bloom .trend .letters{margin:10px 0 0;gap:6px}
 .content:has(.bloom){gap:14px}
 
-.thought-top+.thought-text{margin-top:16px}
+html[data-theme="light"] .thought-top span{color:color-mix(in srgb,currentColor 84%,#1b140c)}html[data-theme="light"] .waiting em{color:color-mix(in srgb,var(--green) 84%,#1b140c)}.thought-top+.thought-text{margin-top:16px}
 
 /* Slow drawings */
 .art{width:44px;height:44px;flex-shrink:0;display:block}
@@ -838,16 +838,22 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 @keyframes a-dots{0%,100%{opacity:.25}40%{opacity:1}}
 .sky{animation:a-breathe 7s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pop .ring,.pop .ring::after,.rise i,.art *,.sky,.bloom,.day-card::before,.slab-in::before,.sign *,.sign *::before,.sign *::after,.room *,.room *::before,.room *::after{animation:none!important}}
-.nav-btn:not(.active){opacity:.85}
+.nav-btn span{white-space:nowrap}@media(max-width:350px){.nav-btn{font-size:10.5px}.nav-talk{margin:0 2px 6px}}
 
 /* Settings: the long explanation waits until it is asked for */
 
 /* Goals grow on one tree: a fruit for every goal, with its words beside it */
-.waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}
+.waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}.waiting em{display:block;margin-bottom:1px;font-style:normal;font-size:14px;font-weight:600;color:var(--green)}
 .waiting i{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);background:radial-gradient(circle at 46% 44%,#a5d3a1 0,#68a26a 5px,transparent 6px)}
 .waiting-why{font-size:16px;line-height:1.5;color:var(--text2);margin-bottom:12px}.waiting-choice{display:flex;align-items:center;gap:15px;width:100%;min-height:64px;padding:11px 18px;margin-top:9px;border-radius:20px;text-align:left;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 34%,transparent);background:radial-gradient(120% 170% at 0 50%,rgba(var(--c),.3),rgba(var(--c),.11) 62%,rgba(var(--c),.07));transition:transform .15s}.waiting-choice:active{transform:scale(.975);background:rgba(var(--c),.38)}
 html[data-theme="light"] .waiting-choice{border-color:color-mix(in srgb,rgb(var(--c)) 75%,#8a5a20 25%);background:linear-gradient(90deg,rgba(var(--c),.38),rgba(var(--c),.12)) var(--sheet-white)}html[data-theme="light"] .waiting i{border-color:#6f8f5e}
-.waiting-choice i{flex:0 0 16px;height:16px;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.75),transparent 46%),rgb(var(--c));box-shadow:0 0 14px 2px rgba(var(--c),.45)}.waiting-choice span{flex:1;min-width:0}.waiting-choice small{color:color-mix(in srgb,var(--text) 76%,transparent)}
+.waiting-choice{--ink:color-mix(in srgb,rgb(var(--c)) 72%,#fff)}html[data-theme="light"] .waiting-choice{--ink:color-mix(in srgb,rgb(var(--c)) 74%,#2a1c10)}.waiting-choice i{flex:0 0 60px;height:48px}.waiting-choice svg{width:60px;height:48px;display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.w-bark.thick{stroke-width:2.4}.w-fruit,.w-leaf{fill:rgb(var(--c))}.w-shine{stroke:#fff;opacity:.75}.w-vein{stroke-width:1.3}.w-was{stroke-dasharray:3 4.500;opacity:.75}.w-day{fill:var(--ink);stroke:none;opacity:.7}.w-wind{opacity:.8}
+.w-sway{transform-origin:27px 9px;animation:w-sway 5s ease-in-out infinite alternate}@keyframes w-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.w-shrink{transform:scale(.5);animation:w-shrink 8s ease-in-out infinite}@keyframes w-shrink{0%,12%{transform:scale(1);opacity:1}48%,86%{transform:scale(.5);opacity:1}94%{transform:scale(.5);opacity:0}95%{transform:scale(1);opacity:0}to{transform:scale(1);opacity:1}}
+.w-hop{transform:translate(16px,0);animation:w-hop 8s infinite}@keyframes w-hop{0%,10%{transform:none;opacity:1;animation-timing-function:ease-out}16%{transform:translate(8px,-11px);animation-timing-function:ease-in}22%,28%{transform:translate(16px,0);animation-timing-function:ease-out}34%{transform:translate(24px,-11px);animation-timing-function:ease-in}40%,86%{transform:translate(32px,0);opacity:1}94%{transform:translate(32px,0);opacity:0}95%{transform:none;opacity:0}to{transform:none;opacity:1}}
+.w-drift{animation:w-drift 8s ease-in-out infinite}@keyframes w-drift{0%{transform:translate(-22px,-9px) rotate(-24deg);opacity:0}12%{opacity:1}40%{transform:translate(-4px,3px) rotate(14deg)}66%{transform:translate(9px,-2px) rotate(-10deg);opacity:1}92%,to{transform:translate(24px,9px) rotate(20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.waiting-choice svg *{animation:none}}
+.waiting-choice span{flex:1;min-width:0}.waiting-choice small{color:color-mix(in srgb,var(--text) 76%,transparent)}
 .tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.on-weekly{--row:clamp(56px,(100dvh - 454px)/5,74px);padding-bottom:66px}.tree.on-monthly{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0;opacity:.44}html[data-theme="light"] .tree>.tree-forest{opacity:.68}.on-weekly .tree-seed{bottom:26px}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
 .tree-part{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2)}.tree-part i{width:10px;height:10px;border-radius:50%}
 .tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
@@ -1950,7 +1956,7 @@ const ICONS = {
   mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
   moon:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
-  world:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5"/><circle cx="18" cy="6" r="1.7" fill="currentColor" stroke="none"/>',
+  world:'<circle cx="12" cy="12" r="5.2"/><path transform="rotate(-24 12 12)" d="M16.2 8.900A10 3.400 0 1 1 7.800 8.900"/>',
   flame:'<path d="M12 3.5c.6 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2 1.8 2.2-.3-2.8-.3-5.6 1.2-8z"/>',
   pen:'<path d="M4.5 19.5l1-4L16 5a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/>',
   left:'<path d="M14.5 5.5L8 12l6.5 6.5"/>', down:'<path d="M5.5 9L12 15.5 18.5 9"/>', right:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
@@ -2077,17 +2083,26 @@ function renderHeader() {
 }
 
 function renderNav() {
-  // Only the page you are on shows its name.
-  const tab = (id, icon, label) => { const on = state.view === id; return h("button", {className:"nav-btn" + (on ? " active" : ""), "aria-label":label, ...(on ? {"aria-current":"page"} : {}), onClick:() => {
-    state.view = id;
+  // From doing to looking back: now, what's next, say it, what happened, who you are. Every symbol has its name, so nobody has to guess.
+  const tab = (id, icon, label) => { const on = state.view === id || id === "history" && state.view === "summary"; return h("button", {className:"nav-btn" + (on ? " active" : ""), ...(on ? {"aria-current":"page"} : {}), onClick:() => {
+    state.view = id; state.worldSection = state.worldOne = null; state.worldLegend = false;
     state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
     if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
     render(); scrollTo(0, 0);
-  }}, ico(icon), on ? label : null); };
+  }}, ico(icon), h("span", null, label)); };
   return h("div", {className:"bottom-nav"},
-    tab("today", "page", "Today"), tab("history", "calendar", "History"),
-    h("button", {className:"nav-talk", "aria-label":"Talk", onClick:() => openTalk("day", null, "slide")}, ico("mic")),
-    tab("summary", "bars", "Summary"), tab("goals", "target", "Goals"));
+    tab("today", "page", "Today"), tab("goals", "target", "Goals"),
+    h("button", {className:"nav-talk", "aria-label":"Talk", style:{animationDelay:-(Date.now() % 6000) + "ms"}, onClick:() => openTalk("day", null, "slide")}, ico("mic")),
+    tab("history", "clock", "Look back"), tab("world", "world", "Your world"));
+}
+// Look back is one place with three ways to see it: day by day, a week, or a month.
+function lookSwitch(on) {
+  const go = id => () => {
+    if(id === on) return;
+    if(id === "days") state.view = "history"; else { state.view = "summary"; state.summaryMode = id; state.summaryAnchor = today(); }
+    state.sumOpen = state.sumSeen = null; state.sumAt = 0; render(); scrollTo(0, 0);
+  };
+  return h("div", {className:"switch spans"}, ...[["days","Days"],["week","Week"],["month","Month"]].map(([id, label]) => h("button", {className:id === on ? "on" : "", "aria-pressed":String(id === on), onClick:go(id)}, label)));
 }
 
 // A symbol inside a ring that fills up. `share` runs from 0 to 1, where 1 is always the good end.
@@ -2117,21 +2132,28 @@ function renderToday(wrap) {
   if(!isToday) wrap.appendChild(h("div", {className:"day-note"}, editable ? null : "Read-only",
     h("button", {className:"link", onClick:() => goToDay(today())}, "Back to today")));
 
-  // ─── Morning, night and your world: small, at the bottom. The day itself comes first. ───
+  // ─── Morning and night: a small sun and moon under the date, far away from the mic ───
   const m = d.morning, n = d.night;
   const hasMorning = m.text || (m.intent || "").trim() || m.mood !== null || m.energy !== null || m.sleep !== null, hasNight = nightStarted(d);
+  const start = kind => openTalk(kind, kind === "night" && isToday && currentNight() || state.dayDate); // after midnight it is still about the day before
   const mark = (kind, name, done) => done || editable ? h("button", {className:"mark", ...(done ? {"aria-expanded":String(state.openRundown === kind), "aria-label":name + " rundown"} : {}), onClick:() => {
-    if(!done) return openTalk(kind, state.dayDate);
+    if(!done) return start(kind);
     state.openRundown = state.openRundown === kind ? null : kind; render();
-    const box = document.querySelector("#app .sky-panel")?.getBoundingClientRect(); // brings it above the bottom bar
-    if(box) scrollBy({top:Math.min(box.top - 20, box.bottom + 210 - innerHeight), behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), name) : null;
-  const marks = [mark("morning", "Morning", hasMorning), mark("night", "Night", hasNight),
-    isToday ? h("button", {className:"mark", onClick:() => { state.view = "world"; state.worldSection = null; state.worldLegend = false; render(); scrollTo(0, 0); }}, ico("world"), "Your world") : null].filter(Boolean);
+  // One thing to do next, never more: the morning, then a goal that waits, then the night. Skipping it is fine, and nothing is ever late.
+  const hour = new Date().getHours(), night = currentNight() || state.dayDate;
+  const due = !isToday ? null : hour >= 4 && hour < 12 ? !hasMorning && "morning" : (hour >= 18 || hour < 4) && !nightStarted(state.days[night]) && "night";
+  const waits = isToday && !due ? waitingGoal() : null;
+  const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : waits ? renderWaiting(waits) : null;
+  const marks = [due === "morning" ? null : mark("morning", "Morning", hasMorning), due === "night" ? null : mark("night", "Night", hasNight)].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
     h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase() + " rundown", onClick:() => { state.openRundown = null; render(); }},
       h("span", {className:"sky " + kind}), h("strong", null, name), at ? h("time", null, fmtTime(at)) : null),
     h("div", {className:"panel-more"}, glance, more, rundownLinks(kind)));
+
+  if(marks.length || guide) wrap.appendChild(h("div", {className:"now"}, marks.length ? h("div", {className:"marks"}, ...marks) : null, guide));
+  if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning", m.loggedAt, null, renderMorningContent()));
+  if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night", n.loggedAt, renderNightGlance(), renderNightContent()));
 
   // Today is one swipe away from the talk page. Earlier days get their own way in.
   if(editable && !isToday) wrap.appendChild(h("div", {className:"row"},
@@ -2142,12 +2164,6 @@ function renderToday(wrap) {
   const shown = [...d.moments].sort((a, b) => new Date(b.at) - new Date(a.at));
   wrap.appendChild(shown.length ? h("section", {className:"card"}, deck(shown.map(x => ({m:x, when:fmtTime(x.at), onClick:editable ? () => openModal({type:"entry", id:x.id}) : null}))))
     : empty(isToday ? "Tap the mic and say what's going on." : "Nothing that day."));
-
-  const waits = isToday ? waitingGoal() : null; if(waits) wrap.appendChild(renderWaiting(waits));
-
-  if(state.openRundown === "morning" && hasMorning) wrap.appendChild(panel("morning", "Morning", m.loggedAt, null, renderMorningContent()));
-  if(state.openRundown === "night" && hasNight) wrap.appendChild(panel("night", "Night", n.loggedAt, renderNightGlance(), renderNightContent()));
-  if(marks.length) wrap.appendChild(h("div", {className:"marks"}, ...marks));
 }
 
 function renderNightGlance() {
@@ -2180,7 +2196,7 @@ function deck(cards, plain) { // plain: the page already shows what kind they ar
   return h("div", {className:"deck" + (cards.length === 1 ? " one" : "")}, ...cards.map(({m, when, onClick}) => {
     const type = typeOf(m), unsure = m.maybeType || m.unsorted;
     return h(onClick ? "button" : "div", {className:"thought", style:{color:unsure ? "var(--orange)" : type.color}, ...(onClick ? {onClick} : {})},
-      plain && !unsure ? null : h("span", {className:"thought-top"}, art(type.id, unsure ? "Not sure" : type.label), unsure ? h("span", null, "Not sure") : null),
+      plain && !unsure ? null : h("span", {className:"thought-top"}, art(type.id), h("span", null, unsure ? "Not sure" : type.label)),
       h("span", {className:"thought-text"}, m.text),
       h("span", {className:"thought-foot"}, h("span", null, when), h("span", {className:"thought-areas"}, ...areaIcons(m).slice(0, 3))));
   }));
@@ -2196,7 +2212,7 @@ const ART = {
   thought:'<path class="a-drift" d="M24 10c9.4 0 17 5.8 17 13s-7.6 13-17 13c-1.6 0-3.200-.2-4.6-.5L11 40l1.6-7C9.200 30.6 7 27 7 23c0-7.200 7.6-13 17-13z"/><g class="a-dots"><circle cx="17" cy="23" r="1.3"/><circle cx="24" cy="23" r="1.3"/><circle cx="31" cy="23" r="1.3"/></g>',
 };
 function art(id, label) {
-  const el = h("span", {className:"art", role:"img", "aria-label":label});
+  const el = h("span", label ? {className:"art", role:"img", "aria-label":label} : {className:"art", "aria-hidden":"true"});
   el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (ART[id] || ART.thought) + "</svg>";
   return el;
 }
@@ -2206,7 +2222,7 @@ const weekLetters = () => h("div", {className:"beads letters", "aria-hidden":"tr
 const wrote = d => { const day = state.days[d]; return day && (day.moments.length > 0 || day.morning.text || day.night.text || toneOf(day) !== null); };
 function renderHistory(wrap) {
   const months = [...new Set(Object.keys(state.days).filter(wrote).map(monthOf))].sort();
-  if(!months.length) { wrap.appendChild(pageTitle("History")); wrap.appendChild(empty("Your days will gather here.")); return; }
+  if(!months.length) { wrap.append(pageTitle("Look back"), lookSwitch("days")); wrap.appendChild(empty("Your days will gather here.")); return; }
 
   // One month at a time.
   const first = months[0], last = monthOf(today()), month = state.histMonth && state.histMonth >= first && state.histMonth <= last ? state.histMonth : last;
@@ -2214,9 +2230,9 @@ function renderHistory(wrap) {
   const days = getMonthRange(month + "-01"), [name, year] = fmtM(month).split(" ");
   wrap.appendChild(h("div", {className:"day-nav"},
     h("button", {className:"header-btn", "aria-label":"Previous month", ...(month <= first ? {disabled:""} : {}), onClick:move(-1)}, ico("left")),
-    pageTitle(name, year),
+    pageTitle(name, year === today().slice(0, 4) ? null : year),
     h("button", {className:"header-btn", "aria-label":"Next month", ...(month >= last ? {disabled:""} : {}), onClick:move(1)}, ico("right"))));
-  wrap.append(...monthOfLights(days));
+  wrap.append(lookSwitch("days"), ...monthOfLights(days));
 }
 
 // ─── A month of lights ───
@@ -2567,7 +2583,7 @@ function weekCards(cards, days) {
   let calm = null, looked = -1e9;
   const wordsAt = (w, tall) => {
     const now = performance.now(); if(now - looked < 1000 && calm && calm.w === w && calm.tall === tall) return calm;
-    const el = tide.parentNode?.parentNode?.querySelector(".switch.quiet"); if(!el) return null;
+    const el = tide.parentNode?.parentNode?.querySelector(".switch.spans"); if(!el) return null;
     looked = now; const a = tide.getBoundingClientRect(), b = el.getBoundingClientRect(), first = el.firstChild.getBoundingClientRect(), last = el.lastChild.getBoundingClientRect();
     return calm = {w, tall, x:(first.left + last.right) / 2 - a.left, y:b.top + b.height / 2 - a.top, wide:(last.right - first.left) / 2 + 4, high:b.height / 2 + 6};
   };
@@ -2649,6 +2665,7 @@ function renderSummary(wrap) {
       h("button", {className:"header-btn", "aria-label":"Previous " + mode, onClick:move(-1)}, ico("left")),
       pageTitle(title),
       h("button", {className:"header-btn", "aria-label":"Next " + mode, ...(isCurrent ? {disabled:""} : {}), onClick:() => { if(!isCurrent) move(1)(); }}, ico("right"))));
+    wrap.appendChild(lookSwitch(mode));
     const glance = weekInWords(all, stats, dates, weekly);
     const line = (kind, icon, name, text) => h("p", {className:"say-" + kind}, h("small", null, ico(icon), name), h("span", null, text));
     // Symbols first, words second: what a card is about should be clear before reading. A win is a little gem, something to be grateful for a warm
@@ -2676,8 +2693,6 @@ function renderSummary(wrap) {
       return {id, label, words:[signs.length ? h("div", {className:"signs"}, ...signs) : null, ...words].filter(Boolean), more:kinds.length || id === "felt" && feelings.length || done ? show(id) : null};
     });
     wrap.append(...(cards.length ? weekCards(cards, weekly ? 7 : 5) : [empty("Nothing here yet.")]));
-    wrap.appendChild(h("div", {className:"switch quiet"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
-      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.sumAt = 0; state.sumSeen = null; render(); }}, m === "week" ? "Week" : "Month"))));
     return;
   }
 
@@ -2718,7 +2733,7 @@ function renderSummary(wrap) {
 }
 
 function renderContent() {
-  const wrap = h("div", {className:"content" + (state.view === "history" ? " at-history" : "")});
+  const wrap = h("div", {className:"content" + ({history:" at-history", summary:" at-summary", today:" at-today"}[state.view] || "")});
   if(storageState === "low") wrap.appendChild(h("div", {className:"card", style:{borderColor:"var(--orange)"}},
     h("div", {style:{fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}}, h("strong", {style:{color:"var(--orange)"}}, "Your journal is running low on room. "),
       "Everything still saves for now. Download a copy, and plan to move it to bigger storage soon."),
@@ -6421,7 +6436,7 @@ function renderWorld(wrap) {
     wrap.appendChild(h("div", {className:"one-top"}, h("button", {className:"world-back", onClick:go(home.id)}, ico("left"), home.label), h("button", {className:"link", onClick:edit}, "Change")));
     return renderOne(wrap, one, home, edit);
   }
-  wrap.appendChild(h("button", {className:"world-back", onClick:back ? go(null) : () => { state.view = "today"; render(); }}, ico("left"), back ? "Your world" : "Today"));
+  if(back) wrap.appendChild(h("button", {className:"world-back", onClick:go(null)}, ico("left"), "Your world"));
   if(state.worldLegend) { // what every bubble stands for
     wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
       ...SECTIONS.map(s => h("button", {className:"legend-row", onClick:go(s.id)}, landOf(s.id, "land-small"), h("span", null, h("strong", null, s.label), s.means))),
@@ -8239,8 +8254,9 @@ const WAITED = 3, ASK_AGAIN = 7;
 function waitingGoal() {
   const now = today(), hour = new Date().getHours(), kept = DB.get("goalAsk"), day = state.days[now], open = (state.dG[now] || []).filter(g => !g.done && !g.killed);
   if(currentNight() || day?.morning?.mood >= 3 || isRaw(saidOn(now) + " " + saidOn(addDays(now, -1)))) return null;
+  if(hour < 4 || hour >= 18) return null;
   if(kept.date === now) return kept.over ? null : open.find(g => g.id === kept.id) || null;
-  if(!comesBack() || hour < 4 || hour >= 18 || state.loops.some(l => l.asked.includes(now))) return null;
+  if(!comesBack() || state.loops.some(l => l.asked.includes(now))) return null;
   const last = kept.last || {}, next = open.filter(g => g.firstSeen && daysBetween(g.firstSeen, now) >= WAITED && !isRaw(g.text) && !(last[g.id] && daysBetween(last[g.id], now) < ASK_AGAIN)).sort((a, b) => a.firstSeen.localeCompare(b.firstSeen))[0];
   if(!next) return null;
   const still = new Set(open.map(g => String(g.id))); // forget the ones that are gone
@@ -8256,14 +8272,23 @@ function turnGoalInto(g, text, store, key) {
 }
 // One quiet line on Today. The choices are on their own page.
 function renderWaiting(g) {
-  return h("button", {className:"waiting", onClick:() => openModal({type:"waiting", id:g.id})}, h("i", {"aria-hidden":"true"}), h("span", {className:"waiting-text"}, h("b", null, g.text), h("small", null, "Still waiting. What now?")), ico("right"));
+  return h("button", {className:"waiting", onClick:() => openModal({type:"waiting", id:g.id})}, h("i", {"aria-hidden":"true"}), h("span", {className:"waiting-text"}, h("em", null, "Goal"), h("b", null, g.text), h("small", null, "Still waiting. What now?")), ico("right"));
 }
+// Each choice shows what happens to the fruit from the goal tree. Without motion every picture still says the same.
+const FRUIT = '<path class="w-bark" d="M0 -8.500q-.4 -3 1 -5"/><circle class="w-fruit" r="8.500"/><path class="w-shine" d="M-4.500 -2.500a5 5 0 0 1 3.500 -3"/>', LEAF = '<path class="w-leaf" d="M-9 0Q-1 -8 9 0Q-1 8 -9 0Z"/><path class="w-vein" d="M-12 0H5"/>';
+const inFruits = body => '<svg viewBox="0 0 60 48">' + body + "</svg>", FRUITS = {
+  keep:inFruits('<path class="w-bark thick" d="M3 13Q28 5 57 11"/><g transform="translate(43 9) rotate(-28) scale(.8)">' + LEAF + '</g><g class="w-sway"><g transform="translate(27 25.500)">' + FRUIT + "</g></g>"),
+  small:inFruits('<circle class="w-was" cx="30" cy="27" r="16"/><g transform="translate(30 27)"><g class="w-shrink"><g transform="scale(1.7)">' + FRUIT + "</g></g></g>"),
+  week:inFruits([0, 1, 2, 3, 4, 5, 6].map(i => '<circle class="w-day" cx="' + (6 + i * 8) + '" cy="40" r="2"/>').join("") + '<g transform="translate(14 28)"><g class="w-hop">' + FRUIT + "</g></g>"),
+  away:inFruits('<path class="w-wind" d="M4 15h20a4 4 0 1 0-4-4M4 36h12"/><g transform="translate(36 27)"><g class="w-drift"><g transform="rotate(24)">' + LEAF + "</g></g></g>"),
+};
+const picture = name => { const el = h("i", {"aria-hidden":"true"}); el.innerHTML = FRUITS[name]; return el; };
 function renderWaitingModal(modal) {
   const form = state.modal, g = (state.dG[today()] || []).find(x => x.id === form.id && !x.done && !x.killed);
   if(!g) { setTimeout(closeModal); return; }
   const finish = said => { askedEnough(); saveGoals(); state.modal = null; render(); updateTalk(); toast(said); };
   // The same scale as History: gold, green, and indigo, with one step in between. From closest to today to letting it go, and none of them is the good or the bad one.
-  const [blue, green, gold] = lanterns(), choice = (rgb, name, why, go) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick:go}, h("i", {"aria-hidden":"true"}), h("span", null, h("b", null, name), h("small", null, why)));
+  const [blue, green, gold] = lanterns(), choice = (rgb, pic, name, why, go) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick:go}, picture(pic), h("span", null, h("b", null, name), h("small", null, why)));
   modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, g.text), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
   if(form.smaller) {
     const input = h("input", {"aria-label":"A smaller step", placeholder:"A smaller step", maxlength:"120"}), save = () => { const text = input.value.trim(); if(!text) return input.focus(); turnGoalInto(g, text, state.dG, today()); finish("A smaller step it is"); };
@@ -8272,10 +8297,10 @@ function renderWaitingModal(modal) {
     setTimeout(() => input.focus(), 60); return;
   }
   modal.append(h("p", {className:"waiting-why"}, "This has been waiting for a few days. That's okay. What would you like to do with it?"),
-    choice(gold, "Keep it", "It stays, and I won't ask again for a week", () => finish("It stays")),
-    choice(green, "Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
-    choice(mixRgb(green, blue, .55), "Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
-    choice(blue, "Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
+    choice(gold, "keep", "Keep it", "It stays, and I won't ask again for a week", () => finish("It stays")),
+    choice(green, "small", "Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
+    choice(mixRgb(green, blue, .55), "week", "Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
+    choice(blue, "away", "Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
 }
 
 // ─── SETTINGS ───
