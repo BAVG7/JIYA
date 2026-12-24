@@ -74,8 +74,9 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - Headings, big numbers and quotes use `var(--serif)`. Everything else is DM Sans, 14px or larger (times under a thought are 13px, bottom bar labels 12px).
 - `--gold` is for words and lines. `--honey` with `--honey-ink` is for anything filled in, such as the mic and main buttons. The logo and app icon stay peach.
 - The light behind the page is warm by day and lavender from 6 pm to 4 am (`data-sky`).
-- The mic stays in the middle of the bottom bar on every page. The logo is on the journal pages. On the talk page it only appears for a second when Jiya opens for a quick log, then turns into the mic (`drawLogoMic`).
+- The mic stays in the middle of the bottom bar on every page. The logo is on the journal pages. Tapping it goes home to today from anywhere (`goHome()`) and it glows once. On the talk page it only appears for a second when Jiya opens for a quick log, then turns into the mic (`drawLogoMic`).
 - The backup dot in the header is hidden while everything is synced.
+- Always show that something is going on, and only say it worked when it did. The Backup page has three dots while it saves and a check when it just finished. `exportJournal()` lets a phone ask where to keep the copy and only says "saved" after that. A plain download can't tell, so it says where to look. The last copy is remembered in `copied`, on the phone only.
 - An entry is deleted from the page where it is changed, not from the list. After talking that is the page with its words (`savedQuestion()`). "Keep it" is the main button there.
 - Don't show win and loss counts side by side.
 

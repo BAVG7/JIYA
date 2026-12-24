@@ -86,6 +86,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .header-btn.on{color:var(--gold)}
 .header-btn:disabled{opacity:.25}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px}
+.brand-home{position:relative;display:flex;padding:6px;margin:-6px;border-radius:18px}.brand-home:active{transform:scale(.94)}.brand-home.lit::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,120,.6),transparent);animation:home-lit 1.8s ease-out both;pointer-events:none}.brand-home img{position:relative}@keyframes home-lit{0%{opacity:0;transform:scale(.6)}30%{opacity:1}to{opacity:0;transform:scale(1.35)}}
 .brand-mark{width:42px;height:42px;border-radius:11px;display:block}
 .streak{justify-self:start;box-sizing:border-box;min-width:80px;display:flex;flex-direction:column;align-items:center;padding-top:4px;color:var(--text2);white-space:nowrap;line-height:1.15}.streak .with-icon{position:relative;left:-1.7px;gap:2px;font-size:21px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.streak .ico{font-size:17px;color:var(--gold);margin-left:-3px}.streak small{margin-top:1px;font-size:11.5px;opacity:.8}
 .sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -972,6 +973,8 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 .set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
 .set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
 .set-main{width:100%;min-height:52px}.set-live>.set-main{margin-top:8px}.set-why{margin-top:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
+.set-head h1{position:relative}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
+.set-head>i{position:relative;overflow:visible}.saved-now{position:absolute;right:-4px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--honey);color:var(--honey-ink);font-size:15px;animation:saved-in .7s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes saved-in{from{opacity:0;transform:scale(.4)}}
 .set-lines{display:flex;flex-direction:column;gap:9px}
 .set-line{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:13px 18px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text);transition:transform .15s}.set-line>span:nth-child(2){flex:1;min-width:0}.set-line>.ico{font-size:19px;color:var(--gold)}.set-line>.ico:nth-child(3){font-size:14px;color:var(--text3)}
 .set-line b{display:block;font-size:16px;font-weight:600;line-height:1.35}.set-line small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--text2)}
@@ -1192,12 +1195,24 @@ function checkStorageRoom() {
   setStorageState(roomy ? "ok" : works ? "low" : "full");
   if(storageState === "low" && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
 }
-function exportJournal() {
-  const url = URL.createObjectURL(new Blob([buildSyncPayload()], {type:"application/json"}));
-  const a = document.createElement("a");
-  a.href = url; a.download = "jiya-journal-" + today() + ".json";
-  a.click(); URL.revokeObjectURL(url);
-  toast("Exported");
+// A phone asks where to keep the copy, and only then do we know it is really saved. A computer puts it in Downloads by itself.
+async function exportJournal() {
+  const name = "jiya-journal-" + today() + ".json", file = new File([buildSyncPayload()], name, {type:"application/json"});
+  const done = (how, words) => { DB.set("copied", {at:nowISO(), how, name}); toast(words); document.querySelectorAll(".copy-line").forEach(el => el.update()); };
+  if(matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file]}); done("kept", "Your copy is saved"); return; }
+    catch(e) { if(e.name === "AbortError") { toast("No copy was saved"); return; } } // anything else: try it the ordinary way
+  }
+  const url = URL.createObjectURL(file), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  done("sent", "Look in your Downloads");
+}
+// The line for it on the Backup page, which remembers the last copy.
+function copyLine() {
+  const el = setLine("page", "Download a copy", " ", exportJournal), small = el.querySelector("small"); el.classList.add("copy-line");
+  el.update = () => { const c = DB.get("copied"); small.textContent = !c.at ? "Your whole journal as one file" : (c.how === "kept" ? "Last copy saved " : "Last copy sent to your Downloads ") + agoOf(c.at); };
+  el.update(); return el;
 }
 
 // ─── Migrate V1 → V2 if needed ───
@@ -2101,6 +2116,16 @@ const typeOf = m => MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0];
 // The parts of life a moment touched, as small icons.
 const areaIcons = m => (m.categories || []).map(getCategoryById).filter(Boolean).map(c => h("span", {role:"img", "aria-label":c.label, title:c.label}, ico(c.icon || "spark")));
 
+// Opens one of the pages in the bottom bar.
+function openPage(id) {
+  state.view = id; state.worldSection = state.worldOne = null; state.worldLegend = false;
+  state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
+  if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
+  render(); scrollTo(0, 0);
+}
+// The J is the way home: from anywhere, one tap is today. It glows once, like a lamp someone left on for you.
+function goHome() { state.openRundown = null; openPage("today"); document.querySelector(".brand-home")?.classList.add("lit"); }
+
 function renderHeader() {
   const streak = getStreak(), sync = state.drive, settingsOpen = state.view === VOICE_SETUP_VIEW;
   const syncText = sync.status === "needsAuth" ? "Tap to reconnect Drive"
@@ -2110,7 +2135,7 @@ function renderHeader() {
   const settings = open => { state.openSet = open || null; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
   return h("div", {className:"header"},
     h("div", {className:"streak", ...(streak > 1 ? {role:"img", "aria-label":streak + " days in a row"} : {})}, streak > 1 ? withIcon("flame", String(streak)) : null, streak > 1 ? h("small", null, "Day Streak") : null),
-    h("div", {className:"brand"}, h("img", {className:"brand-mark", src:APP_ICON, alt:"Jiya"})),
+    h("div", {className:"brand"}, h("button", {className:"brand-home", "aria-label":"Jiya, back to today", onClick:goHome}, h("img", {className:"brand-mark", src:APP_ICON, alt:""}))),
     h("div", {className:"header-end"},
       // Only shows when the backup needs something (see .sync-btn). One tap reconnects when the Drive session is stale.
       h("button", {className:"header-btn sync-btn", "aria-label":"Backup: " + syncText, title:syncText, onClick:() => { if(sync.status === "needsAuth") driveSignIn(false); else settings("Backup"); }},
@@ -2121,12 +2146,7 @@ function renderHeader() {
 
 function renderNav() {
   // From doing to looking back: now, what's next, say it, what happened, who you are. Every symbol has its name, so nobody has to guess.
-  const tab = (id, icon, label) => { const on = state.view === id || id === "history" && state.view === "summary"; return h("button", {className:"nav-btn" + (on ? " active" : ""), ...(on ? {"aria-current":"page"} : {}), onClick:() => {
-    state.view = id; state.worldSection = state.worldOne = null; state.worldLegend = false;
-    state.sumOpen = null; state.histDay = state.histBack || null; state.histBack = null; // back from an opened day, History is still on that day
-    if(id === "today" || !isDateEditable(state.dayDate)) { state.dayDate = today(); initDay(); }
-    render(); scrollTo(0, 0);
-  }}, ico(icon), h("span", null, label)); };
+  const tab = (id, icon, label) => { const on = state.view === id || id === "history" && state.view === "summary"; return h("button", {className:"nav-btn" + (on ? " active" : ""), ...(on ? {"aria-current":"page"} : {}), onClick:() => openPage(id)}, ico(icon), h("span", null, label)); };
   return h("div", {className:"bottom-nav"},
     tab("today", "page", "Today"), tab("goals", "target", "Goals"),
     h("button", {className:"nav-talk", "aria-label":"Talk", style:{animationDelay:-(Date.now() % 6000) + "ms"}, onClick:() => openTalk("day", null, "slide")}, ico("mic")),
@@ -8726,19 +8746,26 @@ function setCharacters(wrap) {
 }
 
 function setBackup(wrap) {
-  const d = state.drive, live = h("div", {className:"set-live"}), was = d.status + d.signedIn + d.ready;
+  const d = state.drive, live = h("div", {className:"set-live"}), was = d.status + d.signedIn + d.ready; let before = "", slow = 0;
   const paint = () => {
     const now = backupSays(), main = (text, go) => h("button", {className:"btn btn-gold set-main", onClick:go}, text);
     live.replaceChildren(...[setHead("Backup", ico("cloud"), now.title, now.line),
       d.conflict ? renderBackupConflict() : d.status === "needsAuth" ? main("Reconnect", () => driveSignIn(false)) : !d.ready ? null : !d.signedIn ? main("Sign in with Google", () => driveSignIn(false))
         : h("button", {className:"btn btn-ghost set-main", ...(d.status === "syncing" ? {disabled:""} : {}), onClick:() => performDriveSync()}, d.status === "error" ? "Try again" : "Back up now"),
       d.lastError && d.status !== "synced" ? h("p", {className:"set-why"}, "What went wrong: " + d.lastError) : null].filter(Boolean));
+    // Three dots while it saves, and one soft check when it just worked.
+    const saving = d.status === "syncing" && d.ready && d.signedIn && !d.conflict && navigator.onLine, head = live.querySelector(".set-head"); clearTimeout(slow);
+    if(saving) {
+      head.querySelector("h1").append(h("span", {className:"dots", "aria-hidden":"true"}, h("b"), h("b"), h("b")));
+      slow = setTimeout(() => { const p = live.isConnected && live.querySelector(".set-head p"); if(p) p.textContent = "Still going. You can leave this page, it carries on by itself."; }, 10000);
+    } else if(before === "syncing" && d.status === "synced") head.querySelector("i").append(h("b", {className:"saved-now"}, ico("check")));
+    before = d.status;
   };
   live.update = paint; paint();
   const moments = Object.values(state.days).reduce((sum, day) => sum + (day.moments?.length || 0), 0), fact = (name, value) => h("div", {className:"set-fact"}, h("span", null, name), h("b", null, value));
   const signOut = () => { if(confirm("Sign out of Google? Your journal stays on this device, but it won't be backed up until you sign in again.")) driveSignOut(); };
   wrap.append(live, h("div", {className:"set-lines"},
-    setLine("page", "Download a copy", "Your whole journal as one file", exportJournal),
+    copyLine(),
     d.signedIn || d.status === "needsAuth" ? setLine("close", "Sign out of Google", "Your journal stays on this device", signOut) : null),
     setMore("The details", false, d.userEmail ? fact("Google account", d.userEmail) : null, d.lastSyncAt ? fact("Last backup", new Date(d.lastSyncAt).toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"})) : null,
       fact("Days", String(Object.keys(state.days).length)), fact("Entries", String(moments)),
