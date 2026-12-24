@@ -698,8 +698,7 @@ html[data-theme="light"] .lights{--dim:var(--bg);--lit:50%}.lights{--dim:#2a1714
 .lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.lantern.has:not(.on) i{background-color:color-mix(in srgb,var(--c) var(--lit),var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.2),transparent 58%)}html[data-theme="light"] .lantern.has:not(.on){color:#2b2236;text-shadow:none}
 .lantern.none{color:var(--text2)}.lantern.none i{background:none!important;font-weight:500}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--text2)}
 .warmth{display:flex;align-items:center;justify-content:center;gap:10px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth .scale{position:relative;display:flex;justify-content:space-between;width:104px}.warmth .scale::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--line);opacity:.65}.warmth i{position:relative;width:12px;height:12px;border-radius:50%}
-/* A soft light on the color of the day in front. It is a hole that glides over the same colors as the line, so on its way it always has the color of where it is. */
-.warmth b{position:absolute;left:-12px;right:-12px;top:50%;height:36px;margin-top:-18px;pointer-events:none;background:var(--glide);opacity:.3;-webkit-mask:radial-gradient(closest-side,#000,transparent) no-repeat 50% 50%/36px 36px;mask:radial-gradient(closest-side,#000,transparent) no-repeat 50% 50%/36px 36px;transition:-webkit-mask-position 2.6s cubic-bezier(.45,.05,.3,1),mask-position 2.6s cubic-bezier(.45,.05,.3,1),opacity 2.6s}.warmth b[data-tone="0"]{-webkit-mask-position:0 50%;mask-position:0 50%}.warmth b[data-tone="2"]{-webkit-mask-position:100% 50%;mask-position:100% 50%}.warmth b[data-tone=""]{opacity:0}@media(prefers-reduced-motion:reduce){.warmth b{transition:none}}
+.warmth canvas{position:absolute;left:-14px;top:50%;width:132px;height:36px;margin-top:-18px;pointer-events:none}.warmth .scale i{background:color-mix(in srgb,var(--c) 62%,var(--bg))}
 .day-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(41vw,180px)) 12px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}.day-cards::-webkit-scrollbar{display:none}
 .day-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(82vw,360px);min-height:200px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:22px 24px 10px;border-radius:34px;color:#fff;text-shadow:0 1px 7px rgba(0,0,0,.35);opacity:.5;filter:blur(3px);transition:opacity .35s,filter .35s;cursor:pointer}.day-card.front{opacity:1;filter:none;cursor:auto}
 .day-card::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(closest-side,var(--sun),transparent);transform:translate(26%,var(--high));animation:warmth 7s ease-in-out infinite alternate}
@@ -2115,6 +2114,28 @@ function renderHistory(wrap) {
 // `toneOf()` is 0 (blue), 1 (green) or 2 (gold), or null when they never said how it was.
 const toneOf = day => { const r = day.night.rating ?? null, m = day.morning.mood ?? null; return r !== null ? (r < 4 ? 0 : r < 7 ? 1 : 2) : m !== null ? (m > 2 ? 0 : m === 2 ? 1 : 2) : null; };
 const LANTERNS = [[116, 122, 224], [92, 206, 142], [252, 206, 98]], WEATHER = [["rain", "a rainy day"], ["sprout", "a good day"], ["sun", "a sunny day"]], PLAIN = [206, 200, 220];
+// The light on the scale, on its way from color `a` to color `b`. `p` is how far the cards have moved, 0 to 1.
+// It is a ball that narrows into the line, runs through it like water through a pipe, and fills the next ball. What leaves one side comes out on the other.
+function drawPipe(g, tall, a, b, p, light) {
+  const part = x => Math.max(0, Math.min(1, x)), soft = x => { x = part(x); return x * x * (3 - 2 * x); }, y = tall / 2, X = tone => 20 + tone * 46;
+  const along = g.createLinearGradient(X(0), 0, X(2), 0); LANTERNS.forEach((c, i) => along.addColorStop(i / 2, `rgb(${c})`));
+  const ball = (tone, full, dir) => { // `dir` is the side where the line pulls it out into a funnel
+    if(full <= .01) return;
+    const x = X(tone), r = 6 * Math.sqrt(full), far = dir * (r + 9 * Math.min(1, 5 * full * (1 - full)));
+    glowAt(g, x, y, 17, LANTERNS[tone].join(","), (light ? .3 : .24) * full);
+    discAt(g, x, y, r, along);
+    if(dir && full < .99) fillOf(g, along, () => { g.moveTo(x, y - r); g.quadraticCurveTo(x + dir * r, y - 1.4, x + far, y - .9); g.lineTo(x + far, y + .9); g.quadraticCurveTo(x + dir * r, y + 1.4, x, y + r); });
+  };
+  if(a === b) { if(a !== null) ball(a, 1, 0); return; }
+  if(a === null || b === null) { if(a !== null) ball(a, 1 - soft(p * 2), 0); else ball(b, soft(p * 2 - 1), 0); return; } // a day without a color: it fades where it is
+  const dir = Math.sign(b - a), head = soft(p / .66), tail = soft((p - .34) / .66), at = q => X(a) + (X(b) - X(a)) * q;
+  if(head > tail) {
+    g.strokeStyle = along; g.lineCap = "round";
+    [[8, .04], [5.4, .06], [2.8, light ? .85 : .7]].forEach(([wide, much]) => { g.globalAlpha = much; g.lineWidth = wide; g.beginPath(); g.moveTo(at(tail), y); g.lineTo(at(head), y); g.stroke(); }); g.globalAlpha = 1;
+    if(Math.abs(b - a) === 2) ball(1, .3 * soft(Math.min(head - .5, .5 - tail) * 5), 0); // it swells a little on its way through the middle
+  }
+  ball(a, 1 - soft(p / .42), dir); ball(b, soft((p - .58) / .42), -dir);
+}
 function monthOfLights(days) {
   const written = days.filter(wrote), blank = new Date(days[0] + "T12:00:00").getDay(), still = stillness(), light = getTheme() === "light";
   if(!written.includes(state.histDay)) state.histDay = written[written.length - 1] || null;
@@ -2169,21 +2190,41 @@ function monthOfLights(days) {
   });
   const row = h("div", {className:"day-cards"}, ...cards), at = () => Math.max(0, written.indexOf(state.histDay));
   const spot = i => cards[i].offsetLeft + cards[i].offsetWidth / 2 - row.clientWidth / 2;
-  const go = i => { if(i >= 0 && i < cards.length) row.scrollTo({left:spot(i), behavior:still || Math.abs(i - at()) > 4 ? "auto" : "smooth"}); };
+  const go = i => {
+    if(i < 0 || i >= cards.length) return;
+    const from = row.scrollLeft, far = Math.abs(i - at()), jump = still || far > 4;
+    if(far > 1 && Math.abs(from - spot(at())) < 3) way = {a:tones[at()], b:tones[i], from, to:spot(i), jump, p:0, x:from, idle:0};
+    row.scrollTo({left:spot(i), behavior:jump ? "auto" : "smooth"});
+  };
   const settle = () => {
     if(!row.clientWidth) return;
     const mid = row.scrollLeft, i = cards.reduce((best, _, n) => Math.abs(spot(n) - mid) < Math.abs(spot(best) - mid) ? n : best, 0);
-    state.histDay = written[i]; glide.dataset.tone = toneOf(state.days[written[i]]) ?? "";
+    state.histDay = written[i];
     cards.forEach((c, n) => c.classList.toggle("front", n === i)); lights.forEach((el, d) => { el.classList.toggle("on", d === state.histDay); el.setAttribute("aria-pressed", String(d === state.histDay)); });
   };
-  // A little extra for whoever notices: on the scale, a soft light glides to the color of the day in front.
-  const rgbs = LANTERNS.map(c => "rgb(" + c.join(",") + ")"), glide = h("b", {"data-tone":toneOf(state.days[written[at()]]) ?? ""});
+  // A little extra for whoever notices: on the scale, the light runs to the color of the day in front. It goes by where the cards are, so the two always move together, also under a finger.
+  const tones = written.map(d => toneOf(state.days[d])), pipe = h("canvas", {"aria-hidden":"true"});
+  let way = null, drawn = ""; // `way` is a tap that passes other days: straight to the color, not along all of theirs
+  alive(pipe, (g, w, tall, dt) => {
+    if(!w || !row.clientWidth) return;
+    const x = row.scrollLeft, gap = cards[1] ? (cards[cards.length - 1].offsetLeft - cards[0].offsetLeft) / (cards.length - 1) : 1, on = Math.max(0, Math.min(cards.length - 1, (x - spot(0)) / gap)), i = Math.min(cards.length - 1, Math.floor(on + .01));
+    let a = tones[i], b = tones[i + 1] ?? null, p = i + 1 < cards.length ? Math.max(0, Math.min(1, (on - i - .02) / .96)) : 0;
+    if(way) {
+      way.idle = x === way.x ? way.idle + dt : 0; way.x = x;
+      way.p = way.jump ? way.p + dt / .5 : (x - way.from) / (way.to - way.from);
+      if(way.p >= .995 || !way.jump && way.idle > .2) way = null; else { a = way.a; b = way.b; p = Math.max(0, way.p); }
+    }
+    if(still) { a = b = tones[at()]; p = 0; }
+    if(p === 0) b = a;
+    drawPipe(g, tall, a, b, p, light); drawn = way ? "" : x + "," + pipe.clientWidth;
+  });
+  pipe.resting = () => !way && drawn === row.scrollLeft + "," + pipe.clientWidth;
   const start = at();
   cards[start].classList.add("front");
   row.addEventListener("scroll", settle, {passive:true}); dragRow(row, at, go, cards.length);
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(start); settle(); });
   return [h("section", {className:"month"}, weekLetters(), h("div", {className:"water"}, water, grid)),
-    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + rgbs.join(",") + ");--glide:linear-gradient(90deg," + rgbs[0] + " 18px," + rgbs[1] + " 50%," + rgbs[2] + " calc(100% - 18px))"}, glide, ...rgbs.map(c => h("i", {style:{background:c}}))), ico("sun")), row];
+    h("div", {className:"warmth", role:"img", "aria-label":"From a rainy day in indigo, to a good day in green, to a sunny day in gold"}, ico("rain"), h("span", {className:"scale", style:"--line:linear-gradient(90deg," + LANTERNS.map(c => "rgb(" + c.join(",") + ")").join(",") + ")"}, ...LANTERNS.map(c => h("i", {style:"--c:rgb(" + c.join(",") + ")"})), pipe), ico("sun")), row];
 }
 
 // Small cards with the writer's own words. Tapping one unfolds it in its place, and only "Open this day" leaves the page.
