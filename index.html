@@ -619,6 +619,9 @@ html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:
 /* Toast */
 .toast{position:fixed;top:calc(var(--safe-top) + 14px);left:50%;transform:translateX(-50%);max-width:88vw;background:var(--text);color:var(--bg);padding:11px 22px;border-radius:24px;font-size:15px;font-weight:600;text-align:center;z-index:700;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
+.see-saved{position:fixed;z-index:120;left:50%;top:calc(var(--safe-top) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 26px 10px 20px;border-radius:30px;text-align:left;white-space:nowrap;font-size:15px;line-height:1.35;color:var(--text2);background:var(--bg2);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 14px 34px -14px rgba(0,0,0,.5);animation:see-saved .5s ease-out;transition:opacity .45s}.see-saved.gone{opacity:0;pointer-events:none}
+.see-saved .ico{font-size:22px;color:var(--gold)}.see-saved b{display:block;font-size:17px;font-weight:600;color:var(--text)}@keyframes see-saved{from{opacity:0;transform:translate(-50%,-14px)}}
+@media(prefers-reduced-motion:reduce){.see-saved{animation:none}}
 
 /* Numbers */
 .talk h1,.quote,.score strong,.hist-date strong,.hist-score,.page-title h1,.card-title,.modal-title{font-variant-numeric:lining-nums}
@@ -3724,8 +3727,8 @@ function drawFriend(who, move, hush, meet) {
   return h("div", {className:"friend"}, scene, meet ? h("div", {className:"talk-sub"}, "With you today: " + (NAMES[who] || GROUPS.cat)) : null);
 }
 // In a crisis there is no character, only the help.
-function afterLog(list) {
-  if(aboutLog(list) === "crisis") { state.modal = {type:"care"}; render(); } else visit(list);
+function afterLog(list, then) {
+  if(aboutLog(list) === "crisis") { state.modal = {type:"care"}; render(); } else if(!visit(list, {gone:then})) then?.();
 }
 // For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
 // light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
@@ -5451,11 +5454,24 @@ async function writeDownWaiting() {
   }
   updateTalk();
   if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
-  else if(saved && (!here || voice.problem)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !state.modal) afterLog(logged); }
+  else if(saved && (!here || voice.problem)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !voice.problem) seeLater(logged); }
   else if(words && !noteHere && state.modal?.type !== "write") toast("Added to what you were writing");
   else if(note && !noteHere) toast("Added to your feedback. Send it from Settings when you're ready.");
   else if(voice.problem && !here && !noteHere) toast("Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
+}
+
+// They left the page while it was being written down. They still get to see what Jiya made of it, just like when they stay, but it doesn't push itself in front of them.
+function seeLater(list) {
+  const r = voice.result, many = list.length; voice.result = null; // the mic is the mic again when they open it
+  if(state.modal || !r) return;
+  const offer = () => {
+    document.querySelector(".see-saved")?.remove();
+    if(state.modal || voice.mode !== "idle" || document.querySelector(".talk:not(.leaving)")) return;
+    const el = h("button", {className:"see-saved", onClick:() => { el.remove(); if(voice.mode !== "idle") return; r.met = true; r.enter = true; voice.result = r; openTalk("day", r.date, "slide"); }}, ico("check"), h("span", null, h("b", null, "Saved " + many + (many === 1 ? " thing" : " things")), "Tap to see " + (many === 1 ? "it" : "them")));
+    document.body.append(el); setTimeout(() => { el.classList.add("gone"); setTimeout(() => el.remove(), 500); }, 15000);
+  };
+  afterLog(list, offer);
 }
 
 // ─── Speech to text ───
@@ -6754,7 +6770,10 @@ async function sortTyped(text) {
     console.warn("Sorting failed:", e);
     voice.problem = (e instanceof TypeError ? "No connection." : e.message) + " Your text is kept.";
   }
-  voice.mode = "idle"; updateTalk(); render();
+  voice.mode = "idle";
+  const made = voice.result, away = !voice.problem && made && !document.querySelector(".talk:not(.leaving)");
+  updateTalk(); render();
+  if(away) { toast("Saved"); seeLater(state.days[made.date].moments.filter(m => made.ids.includes(m.id))); }
 }
 
 // ─── What was saved, with everything changeable ───
@@ -7085,7 +7104,7 @@ function openTalk(kind, date, enter) {
   date = date || today();
   if(!isDateEditable(date)) { toast("This day is read-only"); return; }
   if(voice.rec?.kind === "note") { toast("Finish your feedback first"); return; }
-  document.querySelector(".talk")?.remove();
+  document.querySelectorAll(".talk,.see-saved").forEach(el => el.remove());
   if(state.dayDate !== date && enter !== "drag") { state.dayDate = date; initDay(); render(); }
   Object.assign(voice, {kind, date});
   if(voice.mode === "idle") Object.assign(voice, {problem:"", ask:null});
