@@ -21,7 +21,7 @@ This follows what is known as calm technology: people can only hold about four t
 
 | | Dark | Light | Used for |
 |---|---|---|---|
-| Honey | `#e9bf76` | `#e3a63e` | The mic, main buttons, anything filled in |
+| Honey | `#e9bf76` | `#f4b33f` | The mic, main buttons, anything filled in |
 | Gold | `#ecc98a` | `#85570f` | Greetings, titles and lines |
 | Peach | `#d98a6b` | `#d98a6b` | The logo and app icon only |
 | Morning | `#f3b48f` | `#eea27d` | The sunrise peach of the morning rundown, with a soft dawn light rising from the bottom |

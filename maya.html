@@ -50,7 +50,7 @@
 /* ─── Light theme (warm parchment) ─── */
 html[data-theme="light"]{
   --bg:#f5ede0;--bg2:#fbf6ec;--bg3:#ede2cf;--border:#d9ccb5;--border2:#c4b398;
-  --gold:#85570f;--gold-dim:#85570f40;--honey:#e3a63e;--honey-ink:#33200a;--lamp:250,190,56;--lamp-in:.72;--lamp-mid:.36;--lamp-out:.11;--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
+  --gold:#85570f;--gold-dim:#85570f40;--honey:#f4b33f;--honey-ink:#33200a;--lamp:250,190,56;--lamp-in:.72;--lamp-mid:.36;--lamp-out:.11;--text:#2a2520;--text2:#5c5248;--text3:#7d7266;--text4:#baa995;
   --green:#5a9e5a;--red:#b85555;--blue:#5a82b8;--purple:#6a5ca8;--orange:#c88834;--teal:#5a9e8a;--yellow:#b89824;--pink:#b05a88;--brown:#8a6a4a;
   --shadow-soft:0 2px 6px rgba(90,70,40,.08);
   --sun:240,140,50;--moon:110,102,191;--glow:var(--sun);--glow-strength:.24;--soft:rgba(110,80,40,.075);--hair:rgba(90,65,35,.14);
@@ -182,7 +182,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .talk,.steps{--moon-text:#a9a1ee;--night-sky:#19152f;--say-green:#9ccfa6;--say-blue:#9fbbe6;--say-violet:#c3b2ee;--say-rose:#e6adbd;--say-teal:#8fd0c8}
 html[data-theme="light"] .talk,html[data-theme="light"] .steps{--moon-text:#5f56b0;--night-sky:#ddd6ee;--say-green:#3b7350;--say-blue:#47679a;--say-violet:#7257a3;--say-rose:#99456a;--say-teal:#1f6f6b}
 .talk{--mic:var(--honey);--mic-ink:var(--honey-ink);--mic-on:#f5b13d}
-html[data-theme="light"] .talk{--mic-on:#d98a12}
+html[data-theme="light"] .talk{--mic-on:#fb9a2c}
 .talk.morning,.steps.morning{--mic:#f3b48f;--mic-ink:#2b140a;--mic-on:#ff9c8a;--lamp:255,164,128;--dawn:#2b1812;--dawn-text:#f3bf9f;background:linear-gradient(to top,var(--dawn),var(--bg) 48%)}
 html[data-theme="light"] .talk.morning,html[data-theme="light"] .steps.morning{--mic:#eea27d;--mic-ink:#3a1a0c;--mic-on:#e2736f;--lamp:244,126,72;--lamp-in:.8;--lamp-mid:.44;--lamp-out:.15;--dawn:#fbd8c3;--dawn-text:#964a2a}
 .talk.morning{--caught:var(--dawn-text)}
@@ -948,6 +948,8 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 
 /* A soft lamp behind the mic. It ends before the greeting, so the words sit on a clean background. */
 .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--lamp),var(--lamp-in)) 44%,rgba(var(--lamp),var(--lamp-mid)) 63%,rgba(var(--lamp),var(--lamp-out)) 82%,transparent);animation:lamp 6s 2s ease-in-out infinite}
+/* On cream a thin yellow turns brown, so in light mode the lamp fades out through warm white instead. */
+html[data-theme="light"] .talk.day .talk-orb::before{inset:-9%;background:radial-gradient(closest-side,#ffd16b 48%,rgba(255,220,138,.8) 60%,rgba(255,236,186,.7) 72%,rgba(255,247,226,.5) 86%,rgba(255,250,236,0))}
 .talk.hello .talk-orb::before{animation:lamp-on 1.3s .3s ease-out backwards,lamp 6s 2s ease-in-out infinite}
 @keyframes lamp-on{from{opacity:0}}
 @keyframes lamp{50%{opacity:.6}}
@@ -7412,13 +7414,17 @@ function drawLogoMic(g, p, ink, letter = [255,244,230], dot = [255,217,140]) {
 function drawOrb(canvas, kind, rising, hello) {
   const g = canvas.getContext("2d"), wave = new Uint8Array(1024);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const css = getComputedStyle(canvas), light = getTheme() === "light";
+  const css = getComputedStyle(canvas);
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const sun = rgb(light ? "#e0661a" : "#f47b2a"), night = kind === "night";
-  const rest = rgb(css.getPropertyValue("--mic").trim()), active = night ? rest : rgb(css.getPropertyValue("--mic-on").trim()); // no bright blue at bedtime
+  const night = kind === "night"; let theme, light, sun, rest, active, ink, sharp = 1, looked = -1e4;
+  // The colors follow when the page turns light or dark, and it is drawn as sharp as the screen can show it.
+  const look = now => {
+    if(theme !== getTheme()) { theme = getTheme(); light = theme === "light"; sun = rgb(light ? "#e0661a" : "#f47b2a"); rest = rgb(css.getPropertyValue("--mic").trim()); active = night ? rest : rgb(css.getPropertyValue("--mic-on").trim()); ink = css.getPropertyValue("--mic-ink").trim(); } // no bright blue at bedtime
+    if(now - looked < 1000) return; looked = now;
+    const px = Math.max(600, Math.min(1000, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1)))); if(canvas.width !== px) canvas.width = canvas.height = px; sharp = px / 600;
+  };
   let born = performance.now();
   const face = FACE_TIMES[night ? "moon" : "sun"].mic; // when the letter starts turning into the mic
-  const ink = css.getPropertyValue("--mic-ink").trim();
   let loud = 0, heat = 0, before = 0;
   // A pause is 3 quiet seconds after at least a second of talking. "Quiet" is measured against the room.
   // After 2 of them the answer is read. Talking on drops that guess, and the next pause reads the whole answer again.
@@ -7441,7 +7447,7 @@ function drawOrb(canvas, kind, rising, hello) {
   const box = (x, y, w, hh, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, hh, r) : g.rect(x, y, w, hh); g.fill(); };
   requestAnimationFrame(function draw(now) {
     if(!canvas.isConnected) return;
-    requestAnimationFrame(draw);
+    requestAnimationFrame(draw); look(now);
     const on = voice.mode === "recording" && voice.rec;
     let target = 0;
     if(!on && last) { last = asked = 0; forget(); }
@@ -7467,7 +7473,7 @@ function drawOrb(canvas, kind, rising, hello) {
     before = now;
     const colour = (art ? art.fill : own).map(Math.round).join(","), around = (art ? art.ring : own).map(Math.round).join(","), alive = art && art.art === "feeling" ? 1 - .8 * art.sure * art.in : 1;
     const t = calm ? 0 : now / 1000;
-    g.clearRect(0, 0, 600, 600);
+    g.setTransform(sharp, 0, 0, sharp, 0, 0); g.clearRect(0, 0, 600, 600);
     g.save(); g.translate(300, 300);
     if(sky) { g.globalAlpha = sky; drawSky(g, night, age, 1 - sky); }
     g.globalAlpha = 1 - sky;
@@ -7481,7 +7487,12 @@ function drawOrb(canvas, kind, rising, hello) {
         g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
       }
       g.closePath();
-      if(layer === 0) { g.fillStyle = "rgb(" + colour + ")"; g.fill(); if(art) { g.save(); g.clip(); art.inside(g, ink, base); g.restore(); art.around(g, base); } }
+      if(layer === 0) {
+        g.fillStyle = "rgb(" + colour + ")";
+        const lit = !light ? 0 : !art ? 1 : art.art === "mic" ? art.in : 0; // in light mode the mic is lit from the inside, so its color stays clean
+        if(lit) { const c = (art ? art.fill : own), glow = g.createRadialGradient(-26, -40, 0, 0, 0, base + 14); glow.addColorStop(0, ofRgb(mixRgb(c, night ? [214, 206, 255] : [255, 250, 226], .5 * lit))); glow.addColorStop(.6, ofRgb(c)); glow.addColorStop(1, ofRgb(mixRgb(c, clearOf(c), .55 * lit))); g.fillStyle = glow; }
+        g.fill(); if(art) { g.save(); g.clip(); art.inside(g, ink, base); g.restore(); art.around(g, base); }
+      } else if(light && !art) { g.strokeStyle = "rgba(255,253,244," + (on ? .95 : .8) / layer + ")"; g.lineWidth = 3.5; g.stroke(); }
       else { const clear = art && light; g.strokeStyle = "rgba(" + around + "," + (clear ? on ? 1 : .6 : on ? .6 : .35) / (clear ? .6 + layer * .55 : layer) * alive + ")"; g.lineWidth = clear ? 4.5 : 3; g.stroke(); }
     }
     g.fillStyle = g.strokeStyle = ink;
