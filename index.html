@@ -3510,6 +3510,7 @@ const OWN = Object.fromEntries(("powerUp flame star,rival flame spark,runner win
   + "thunder bolt bolt,swinger ring spark,guardian shine star,flyer wind star,giant dust rock,inventor ring spark,scarlet ring spark,android ring spark,panther ring spark,wings wind star,silverArm dust metal,claws slash spark,magnet metal metal,professor ring spark,spy bolt spark,sister shine star,archer shine spark,tiny dust leaf,"
   + "air wind leaf,tide water drop,boomerang wind drop,earth rock rock,ember flame flame,bison wind puff,lemur wind leaf,tea bloom leaf,cabbages dust leaf,hoops dust star,soccer wind star,football dust star,sprint wind star,lift dust spark,beach water drop,crab water bubble,turtle water bubble,surfer water drop,"
   + "noodles shine heart,tacos shine star,joumou shine heart,griot shine star,soul shine heart,boil shine bubble,oysters water bubble,jollof flame star,dumplings shine heart,curry flame leaf,cat bloom heart").split(",").map(x => { const [who, power, shape] = x.split(" "); return [who, {power, shape}]; }));
+const ownOf = who => wayOf(OWN, who, "own") || {power:"shine", shape:"star"};
 const arm = (c, angle, d) => fx("reach", '<g transform="rotate(' + angle + ' 122 94)"><path style="stroke-width:15" d="M122 94H206"/>' + line(c, "M122 94H206", 9) + '<circle style="fill:' + c + '" cx="210" cy="94" r="12"/></g>', d);
 const fish = '<g transform="scale(2.400)">' + item("#ff8a5c", "M-10 0q10-10 20 0q-10 10-20 0zM-10 0l-8-6v12z") + '</g>', ball = '<circle style="fill:#ee8434" r="11"/><path d="M-11 0h22M0-11v22"/>', shield = '<circle style="fill:#d93a3a" r="20"/><circle style="fill:#f4ecd8" r="13"/><circle style="fill:#2b4a9b" r="8"/>', FOOTBALL = item("#9a5a34", "M-20 0Q0-18 20 0Q0 18-20 0Z") + line("#fff", "M-7 0H7", 2.5), arrow = line("#c9ccd6", "M-22 0H20M12-7L22 0L12 7"), hoop = '<path style="stroke-width:5" d="M196 142V14"/><path style="fill:#fff" d="M186-6H200V36H186Z"/>' + line("#ee6a34", "M148 30H186", 5) + '<path class="soft net" d="M152 32l6 22h16l6-22M162 32v22M172 32v22"/>', net = '<path style="fill:none;stroke-width:4" d="M176 142V66H214V142"/><path class="soft net" d="M176 84h38M176 104h38M176 124h38M190 66v76M202 66v76"/>';
 const cloud = '<path style="fill:#dfe6f2" d="M60 22Q42 22 46 6Q50-8 66-4Q74-20 94-14Q114-26 130-12Q150-18 158-2Q176 0 172 14Q168 24 154 22Z"/>', bitsOf = (...colors) => burst(i => SHAPES.bit(colors[i % colors.length]), 12, 92, 76);
@@ -3578,9 +3579,9 @@ const PAGES = {
   fish:["#fff8ea", "M4 46q5-4 9 0t9 0 9 0 7 0", ["#ff8a5c 3 M8 22Q20 8 32 22Q20 36 8 22Z", "#ff8a5c 3 M32 22l6-6v12z", "#3f7fc9 3 M14 21h.2M8 40H30"]],
 };
 const PAGES_OF = TOLD("powerUp steps,rival steps,runner brush,fisher fish,spark sky,sailor map,swordsman brush,cook pie,navigator map,sniper aim,doctor beat,builder ship,musician notes,helmsman map,thunder brush,swinger web,guardian map,flyer sky,giant sum,inventor gear,android sum,panther map,wings sky,magnet gear,professor people,spy map,archer aim,tiny gear,air brush,tide map,boomerang map,earth brush,ember brush,tea cup,cabbages tally,hoops play,soccer play,football play,sprint steps,lift steps");
-const penLines = who => PAGES[(PAGES_OF[who] || ["list"])[0]][2].map(x => { const [, color, wide, d] = x.match(/^(\S+) (\S+) (.*)$/); return {color, wide, d}; });
+const penLines = who => PAGES[[].concat(wayOf(PAGES_OF, who, "page") || "list")[0]][2].map(x => { const [, color, wide, d] = x.match(/^(\S+) (\S+) (.*)$/); return {color, wide, d}; });
 // The page itself. Every line appears while the pen goes over it: the first after a second, and each takes less than half of one.
-const pageOf = (who, glass) => { const [paper, soft] = PAGES[(PAGES_OF[who] || ["list"])[0]]; return '<path style="fill:' + (glass ? "rgba(143,227,255,.28);stroke:#8fe3ff" : who === "earth" ? "#b9ad9b" : paper) + '" d="M0 0H42V56H0Z"/>' + (soft ? '<path class="soft" d="' + soft + '"/>' : "") + penLines(who).map(({color, wide, d}, i) => fx("ink", '<path pathLength="1" style="stroke:' + color + ';stroke-width:' + wide + '" d="' + d + '"/>', .5 + i * .65)).join(""); };
+const pageOf = (who, glass) => { const [paper, soft] = PAGES[[].concat(wayOf(PAGES_OF, who, "page") || "list")[0]]; return '<path style="fill:' + (glass ? "rgba(143,227,255,.28);stroke:#8fe3ff" : who === "earth" ? "#b9ad9b" : paper) + '" d="M0 0H42V56H0Z"/>' + (soft ? '<path class="soft" d="' + soft + '"/>' : "") + penLines(who).map(({color, wide, d}, i) => fx("ink", '<path pathLength="1" style="stroke:' + color + ';stroke-width:' + wide + '" d="' + d + '"/>', .5 + i * .65)).join(""); };
 const EASEL = '<path d="M6 56L0 83M36 56L42 83"/>';
 // What is in their head. Small drawings of about 24 by 24 around the middle.
 const IDEAS = {
@@ -3593,7 +3594,7 @@ const IDEAS = {
 };
 // Everyone thinks of something of their own.
 const THINKS = {powerUp:"bowl", rival:"dumbbell", runner:"bowl", fisher:"fish", spark:"bar", sailor:"chest", swordsman:"signs", cook:"pie", navigator:"compass", scholar:"book", sniper:"target", doctor:"candy", builder:"boat", helmsman:"wave", swinger:"pizza", guardian:"shield", giant:"flower", inventor:"bulb", panther:"peak", wings:"bird", silverArm:"fruit", claws:"peak", magnet:"pull", professor:"friends", spy:"eye", sister:"friends", archer:"target", tiny:"ant", air:"sun", tide:"wave", boomerang:"compass", bison:"greens", lemur:"fruit", tea:"cup", cabbages:"greens", hoops:"hoop", sprint:"sun", lift:"dumbbell", cat:"moth"};
-const ideaOf = (who, own, c) => { const k = THINKS[who]; return IDEAS[k] ? sized(IDEAS[k], 1.15) : MEALS[k] ? sized(MEALS[k], .85) : who === "football" ? sized(FOOTBALL, .7) : who === "soccer" ? SOCCER(0, 0) : sized(SHAPES[own.shape](c), 1.2); };
+const ideaOf = (who, own, c) => { const k = wayOf(THINKS, who, "think"); return IDEAS[k] ? sized(IDEAS[k], 1.15) : MEALS[k] ? sized(MEALS[k], .85) : who === "football" ? sized(FOOTBALL, .7) : who === "soccer" ? SOCCER(0, 0) : sized(SHAPES[own.shape](c), 1.2); };
 // The sun comes up over the ground, or out of the sea.
 const SUNRISE = (sea, x = 34) => { const y = sea ? 133 : 141; return '<clipPath id="horizon' + y + '"><path d="M-80-60H300V' + y + 'H-80Z"/></clipPath><g clip-path="url(#horizon' + y + ')"><g class="sunup"><circle style="fill:#ffd97a;stroke:none;opacity:.3" cx="' + x + '" cy="' + (y - 10) + '" r="42"/><circle style="fill:#ffc53d" cx="' + x + '" cy="' + (y - 10) + '" r="25"/></g></g>' + (sea ? "" : '<path class="soft" d="M' + (x - 40) + ' 141h80"/>'); };
 const AT_SEA = ["sailor", "helmsman", "fisher"];
@@ -3619,8 +3620,8 @@ const SHARED = {
   warm:(c, own, who) => [FLIERS.includes(who) && who !== "flyer" ? "float" : "sway", rise(() => bit(own, c), 4), SUNRISE(AT_SEA.includes(who), who === "fisher" ? 190 : 34)],
   here:(c, own, who) => ["lean", place(150, 70, stay(sized(heartOf(who), .85), .9)), ""],
   lean:() => ["lean", "", ""],
-  eat:(c, own, who) => ["nibble", place(who === "bison" ? 54 : 110, 128, stay('<g class="eaten">' + sized(MEALS[EATS[who] || "burger"], 1.5) + '</g>')), ""],
-  train:(c, own, who) => RUNNERS.includes(who) ? ["run", [0, 1, 2, 3, 4, 5].map(i => place(90, 50, fx("fly", SHAPES.drop(), i * .42, "--g:70px;--r:0deg;--x:" + (-46 - i % 3 * 12) + "px;--y:" + (-26 + i % 2 * 14) + "px"))).join(""), ""] : who === "cat" ? ["stretches", "", ""] : SIGNATURE[who](c),
+  eat:(c, own, who) => ["nibble", place(who === "bison" ? 54 : 110, 128, stay('<g class="eaten">' + sized(MEALS[wayOf(EATS, who, "eat") || "burger"], 1.5) + '</g>')), ""],
+  train:(c, own, who) => RUNNERS.includes(who) ? ["run", [0, 1, 2, 3, 4, 5].map(i => place(90, 50, fx("fly", SHAPES.drop(), i * .42, "--g:70px;--r:0deg;--x:" + (-46 - i % 3 * 12) + "px;--y:" + (-26 + i % 2 * 14) + "px"))).join(""), ""] : who === "cat" ? ["stretches", "", ""] : (SIGNATURE[who] || SHARED.cheer)(c, own),
   // Their own crew comes to them. The character of the day stands in front, and the friends have to be somewhere they could really be.
   gather:(c, own, who) => {
     const group = Object.keys(LIBRARIES).find(k => LIBRARIES[k][who]), {off} = castChoice(), all = group ? Object.keys(LIBRARIES[group]) : [], at = all.indexOf(who), wide = ["giant", "bison", "wings", "earth", "ember"].includes(who) ? 20 : 0;
@@ -3653,7 +3654,7 @@ const standing = art => art.replace(/<path class="stride" d="[^"]*"\/><path clas
 const sceneOf = (who, move, mood = "steady") => { let d = drawingOf(who, mood); if(!["train", "cheer", "signature"].includes(move)) d = who === "flyer" ? LANDED : ["runner", "sprint", "football"].includes(who) ? standing(d) : d; return ["here", "lean", "heavy"].includes(move) ? softFace(d) : ["bison", "tiny"].includes(who) && ["gather", "focus"].includes(move) ? riders(who, move, d) : d; };
 function moveOf(who, move) {
   const d = sceneOf(who, move, move === "cheer" || move === "signature" ? "bright" : move === "heavy" ? "low" : "steady"), c = (d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d";
-  const [act, front, behind] = move === "signature" ? SIGNATURE[who](c, d) : (SHARED[move] || SHARED.lean)(c, OWN[who], who);
+  const [act, front, behind] = move === "signature" ? (SIGNATURE[who] || (() => ["jump", tossed(() => bit(ownOf(who), c)), rings(c)]))(c, d) : (SHARED[move] || SHARED.lean)(c, ownOf(who), who);
   return (d.match(BACKDROP) || []).join("") + (behind || "") + '<g class="act ' + (WHEELS.includes(who) && /sway|tilt|lean|bob|jump/.test(act) ? "roll" : act).split(" ").map(a => "act-" + a).join(" ") + '">' + d.replace(BACKDROP, "") + '</g>' + (front || "");
 }
 // The same one all day, unless they turn it off.
@@ -3701,7 +3702,7 @@ function friendFor(list) {
 }
 function drawFriend(who, move, hush, meet) {
   if(move === "cheer" && CHEERS[who] === "own" && !doing(who, move)) move = "signature";
-  const plan = hush && move !== "here" ? null : doing(who, move), d = plan ? sceneOf(who, move) : "", [front = "", behind = ""] = !plan ? [] : plan.fx || (["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d", OWN[who], who).slice(1));
+  const plan = hush && move !== "here" ? null : doing(who, move), d = plan ? sceneOf(who, move) : "", [front = "", behind = ""] = !plan ? [] : plan.fx || (["train", "eat", "signature"].includes(move) ? [] : SHARED[move]((d.match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d", ownOf(who), who).slice(1));
   const scene = h("div", {className:"scene" + (hush ? " hush" : "") + (["train", "cheer", "signature", "power"].includes(move) ? "" : " rests") + (["here", "lean", "heavy"].includes(move) ? " soft-day" : ""), "aria-hidden":"true"});
   scene.innerHTML = '<svg viewBox="0 -24 220 188">' + (plan ? d : moveOf(who, move)) + "</svg>";
   // They can be drawn a moment before they are shown, so the move waits until they are really there.
@@ -3917,7 +3918,7 @@ const MEALS = {
   pie:item("#f0c36a", "M-13 6Q-12-8 0-9Q12-8 13 6Z") + item("#c98f4e", "M-15 5H15L11 11H-11Z"), candy:'<path style="stroke:#c98d60" d="M0 4V18"/>' + item("#f7a8c8", "M-10 4Q-17-3-9-9Q-6-18 3-14Q14-14 12-4Q14 5 4 6Z"), pizza:item("#f5c451", "M-13-9Q0-15 13-9L0 14Z") + item("#d8433f", "M-5-5h4v4h-4zM3-6h4v4h-4zM-1 3h4v4h-4z"), banana:item("#ffd84f", "M-12-6Q-8 9 10 6L12 9Q-12 18-15-5Z"),
   burger:item("#e8a552", "M-13-2Q-12-13 0-13Q12-13 13-2Z") + item("#6fbf5a", "M-14-2H14V2H-14Z") + item("#7a4326", "M-13 2H13V6H-13Z") + item("#e8a552", "M-13 6H13Q12 11 8 11H-8Q-12 11-13 6Z"),
 };
-const EATS = {powerUp:"bowl", rival:"bowl", runner:"bowl", fisher:"fish", spark:"bar", sailor:"meat", swordsman:"rice", cook:"pie", navigator:"fruit", scholar:"pie", sniper:"fish", doctor:"candy", musician:"pie", helmsman:"rice", swinger:"pizza", guardian:"pie", thunder:"meat", giant:"bowl", inventor:"burger", panther:"bowl", wings:"bowl", silverArm:"fruit", claws:"meat", tiny:"fruit", air:"pie", tide:"bowl", boomerang:"meat", earth:"bowl", ember:"bowl", bison:"greens", lemur:"fruit", tea:"bowl", cabbages:"greens", hoops:"banana", soccer:"banana", football:"meat", sprint:"banana", lift:"bowl", cat:"fish"};
+const EATS = {powerUp:"bowl", rival:"bowl", runner:"bowl", fisher:"fish", spark:"bar", sailor:"meat", swordsman:"rice", flyer:"burger", scarlet:"bowl", android:"pie", magnet:"fruit", professor:"pie", spy:"rice", sister:"pizza", archer:"pizza", builder:"burger", cook:"pie", navigator:"fruit", scholar:"pie", sniper:"fish", doctor:"candy", musician:"pie", helmsman:"rice", swinger:"pizza", guardian:"pie", thunder:"meat", giant:"bowl", inventor:"burger", panther:"bowl", wings:"bowl", silverArm:"fruit", claws:"meat", tiny:"fruit", air:"pie", tide:"bowl", boomerang:"meat", earth:"bowl", ember:"bowl", bison:"greens", lemur:"fruit", tea:"bowl", cabbages:"greens", hoops:"banana", soccer:"banana", football:"meat", sprint:"banana", lift:"bowl", cat:"fish"};
 // Everyone uses their own arms for a log. Someone without arms gets the drawn version in SHARED.
 const NO_ARMS = ["bison", "lemur", "cat"], BOTH_BUSY = ["scholar", "tea", "tiny", "archer", "hoops", "lift"];
 // Three things in a row, a second apart, or whatever `n` and `gap` say.
@@ -4084,40 +4085,113 @@ const CHEERS = {
   tide:(b, live) => ({...live, L:[[.2], [.6, 82, 116], [1.05, 70, 46], [2.4, 72, 48], [3.1]], R:[[.2], [.6, 138, 116], [1.05, 150, 46], [2.4, 148, 48], [3.1]], body:[[.2], [.6, 0, 7], [1.05, 0, -2], [2.6]], fx:[splash(70, 42, [-40, -22, -8, 10], 44, .55) + splash(150, 42, [40, 22, 8, -10], 44, .6) + splash(70, 42, [-34, -14, 6], 36, 1.1) + splash(150, 42, [34, 14, -6], 36, 1.15), ""]}),
 };
 ["fisher", "cook", "sniper", "builder", "musician", "thunder", "swinger", "flyer", "inventor", "wings", "archer", "boomerang", "earth", "bison", "lemur", "hoops", "soccer", "sprint", "lift", "cat"].forEach(who => { CHEERS[who] = "own"; });
+// ─── What they are like ───
+// One word per character says what someone like that really does, so a whole new pack works from the first day: `BY_NATURE` fills in every move that nobody wrote out by hand.
+// First add someone here. After that, give them their own line in REFILLS, SUNNY, BRINGS, EATS and so on wherever they would do it differently.
+const NATURE = Object.fromEntries(Object.entries({
+  athlete:"hoops soccer football sprint lift", fighter:"powerUp rival runner fisher spark swordsman claws panther", protector:"guardian thunder flyer wings spy silverArm archer boomerang swinger sister tiny giant",
+  maker:"cook navigator scholar sniper doctor builder musician inventor cabbages tea", sea:"sailor helmsman", element:"air tide earth ember", mind:"scarlet professor magnet android", animal:"bison lemur cat",
+}).flatMap(([kind, all]) => all.split(" ").map(who => [who, kind])));
+// Things for in a hand, drawn around the spot where the hand holds them.
+const BOTTLE = c => item(c, "M-6-6Q-6-10-3-11H3Q6-10 6-6V13H-6Z") + item("#ffffff", "M-3-16H3V-11H-3Z") + '<path class="soft" d="M-6 1H6"/>', GLASS = c => item("#eef6fb", "M-7-12H7L5 12H-5Z") + '<path style="fill:' + c + ';stroke:none" d="M-5.500-6H5.500L4 10.500H-4Z"/>', MUG = item("#b98a52", "M-9-12H7V11H-9Z") + '<path d="M7-7q9 0 9 7t-9 6"/>' + item("#fff8e6", "M-11-12Q-9-18-3-15Q2-20 9-12Z"), CUP = '<g transform="translate(1 -1)">' + IDEAS.cup + '</g>';
+const FOLDED = ["fisher", "sailor", "helmsman", "professor", "tiny", "swinger", "inventor", "air", "tea", "giant", "cabbages", "scholar"]; // already sitting, hanging, or in something long: they don't sit down
+const seatOf = who => FOLDED.includes(who) ? {} : goDown("sit", .5);
+// Looking after yourself. Everything here ends in peace: nobody gets louder from it.
+const drinks = thing => (b, {s, hand, own}) => { const [mx, my] = own.mouth || [110, 74], low = [mx + 26 * s, 110], up = [mx + 19 * s, my + 1]; return {...b, front:true, add:'<g>' + thing + '</g>', hold:[[hand, "+0", [0, 4]]], [hand]:[[0, ...low], [.4, ...low], [1.1, ...up], [2.3, ...up], [3, ...low], [4, ...low]], turn:{"+0":[[.6, 0], [1.2, -62 * s], [2.2, -78 * s], [2.8, 0]]}, body:[[.4], [1.1, 0, 0, -3 * s], [2.2, 0, -1, -5 * s], [3, 0, 3, 0], [3.6, 0, 0, 0], [4]]}; };
+const sitsStill = (b, {who, mid}) => ({...b, front:false, ...seatOf(who), L:[[.4], [1.4, mid - 24, 115], [4, mid - 24, 115]], R:[[.4], [1.4, mid + 24, 115], [4, mid + 24, 115]], ...(FOLDED.includes(who) ? {body:[[.4], [1.4, 0, 2], [2.2, 0, -1], [3.1, 0, 2], [4]]} : {})});
+const hovers = (b, {mid}) => ({...b, front:false, L:[[.3], [1.3, mid - 9, 104], [4, mid - 9, 104]], R:[[.3], [1.3, mid + 9, 104], [4, mid + 9, 104]], body:[[.4], [1.6, 0, 0, 0, -13], [2.4, 0, 0, 0, -9], [3.2, 0, 0, 0, -13], [4, 0, 0, 0, -10]]});
+// One arm over the head and a long bend to the side, then the other way.
+const stretches = (b, {own, mid, hand, s}) => own.left || !own.arms ? null : ({...b, front:false, L:[[.3], [.9, mid - 25, 113], [1.9, mid - 25, 113], [2.5, mid + 4, 34], [3.2, mid + 8, 34], [3.9]], R:[[.3], [.9, mid - 4, 34], [1.7, mid - 8, 34], [2.4, mid + 25, 113], [3.2, mid + 25, 113], [3.9]], body:[[.3], [1, 0, 0, -11], [1.7, 0, 0, -14], [2.6, 0, 0, 11], [3.2, 0, 0, 14], [3.9]]});
+const REFILLS = {
+  spark:drinks(BOTTLE("#f0c93f")), panther:stretches, claws:stretches, thunder:drinks(MUG), builder:drinks(BOTTLE("#7a3f22")), musician:drinks(GLASS("#fffdf6")), scholar:drinks(CUP), cook:drinks(CUP), navigator:drinks(GLASS("#ffa63d")), cabbages:drinks(GLASS("#8fcf6a")), sniper:stretches,
+  // The doctor listens to his own heart for once
+  doctor:(b, {mid}) => ({...b, front:false, R:[[.3], [1.1, mid + 4, 98], [4, mid + 4, 98]], body:[[.4], [1.3, 0, 2], [2.1, 0, -1], [2.9, 0, 2], [4]], fx:[fx("draw", '<path pathLength="1" style="stroke:#f58fb0;stroke-width:4" d="M136 84H152L158 70L168 100L176 77L181 84H208"/>', .9), ""]}),
+  tea:(b, {who}) => { const p = CHEERS.tea(b); return {...p, L:[[.3], [1, 96, 84], [2.2, 98, 82], [3], [4]], turn:{"10-11":[[1, 0], [1.5, 24], [2.1, 24], [2.7, 0]]}, body:[[.3], [1.4, 0, 0, -3], [2.2, 0, 0, -4], [3, 0, 3], [4]]}; },
+  air:hovers, swinger:null, inventor:null, giant:null, tiny:null,
+};
+// A good day. The sun comes up, and they have all the time in the world.
+const plays = thing => (b, {own, s, hand, mid}) => ({...b, front:false, [hand]:[[.2], ...again(3, 1.1, t => [[.45 + t, mid + 30 * s, 98], [.7 + t, mid + 32 * s, 62], [.95 + t, mid + 30 * s, 66], [1.35 + t, mid + 30 * s, 72]]), [3.9]], add:'<g>' + thing + '</g>', hold:[[hand, "+0", [0, 8]]], fly:again(3, 1.1, t => [["+0", [0, 8], .7 + t, hand, 1.35 + t, hand, 200 * s, 50]]), body:again(3, 1.1, t => [[.45 + t, 0, 3], [.7 + t, 0, -1], [1.38 + t, 0, 3]])});
+// Hands behind the head, and lean back.
+const leansBack = sit => (b, {who, own, mid}) => own.left || own.fore || own.stiff || !own.arms && !own.bones && who !== "sailor" ? null : ({...b, front:false, ...(sit ? seatOf(who) : {}), L:[[.4], [1.4, mid - 17, 62], [4, mid - 17, 62]], R:[[.4], [1.4, mid + 17, 62], [4, mid + 17, 62]], ...(sit && !FOLDED.includes(who) ? {} : {body:[[.4], [1.5, 0, 1, -4], [2.4, 0, 0, -2], [3.3, 0, 1, -4], [4, 0, 0, -3]]})});
+const drifts = (b, all) => { const p = leansBack()(b, all); return p && {...p, body:[[.4], [1.6, 0, 0, -5, -15], [2.5, 0, 0, -3, -10], [3.3, 0, 0, -5, -15], [4, 0, 0, -4, -12]]}; };
+// What they are made of goes round between their open hands.
+const juggles = (b, {who, c, mid}) => ({...b, front:false, L:[[.3], [1.1, mid - 38, 98], [4, mid - 38, 98]], R:[[.3], [1.1, mid + 38, 98], [4, mid + 38, 98]], add:[0, 1, 2, 3, 4].map(() => '<g>' + sized(bit(who === "tide" ? {shape:"puff"} : ownOf(who), c), 1.15) + '</g>').join(""), also:() => (t, on, extra) => [...extra.children].forEach((g, i) => {
+  const a = t * 1.7 + i * Math.PI * .4, open = soft01(t, .8, .8); g.setAttribute("transform", "translate(" + (mid + Math.cos(a) * 46 * open).toFixed(1) + " " + (92 - open * 6 + Math.sin(a) * 12 * open).toFixed(1) + ") scale(" + (open * (.8 + .25 * Math.sin(a))).toFixed(3) + ")"); g.style.opacity = open; }), body:[[.4], [1.4, 0, 0, 3], [2.4, 0, 0, -3], [3.4, 0, 0, 2], [4]]});
+// Someone big bends down to something small.
+const findsFlower = b => ({...b, front:false, add:FLOWER("#ffb347"), move:[["+", [0, 0], [0, 186, 141, 0, .02, 0], [.5, 186, 141, 0, .02, 0], [.6, 186, 141, 0, .1, 1], [1.5, 186, 141, 0, 1.15, 1], [4, 186, 141, 0, 1.1, 1]]], body:[[1.3], [2.1, 4, 4, 8], [3.2, 4, 5, 9], [4, 2, 2, 5]]});
+const SUNNY = {
+  hoops:plays(ball), soccer:plays(SOCCER(0, 0)), football:plays(sized(FOOTBALL, .8)), sprint:leansBack(true), lift:leansBack(true), flyer:drifts, wings:drifts, android:drifts, giant:findsFlower, navigator:plays(MEALS.fruit), doctor:plays(MEALS.candy), sniper:plays(SHAPES.star("#ffd166")), cabbages:leansBack(), thunder:leansBack(true),
+  // Work they love doesn't feel like work
+  musician:(b, {theirs}) => theirs, helmsman:b => ({...b, hide:null, move:[["3", [168, 98], [.4], [1.7, 0, 0, 50], [3, 0, 0, -30], [4]]], R:[[.4, "3", 144, 98], [4, "3", 144, 98]], L:[], body:[[.4], [1.7, 0, 0, 4], [3, 0, 0, -3], [4]]}), tea:(b, all) => REFILLS.tea(b, all), scholar:null, inventor:null, swinger:null, tiny:null,
+};
+const BY_NATURE = {
+  athlete:{power:drinks(BOTTLE("#5cc4f2")), warm:plays(ball), here:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7)}), eat:"banana", think:"sun", page:"play", train:"powerUp", own:{power:"wind", shape:"star"}},
+  fighter:{power:sitsStill, warm:leansBack(true), here:b => ({...b, ...goDown("sit", .8), ...ON_HEART(1.8)}), eat:"bowl", think:"dumbbell", page:"steps", train:"powerUp", own:{power:"shine", shape:"spark"}},
+  protector:{power:stretches, warm:leansBack(), here:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7)}), eat:"burger", think:"shield", page:"map", train:"powerUp", own:{power:"shine", shape:"star"}},
+  maker:{power:drinks(CUP), warm:plays(MEALS.fruit), eat:"pie", think:"bulb", page:"gear", train:"powerUp", own:{power:"shine", shape:"star"}},
+  sea:{warm:leansBack(), eat:"fish", think:"wave", page:"map", train:"powerUp", own:{power:"water", shape:"drop"}},
+  element:{warm:juggles, eat:"bowl", think:"sun", page:"brush", train:"powerUp", own:{power:"wind", shape:"leaf"}},
+  mind:{power:hovers, warm:juggles, eat:"fruit", think:"eye", page:"people", train:"powerUp", own:{power:"ring", shape:"spark"}},
+  animal:{eat:"greens", think:"sun", own:{power:"wind", shape:"puff"}},
+};
+// Their own way if they have one, otherwise the way of someone like them. `null` on purpose means the plain move.
+const wayOf = (table, who, what) => who in table ? table[who] : BY_NATURE[NATURE[who]]?.[what];
+// Someone new doesn't need a line in HANDS for this: two arms from the shoulders are found in the drawing.
+const FOUND = {};
+const armsIn = who => {
+  if(HANDS[who] || !NATURE[who] || NO_ARMS.includes(who)) return HANDS[who];
+  if(who in FOUND) return FOUND[who];
+  const box = document.createElementNS("http://www.w3.org/2000/svg", "svg"); box.innerHTML = sceneOf(who, "love");
+  const at = [...(box.firstElementChild?.tagName === "g" ? box.firstElementChild : box).children].findIndex(el => /^M[89]\d(\.\d+)? (8[89]|9\d|10[0-4])[LQ][^M]+M1[23]\d(\.\d+)? (8[89]|9\d|10[0-4])[LQ][^M]+$/.test(el.getAttribute("d") || ""));
+  return FOUND[who] = at < 0 ? undefined : {arms:"" + at};
+};
+// Food goes to the mouth without hands when someone can move things with their mind.
+const eatsByMind = (b, {mid}, meal) => ({...b, front:true, add:'<g>' + MEALS[meal] + '</g>', L:[[.3], [.8, mid - 30, 112], [4, mid - 30, 112]], R:[[.2], ...again(3, 1, t => [[.5 + t, mid + 40, 100], [.95 + t, mid + 34, 84], [1.35 + t, mid + 38, 96]]), [4]],
+  move:[["+0", [0, 0], [0, mid + 34, 116, 0, 1, 1], [.4, mid + 34, 112, 0, 1, 1], ...again(3, 1, (t, i) => [[.95 + t, mid + 11, 78, -14, 1 - i * .2, 1], [1.12 + t, mid + 11, 78, -14, .82 - i * .2 - (i > 1 ? .15 : 0), i > 1 ? 0 : 1], [1.5 + t, mid + 32, 88, 0, .8 - i * .2, i > 1 ? 0 : 1]])]], hits:again(3, 1, t => [[1.18 + t, 0, .9], [1.38 + t, 0, .8]])});
+// You can't eat through a mask: [where it sits, what is under it, how it goes away].
+const UNMASK = {
+  swinger:() => ["3.1.4", softFace(BARE(["#5a3b28"], "#f2cba4") + '<g transform="translate(-4 4)">' + HEAD() + TOUSLED + '</g></g>'), {hide:"3.1.4-5"}],
+  inventor:() => ["2.2.7", '<g><path style="fill:#f0c9a2" d="M96 54Q110 46 124 54L121 71Q110 82 99 71Z"/><g class="face"><path d="M104 60v3M116 60v3M105 69q5 4 10 0"/></g></g>', {grow:[["2.2.7-9", [110, 62], [0], [.1], [.5, 0, -23, 0, .86], [4, 0, -23, 0, .86]]]}],
+};
+const EMPTY_BOWLS = place(178, 132, [0, 1, 2].map(i => '<g transform="translate(0 ' + -i * 8 + ')">' + fx("stay", sized('<path style="fill:#f4ead6" d="M-19-7Q0-15 19-7Q16 9 0 10Q-16 9-19-7Z"/><path class="soft" d="M-19-7Q0 0 19-7"/>', .8), .5 + i * .95) + '</g>').join(""));
 // What disappears for a quiet log: a finish line, magic, a burning foot, stones in the air.
 const AWAY = {sprint:"6,7.3", scarlet:"3.8-9", runner:"5.2.1", cook:"4.1,8-11"};
 function doing(who, move) {
   if(move === "here" && LIES_DOWN[who]) return {calm:true, front:false, fx:["", ""], body:[[0], [4]], ...LIES_DOWN[who]};
   if(who === "lemur" && move === "eat") return {in:"3", calm:true, body:again(3, 1, t => [[.5 + t], [.9 + t, 0, 3], [1.1 + t, 0, 3], [1.4 + t]]), grow:[["3.6-7", [110, 110], [0], ...again(3, 1, (t, i) => { const s = 1 - i * .25; return [[.5 + t, 0, 0, 0, s], [.9 + t, 0, -14, 0, s], [1.1 + t, 0, -14, 0, s - .25 - (i > 1 ? .2 : 0), i > 1 ? 0 : 1], [1.4 + t, 0, 0, 0, s - .25, i > 1 ? 0 : 1]]; })]]};
-  const own = who === "flyer" && !["train", "cheer", "signature"].includes(move) ? HANDS.landed : HANDS[who];
-  if(!own || ["lean", "heavy"].includes(move) || move === "warm" && !["lift", "archer"].includes(who)) return null;
+  const own = who === "flyer" && !["train", "cheer", "signature"].includes(move) ? HANDS.landed : armsIn(who);
+  if(!own || ["lean", "heavy"].includes(move) ) return null;
   const theirs = own.again === undefined ? null : {...own, ...own.act, from:own.again}, {arms, bones, at, fist, fore, stiff, sit, hip, off, feet, freeze, down, worn, left, reach} = own, s = left ? -1 : 1, hand = left ? "L" : "R";
   const calm = AWAY[who] && !["train", "cheer", "signature", "power"].includes(move);
   const base = {in:own.in, arms, bones, at, fist, fore, stiff, sit, hip, off, feet, freeze, reach, rest:own.idle, with:worn || (down ? null : own.with), hide:down, front:true, from:0, calm:true, ...(who === "sailor" ? {arms:"3.3.0", hide:"3.3.1", fists:"LR", rest:{L:[90, 108]}} : {}), ...(calm ? {hide:AWAY[who], ...(who === "cook" ? {with:null, legs:"4.0", r:[[0, 118, 140, 1]]} : {})} : {}), ...(who === "earth" && ["here", "focus"].includes(move) ? {hide:"11-12"} : {})};
   // Rubber arms: he winds up, and the punches go far over the sea. The boat goes back a little with each of them.
   if(who === "sailor" && move === "signature") return {...base, R:[[.2], [.6, 92, 88], [.75, 92, 88], [.95, 268, 60], [1.1, 262, 60], [1.4, 112, 92], [2.15, 104, 90], [2.35, 272, 78], [2.5, 266, 78], [2.9]], L:[[.9, 90, 104], [1.35, 78, 92], [1.5, 78, 92], [1.7, 262, 92], [1.85, 256, 92], [2.2]], body:[[.3], [.7, 0, 0, -7], [.95, 4, 0, 8], [1.4, 0, 0, -3], [1.7, 4, 0, 8], [2.1, 0, 0, -4], [2.35, 4, 0, 8], [3]], hits:[[.95, -5, 2], [1.7, -5, 2], [2.35, -5, 2]], fx:[splash(58, 132, [-24, -12], 20, .5) + splash(58, 132, [-24, -12], 20, 1.9), rings("#ffd166")]};
   if(move === "signature") return theirs;
-  if(NO_ARMS.includes(who) || move === "train" && !TRAIN[who]) return null;
+  if(NO_ARMS.includes(who) || move === "train" && !wayOf(TRAIN, who, "train")) return null;
   // What they always carry goes along in the hand. A bow on a string is put away first.
   const carried = own.also ? [] : (own.take || []).filter(k => k[6] === "stay").map(([hand, part, grip]) => [hand, part, grip]).concat(own.keeps || []);
   const live = {...base, split:own.split, with:own.with, hide:who === "sailor" || calm ? base.hide : own.also ? down : own.hide || (who === "musician" ? "" : null), hold:carried, front:false, ...(who === "cook" || who === "soccer" ? {legs:own.legs} : {})};
   if(BOTH_BUSY.includes(who)) Object.assign(live, base, {front:false}), carried.length = 0; // whatever needs both hands is put down first
   const mid = hip ? hip[0] : who === "swinger" ? 108 : 110;
-  if(move === "train") { let how = TRAIN[who]; if(TRAIN[how]) how = TRAIN[how]; return how === "own" ? theirs : how(base, own, live); }
+  if(move === "train") { let how = wayOf(TRAIN, who, "train"); if(TRAIN[how]) how = TRAIN[how]; return how === "own" ? theirs : how(base, own, live); }
+  const all = {who, own, s, hand, mid, theirs, c:(drawingOf(who, "steady").match(/--glow:\s*(#\w+)/) || [])[1] || "#ffc53d"}, way = (table, what) => { const f = wayOf(table, who, what); return f ? f({...base}, all) : null; };
+  if(move === "eat" && NATURE[who] === "mind") return eatsByMind(base, all, wayOf(EATS, who, "eat"));
   if(move === "eat") {
     // Bread, a fork or a bowl really goes to the mouth. The captain takes his meat out of the boat and puts the bone back in.
-    const meal = EATS[who] || "burger", bowl = meal === "bowl", [mx, my] = own.mouth || [110, 74], low = bowl ? [mx + 4, 106] : [mx + 25 * s, 110], high = [mx + (bowl ? 5 : 9) * s, my + 3], store = who === "sailor", bone = store ? '<path style="stroke-width:7" d="M-20 0H20"/><path style="stroke:#fff6e6;stroke-width:4" d="M-20 0H20"/>' : "";
-    return {...base, ...(store ? {under:"3.8"} : {}), add:bowl ? '<g>' + MEALS.bowl + '</g><g>' + MEALS.bite + '</g>' : '<g>' + MEALS[meal] + '</g>' + (bone && '<g>' + bone + '</g>'), hold:bowl ? [[left ? "R" : "L", "+0", [-17, 0]], [hand, "+1", [4, 5]]] : [[hand, "+0", [3 * s, 5]], ...(bone ? [[hand, "+1", [3, 5]]] : [])],
-      look:bowl ? {"+1":[[.5, 1, 1], ...again(3, 1, (t, i) => [[.98 + t, 1, 1], [1.12 + t, .5, 0], [1.42 + t, 1, 0], [1.52 + t, 1, i < 2 ? 1 : 0]])]} : {"+0":[[.98, 1, 1], [1.08, .82, 1], [1.98, .82, 1], [2.08, .62, 1], [2.98, .62, 1], [3.08, .3, 0]], ...(bone ? {"+1":[[2.98, .8, 0], [3.06, .8, 1]]} : {})},
+    const meal = wayOf(EATS, who, "eat") || "burger", [under, bare, off] = UNMASK[who]?.() || [], n = bare ? 1 : 0, first = "+" + n, second = "+" + (n + 1), bowl = meal === "bowl", [mx, my] = own.mouth || [110, 74], low = bowl ? [mx + 4, 106] : [mx + 25 * s, 110], high = [mx + (bowl ? 5 : 9) * s, my + 3], store = who === "sailor", bone = store ? '<path style="stroke-width:7" d="M-20 0H20"/><path style="stroke:#fff6e6;stroke-width:4" d="M-20 0H20"/>' : "";
+    return {...base, ...(store ? {under:"3.8"} : {}), ...off, ...(bare ? {at:under, grow:[...(off.grow || []), ["+0", [110, 60], [0], [4]]]} : {}), add:(bare || "") + (bowl ? '<g>' + MEALS.bowl + '</g><g>' + MEALS.bite + '</g>' : '<g>' + MEALS[meal] + '</g>' + (bone && '<g>' + bone + '</g>')), hold:bowl ? [[left ? "R" : "L", first, [-17, 0]], [hand, second, [4, 5]]] : [[hand, first, [3 * s, 5]], ...(bone ? [[hand, second, [3, 5]]] : [])],
+      look:bowl ? {[second]:[[.5, 1, 1], ...again(3, 1, (t, i) => [[.98 + t, 1, 1], [1.12 + t, .5, 0], [1.42 + t, 1, 0], [1.52 + t, 1, i < 2 ? 1 : 0]])]} : {[first]:[[.98, 1, 1], [1.08, .82, 1], [1.98, .82, 1], [2.08, .62, 1], [2.98, .62, 1], [3.08, .3, 0]], ...(bone ? {[second]:[[2.98, .8, 0], [3.06, .8, 1]]} : {})},
       [hand]:[...(store ? [[0, 128, 124], [.25, 128, 124]] : [[0, ...low], [.5, ...low]]), ...again(3, 1, t => [[.94 + t, ...high], [1.14 + t, ...high], [1.5 + t, ...low]]), ...(store ? [[4, 128, 128]] : [[4]])], ...(bowl ? {[left ? "R" : "L"]:[[0, mx - 21, 113], [3.7, mx - 21, 113], [4.1]]} : {}),
-      body:again(3, 1, t => [[.55 + t], [.94 + t, 0, 2, 3 * s], [1.14 + t, 0, 2, 3 * s], [1.5 + t]]), hits:again(3, 1, t => [[1.18 + t, 0, .9], [1.38 + t, 0, .8]])};
+      body:again(3, 1, t => [[.55 + t], [.94 + t, 0, 2, 3 * s], [1.14 + t, 0, 2, 3 * s], [1.5 + t]]), hits:again(3, 1, t => [[1.18 + t, 0, .9], [1.38 + t, 0, .8]]), ...(["powerUp", "rival", "runner"].includes(who) ? {fx:[EMPTY_BOWLS, ""]} : {})};
   }
   // A deep breath: the arms go out and up, the chest opens, and everything sinks down again.
+  if(move === "power") { const p = way(REFILLS, "power"); if(p) return p; }
   if(move === "power") return {...base, front:false, ...(fore || stiff ? {} : {L:[[.3], [1.1, mid - 48, 84], [1.7, mid - 38, 46], [2, mid - 38, 46], [2.8, mid - 34, 104], [3.4]], R:[[.3], [1.1, mid + 48, 84], [1.7, mid + 38, 46], [2, mid + 38, 46], [2.8, mid + 34, 104], [3.4]]}), body:[[.2], [.6, 0, 3], [1.7, 0, -4], [2, 0, -4], [2.8, 0, 4], [3.5]]};
-  if(move === "here") return BRINGS[who] ? {body:[[.3], [1.5, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]], fx:["", ""], ...BRINGS[who]({...base, front:false})} : {...base, front:false, ...(stiff ? {} : fore ? {L:[[.3], [1.3, 60, 114], [4, 60, 114]], R:[[.3], [1.3, 160, 114], [4, 160, 114]]} : {[hand]:[[.4], [1.3, mid - 4 * s, 100], [4, mid - 4 * s, 100]]}), body:[[.3], [1.4, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]]};
+  const bring = wayOf(BRINGS, who, "here"); if(move === "here") return bring ? {body:[[.3], [1.5, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]], fx:["", ""], ...bring({...base, front:false})} : {...base, front:false, ...(stiff ? {} : fore ? {L:[[.3], [1.3, 60, 114], [4, 60, 114]], R:[[.3], [1.3, 160, 114], [4, 160, 114]]} : {[hand]:[[.4], [1.3, mid - 4 * s, 100], [4, mid - 4 * s, 100]]}), body:[[.3], [1.4, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]]};
   // Both hands on the chest, and out comes a heart, made of what they are made of. It beats twice.
   if(move === "love") { const cup = side => [[.3], [.8, mid + 5 * side, 100], [1.2, mid + 5 * side, 100], [1.9, mid + 17 * side, 111], [4, mid + 17 * side, 111]]; return {...base, ...(stiff || fore ? {} : {L:cup(-1), R:cup(1)}), add:heartOf(who), fx:[rise(() => sized(heartOf(who), .5), 4), ""], body:[[.3], [1.1, 0, 2], [1.9, 0, -1], [2.6, 0, 1], [4]],
     grow:[["+", [0, 0], [0, mid, 100, 0, .1, 0], [1, mid, 100, 0, .1, 0], [1.15, mid, 100, 0, .5, 1], [1.9, mid, 104, 0, 1.7], [2.15, mid, 104, 0, 1.45], [2.35, mid, 104, 0, 1.7], [2.6, mid, 104, 0, 1.45], [3, mid, 104, 0, 1.5], [3.2, mid, 104, 0, 1.72], [3.5, mid, 104, 0, 1.5], [4, mid, 104, 0, 1.5]]]}; }
+  if(move === "warm") { const p = way(SUNNY, "warm"); if(p) return p; if(!["lift", "archer"].includes(who)) return null; }
   if(move === "warm") return {...base, front:false, body:[[.3], [1.1, 0, 0, 4], [2, 0, 0, -4], [2.9, 0, 0, 4], [3.8]]};
   if(move === "focus") return working(who, {base, own, s, hand, mid});
   if(move === "cheer" && CHEERS[who]) return CHEERS[who] === "own" ? theirs && {...theirs, fx:["", ""]} : CHEERS[who](base, live);
@@ -4356,7 +4430,7 @@ function getReady(svg, who, mood) {
   if(!plan) { const own = [...root.children].slice(2).filter(el => !/\b(gust|soft|sea|steam)\b/.test(el.getAttribute("class") || "")); if(own.length) hands.wrap(own, "readied").style.setProperty("--at", done + "s"); }
   // Something flies off at the end, but never water: drops around a face look like tears.
   const c = (svg.innerHTML.match(/--glow:\s*(#\w+)/) || [])[1], from = who === "hoops" ? 3.5 : plan ? done - .8 : done - .3;
-  surround(svg, plan, 0, OWN[who].shape === "drop" ? "" : burst(() => SHAPES[OWN[who].shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s"));
+  surround(svg, plan, 0, ownOf(who).shape === "drop" ? "" : burst(() => SHAPES[ownOf(who).shape](c), 7, 92, 78).replace(/--d:([\d.]+)s/g, (_, d) => "--d:" + (+d + from) + "s"));
   return done;
 }
 // What they say once they are ready, on a good or a calm morning. The name comes after it, so it is a few words without a full stop.
