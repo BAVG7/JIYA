@@ -226,16 +226,27 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.rise *,.rise .talk-orb::before{animation:none!important}}
 /* What was saved */
-.talk-result{max-width:480px;margin:0 auto;padding:calc(var(--safe-top) + 24px) 20px calc(var(--safe-bot) + 20px);display:flex;flex-direction:column;gap:12px}
-.talk-result h1,.talk-result>.talk-sub{text-align:center;align-self:center}
-.talk-result>.talk-sub{margin-top:-6px}
+.talk-result{position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 14px) 0 calc(var(--safe-bot) + 20px)}
+.talk-result>.air{z-index:-1}.talk-result.writing .step{width:100%;max-width:480px;margin:min(10vh,82px) auto 0;padding:0 20px;flex:1;transition:opacity .5s ease}
+.talk-result.held .step{opacity:0}.talk-result .step .ask-hint{align-self:center;margin:6px 0 0}.talk-result .step .ask-hint.care{max-width:330px;color:var(--text)}
+.saved{position:relative}.saved-back{position:absolute;left:8px;top:-68px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text)}
+.saved-row{display:flex;align-items:stretch;gap:12px;margin:20px -20px 0;padding:6px 10% 26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.saved-row::-webkit-scrollbar{display:none}
+.saved-row.one{padding-left:20px;padding-right:20px}
+.saved-card{--ink:oklch(.83 var(--k) var(--h));--tint:oklch(.76 var(--k) var(--h)/.3);flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;min-height:clamp(270px,42dvh,350px);padding:20px 16px 18px;border-radius:30px;text-align:center;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);background:radial-gradient(82% 58% at 50% 8%,var(--tint),transparent),var(--card);box-shadow:var(--shade);opacity:.55;transition:opacity .4s}
+html[data-theme="light"] .saved-card{--ink:oklch(.56 calc(var(--k)*1.5) var(--h));--tint:oklch(.86 calc(var(--k)*1.25) var(--h)/.6)}
+.saved-card.front{opacity:1}.saved-card button:active{opacity:.65}
+.saved-kind{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:96px;color:var(--text)}.saved-kind i{font-size:34px;line-height:1;color:var(--ink)}.saved-kind b{font-size:16px;font-weight:600}
+.saved-asked{margin:10px 0 -2px;font-size:14px;line-height:1.4;color:var(--text2)}
+.saved-text{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:84px;padding:10px 4px;font-size:19px;line-height:1.5;color:var(--text)}
+.saved-text span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:pretty}
+.saved-more{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 4px;width:100%;margin-top:6px}.saved-more .write-isle{width:auto;min-width:78px;max-width:104px;min-height:0;gap:6px;font-size:14px;font-weight:500}.saved-more .isle-ball{width:46px;height:46px;font-size:20px;box-shadow:none}
+.saved-more .write-isle.on .isle-ball{transform:none;box-shadow:0 0 18px color-mix(in srgb,var(--c) 34%,transparent)}.saved-more .write-isle:not(.on) .isle-ball{border-style:dashed;background:none}
+.saved-pick,.saved-feels{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.saved-pick .pill{min-height:48px;padding:0 20px;font-size:16px;font-weight:600}.saved-feels{margin-top:26px}.saved-feels .pill{min-height:48px;padding:0 20px;font-size:16.5px}
+.saved-dots{display:flex;justify-content:center;gap:12px;margin:-10px 0 8px}.saved-dots i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.4;transition:transform .3s,opacity .3s,box-shadow .3s}.saved-dots i.on{opacity:1;transform:scale(1.25);box-shadow:0 0 12px 2px var(--c)}
+html[data-theme="light"] .saved-dots i{box-shadow:inset 0 0 0 1px rgba(80,50,20,.35)}html[data-theme="light"] .saved-dots i.on{box-shadow:inset 0 0 0 1px rgba(80,50,20,.45),0 0 12px 2px var(--c)}
+.saved .write-kind[aria-current]{border-color:var(--ink)}.saved .entry{margin:4px 0;background:var(--card);border:1px solid var(--sheet-edge);box-shadow:var(--shade)}.saved .entry-ask{color:var(--text)}.saved .entry-row{margin-top:12px}.saved .entry-row .btn{margin-top:0;min-height:46px;font-size:15.5px}.saved .entry-row .btn-ghost{color:var(--text);background:var(--sheet);border:1px solid var(--sheet-edge)}.saved.care .saved-more{display:none}.saved .talk-done{margin-top:16px}
 .entry{background:var(--soft);border:1px solid transparent;border-radius:var(--radius);padding:16px;text-align:left}
-.entry.unsure{background:var(--orange-soft-bg);border-color:var(--orange-soft-border)}
 .entry.asks{border-style:dashed;border-color:var(--border2)}
-.entry-chips{display:flex;gap:7px;flex-wrap:wrap}
-.entry-chip{padding:8px 13px;background:color-mix(in srgb,currentColor 12%,transparent);border-radius:var(--radius-pill);font-size:13px;font-weight:600}
-.entry-text{display:block;width:100%;text-align:left;font-size:16px;line-height:1.5;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.entry-question{font-size:13px;line-height:1.4;color:var(--text2);margin-bottom:8px}
 .entry-ask{font-size:16px;line-height:1.4;font-weight:600;color:var(--gold)}
 .entry-row{display:flex;gap:8px;margin-top:14px}
 .entry-row .btn{padding:11px 8px;font-size:14px}
@@ -508,7 +519,7 @@ html[data-theme="light"] .faces{--rough:#466f9e;--neutral:#74648f;--good:#417a52
 html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,252,246,.95),rgba(255,244,229,.9)}html[data-theme="light"] .visit.by-lake{--veil:rgba(255,254,251,.9),rgba(255,250,242,.62)}html[data-sky="night"][data-theme="light"] .visit{--bg:#f7f4ff}html[data-sky="night"][data-theme="light"] .visit.by-lake{--veil:rgba(250,247,255,.92),rgba(216,207,241,.7)}
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
 .visit-who p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
-.visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}.talk-result.held{opacity:0}.talk-result{transition:opacity .5s ease}
+.visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}
 html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
 @keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
@@ -863,9 +874,9 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one .scene{width:100%;margin:0}.cast-one .scene svg{overflow:hidden}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
 /* Writing */
-.modal.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink);--text2:#d3c6ba;--sheet:rgba(255,226,186,.115);--sheet-edge:rgba(255,214,150,.3);--shade:0 16px 40px -20px rgba(0,0,0,.7);--under:#241a26;--card:rgba(48,36,46,.86);background:linear-gradient(#17131f,#2a1d2b 42%,#4a2f33 80%)}
-html[data-theme="light"] .modal.writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 12px 28px -14px rgba(214,140,84,.42);--under:#fffdf9;--card:rgba(255,254,251,.96);--orange:#e2820f;--pink:#de4f95;--brown:#d96b43;--blue:#3b82dc;--yellow:#cc9a00;--purple:#7c5cd8;--green:#38a653;--teal:#14a591;background:linear-gradient(#c2e7f8,#e9f6fa 22%,#fff7ea 44%,#ffdab2 82%)}
-html[data-sky="night"] .modal.writing{--card:rgba(40,35,62,.86);background:linear-gradient(#12111f,#1f1b36 42%,#383158 80%)}html[data-sky="night"][data-theme="light"] .modal.writing{--card:rgba(253,252,255,.92);background:linear-gradient(#cdd3ee,#e9e5f4 40%,#d6cdec 80%)}
+.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink);--text2:#d3c6ba;--sheet:rgba(255,226,186,.115);--sheet-edge:rgba(255,214,150,.3);--shade:0 16px 40px -20px rgba(0,0,0,.7);--under:#241a26;--card:rgba(48,36,46,.86);background:linear-gradient(#17131f,#2a1d2b 42%,#4a2f33 80%)}
+html[data-theme="light"] .writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 12px 28px -14px rgba(214,140,84,.42);--under:#fffdf9;--card:rgba(255,254,251,.96);--orange:#e2820f;--pink:#de4f95;--brown:#d96b43;--blue:#3b82dc;--yellow:#cc9a00;--purple:#7c5cd8;--green:#38a653;--teal:#14a591;background:linear-gradient(#c2e7f8,#e9f6fa 22%,#fff7ea 44%,#ffdab2 82%)}
+html[data-sky="night"] .writing{--card:rgba(40,35,62,.86);background:linear-gradient(#12111f,#1f1b36 42%,#383158 80%)}html[data-sky="night"][data-theme="light"] .writing{--card:rgba(253,252,255,.92);background:linear-gradient(#cdd3ee,#e9e5f4 40%,#d6cdec 80%)}
 .writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
 .paper,.writing .step textarea.quiet{background:var(--sheet);box-shadow:var(--shade)}.paper{margin-top:20px;border:1px solid var(--sheet-edge);border-radius:28px;transition:border-color .4s,box-shadow .4s}
 .paper:focus-within,.paper.on{border-color:color-mix(in srgb,var(--honey) 75%,transparent);box-shadow:var(--shade),0 0 34px -4px color-mix(in srgb,var(--honey) 38%,transparent)}
@@ -2757,13 +2768,13 @@ const KIND_ORDER = ["win", "gratitude", "struggle", "loss", "thought"], inPairs 
 const KIND_HUES = {win:[86, .105], gratitude:[36, .1], struggle:[62, .045], loss:[288, .095], thought:[248, .085], goal:[152, .085]};
 const KIND_NOTES = {win:"This went well", gratitude:"I'm thankful for this", struggle:"I'm still in it", loss:"This hurt", thought:"It's on my mind", goal:"I want to do this"};
 // Where the phone's keyboard begins, counted from the top of the screen, or 0 without one. The page keeps its full height behind it.
-function keysTop(page) { const v = window.visualViewport; return v && v.scale < 1.1 && page.clientHeight - v.height > 120 ? v.offsetTop + v.height : 0; }
+function keysTop(page) { const v = window.visualViewport; return v && v.scale < 1.1 && (page.closest(".talk") || page).clientHeight - v.height > 120 ? v.offsetTop + v.height : 0; }
 // How far along the line the writing is, so that a word can touch the water right below itself.
 function caretAt(ta) {
   const css = getComputedStyle(ta), g = caretAt.g || (caretAt.g = document.createElement("canvas").getContext("2d")), side = parseFloat(css.paddingLeft), room = ta.clientWidth - side * 2; let x = 0;
   g.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily; const gap = g.measureText(" ").width;
   ta.value.slice(0, ta.selectionStart).split("\n").pop().split(" ").forEach((word, i) => { const wide = g.measureText(word).width; x = i && x + gap + wide <= room ? x + gap + wide : wide; });
-  return ta.getBoundingClientRect().left - ta.closest(".modal").getBoundingClientRect().left + side + Math.min(room, x);
+  return ta.getBoundingClientRect().left - ta.closest(".modal,.talk-result").getBoundingClientRect().left + side + Math.min(room, x);
 }
 // Every key is a small drop on the lake. It should be felt more than seen, and it makes writing nice to do.
 function ripple(form, ta, e) {
@@ -2775,7 +2786,7 @@ function ripple(form, ta, e) {
 // A choice is a bigger, slower wave, right below where it was tapped. `reach` is how far it goes.
 function bigWave(form, el, reach) {
   const L = form.light; if(!L || stillness()) return; const box = el.getBoundingClientRect(); L.beat = 1; L.drop = L.t;
-  L.rings.push({x:box.left + box.width / 2 - el.closest(".modal").getBoundingClientRect().left, d:.42, t:0, much:1, reach});
+  L.rings.push({x:box.left + box.width / 2 - el.closest(".modal,.talk-result").getBoundingClientRect().left, d:.42, t:0, much:1, reach});
 }
 // Behind the writing pages is a quiet lake: evening in dark, early morning in light. Every light on it is something written that day, so nobody starts on an empty page.
 // The new light shines on the water while they write, and the water moves a little with every word.
@@ -2886,6 +2897,13 @@ function writePage(modal, form, back) {
   new ResizeObserver(() => { if(page.isConnected) air.style.height = Math.max(modal.clientHeight, page.offsetTop + page.offsetHeight + 24) + "px"; }).observe(page); // the lake reaches the end of a longer page
   return page;
 }
+// A kind of entry as a card, and each part of life as an island of its own, in rows that belong together: people and joy, what they build, body and mind. After talking they are the same.
+const kindTile = (t, onClick) => h("button", {className:"write-kind", style:"--h:" + KIND_HUES[t.id][0] + ";--k:" + KIND_HUES[t.id][1], onClick}, ico(t.icon), h("b", null, t.label), h("small", null, KIND_NOTES[t.id]));
+const allIsles = (isOn, pick) => [...getAllCategories()].sort((a, b) => (ISLES.indexOf(a.id) + 1 || 99) - (ISLES.indexOf(b.id) + 1 || 99)).map(c => {
+  const isle = h("button", {className:"write-isle", style:"--c:" + (c.color || "var(--gold)"), onClick:() => { pick(c.id, isle); show(); }}, h("span", {className:"isle-ball"}, ico(c.icon || "spark"), h("i", null, ico("check"))), h("span", null, c.label.replace("/", "/\u200b")));
+  const show = () => { const on = isOn(c.id); isle.classList.toggle("on", on); isle.setAttribute("aria-pressed", String(on)); };
+  show(); return isle;
+});
 function renderWriting(modal) {
   const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
   if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), form.met ? "" : h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
@@ -2921,10 +2939,10 @@ function renderWriting(modal) {
   }
   if(step === "what") {
     const kinds = inPairs(NEW_TYPES); if(state.dayDate === today()) kinds.push({id:"goal", icon:"target", label:"Goal"});
-    const tiles = kinds.map(t => h("button", {className:"write-kind", style:"--h:" + KIND_HUES[t.id][0] + ";--k:" + KIND_HUES[t.id][1], onClick:() => {
+    const tiles = kinds.map(t => kindTile(t, () => {
       if(form.moving) return; form.moving = true; form.kind = t.id; form.rgb = WRITE_TONES[t.id]; tiles.forEach(x => x.classList.toggle("on", x === tiles[kinds.indexOf(t)])); bigWave(form, tiles[kinds.indexOf(t)], 130);
       setTimeout(() => { form.moving = false; go(t.id === "goal" ? "when" : "about"); }, 420); // long enough to see what was tapped
-    }}, ico(t.icon), h("b", null, t.label), h("small", null, KIND_NOTES[t.id])));
+    }));
     page.append(h("h2", null, "What is it?"), h("p", {className:"write-said"}, said()), h("div", {className:"write-kinds"}, ...tiles));
     return;
   }
@@ -2936,12 +2954,7 @@ function renderWriting(modal) {
   }
   if(!form.guessed) { form.guessed = true; if(!state.modalCats.length) { state.modalCats = guessAbout(said()); form.guess = state.modalCats.length > 0; } }
   const type = MOMENT_TYPES.find(t => t.id === form.kind), hint = h("span", {className:"ask-hint"}, form.guess ? "Jiya's guess. Tap to change it." : "Pick as many as you like, or none");
-  // Each part of life is an island of its own, in rows that belong together: people and joy, what they build, body and mind.
-  const isles = [...getAllCategories()].sort((a, b) => (ISLES.indexOf(a.id) + 1 || 99) - (ISLES.indexOf(b.id) + 1 || 99)).map(c => {
-    const isle = h("button", {className:"write-isle", style:"--c:" + (c.color || "var(--gold)"), onClick:() => { state.modalCats = state.modalCats.includes(c.id) ? state.modalCats.filter(x => x !== c.id) : [...state.modalCats, c.id]; show(); if(state.modalCats.includes(c.id)) bigWave(form, isle, 64); }}, h("span", {className:"isle-ball"}, ico(c.icon || "spark"), h("i", null, ico("check"))), h("span", null, c.label.replace("/", "/\u200b")));
-    const show = () => { const on = state.modalCats.includes(c.id); isle.classList.toggle("on", on); isle.setAttribute("aria-pressed", String(on)); };
-    show(); return isle;
-  });
+  const isles = allIsles(id => state.modalCats.includes(id), (id, isle) => { const on = !state.modalCats.includes(id); state.modalCats = on ? [...state.modalCats, id] : state.modalCats.filter(x => x !== id); if(on) bigWave(form, isle, 64); });
   page.append(h("h2", null, "What is it about?"), hint, h("div", {className:"write-isles"}, ...isles),
     h("button", {className:"btn btn-next", onClick:() => {
       if(form.sent) return;
@@ -6724,7 +6737,7 @@ function saveEntries(r, heard, c) {
 }
 function addResult(out) {
   const old = voice.result && voice.result.date === out.date ? voice.result : null;
-  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person, met:old.met} : out;
+  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person, met:old.met, air:old.air, lake:old.lake, at:old.ids.length} : out;
 }
 // Typed text takes the same path as speech, without the listening.
 async function sortTyped(text) {
@@ -6745,88 +6758,96 @@ async function sortTyped(text) {
 }
 
 // ─── What was saved, with everything changeable ───
-let entryOpen = null; // which label is being changed: {id, field}
-function renderEntry(m, date, redraw) {
-  const type = MOMENT_TYPES.find(t => t.id === m.type) || MOMENT_TYPES[0], open = entryOpen?.id === m.id ? entryOpen.field : "";
-  const keep = () => { saveDay(date); redraw(); };
-  const chip = (field, label, color) => h("button", {className:"entry-chip", style:{color}, "aria-expanded":String(open === field), onClick:() => { entryOpen = open === field ? null : {id:m.id, field}; redraw(); }}, label);
-  const pills = (options, isOn, pick) => h("div", {className:"pills", style:{marginTop:"10px"}},
-    ...options.map(o => h("button", {className:"pill" + (isOn(o) ? " on" : ""), "aria-pressed":String(!!isOn(o)), onClick:() => { pick(o); keep(); }}, o.icon ? withIcon(o.icon, o.label) : o.label)));
-  const setType = id => { m.type = id; delete m.maybeType; delete m.unsorted; };
-  const cats = (m.categories || []).map(getCategoryById).filter(Boolean);
-  const unsure = m.maybeType || m.unsorted;
-  const card = h("div", {className:"entry" + (unsure ? " unsure" : "")},
-    m.answerTo ? h("div", {className:"entry-question"}, m.answerTo) : null,
-    h("div", {className:"entry-chips"},
-      unsure ? chip("type", "Not sure", "var(--orange)") : chip("type", withIcon(type.icon, type.label), type.color),
-      ...(cats.length ? cats.map(c => chip("cats", c.label, c.color)) : [chip("cats", "+ Category", "var(--text2)")]),
-      chip("feeling", m.feeling || "+ Feeling", "var(--text2)")));
-  if(open === "type") card.appendChild(pills(inPairs(NEW_TYPES), t => !unsure && t.id === m.type, t => { setType(t.id); entryOpen = null; }));
-  if(open === "cats") card.appendChild(pills(getAllCategories(), c => (m.categories || []).includes(c.id), c => {
-    const has = m.categories || [];
-    m.categories = has.includes(c.id) ? has.filter(x => x !== c.id) : [...has, c.id];
-  }));
-  if(open === "feeling") card.appendChild(pills(FEELINGS.map(label => ({label})), f => f.label === m.feeling, f => { m.feeling = m.feeling === f.label ? null : f.label; entryOpen = null; }));
-  if(open === "text") {
-    const ta = h("textarea", {rows:4, style:{marginTop:"10px"}, "aria-label":"Entry text"});
-    ta.value = m.text;
-    let timer;
-    ta.addEventListener("input", () => {
-      if(!ta.value.trim()) return; // an empty box never erases the entry
-      m.text = ta.value.trim();
-      clearTimeout(timer); timer = setTimeout(() => saveDay(date), 300);
-    });
-    card.append(ta, h("button", {className:"pill", style:{marginTop:"8px"}, onClick:() => { clearTimeout(timer); entryOpen = null; keep(); }}, "Done editing"));
-  } else card.appendChild(h("button", {className:"entry-text", "aria-label":"Edit text: " + m.text, onClick:() => { entryOpen = {id:m.id, field:"text"}; redraw(); }}, m.text));
-  if(unsure && open !== "type") card.appendChild(pills(inPairs(m.unsorted ? NEW_TYPES : NEW_TYPES.filter(t => t.id === m.type || t.id === m.maybeType)), () => false, t => setType(t.id)));
-  return card;
+// What was just saved, as one card at a time on the same quiet lake as writing. The light on top takes the color of the card in front.
+// Whatever they tap on a card turns the page into that one question, and then they are back at the card.
+let entryOpen = null; // what is being changed: {id, field}
+const isUnsure = m => !!(m.maybeType || m.unsorted), savedTone = m => isUnsure(m) ? null : WRITE_TONES[m.type];
+function savedCard(m, open) {
+  const type = typeOf(m), unsure = isUnsure(m), [hue, much] = unsure ? [70, .06] : KIND_HUES[m.type] || KIND_HUES.thought, cats = (m.categories || []).map(getCategoryById).filter(Boolean);
+  const isle = (c, icon, label, says) => h("button", {className:"write-isle" + (c ? " on" : ""), style:"--c:" + (c || "var(--text2)"), "aria-label":says, onClick:() => open("cats")}, h("span", {className:"isle-ball"}, ico(icon)), h("span", null, label));
+  return h("div", {className:"saved-card", style:"--h:" + hue + ";--k:" + much},
+    h("button", {className:"saved-kind", "aria-label":unsure ? "What is it?" : type.label + ". Tap to change it.", onClick:() => open("type")}, h("i", null, ico(unsure ? "bubble" : type.icon)), h("b", null, unsure ? "What is it?" : type.label)),
+    m.answerTo ? h("p", {className:"saved-asked"}, m.answerTo) : null,
+    h("button", {className:"saved-text", "aria-label":"Change the words: " + m.text, onClick:() => open("text")}, h("span", null, m.text)),
+    unsure ? h("div", {className:"saved-pick"}, ...(m.unsorted ? [h("button", {className:"pill", onClick:() => open("type")}, "Choose what it is")] : inPairs(NEW_TYPES.filter(t => t.id === m.type || t.id === m.maybeType)).map(t => h("button", {className:"pill", onClick:() => open("type", t.id)}, withIcon(t.icon, t.label)))))
+      : h("div", {className:"saved-more"}, ...(cats.length ? cats.map(c => isle(c.color || "var(--gold)", c.icon || "spark", c.label.replace("/", "/\u200b"), "About " + c.label + ". Tap to change it.")) : [isle("", "plus", "About", "What is it about?")]),
+        h("button", {className:"write-isle feels" + (m.feeling ? " on" : ""), style:"--c:" + (m.feeling ? "var(--gold)" : "var(--text2)"), "aria-label":m.feeling ? "You felt " + m.feeling + ". Tap to change it." : "How did it feel?", onClick:() => open("feeling")}, h("span", {className:"isle-ball"}, ico(m.feeling ? "heart" : "plus")), h("span", null, m.feeling || "Feeling"))));
 }
+// One question about one entry. It saves by itself.
+function savedQuestion(m, r, back) {
+  const keep = () => saveDay(r.date), field = entryOpen.field, said = h("p", {className:"write-said"}, m.text), okay = (label = "Okay") => h("button", {className:"btn btn-next", onClick:back}, label);
+  if(field === "type") {
+    const tiles = inPairs(NEW_TYPES).map(t => { const tile = kindTile(t, () => { if(r.moving) return; r.moving = true; setType(m, t.id); keep(); r.air.rgb = WRITE_TONES[t.id]; tiles.forEach(x => x.classList.toggle("on", x === tile)); bigWave(r.air, tile, 130); setTimeout(() => { r.moving = false; back(); }, 420); }); if(!isUnsure(m) && t.id === m.type) tile.setAttribute("aria-current", "true"); return tile; });
+    return [h("h2", null, "What is it?"), said, h("div", {className:"write-kinds"}, ...tiles)];
+  }
+  if(field === "cats") return [h("h2", null, "What is it about?"), h("span", {className:"ask-hint"}, "Pick as many as you like, or none"), h("div", {className:"write-isles"}, ...allIsles(id => (m.categories || []).includes(id), (id, isle) => {
+    const has = m.categories || [], on = !has.includes(id); m.categories = on ? [...has, id] : has.filter(x => x !== id); keep(); if(on) bigWave(r.air, isle, 64);
+  })), okay()];
+  if(field === "feeling") return [h("h2", null, "How did it feel?"), said, h("div", {className:"pills saved-feels"}, ...FEELINGS.map(label => h("button", {className:"pill" + (m.feeling === label ? " on" : ""), "aria-pressed":String(m.feeling === label), onClick:() => { m.feeling = m.feeling === label ? null : label; keep(); back(); }}, label)))];
+  const ta = h("textarea", {className:"quiet", rows:4, "aria-label":"Your words"}); ta.value = m.text; let timer;
+  ta.addEventListener("input", e => { ripple(r.air, ta, e); if(!ta.value.trim()) return; m.text = ta.value.trim(); clearTimeout(timer); timer = setTimeout(keep, 300); }); // an empty box never erases the entry
+  fitWords(ta, innerHeight > 760 ? 9 : 6);
+  return [h("h2", null, "Your words"), ta, h("button", {className:"btn btn-next", onClick:() => { clearTimeout(timer); keep(); back(); }}, "Done")];
+}
+const setType = (m, id) => { m.type = id; delete m.maybeType; delete m.unsorted; };
 
 function drawResult() {
   const box = document.querySelector(".talk-result"), r = voice.result;
   if(!box || !r) return;
-  const day = state.days[r.date], found = (day?.moments || []).filter(m => r.ids.includes(m.id));
-  const card = (cls, ...kids) => h("div", {className:"entry " + cls}, ...kids);
-  const row = (...kids) => h("div", {className:"entry-row"}, ...kids);
+  if(entryOpen?.field === "text" && box.contains(document.activeElement) && document.activeElement.matches("textarea")) return; // never take the page away under someone's words
+  const day = state.days[r.date], found = (day?.moments || []).filter(m => r.ids.includes(m.id)), crisis = IN_CRISIS.test(found.map(m => m.text).join(" "));
   const button = (label, onClick, cls) => h("button", {className:"btn " + (cls || "btn-ghost"), onClick}, label);
-  const crisis = IN_CRISIS.test(found.map(m => m.text).join(" "));
   // The same moment as after writing: first whoever is with them today, then what was saved. Once per talk, so an answer to a question doesn't bring them back.
   if(!r.met) {
     r.met = true;
     r.held = !crisis && !!visit(found, {says:"Saved", rgb:WRITE_TONES[found[0]?.type], from:() => r.from || innerHeight * .6, on:"on-talk", gone:() => { r.held = false; document.querySelector(".talk-result")?.classList.remove("held"); }});
   }
   box.classList.toggle("held", !!r.held);
+  box.classList.add("writing");
   if(crisis) { r.goals = []; r.people = []; r.person = null; r.question = ""; } // nothing else to answer now
-  const parts = [
-    h("h1", null, crisis ? CARE.see : "Saved " + found.length + (found.length === 1 ? " thing" : " things")),
-    h("div", {className:"talk-sub" + (crisis ? " care" : "")}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : "I couldn't sort this one. What is it?"),
-    ...found.map(m => renderEntry(m, r.date, drawResult)),
-  ];
-  (day?.talks || []).filter(t => r.talks.includes(t.at)).forEach(t => {
-    const at = x => found.find(m => m.text.includes(x.wrote)), open = (t.check || []).filter(at);
-    if(open.length) parts.push(whichDidYouSay(open, (x, fix) => {
-      const m = at(x);
-      if(fix && m) m.text = m.text.replace(x.wrote, () => x.maybe);
-      t.check = t.check.filter(y => y !== x);
-      saveDay(r.date); drawResult();
-    }, x => { entryOpen = {id:at(x).id, field:"text"}; t.check = t.check.filter(y => y !== x); drawResult(); }));
-  });
-  r.goals.forEach(g => parts.push(g.added
-    ? card("", h("div", {className:"entry-ask"}, "“" + g.text + "” is in your goals for " + g.added + "."))
-    : card("asks", h("div", {className:"entry-ask"}, "Make this a goal? “" + g.text + "”"),
-        row(...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when, g.area); g.added = when; drawResult(); })),
-          button("No", () => { r.goals = r.goals.filter(x => x !== g); drawResult(); })))));
-  // One question per talk: who someone is, otherwise the follow-up. The rest can wait for another time.
-  if(!r.person && r.people.length) { r.person = askAbout(r.people[0]); r.people = []; }
-  if(r.person) parts.push(renderWho(r.person, drawResult, () => { r.person = null; drawResult(); }, (old, name) => {
-    found.forEach(m => { m.text = m.text.split(old).join(name); });
-    saveDay(r.date);
-  }));
-  else if(r.question) parts.push(card("asks", h("div", {className:"entry-ask"}, r.question), row(
-    button("Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
-    button("Skip", () => { r.question = ""; drawResult(); }))));
-  parts.push(button("Done", () => { voice.result = null; entryOpen = null; updateTalk(); render(); }, "btn-gold talk-done"));
-  box.replaceChildren(...parts.filter(Boolean));
+  if(!r.air) { r.air = {much:() => .55}; r.lake = writeLight(r.air, () => (box.querySelector(".step")?.offsetTop || 90) - 46); }
+  const show = (...kids) => { const page = h("div", {className:"step saved" + (r.enter ? " enter" : "") + (crisis ? " care" : "")}, ...kids.filter(Boolean)); r.enter = false; box.replaceChildren(r.lake, page); };
+  const open = (m, field, now) => { if(now) { setType(m, now); saveDay(r.date); } else { entryOpen = {id:m.id, field}; r.enter = true; } drawResult(); if(!now) { document.querySelector(".talk").scrollTop = 0; box.querySelector("textarea")?.focus(); } };
+  const back = () => { document.activeElement?.blur(); entryOpen = null; r.enter = true; drawResult(); };
+  const changing = entryOpen && found.find(m => m.id === entryOpen.id);
+  if(changing) { r.air.rgb = savedTone(changing); return show(h("button", {className:"saved-back", "aria-label":"Back", onClick:back}, ico("left")), ...savedQuestion(changing, r, back)); }
+  entryOpen = null;
+  if(r.at === undefined) r.at = Math.max(0, found.findIndex(isUnsure)); // what still needs a word comes first
+  r.at = Math.max(0, Math.min(r.at, found.length - 1));
+
+  const cards = found.map(m => savedCard(m, (field, now) => open(m, field, now))), row = h("div", {className:"saved-row" + (found.length === 1 ? " one" : "")}, ...cards), dots = found.map(m => h("i", {style:"--c:rgb(" + (savedTone(m) || WRITE_WAITING) + ")"}));
+  const front = () => { cards.forEach((c, i) => c.classList.toggle("front", i === r.at)); dots.forEach((d, i) => d.classList.toggle("on", i === r.at)); r.air.rgb = found[r.at] ? savedTone(found[r.at]) : null; };
+  const go = (i, how = "smooth") => { const c = cards[i]; if(c) row.scrollTo({left:c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior:stillness() ? "auto" : how}); };
+  row.addEventListener("scroll", () => { const mid = row.scrollLeft + row.clientWidth / 2, at = cards.reduce((best, c, i) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid) ? i : best, 0); if(at !== r.at && row.isConnected) { r.at = at; front(); } }, {passive:true});
+  row.addEventListener("click", e => { const i = cards.findIndex(c => c.contains(e.target)); if(i >= 0 && i !== r.at) { e.stopPropagation(); go(i); } }, true); // a card at the side comes to the front first
+  if(found.length > 1) dragRow(row, () => r.at, go, found.length);
+
+  // One question at a time: what they said, a goal, who someone is, or the follow-up. The next one waits until this one is answered.
+  let ask = null; const asks = (words, ...kids) => h("div", {className:"entry asks"}, h("div", {className:"entry-ask"}, words), h("div", {className:"entry-row"}, ...kids));
+  const at = x => found.find(m => m.text.includes(x.wrote)), talk = (day?.talks || []).find(t => r.talks.includes(t.at) && (t.check || []).some(at)), g = r.goals[0];
+  if(talk) ask = whichDidYouSay(talk.check.filter(at).slice(0, 1), (x, fix) => {
+    const m = at(x);
+    if(fix && m) m.text = m.text.replace(x.wrote, () => x.maybe);
+    talk.check = talk.check.filter(y => y !== x);
+    saveDay(r.date); drawResult();
+  }, x => { const m = at(x); talk.check = talk.check.filter(y => y !== x); saveDay(r.date); open(m, "text"); });
+  else if(g) { const done = () => { r.goals = r.goals.filter(x => x !== g); drawResult(); };
+    ask = asks("Make this a goal? “" + g.text + "”", ...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when, g.area); toast("On your tree for " + when); done(); })), button("No", done)); }
+  else {
+    if(!r.person && r.people.length) { r.person = askAbout(r.people[0]); r.people = []; }
+    if(r.person) ask = renderWho(r.person, drawResult, () => { r.person = null; drawResult(); }, (old, name) => {
+      found.forEach(m => { m.text = m.text.split(old).join(name); });
+      saveDay(r.date);
+    });
+    else if(r.question) ask = asks(r.question,
+      button("Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
+      button("Skip", () => { r.question = ""; drawResult(); }));
+  }
+  show(h("h2", null, crisis ? CARE.see : "Saved"),
+    h("p", {className:"ask-hint" + (crisis ? " care" : "")}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : "I couldn't sort this one. What is it?"),
+    found.length ? row : null, found.length > 1 ? h("div", {className:"saved-dots", role:"img", "aria-label":found.length + " things were saved. Swipe to see them."}, ...dots) : null, ask,
+    button("Done", () => { voice.result = null; entryOpen = null; updateTalk(); render(); }, "btn-next talk-done"));
+  front(); go(r.at, "auto");
 }
 function addGoal(text, when, area) {
   const [store, key] = when === "today" ? [state.dG, today()] : when === "this week" ? [state.wG, weekOf(today())] : [state.mG, monthOf(today())];
@@ -7089,7 +7110,7 @@ function openTalk(kind, date, enter) {
   );
   // Not while recording, so a slip of the thumb can't end it.
   onSwipe(screen, -1, {
-    ok:e => voice.mode !== "recording" && voice.mode !== "starting" && !e.target.closest("input,textarea"),
+    ok:e => voice.mode !== "recording" && voice.mode !== "starting" && !e.target.closest("input,textarea,.saved-row"),
     move:dx => { screen.style.transition = "none"; screen.style.transform = "translateX(" + -dx + "px)"; },
     end:go => { screen.style.transition = ""; if(go) closeTalk(); else screen.style.transform = ""; },
   });
