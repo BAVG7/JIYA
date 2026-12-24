@@ -812,7 +812,8 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 /* Goals grow on one tree: a fruit for every goal, with its words beside it */
 .waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}
 .waiting i{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);background:radial-gradient(circle at 46% 44%,#a5d3a1 0,#68a26a 5px,transparent 6px)}
-.waiting-why{font-size:16px;line-height:1.5;color:var(--text2);margin-bottom:12px}.waiting-choice{display:block;width:100%;min-height:62px;padding:11px 18px;margin-top:8px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text)}.waiting-choice:active{background:var(--border2)}
+.waiting-why{font-size:16px;line-height:1.5;color:var(--text2);margin-bottom:12px}.waiting-choice{display:flex;align-items:center;gap:15px;width:100%;min-height:64px;padding:11px 18px;margin-top:9px;border-radius:20px;text-align:left;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 34%,transparent);background:radial-gradient(120% 170% at 0 50%,rgba(var(--c),.3),rgba(var(--c),.11) 62%,rgba(var(--c),.07));transition:transform .15s}.waiting-choice:active{transform:scale(.975);background:rgba(var(--c),.38)}
+.waiting-choice i{flex:0 0 16px;height:16px;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.75),transparent 46%),rgb(var(--c));box-shadow:0 0 14px 2px rgba(var(--c),.45)}.waiting-choice span{flex:1;min-width:0}.waiting-choice small{color:color-mix(in srgb,var(--text) 76%,transparent)}
 .tree{isolation:isolate;--row:clamp(56px,(100dvh - 418px)/5,74px);position:relative;margin:-18px -6px 0;padding-bottom:30px}.tree>.tree-shade{left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 82px);z-index:0}.tree.on-weekly{--row:clamp(56px,(100dvh - 454px)/5,74px);padding-bottom:66px}.tree.on-monthly{--row:clamp(56px,(100dvh - 502px)/5,74px);padding-bottom:114px}.tree>.tree-forest{left:-18px;top:auto;bottom:0;width:calc(100% + 36px);height:112px;z-index:0;opacity:.44}html[data-theme="light"] .tree>.tree-forest{opacity:.5}.on-weekly .tree-seed{bottom:26px}.tree-seed{position:absolute;left:104px;right:0;bottom:78px;font-size:14px;line-height:1.4;color:var(--text2)}
 .tree-part{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2)}.tree-part i{width:10px;height:10px;border-radius:50%}
 .tree>canvas{position:absolute;left:-22px;top:-34px;width:140px;height:calc(100% + 34px);pointer-events:none;z-index:1}
@@ -7562,7 +7563,8 @@ function renderWaitingModal(modal) {
   const form = state.modal, g = (state.dG[today()] || []).find(x => x.id === form.id && !x.done && !x.killed);
   if(!g) { setTimeout(closeModal); return; }
   const finish = said => { askedEnough(); saveGoals(); state.modal = null; render(); updateTalk(); toast(said); };
-  const choice = (name, why, go) => h("button", {className:"waiting-choice", onClick:go}, h("b", null, name), h("small", null, why));
+  // The same scale as History: gold, green, and indigo, with one step in between. From closest to today to letting it go, and none of them is the good or the bad one.
+  const [blue, green, gold] = LANTERNS, choice = (rgb, name, why, go) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick:go}, h("i", {"aria-hidden":"true"}), h("span", null, h("b", null, name), h("small", null, why)));
   modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, g.text), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")));
   if(form.smaller) {
     const input = h("input", {"aria-label":"A smaller step", placeholder:"A smaller step", maxlength:"120"}), save = () => { const text = input.value.trim(); if(!text) return input.focus(); turnGoalInto(g, text, state.dG, today()); finish("A smaller step it is"); };
@@ -7571,10 +7573,10 @@ function renderWaitingModal(modal) {
     setTimeout(() => input.focus(), 60); return;
   }
   modal.append(h("p", {className:"waiting-why"}, "This has been waiting for a few days. That's okay. What would you like to do with it?"),
-    choice("Keep it", "It stays, and I won't ask again for a week", () => finish("It stays")),
-    choice("Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
-    choice("Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
-    choice("Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
+    choice(gold, "Keep it", "It stays, and I won't ask again for a week", () => finish("It stays")),
+    choice(green, "Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
+    choice(mixRgb(green, blue, .55), "Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
+    choice(blue, "Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
 }
 
 // Settings open one at a time.
