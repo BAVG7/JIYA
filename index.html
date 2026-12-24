@@ -228,7 +228,7 @@ html[data-theme="light"] .steps.morning{--text2:#4f4438;--dawn-text:#8a4023}
 /* What was saved */
 .talk-result{position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 14px) 0 calc(var(--safe-bot) + 20px)}
 .talk-result>.air{z-index:-1}.talk-result.writing .step{width:100%;max-width:480px;margin:min(10vh,82px) auto 0;padding:0 20px;flex:1;transition:opacity .5s ease}
-.talk-result.held .step{opacity:0}.talk-result .step .ask-hint{align-self:center;margin:6px 0 0}.talk-result .step .ask-hint.care{max-width:330px;color:var(--text)}
+.talk-result.held .step{opacity:0;pointer-events:none}.talk-result .step .ask-hint{align-self:center;margin:6px 0 0}.talk-result .step .ask-hint.care{max-width:330px;color:var(--text)}
 .saved{position:relative}.saved-back{position:absolute;left:8px;top:-68px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text)}
 .saved-row{display:flex;align-items:stretch;gap:12px;margin:20px -20px 0;padding:6px 10% 26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.saved-row::-webkit-scrollbar{display:none}
 .saved-row.one{padding-left:20px;padding-right:20px}
@@ -3756,7 +3756,7 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on =
   };
   setTimeout(() => {
     if(ended) return;
-    over = h("div", {className:"visit " + on, ...(on === "on-talk" ? {onClick:leave} : {})}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
+    over = h("div", {className:"visit " + on, ...(on.includes("on-talk") ? {onClick:leave} : {})}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
     document.body.append(over); if(!on) addEventListener("pointerdown", leave);
     setTimeout(leave, 4300);
   }, wait);
@@ -6816,13 +6816,9 @@ function drawResult() {
   if(entryOpen?.field === "text" && box.contains(document.activeElement) && document.activeElement.matches("textarea")) return; // never take the page away under someone's words
   const day = state.days[r.date], found = (day?.moments || []).filter(m => r.ids.includes(m.id)), crisis = IN_CRISIS.test(found.map(m => m.text).join(" "));
   const button = (label, onClick, cls) => h("button", {className:"btn " + (cls || "btn-ghost"), onClick}, label);
-  // The same moment as after writing: first whoever is with them today, then what was saved. Once per talk, so an answer to a question doesn't bring them back.
-  if(!r.met) {
-    r.met = true;
-    r.held = !crisis && !!visit(found, {says:"Saved", rgb:WRITE_TONES[found[0]?.type], from:() => r.from || innerHeight * .6, on:"on-talk", gone:() => { r.held = false; document.querySelector(".talk-result")?.classList.remove("held"); }});
-  }
-  box.classList.toggle("held", !!r.held);
-  box.classList.add("writing");
+  if(r.held) return; // Done was tapped, and whoever is with them today is there now
+  box.classList.remove("held"); box.classList.add("writing");
+  if(r.enter === undefined) r.enter = true;
   if(crisis) { r.goals = []; r.people = []; r.person = null; r.question = ""; } // nothing else to answer now
   if(!r.air) { r.air = {much:() => .55}; r.lake = writeLight(r.air, () => (box.querySelector(".step")?.offsetTop || 90) - 46); }
   const show = (...kids) => { const page = h("div", {className:"step saved" + (r.enter ? " enter" : "") + (crisis ? " care" : "")}, ...kids.filter(Boolean)); r.enter = false; box.replaceChildren(r.lake, page); };
@@ -6831,6 +6827,16 @@ function drawResult() {
   const changing = entryOpen && found.find(m => m.id === entryOpen.id);
   if(changing) { r.air.rgb = savedTone(changing); return show(h("button", {className:"saved-back", "aria-label":"Back", onClick:back}, ico("left")), ...savedQuestion(changing, r, back)); }
   entryOpen = null;
+  // First what was saved, then Done, and then the same moment as after writing: the light goes down onto the water, and whoever is with them today is there. They come last, so they know what it really was, also when something was changed.
+  const done = () => {
+    const end = () => { r.held = false; box.classList.remove("held"); box.onclick = null; if(voice.result !== r) return; voice.result = null; updateTalk(); render(); };
+    if(r.met || crisis || !found.length) return end();
+    const still = stillness(); r.met = r.held = true; box.classList.add("held"); document.querySelector(".talk").scrollTop = 0;
+    if(!still) { r.air.sent = true; setTimeout(() => { if(r.held) box.replaceChildren(r.lake); }, 500); }
+    const guest = visit(found, {wait:still ? 0 : 1050, rgb:r.air.rgb || undefined, gone:end, on:"by-lake on-talk", from:() => r.air.light.shore + (r.air.light.low - r.air.light.shore) * .42});
+    const timer = guest ? 0 : setTimeout(end, still ? 0 : 1950);
+    setTimeout(() => { if(r.held) box.onclick = () => { box.onclick = null; clearTimeout(timer); if(guest) guest.leave(); else end(); }; });
+  };
   if(r.at === undefined) r.at = Math.max(0, found.findIndex(isUnsure)); // what still needs a word comes first
   r.at = Math.max(0, Math.min(r.at, found.length - 1));
 
@@ -6865,7 +6871,7 @@ function drawResult() {
   show(h("h2", null, crisis ? CARE.see : "Saved"),
     h("p", {className:"ask-hint" + (crisis ? " care" : "")}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : "I couldn't sort this one. What is it?"),
     found.length ? row : null, found.length > 1 ? h("div", {className:"saved-dots", role:"img", "aria-label":found.length + " things were saved. Swipe to see them."}, ...dots) : null, ask,
-    button("Done", () => { voice.result = null; entryOpen = null; updateTalk(); render(); }, "btn-next talk-done"));
+    button("Done", done, "btn-next talk-done"));
   front(); go(r.at, "auto");
 }
 function addGoal(text, when, area) {
@@ -7147,12 +7153,13 @@ function closeTalk(now) {
   const screen = document.querySelector(".talk:not(.leaving)");
   if(!screen || voice.mode === "recording" || voice.mode === "starting") return;
   skipRundown();
+  const r = voice.result, left = !now && r && !r.met && voice.mode === "idle" ? (state.days[r.date]?.moments || []).filter(m => r.ids.includes(m.id)) : []; // they went to the journal without tapping Done
   voice.result = null;
   if(now) { screen.remove(); return; }
   render(); // the journal underneath may have new entries
   screen.classList.add("leaving");
   screen.style.transform = "translateX(-100%)";
-  setTimeout(() => { screen.remove(); if(!state.modal && !document.querySelector(".talk")) maybeShowSundayPopup(); }, 260);
+  setTimeout(() => { screen.remove(); if(!state.modal && !document.querySelector(".talk") && !visit(left, {gone:() => { if(!state.modal && !document.querySelector(".talk")) maybeShowSundayPopup(); }})) maybeShowSundayPopup(); }, 260);
 }
 
 // Don't open the same rundown by itself again.
@@ -7170,7 +7177,6 @@ function updateTalk() {
   if(mode !== "idle") screen.classList.add("ready");
   const s = voiceSettings(), ready = s.groqKey || s.deepgramKey;
   const showResult = mode === "idle" && !!voice.result;
-  if(showResult && !voice.result.met) { const orb = screen.querySelector(".talk-orb").getBoundingClientRect(); if(orb.height) voice.result.from = orb.top + orb.height / 2; } // their light rises from the mic
   screen.querySelector(".talk-face").hidden = showResult;
   screen.querySelector(".talk-result").hidden = !showResult;
   updateTalkSync();
