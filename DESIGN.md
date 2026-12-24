@@ -29,6 +29,7 @@ This follows what is known as calm technology: people can only hold about four t
 
 - Every screen has to work in dark **and** light.
 - Honey won over teal, rose and the old brown-gold. It is warm like a lamp, easy to read, and the peach logo melts into it like a sunrise.
+- **One color for every kind of entry, on every page:** a win is gold, gratitude peach, a struggle earth, a loss indigo, a thought blue, a goal green. After a while the color alone says what it is, and that is part of what makes it Jiya. The seven parts of life have one color each too.
 - Bright but soft is calm. Strong colours feel intense, so use them rarely.
 
 ## Logo and opening
