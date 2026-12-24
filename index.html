@@ -805,9 +805,6 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .nav-btn:not(.active){opacity:.85}
 
 /* Settings: the long explanation waits until it is asked for */
-.more-info{font-size:14px;line-height:1.6;color:var(--text2);margin-bottom:12px}
-.more-info summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;list-style:none;cursor:pointer}
-.more-info summary::-webkit-details-marker{display:none}
 
 /* Goals grow on one tree: a fruit for every goal, with its words beside it */
 .waiting{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:-33px 0 -21px;padding:6px 4px;text-align:left;color:var(--text)}.waiting-text{flex:1;min-width:0}.waiting b,.waiting-choice b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.waiting b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.waiting small,.waiting-choice small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--text2)}.waiting .ico{color:var(--text2)}
@@ -855,12 +852,38 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:18px;background:var(--soft);color:var(--text);font-size:15px;font-weight:600;overflow:hidden;transition:opacity .3s,filter .3s}
 .cast-one .scene{width:100%;margin:0}.cast-one .scene svg{overflow:hidden}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
-.fold{margin:-22px 0}
-.fold>.card-title{width:100%;min-height:56px;margin:0;justify-content:space-between;text-align:left;font-size:22px}
-.fold>.card-title .ico{font-size:16px;color:var(--text3);transition:transform .2s}
-.fold.open>.card-title{color:var(--gold)}
-.fold.open>.card-title .ico{transform:rotate(90deg)}
-.fold.open{padding-bottom:28px}
+/* Settings */
+.at-settings{gap:18px}.at-settings .page-title{padding:0}
+.sky-switch{position:relative;display:flex;height:clamp(150px,27dvh,220px);border-radius:28px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px var(--hair)}
+.sky-switch canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sky-switch button{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:13px;font-size:16px;font-weight:600}
+.sky-switch span{min-width:84px;padding:7px 16px;border-radius:18px;text-align:center;color:#2c3a26;transition:background .4s}html[data-theme="dark"] .sky-switch span{color:#cdc8ea}
+.sky-switch [aria-pressed="true"] span{background:rgba(255,250,238,.86)}html[data-theme="dark"] .sky-switch [aria-pressed="true"] span{background:#c9c3f0;color:#1a1834}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.8s}.sky-switch{view-transition-name:sky}::view-transition-old(sky){display:none}::view-transition-new(sky){animation:none}
+.set-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.set-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:128px;padding:14px 10px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 30%,transparent);background:radial-gradient(90% 90% at 50% 18%,rgba(var(--c),.24),rgba(var(--c),.08) 72%,rgba(var(--c),.05));transition:transform .15s}
+.set-tile:active,.set-line:is(button):active{transform:scale(.975)}
+.set-tile i,.set-head i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;overflow:hidden;font-size:22px;color:color-mix(in srgb,rgb(var(--c)) 78%,#fff);background:rgba(var(--c),.17)}
+html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(var(--c)) 46%,#2a1c10);background:rgba(var(--c),.34)}
+.set-tile i .scene{width:52px;margin:0;color:var(--text)}.set-tile i svg{display:block}.set-tile i .scene *{animation:none!important}
+.set-tile b{display:block;font-size:17px;font-weight:600}.set-tile small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 72%,transparent)}
+.set-tile.needs small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--orange);vertical-align:1px}
+.at-settings:has(.wide){gap:14px}.at-settings:has(.wide) .sky-switch{height:clamp(140px,21dvh,200px)}.at-settings:has(.wide) .set-tile:not(.wide){min-height:clamp(106px,15dvh,128px);gap:6px;padding:9px 8px}
+.set-tile.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:16px;min-height:66px;padding:7px 20px;text-align:left}
+.set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
+.set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
+.set-main{width:100%;min-height:52px}.set-live>.set-main{margin-top:8px}.set-why{margin-top:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
+.set-lines{display:flex;flex-direction:column;gap:9px}
+.set-line{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:13px 18px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text);transition:transform .15s}.set-line>span:nth-child(2){flex:1;min-width:0}.set-line>.ico{font-size:19px;color:var(--gold)}.set-line>.ico:nth-child(3){font-size:14px;color:var(--text3)}
+.set-line b{display:block;font-size:16px;font-weight:600;line-height:1.35}.set-line small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--text2)}
+.set-more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px;font-size:16px;font-weight:600;color:var(--gold);list-style:none;cursor:pointer}.set-more summary::-webkit-details-marker{display:none}.set-more summary .ico{font-size:14px;transition:transform .2s}.set-more[open] summary .ico{transform:rotate(180deg)}
+.set-more>div{padding:4px 4px 12px;font-size:15px;line-height:1.55;color:var(--text2)}.set-more code{color:var(--text);font-size:14px;overflow-wrap:anywhere}.set-more p{margin-top:8px}.set-more+.set-more{margin-top:-14px}
+.set-fact{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--hair)}.set-fact b{min-width:0;text-align:right;color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.set-sends b{display:block;color:var(--text);font-weight:600}.set-sent{padding:10px 0;border-bottom:1px solid var(--hair)}.set-sent p{margin-top:3px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.set-erase{width:100%;margin-top:14px;color:var(--text);background:none;border:1.5px solid var(--border2)}
+.set-field{display:block}.set-field span{display:block;margin-bottom:7px;font-size:15px;font-weight:600;color:var(--text)}.set-more .set-field{margin-top:10px}.at-settings .set-row{margin:2px 4px;min-height:44px}
+@media(max-width:350px){.set-tile{padding:12px 6px}.set-tile small{font-size:13px}}
+@media(max-height:700px){.at-settings{gap:13px}.set-tile{min-height:112px;gap:6px}.set-tile i,.set-tile i .scene{width:44px}.set-tile i{height:44px}}
 
 /* A soft lamp behind the mic. It ends before the greeting, so the words sit on a clean background. */
 .talk-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--lamp),var(--lamp-in)) 44%,rgba(var(--lamp),var(--lamp-mid)) 63%,rgba(var(--lamp),var(--lamp-out)) 82%,transparent);animation:lamp 6s 2s ease-in-out infinite}
@@ -1289,6 +1312,7 @@ function setDriveStatus(status, error) {
   updateTalkSync();
   state.drive.lastError = error || null;
   if(status === "synced") state.drive.lastSyncAt = nowISO();
+  setTimeout(() => document.querySelectorAll(".set-live").forEach(el => el.update()));
   // Update header indicator without full re-render if possible
   const ind = document.querySelector(".sync-dot");
   if(ind) {
@@ -1849,6 +1873,7 @@ const ICONS = {
   match0:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A4.6 8.5 0 0 0 12 3.5Z" fill="currentColor" stroke="none"/>', match2:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor" stroke="none"/>',
   match3:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A4.6 8.5 0 0 1 12 3.5Z" fill="currentColor" stroke="none"/>', match4:'<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".24" stroke="none"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5A8.5 8.5 0 0 1 12 3.5Z" fill="currentColor" stroke="none"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12h.01"/>',
+  cloud:'<path d="M7.2 18.5a4.200 4.200 0 0 1-.4-8.400 5.600 5.600 0 0 1 10.800 1.300 3.600 3.600 0 0 1-.6 7.100z"/>', lock:'<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.300v2"/>',
   sliders:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
@@ -4951,7 +4976,7 @@ async function wavOf(decoded) {
 async function voiceReply(res) {
   const data = await res.json().catch(() => null);
   if(res.ok && data) return data;
-  if(res.status === 401 || res.status === 403) throw new Error("A voice key was refused. Check it in Voice setup.");
+  if(res.status === 401 || res.status === 403) throw new Error("A voice key was refused. Check it in Settings, Voice.");
   if(res.status === 429) throw new Error("Today's free voice limit is used up, or it needs a minute.");
   throw new Error(data?.error?.message || data?.err_msg || "The voice service had a problem (" + res.status + ").");
 }
@@ -6640,7 +6665,7 @@ function updateTalk() {
         button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
         button("Write", write)]
     : ready ? [button(writeLabel, write), other].filter(Boolean)
-    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); document.querySelector(".voice-card")?.scrollIntoView(); }), button(writeLabel, write)]
+    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); scrollTo(0, 0); }), button(writeLabel, write)]
   ));
 }
 // The journal's header is out of sight here, so its backup dot is shown on this page too.
@@ -7022,30 +7047,36 @@ function renderNoteTalk(changed) {
   return el;
 }
 
+// Said in two places: on the voice page and on the privacy page. It has to stay complete, so change it with every change in what is sent.
+const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
+  ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to Groq and Deepgram to be turned into text."],
+  ["During a rundown", "Each answer also goes to Groq by itself when you pause, so Jiya can show what it caught."],
+  ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
+  CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
+  ["Is it kept?", "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
+  ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
+  const isReady = () => { const s = voiceSettings(); return !!(s.groqKey || s.deepgramKey); };
+  const says = () => isReady() ? setHead("Voice setup", ico("mic"), "Ready to listen", "The more Jiya knows, the better it understands you.") : setHead("Voice setup", ico("mic"), "Voice isn't set up yet", "It needs a key from Groq, from Deepgram, or best of all from both.");
+  let head = says();
   const field = (key, label, attrs, tag) => {
-    const el = h(tag || "input", {style:{marginTop:"6px"}, ...attrs});
+    const el = h(tag || "input", attrs);
     el.value = voiceSettings()[key];
-    el.addEventListener("input", () => DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}));
-    return h("label", {style:{display:"block",fontSize:"14px",color:"var(--text2)",marginTop:"12px"}}, label, el);
+    el.addEventListener("input", () => { const was = isReady(); DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}); if(was !== isReady()) { const now = says(); head.replaceWith(now); head = now; } });
+    return h("label", {className:"set-field"}, h("span", null, label), el);
   };
   const secret = {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false"};
-  return h("div", {className:"card voice-card"},
-    h("div", {className:"card-title"}, "Voice setup"),
-    h("details", {className:"more-info"}, h("summary", null, "What gets sent"),
-      "When you talk, the recording, the names below and the names you confirmed in Your world go to Groq and Deepgram to be turned into text. During a rundown, each answer also goes to Groq by itself when you pause, so Jiya can show what it caught. The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted. " + (CONFIG.feedbackTo ? "Feedback you say out loud goes to the same two services only to be written down, without any names. " : "") + "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls. Keys stay on this device and are never in your backup. The names and what you write about yourself are."),
-    field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}),
-    field("deepgramKey", "Deepgram key", secret),
-    field("names", "Names and words it should know, separated by commas", {rows:2}, "textarea"),
-    field("about", "About you, so it can work out what you meant", {rows:4, placeholder:"Who the people in your life are, what you do, what you often talk about…"}, "textarea"),
+  const keys = setMore("Keys", !isReady(), field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}), field("deepgramKey", "Deepgram key", secret),
+    h("button", {className:"link", onClick:() => { if(confirm("Remove both keys from this device? Talking stops working until you add them again.")) { DB.set("voice", {...voiceSettings(), groqKey:"", deepgramKey:""}); render(); toast("Keys removed"); } }}, "Remove keys from this device"));
+  return [head, isReady() ? null : keys, // first when they are missing, out of the way once they are in
+    field("names", "Names and words it should know", {rows:2, placeholder:"With a comma between them"}, "textarea"),
+    field("about", "About you", {rows:4, placeholder:"Who the people in your life are, what you do, what you often talk about…"}, "textarea"),
     h("div", {className:"set-row"}, h("span", null, "Ask me later how things went"),
       h("button", {className:"onoff", role:"switch", "aria-label":"Ask me later how things went", "aria-checked":String(comesBack()), onClick:e => {
         DB.set("voice", {...voiceSettings(), comeBack:!comesBack()}); e.currentTarget.setAttribute("aria-checked", String(comesBack()));
       }}, h("i"))),
-    h("button", {className:"btn btn-ghost", style:{marginTop:"14px"}, onClick:() => {
-      DB.set("voice", {...voiceSettings(), groqKey:"", deepgramKey:""}); render(); toast("Keys removed");
-    }}, "Remove keys from this device")
-  );
+    isReady() ? keys : null,
+    setMore("What gets sent", false, whatGetsSent())];
 }
 
 // ─── Opening the app ───
@@ -7579,229 +7610,142 @@ function renderWaitingModal(modal) {
     choice(blue, "Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
 }
 
-// Settings open one at a time.
-function foldCards(wrap) {
-  if(state.openSet === undefined) state.openSet = null;
-  wrap.querySelectorAll(":scope > .card").forEach(card => {
-    const title = card.querySelector(".card-title");
-    if(!title) return;
-    const name = title.textContent.trim(), open = state.openSet === name;
-    card.classList.add("fold"); card.classList.toggle("open", open);
-    const button = h("button", {className:"card-title", "aria-expanded":String(open), onClick:() => { state.openSet = open ? null : name; render(); }}, h("span", null, name), ico("right"));
-    title.replaceWith(button);
-    if(!open) while(button.nextSibling) button.nextSibling.remove();
+// ─── SETTINGS ───
+// One glance: a small landscape where the sun and the moon switch between light and dark, and a card for each thing someone may want to change. Every card says in a few
+// words how it is, so most of the time nobody has to open it. `state.openSet` is the page that is open, or null.
+const SET_TONES = {Characters:[243, 165, 130], "Voice setup":[240, 194, 110], Backup:[112, 184, 206], Privacy:[158, 149, 232], Feedback:[214, 142, 178]};
+const openSet = name => { state.openSet = name; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
+const agoOf = iso => { const min = Math.round((Date.now() - new Date(iso)) / 60000); return min < 1 ? "just now" : min === 1 ? "a minute ago" : min < 60 ? min + " minutes ago" : "at " + new Date(iso).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); };
+// How the backup is doing: a few words for the card, then a title and a line for its page.
+function backupSays() {
+  const d = state.drive, at = d.lastSyncAt ? agoOf(d.lastSyncAt) : "";
+  if(d.status === "needsAuth") return {small:"Tap to reconnect", title:"One tap to reconnect", line:"Google wants to know it's still you. Your journal is safe on this device.", needs:true};
+  if(!navigator.onLine) return {small:"You're offline", title:"You're offline", line:"Everything is saved on this device. " + (d.signedIn ? "The backup goes on by itself once you're online." : "")};
+  if(!d.ready) return {small:"Connecting", title:"Connecting to Google", line:"This takes a moment. Your journal is safe on this device."};
+  if(!d.signedIn) return {small:"Not set up yet", title:"No backup yet", line:"Sign in with Google once. After that, everything you save is kept in your own Drive too.", needs:true};
+  if(d.conflict || d.status === "paused") return {small:"Needs you", title:"The backup needs you", line:"It paused, so nothing gets lost.", needs:true};
+  if(d.status === "syncing") return {small:"Saving", title:"Saving", line:"On its way to your Google Drive."};
+  if(d.status === "error") return {small:"Didn't work", title:"The backup didn't work", line:"Your journal is safe on this device. Try again in a moment.", needs:true};
+  if(d.status === "offline") return {small:"You're offline", title:"You're offline", line:"Everything is saved on this device. The backup goes on by itself once you're online."};
+  return {small:at ? "Saved " + at : "On", title:at ? "Everything is saved" : "Backup is on", line:at ? "In your own Google Drive, " + at + "." : "What you save goes to your own Google Drive."};
+}
+// The top of a page: its symbol in its own light, one line that says how it is, and one that says what that means.
+const setHead = (name, symbol, title, line) => h("div", {className:"set-head", style:"--c:" + SET_TONES[name]}, h("i", {"aria-hidden":"true"}, symbol), h("h1", null, title), line ? h("p", {role:"status"}, line) : null);
+const setMore = (title, open, ...inside) => h("details", {className:"set-more", ...(open ? {open:""} : {})}, h("summary", null, h("span", null, title), ico("down")), h("div", null, ...inside));
+const setLine = (icon, title, why, go) => h(go ? "button" : "div", {className:"set-line", ...(go ? {onClick:go} : {})}, ico(icon), h("span", null, h("b", null, title), why ? h("small", null, why) : null), go ? ico("right") : null);
+// Whoever is here today. Only looks: it never picks someone, because that happens in the morning.
+function hereToday() {
+  const kept = DB.get("companion"), who = kept.date === today() ? kept.who : "", drawing = who === "cat" ? THE_CAT.bright : Object.values(LIBRARIES).map(l => l[who]).find(Boolean);
+  return drawing ? {name:who === "cat" ? "The cat" : NAMES[who], drawing} : null;
+}
+const pictureIn = (drawing, view) => { const el = h("div", {className:"scene", "aria-hidden":"true"}); el.innerHTML = '<svg viewBox="' + view + '">' + drawing + "</svg>"; return el; };
+
+// Light and dark are one landscape: the sun rises on the left while the moon goes down on the right, and the other way around. In the dark a window lights up in the
+// little house. Nobody has to notice that. `state.skyAt` keeps where they are, because switching the theme builds the page again.
+function skySwitch() {
+  const still = stillness(), mix = (a, b, k) => mixRgb(a, b, k), stars = Array.from({length:26}, (_, i) => ({x:chance(i * 3 + 1), y:chance(i * 5 + 2) * .62, r:.5 + chance(i * 7) * .8, p:i * 1.7}));
+  const dark = () => getTheme() === "dark" ? 1 : 0;
+  let t = 30;
+  const hill = (g, w, y, high, at, tall) => { g.moveTo(0, tall); g.lineTo(0, y); g.bezierCurveTo(w * (at - .3), y - high * .2, w * (at - .14), y - high, w * at, y - high); g.bezierCurveTo(w * (at + .16), y - high, w * (at + .3), y + high * .1, w, y - high * .15); g.lineTo(w, tall); };
+  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => {
+    if(!still) t += dt;
+    const goal = dark(), at = state.skyAt ?? goal; state.skyAt = still || Math.abs(goal - at) < .002 ? goal : at + (goal - at) * (1 - Math.exp(-dt * 2.6));
+    const k = state.skyAt, up = easy(k), sunX = w * .25, moonX = w * .75, low = tall * .84, high = tall * .33, sunY = high + (low - high) * easy(k * 1.25), moonY = high + (low - high) * easy((1 - k) * 1.25);
+    const sky = g.createLinearGradient(0, 0, 0, tall * .8); sky.addColorStop(0, ofRgb(mix([196, 222, 232], [22, 22, 46], up))); sky.addColorStop(.62, ofRgb(mix([250, 228, 196], [48, 42, 84], up))); sky.addColorStop(1, ofRgb(mix([252, 206, 160], [74, 58, 104], up)));
+    g.fillStyle = sky; g.fillRect(0, 0, w, tall);
+    stars.forEach(s => { const a = Math.max(0, k * 1.6 - .6) * (still ? .6 : .45 + .3 * Math.sin(t * .6 + s.p)); if(a > .01) discAt(g, s.x * w, s.y * tall, s.r, `rgba(236,232,255,${a})`); });
+    glowAt(g, sunX, sunY, tall * .95, "255,196,96", .6 * (1 - up)); glowAt(g, moonX, moonY, tall * .8, "178,170,255", .34 * up);
+    { const c = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, tall * .17), warm = mix([255, 206, 104], [220, 128, 98], easy(k * 1.4)); c.addColorStop(0, ofRgb(mix(warm, [255, 244, 206], .6))); c.addColorStop(.62, ofRgb(warm)); c.addColorStop(.8, ofRgb(warm, .55)); c.addColorStop(1, ofRgb(warm, 0)); discAt(g, sunX, sunY, tall * .17, c); } // no outline: light has no edge
+    discAt(g, moonX, moonY, tall * .12, ofRgb(mix([232, 226, 240], [226, 222, 255], up), .35 + .65 * up)); [[-.035, -.03, .03], [.04, .015, .022], [-.01, .055, .018]].forEach(([x, y, r]) => discAt(g, moonX + x * tall, moonY + y * tall, r * tall, `rgba(150,142,206,${.4 * up})`));
+    [[.1, .2, 1], [.52, .13, .75], [.86, .27, .9]].forEach(([x, y, s], i) => { const cx = ((x * w + t * (1.6 + i * .5)) % (w + 120)) - 60, cy = y * tall, a = .5 - .47 * up; [[-17, 3, 9], [-4, -2, 13], [12, 2, 10]].forEach(([ox, oy, r]) => glowAt(g, cx + ox * s, cy + oy * s, r * s * 1.7, "255,252,246", a)); });
+    fillOf(g, ofRgb(mix([190, 202, 168], [50, 46, 86], up)), () => hill(g, w, tall * .7, tall * .15, .68, tall));
+    fillOf(g, ofRgb(mix([158, 184, 138], [38, 38, 70], up)), () => hill(g, w, tall * .8, tall * .17, .36, tall));
+    // the little house, and a lamp that somebody turns on when it gets dark
+    { const x = w * .5, y = tall * .705, s = tall * .062, lit = easy((k - .55) / .35);
+      fillOf(g, ofRgb(mix([246, 234, 214], [70, 62, 104], up)), () => g.rect(x - s, y - s * .9, s * 2, s * 1.7)); fillOf(g, ofRgb(mix([198, 116, 84], [44, 38, 74], up)), () => { g.moveTo(x - s * 1.35, y - s * .85); g.lineTo(x, y - s * 1.95); g.lineTo(x + s * 1.35, y - s * .85); });
+      glowAt(g, x, y, s * 2.6, "255,204,120", .5 * lit); fillOf(g, ofRgb(mix([150, 170, 180], [255, 214, 138], lit)), () => g.rect(x - s * .32, y - s * .45, s * .64, s * .66)); }
+    fillOf(g, ofRgb(mix([116, 152, 108], [24, 25, 48], up)), () => hill(g, w, tall * .84, tall * .06, .62, tall));
   });
+  const side = (theme, name) => h("button", {className:theme, "aria-pressed":String(getTheme() === theme), onClick:() => {
+    if(getTheme() === theme) return;
+    const go = () => setTheme(theme);
+    if(document.startViewTransition && !still) document.startViewTransition(go); else go(); // the whole page fades over with the sky, where the phone can do that
+  }}, h("span", null, name));
+  return h("div", {className:"sky-switch", role:"group", "aria-label":"Light or dark"}, canvas, side("light", "Light"), side("dark", "Dark"));
+}
+
+const SET_PAGES = {Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy};
+function renderSettingsPage(wrap) {
+  wrap.classList.add("at-settings");
+  const page = SET_PAGES[state.openSet];
+  if(page && (state.openSet !== "Feedback" || CONFIG.feedbackTo)) { wrap.append(h("button", {className:"world-back", onClick:() => openSet(null)}, ico("left"), "Settings")); page(wrap); return; }
+  state.openSet = null;
+  const s = voiceSettings(), here = hereToday(), back = backupSays();
+  const tile = (name, symbol, title, small, needs) => h("button", {className:"set-tile" + (needs ? " needs" : "") + (name === "Feedback" ? " wide" : ""), style:"--c:" + SET_TONES[name], onClick:() => openSet(name)}, h("i", {"aria-hidden":"true"}, symbol), h("span", null, h("b", null, title), h("small", null, small)));
+  const backup = tile("Backup", ico("cloud"), "Backup", back.small, back.needs);
+  backup.classList.add("set-live"); backup.update = () => { const now = backupSays(); backup.querySelector("small").textContent = now.small; backup.classList.toggle("needs", !!now.needs); };
+  wrap.append(pageTitle("Settings"), skySwitch(), h("div", {className:"set-tiles"},
+    tile("Characters", here ? pictureIn(here.drawing, "62 12 96 96") : ico("people"), "Characters", here ? here.name + " today" : "Who keeps you company"),
+    tile("Voice setup", ico("mic"), "Voice", s.groqKey || s.deepgramKey ? "Ready" : "Not set up yet", !s.groqKey && !s.deepgramKey),
+    backup, tile("Privacy", ico("lock"), "Privacy", "Who can see what"),
+    CONFIG.feedbackTo ? tile("Feedback", ico("bubble"), "Tell " + CONFIG.feedbackTo, "What you like, or what's missing") : null));
+}
+
+function setCharacters(wrap) {
+  const here = hereToday(), card = renderCastCard(), says = card.querySelector(".cast-says"); card.querySelector(".card-title").remove();
+  wrap.append(h("div", {className:"set-head", style:"--c:" + SET_TONES.Characters}, here ? pictureIn(here.drawing, "0 -16 220 164") : h("i", {"aria-hidden":"true"}, ico("people")), h("h1", null, here ? here.name + " is with you today" : "Who keeps you company"), says), card);
+}
+
+function setBackup(wrap) {
+  const d = state.drive, live = h("div", {className:"set-live"}), was = d.status + d.signedIn + d.ready;
+  const paint = () => {
+    const now = backupSays(), main = (text, go) => h("button", {className:"btn btn-gold set-main", onClick:go}, text);
+    live.replaceChildren(...[setHead("Backup", ico("cloud"), now.title, now.line),
+      d.conflict ? renderBackupConflict() : d.status === "needsAuth" ? main("Reconnect", () => driveSignIn(false)) : !d.ready ? null : !d.signedIn ? main("Sign in with Google", () => driveSignIn(false))
+        : h("button", {className:"btn btn-ghost set-main", ...(d.status === "syncing" ? {disabled:""} : {}), onClick:() => performDriveSync()}, d.status === "error" ? "Try again" : "Back up now"),
+      d.lastError && d.status !== "synced" ? h("p", {className:"set-why"}, "What went wrong: " + d.lastError) : null].filter(Boolean));
+  };
+  live.update = paint; paint();
+  const moments = Object.values(state.days).reduce((sum, day) => sum + (day.moments?.length || 0), 0), fact = (name, value) => h("div", {className:"set-fact"}, h("span", null, name), h("b", null, value));
+  const signOut = () => { if(confirm("Sign out of Google? Your journal stays on this device, but it won't be backed up until you sign in again.")) driveSignOut(); };
+  wrap.append(live, h("div", {className:"set-lines"},
+    setLine("page", "Download a copy", "Your whole journal as one file", exportJournal),
+    d.signedIn || d.status === "needsAuth" ? setLine("close", "Sign out of Google", "Your journal stays on this device", signOut) : null),
+    setMore("The details", false, d.userEmail ? fact("Google account", d.userEmail) : null, d.lastSyncAt ? fact("Last backup", new Date(d.lastSyncAt).toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"})) : null,
+      fact("Days", String(Object.keys(state.days).length)), fact("Entries", String(moments)),
+      h("p", null, "Each backup writes two files to your Drive: ", h("code", null, "jiya-journal-latest.json"), " with everything, and ", h("code", null, "jiya-journal-" + today() + ".json"), " for today.")),
+    setMore("Start over", false, h("p", null, "This deletes your journal from this device. " + (d.signedIn && d.status === "synced" ? "Your backup in Google Drive stays, and Jiya offers to bring it back after your next entry." : "Your latest entries may not be backed up, so download a copy first.")),
+      h("button", {className:"btn set-erase", onClick:() => {
+        if(confirm("Delete your whole journal from this device?") && confirm("Are you sure? This can't be undone here. A backup in your Google Drive is not touched.")) startOver();
+      }}, "Delete my journal here")));
+}
+
+function setPrivacy(wrap) {
+  wrap.append(setHead("Privacy", ico("lock"), "Your journal is yours", "Who can see what, in plain words."), h("div", {className:"set-lines"},
+    setLine("page", "It lives on this device", "Everything you save is kept here first."),
+    setLine("cloud", "The backup is in your own Drive", "Only if you sign in. Jiya can only see the files it made there."),
+    setLine("mic", "Talking goes to two services", "Groq and Deepgram turn your voice into text. Only typing sends them nothing, unless you ask Jiya to sort it."),
+    CONFIG.feedbackTo ? setLine("bubble", CONFIG.feedbackTo + " can't read your journal", CONFIG.feedbackTo + " only gets feedback you send yourself: the words, the tags and the time.") : setLine("people", "Nobody reads along", "Jiya has no server of its own, no ads and no tracking.")),
+    setMore("Exactly what gets sent", false, whatGetsSent()));
 }
 
 // ─── SYNC ───
-function renderSync(wrap) {
-  wrap.appendChild(pageTitle("Settings"));
-  const dayCount = Object.keys(state.days).length;
-  const totalMoments = Object.values(state.days).reduce((s,d) => s + (d.moments?.length||0), 0);
-  const d = state.drive;
-
-  // ─── Drive sync card ───
-  const driveCard = h("div", {className:"card"});
-  driveCard.appendChild(h("div", {className:"card-title", style:{}},
-    "Backup"
-  ));
-
-  if(!d.ready) {
-    driveCard.appendChild(h("div", {style:{padding:"16px",textAlign:"center",color:"var(--text2)",fontSize:"14px"}},
-      "Loading Google libraries…"));
-  } else if(d.status === "needsAuth") {
-    // Drive connection went stale (common on iOS PWA cookie jar expiry).
-    // Single tap reconnects — Google remembers the account, no password needed.
-    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"14px"}},
-      "Your Drive connection expired. Tap below to reconnect — Google already knows your account, so this is one tap. Your local data is safe."
-    ));
-    driveCard.appendChild(h("button", {
-      className:"btn",
-      style:{background:"var(--orange)",color:"var(--bg)",fontWeight:"600",width:"100%",padding:"14px",marginBottom:"10px"},
-      onClick: () => driveSignIn(false)
-    }, "Reconnect Drive"));
-    driveCard.appendChild(h("button", {
-      className:"btn btn-ghost",
-      style:{width:"100%",fontSize:"14px"},
-      onClick: () => {
-        if(confirm("Sign out completely? You'll need to pick your account on next sign-in.")) driveSignOut();
-      }
-    }, "Sign out instead"));
-  } else if(!d.signedIn) {
-    driveCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"14px"}},
-      "Sign in once with your Google account. After that, every entry auto-saves to Drive within a few seconds. The app only sees files it creates — your other Drive files are private."
-    ));
-    driveCard.appendChild(h("button", {
-      className:"btn",
-      style:{background:"var(--honey)",color:"var(--honey-ink)",fontWeight:"600",width:"100%",padding:"14px"},
-      onClick: () => driveSignIn(false)
-    }, "Sign in with Google"));
-    if(d.lastError) {
-      driveCard.appendChild(h("div", {style:{marginTop:"12px",padding:"10px",background:"var(--red-soft-bg)",border:"1px solid var(--red)",borderRadius:"var(--radius-sm)",fontSize:"14px",color:"var(--red)"}},
-        "Last error: " + d.lastError));
-    }
-  } else {
-    // Signed in
-    const statusText = d.status === "synced" ? "All changes saved to Drive"
-                     : d.status === "syncing" ? "Syncing now…"
-                     : d.status === "error" ? "Sync error"
-                     : d.status === "paused" ? "Backup paused"
-                     : d.status === "offline" ? "Offline — will sync when reconnected"
-                     : "Signed in, idle";
-    const statusColor = d.status === "synced" ? "var(--green)"
-                      : d.status === "syncing" ? "var(--yellow)"
-                      : d.status === "error" ? "var(--red)"
-                      : d.status === "offline" || d.status === "paused" ? "var(--orange)"
-                      : "var(--text2)";
-    driveCard.appendChild(h("div", {style:{padding:"12px",background:"var(--soft)",borderRadius:"var(--radius-sm)",marginBottom:"12px"}},
-      h("div", {style:{fontSize:"14px",color:statusColor,fontWeight:"600",marginBottom:"4px"}}, statusText),
-      d.userEmail ? h("div", {style:{fontSize:"14px",color:"var(--text2)"}}, "Account: " + d.userEmail) : null,
-      d.lastSyncAt ? h("div", {style:{fontSize:"14px",color:"var(--text2)",marginTop:"2px"}}, "Last sync: " + new Date(d.lastSyncAt).toLocaleString()) : null,
-      d.lastError && d.status === "error" ? h("div", {style:{fontSize:"14px",color:"var(--red)",marginTop:"6px",lineHeight:"1.4"}}, d.lastError) : null
-    ));
-    if(d.conflict) driveCard.appendChild(renderBackupConflict());
-
-    driveCard.appendChild(h("div", {style:{display:"flex",gap:"8px",marginBottom:"12px"}},
-      h("button", {
-        className:"btn",
-        style:{flex:"2",background:"var(--honey)",color:"var(--honey-ink)",fontWeight:"600"},
-        onClick: () => { performDriveSync(); }
-      }, "Back up now"),
-      h("button", {
-        className:"btn btn-ghost",
-        style:{flex:"1"},
-        onClick: () => {
-          if(confirm("Sign out of Google Drive? Local data stays intact.")) driveSignOut();
-        }
-      }, "Sign out")
-    ));
-
-    driveCard.appendChild(h("div", {style:{fontSize:"14px",color:"var(--text2)",lineHeight:"1.6",padding:"8px 4px"}},
-      "Auto-syncs ~2.5s after every save. Files written: ",
-      h("code", {style:{color:"var(--gold)"}}, "jiya-journal-latest.json"),
-      " (rolling) and ",
-      h("code", {style:{color:"var(--gold)"}}, "jiya-journal-" + today() + ".json"),
-      " (daily snapshot)."
-    ));
-  }
-  wrap.appendChild(driveCard);
-
-  // ═══════════════════════════════════════════════
-  // Appearance — Light/Dark theme toggle
-  // ═══════════════════════════════════════════════
-  const themeCard = h("div", {className:"card"});
-  themeCard.appendChild(h("div", {className:"card-title"},
-    "Appearance"
-  ));
-  themeCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}},
-    "Choose what feels easiest on your eyes."
-  ));
-  const currentTheme = getTheme();
-  const themeRow = h("div", {style:{display:"flex",gap:"8px"}});
-  [
-    {id:"light", label:"Light", desc:"Warm cream"},
-    {id:"dark",  label:"Dark",  desc:"Easy at night"},
-  ].forEach(opt => {
-    const active = currentTheme === opt.id;
-    themeRow.appendChild(h("button", {
-      style:{
-        flex:"1",
-        padding:"14px 10px",
-        borderRadius:"var(--radius-sm)",
-        border: active ? "2px solid var(--gold)" : "1px solid var(--border)",
-        background: active ? "var(--gold-soft-bg-strong)" : "var(--bg3)",
-        color: active ? "var(--gold)" : "var(--text2)",
-        fontWeight: active ? "600" : "500",
-        display:"flex",
-        flexDirection:"column",
-        gap:"4px",
-        alignItems:"center",
-      },
-      onClick: () => setTheme(opt.id)
-    },
-      h("span", {style:{fontSize:"15px"}}, opt.label),
-      h("span", {style:{fontSize:"14px",color:active?"var(--gold)":"var(--text3)",opacity:.8}}, opt.desc)
-    ));
-  });
-  themeCard.appendChild(themeRow);
-  wrap.appendChild(themeCard);
-  wrap.appendChild(renderCastCard());
-  wrap.appendChild(renderVoiceCard());
-
-  // ─── Settings card ───
-  const settingsCard = h("div", {className:"card"});
-  settingsCard.appendChild(h("div", {className:"card-title"},
-    "Account"
-  ));
-  settingsCard.appendChild(h("div", {style:{display:"flex",flexDirection:"column",gap:"10px",fontSize:"14px"}},
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
-      h("span", {style:{color:"var(--text2)"}}, "User"),
-      h("span", {style:{color:"var(--text)",fontWeight:"600"}}, CONFIG.userName)
-    ),
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
-      h("span", {style:{color:"var(--text2)"}}, "Total days"),
-      h("span", {style:{color:"var(--text)",fontWeight:"600"}}, String(dayCount))
-    ),
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:"1px solid var(--hair)"}},
-      h("span", {style:{color:"var(--text2)"}}, "Total moments"),
-      h("span", {style:{color:"var(--text)",fontWeight:"600"}}, String(totalMoments))
-    ),
-    h("div", {style:{display:"flex",justifyContent:"space-between",padding:"8px 0"}},
-      h("span", {style:{color:"var(--text2)"}}, "Drive folder"),
-      h("span", {style:{color:"var(--text)",fontWeight:"600",fontSize:"14px",fontFamily:"monospace"}}, CONFIG.driveFolderId.slice(0,12) + "…")
-    )
-  ));
-  wrap.appendChild(settingsCard);
-
-  // ─── Manual export (fallback) ───
-  const exportCard = h("div", {className:"card"});
-  exportCard.appendChild(h("div", {className:"card-title"},
-    "Download a copy"
-  ));
-  exportCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.5",marginBottom:"12px"}},
-    "Saves your whole journal as one file on this device."
-  ));
-  exportCard.appendChild(h("button", {
-    className:"btn btn-ghost",
-    style:{width:"100%"},
-    onClick: exportJournal
-  }, "Download a copy"));
-  wrap.appendChild(exportCard);
-
-  // ─── Reset (danger) ───
-  const resetCard = h("div", {className:"card"});
-  resetCard.appendChild(h("div", {className:"card-title", style:{color:"var(--red)"}},
-    "Start over"
-  ));
-  resetCard.appendChild(h("div", {style:{color:"var(--text2)",fontSize:"14px",lineHeight:"1.6",marginBottom:"12px"}},
-    "Deletes all local data. Your Drive backup is kept, and you can restore from it after your next entry syncs. Export first if you want a local copy."
-  ));
-  resetCard.appendChild(h("button", {
-    className:"btn",
-    style:{background:"var(--red)",color:"var(--bg)",width:"100%"},
-    onClick: () => {
-      if(confirm("Delete ALL local journal data permanently?")) {
-        if(confirm("Really? There's no undo. (Drive backups are unaffected.)")) {
-          localStorage.removeItem("jiya-days");
-          localStorage.removeItem("jiya-daily");
-          localStorage.removeItem("jiya-weekly");
-          localStorage.removeItem("jiya-monthly");
-          localStorage.removeItem("jiya-sundayDismissed");
-          localStorage.removeItem("jiya-monthDismissed");
-          dropAllRecordings(); DB.set("drafts", {});
-          state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
-          state.days = {}; state.dG = {}; state.wG = {}; state.mG = {}; state.world = [];
-          DB.set("world", {}); state.loops = []; DB.set("loops", {}); voice.result = null;
-          state.dayDate = today(); initDay();
-          toast("Local data cleared");
-          render();
-        }
-      }
-    }
-  }, "Delete All Local Data"));
-  wrap.appendChild(resetCard);
-  foldCards(wrap);
+function startOver() {
+  localStorage.removeItem("jiya-days");
+  localStorage.removeItem("jiya-daily");
+  localStorage.removeItem("jiya-weekly");
+  localStorage.removeItem("jiya-monthly");
+  localStorage.removeItem("jiya-sundayDismissed");
+  localStorage.removeItem("jiya-monthDismissed");
+  dropAllRecordings(); DB.set("drafts", {});
+  state.drive.conflict = null; state.drive.safeVersions = {}; // re-check Drive before the next upload
+  state.days = {}; state.dG = {}; state.wG = {}; state.mG = {}; state.world = [];
+  DB.set("world", {}); state.loops = []; DB.set("loops", {}); voice.result = null;
+  state.dayDate = today(); initDay();
+  state.openSet = null; toast("Your journal here is empty");
+  render();
 }
+function renderSync(wrap) { renderSettingsPage(wrap); }
 
 // Initial render
 render();
