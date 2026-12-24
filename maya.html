@@ -716,20 +716,25 @@ body{background:none}
 @keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-5px)}50%{transform:translate(-2px,-8px)}75%{transform:translate(-5px,-2px)}}
 html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 /* The cards and stones of a week */
-.slabs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - min(41vw,180px)) 10px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}
+.slabs{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - min(41vw,180px)) 10px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}
 .slabs::-webkit-scrollbar{display:none}
-.slab{position:relative;flex:0 0 min(82vw,360px);scroll-snap-align:center;scroll-snap-stop:always;min-height:clamp(380px,100dvh - 356px,500px);display:flex;flex-direction:column;padding:min(49vw,212px) 30px 12px;color:#fff;text-align:left;cursor:pointer;will-change:transform}
-.slab canvas{position:absolute;inset:0;width:100%;height:100%}.slab>:not(canvas){position:relative}
-.slab canvas,.bloom-head canvas{border-radius:40px}
-.slab h2{font:700 34px/1.1 var(--serif);margin:0 0 14px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
-.slab-words{display:flex;flex-direction:column;gap:13px;font-size:17px;line-height:1.42;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.slab-words p{margin:0;overflow-wrap:anywhere}.slab-words small{display:block;font-size:13px;margin-bottom:2px;color:rgba(255,255,255,.82)}
-.slab-words p>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.slab-words .slab-say{font:600 22px/1.2 var(--serif);text-wrap:balance}.slab-say+.slab-say{margin-top:-7px}.slab-words .slab-done{display:flex;align-items:center;gap:9px}.slab-done .ico{flex:none}.slab-done span{-webkit-line-clamp:1}
+.slab{flex:0 0 min(82vw,360px);scroll-snap-align:center;scroll-snap-stop:always;display:flex;color:#fff;text-align:left;cursor:pointer}
+.slab-in{position:relative;flex:1;min-width:0;min-height:clamp(380px,100dvh - 368px,500px);display:flex;flex-direction:column;padding:38px 36px 18px;will-change:transform}
+.slab canvas{position:absolute;inset:0;width:100%;height:100%}.slab-in>:not(canvas){position:relative}
+.slab canvas{border-radius:44px}.slab-well canvas{border-radius:0}
+.slab-air{position:relative;height:0;margin:0 calc(50% - 50vw) -30px;pointer-events:none}.slab-air i{position:absolute;inset:-60px 0 auto;height:640px;opacity:0;background:radial-gradient(closest-side,var(--glow),transparent)}.slab-air .air-felt{--glow:rgba(222,134,108,.34)}.slab-air .air-hard{--glow:rgba(122,146,172,.32)}.slab-air .air-well{--glow:rgba(38,170,116,.32)}
+.slab h2{font:700 38px/1.1 var(--serif);margin:0 0 26px;text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.slab-words{display:flex;flex-direction:column;gap:24px;font-size:19px;line-height:1.42;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.slab-words p{margin:0;overflow-wrap:anywhere;opacity:0}.slab-words small{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;margin-bottom:4px}.slab-words small .ico{font-size:17px}
+.slab-words p>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.slab-words .slab-say{font:600 27px/1.22 var(--serif);text-wrap:balance}
+.say-win{color:#c4ffdf}.say-gratitude{color:#ffdf9e}.say-goal{color:#e2dbff}.say-struggle{color:#ffd9b8}.say-loss{color:#cbe5ff}
+.here .slab-words p{animation:say .7s ease-out both .25s}.here p:nth-child(2){animation-delay:.95s!important}.here p:nth-child(3){animation-delay:1.65s!important}.said .slab-words p{animation:none;opacity:1}
+@keyframes say{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .slab-more{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-more .ico{font-size:14px}
 .slab-dots{display:flex;justify-content:center;gap:9px;margin:-32px 0 0}.slab-dots i{width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.22;transition:opacity .3s,scale .3s}.slab-dots .on{opacity:.85;scale:1.25}
-@media(max-height:700px){.slab{min-height:340px;padding-top:42vw}.slab-words{gap:12px}.slab h2{font-size:30px;margin-bottom:12px}}
-.bloom-head canvas{width:100%;height:190px}.bloom-part+.bloom-part{margin-top:38px}.bloom-part h3{font:700 24px/1.2 var(--serif);margin:0 0 14px}
+@media(max-height:700px){.slab-in{min-height:340px;padding-top:30px}.slab-words{gap:16px}.slab h2{font-size:33px;margin-bottom:18px}.slab-words .slab-say{font-size:24px}}
+.bloom-part+.bloom-part{margin-top:38px}.bloom-part h3{font:700 24px/1.2 var(--serif);margin:0 0 14px}
 .switch.quiet{background:none;padding:0;gap:6px;margin:-34px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}
 .bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}}
@@ -1841,7 +1846,7 @@ function render() {
   const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
   document.documentElement.dataset.place = calm ? "world" : "";
   if(!calm) state.worldClock = 0; // it spins into place each time you open it
-  if(state.view !== "summary") state.sumAt = 0; // Summary starts at its first card
+  if(state.view !== "summary") { state.sumAt = 0; state.sumSeen = null; } // Summary starts at its first card
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
@@ -2092,125 +2097,100 @@ function smallCards(items, kept, seen = () => {}) {
 }
 
 // ─── The cards of a week ───
-// Summary is three calm cards to swipe through. Each holds what belongs together, and has one picture on top that shows it: a sky with clouds
-// (feelings and thoughts), a rock in the rain (struggles and losses), and an emerald in warm light (wins, gratitude, goals).
-// The light always comes from the top left.
+// Summary is three calm cards to swipe through, and each card is all made of one thing: a warm evening sky (how you felt),
+// wet stone (what was hard) and a cut emerald (what went well). The light always comes from the top left, and the middle stays
+// quiet and dark enough for white words in both themes.
 const unit = v => { const d = Math.hypot(...v) || 1; return v.map(x => x / d); };
 const LIGHT_FROM = unit([-.5, -.68, .62]), SHINE_FROM = unit([-.5, -.68, 1.62]), toward = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const acrossOf = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); };
-// Turned left and right by `a` and tipped by `b`.
-const turnedBy = ([x, y, z], a, b) => { const l = x * Math.cos(a) + z * Math.sin(a), d = z * Math.cos(a) - x * Math.sin(a); return [l, y * Math.cos(b) - d * Math.sin(b), y * Math.sin(b) + d * Math.cos(b)]; };
-const rampOf = (colors, v, clear = 1) => { const at = Math.max(0, Math.min(.999, v)) * (colors.length - 1), i = Math.floor(at), k = at - i; return `rgba(${colors[i].map((c, n) => Math.round(c + (colors[i + 1][n] - c) * k))},${clear})`; };
-// The emerald is a real shape with flat sides, all turned outward, so it can turn in the light.
-const EMERALD = (() => {
-  const eight = [[-.46, -1], [.46, -1], [.94, -.52], [.94, .52], [.46, 1], [-.46, 1], [-.94, .52], [-.94, -.52]], rings = [[.5, .46], [.68, .4], [.85, .26], [.97, .04], [.56, -.42]];
-  const points = [...rings.flatMap(([s, z]) => eight.map(([x, y]) => [x * s, y * s, z])), [0, 0, -.68]], sides = [[0, 1, 2, 3, 4, 5, 6, 7]];
-  for(let i = 0; i < 8; i++) { const j = (i + 1) % 8; [0, 8, 16, 24].forEach(r => sides.push([r + i, r + j, r + 8 + j, r + 8 + i])); sides.push([32 + i, 32 + j, 40]); }
-  return {points, sides:sides.map(s => toward(acrossOf(...s.slice(0, 3).map(i => points[i])), points[s[0]]) < 0 ? [...s].reverse() : s)};
-})();
-function drawEmerald(g, t) {
-  const a = .36 * Math.sin(t * .4), b = .1 + .22 * Math.sin(t * .3 + 1), at = EMERALD.points.map(p => turnedBy(p, a, b)), colors = [[0, 38, 26], [2, 86, 56], [12, 146, 94], [92, 226, 166], [240, 255, 248]], stars = [];
-  const sides = EMERALD.sides.map((s, i) => ({s, i, n:acrossOf(at[s[0]], at[s[1]], at[s[2]])}));
-  const side = ({s, i, n}, back) => {
-    const face = back ? n.map(x => -x) : n, glint = Math.max(0, toward(face, SHINE_FROM)) ** 26;
-    if(!back && glint > .35 && s.length === 4) stars.push([glint, s.reduce((sum, p) => sum + at[p][0], 0) / 4, s.reduce((sum, p) => sum + at[p][1], 0) / 4]);
-    g.fillStyle = rampOf(colors, .1 + .6 * Math.max(0, toward(face, LIGHT_FROM)) + .17 * chance(i + 2) + .75 * glint, back ? 1 : .72); g.beginPath(); s.forEach(p => g.lineTo(at[p][0], at[p][1])); g.closePath(); g.fill();
-    if(!back) { g.strokeStyle = "rgba(214,255,236,.2)"; g.lineWidth = .009; g.stroke(); }
-  };
-  sides.filter(x => x.n[2] <= 0).forEach(x => side(x, true)); sides.filter(x => x.n[2] > 0).forEach(x => side(x)); // you look through it to the sides at the back
-  // Now and then a band of light slides over it.
-  const p = (t % 6.5) / 1.7;
-  if(p < 1) { g.save(); g.beginPath(); at.slice(24, 32).forEach(q => g.lineTo(q[0], q[1])); g.clip(); const x = -1.9 + p * 3.8, c = g.createLinearGradient(x - .34, 0, x + .34, .24); c.addColorStop(0, "rgba(240,255,248,0)"); c.addColorStop(.5, `rgba(240,255,248,${.62 * Math.sin(p * Math.PI)})`); c.addColorStop(1, "rgba(240,255,248,0)"); g.fillStyle = c; g.fillRect(-1.2, -1.2, 2.4, 2.4); g.restore(); }
-  stars.sort((x, y) => y[0] - x[0]).slice(0, 2).forEach(([much, x, y]) => { const long = .42 * (much - .35) / .65; glowAt(g, x, y, long * .8, "240,255,248", .8); fillOf(g, "#fff", () => { for(let i = 0; i < 8; i++) { const k = i / 8 * Math.PI * 2, r = i % 2 ? long * .07 : long; g.lineTo(x + Math.cos(k) * r, y + Math.sin(k) * r); } }); });
-}
 // Soft hills and valleys between 0 and 1, the same every time.
 const GRAINS = Float32Array.from({length:4096}, (_, i) => chance(i * 1.37 + 3)), grainAt = (i, j) => GRAINS[(j & 63) * 64 + (i & 63)];
 const bumps = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (grainAt(i, j) * (1 - a) + grainAt(i + 1, j) * a) * (1 - b) + (grainAt(i, j + 1) * (1 - a) + grainAt(i + 1, j + 1) * a) * b; };
 const rough = (x, y, deep) => { let sum = 0, much = .5; for(let k = 0; k < deep; k++) { sum += much * bumps(x, y); x = x * 2.03 + 11.3; y = y * 2.03 + 5.7; much /= 2; } return sum; };
-// Pictures that are worked out once and then only moved: a rock point by point, and clouds out of many puffs.
+// The stone and the clouds are worked out once and then only moved.
 const onceMade = {}, onceOf = (id, paint) => onceMade[id] || (onceMade[id] = paint());
 const sheet = (w, tall) => { const c = document.createElement("canvas"); c.width = w; c.height = tall; return c; };
-// A boulder: broken off along flat planes, then worn by weather. `top` is where its surface starts in every column, for the rain.
-function boulderOf() {
-  const W = 420, H = 300, c = sheet(W, H), g = c.getContext("2d"), px = g.createImageData(W, H), high = new Float32Array(W * H), top = new Array(W).fill(H);
-  const planes = [[-.62, -.6, .5, .74], [.08, -.86, .5, .76], [.7, -.5, .5, .74], [-.9, -.02, .42, .86], [.93, .1, .36, .88], [-.3, -.3, .9, .6], [.34, -.16, .92, .6], [-.42, .36, .83, .62], [.4, .5, .76, .64], [-.98, .3, .2, .98], [.96, .4, .2, 1.02], [-.2, -.98, .16, .84], [.5, -.86, .16, .9], [-.62, -.8, .14, .93]].map(([a, b, d, far]) => [...unit([a, b, d]), far]);
+// A wall of dark stone, worn smooth in layers and shining because it is wet.
+function stoneWall() {
+  const W = 300, H = 460, c = sheet(W, H), g = c.getContext("2d"), px = g.createImageData(W, H), high = new Float32Array(W * H);
   for(let j = 0; j < H; j++) for(let i = 0; i < W; i++) {
-    const x = (i / W * 2 - 1) * 1.12, y = (j / H * 2 - 1) * .98, wear = rough(x * 2.4 + 9, y * 2.4 + 4, 5) - .48;
-    let z = 9; for(const p of planes) z = Math.min(z, (p[3] + wear * .16 - p[0] * x - p[1] * y) / p[2]);
-    if(z < -.4) { high[j * W + i] = z; continue; }
-    high[j * W + i] = z + wear * .2 + (rough(x * 9 + 3, y * 9, 3) - .44) * .05;
-    if(z > 0 && j < top[i]) top[i] = j;
+    const x = i / W * 3, y = j / W * 3, bend = rough(x * .8 + 4, y * .8, 3) * 2.2, layer = (y * 1.5 + x * .5 + bend) % 1, step = layer < .82 ? layer / .82 : (1 - layer) / .18; // each layer rises slowly and breaks off
+    high[j * W + i] = rough(x * 1.1 + 7, y * 1.1 + 2, 4) * 26 + step * 3.4 * bumps(x * .9 + 30, y * .9) + bumps(x * 14, y * 14) * .55;
   }
-  for(let j = 1; j < H - 1; j++) for(let i = 1; i < W - 1; i++) {
-    const at = j * W + i, z = high[at], n = unit([-(high[at + 1] - high[at - 1]) * W / 2.24 / 2, -(high[at + W] - high[at - W]) * H / 1.96 / 2, 1]), x = i / W, y = j / H;
-    if(z <= 0) continue;
-    const lit = Math.max(0, toward(n, LIGHT_FROM)), wet = Math.max(0, toward(n, SHINE_FROM)) ** 14, grain = rough(x * 38, y * 28, 3), stain = rough(x * 5 + 20, y * 4, 3), low = Math.max(0, y - .72) * 1.5;
-    const shade = Math.max(.05, .13 + .82 * lit - low * .5) * (.72 + .6 * grain), at4 = at * 4;
-    [152 + 34 * stain, 136 + 18 * stain, 122 - 8 * stain].forEach((v, k) => { px.data[at4 + k] = v * shade + wet * [96, 104, 116][k]; });
-    px.data[at4 + 3] = 255 * Math.min(1, z * 9, (H - 2 - j) / 10);
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++) {
+    const at = j * W + i, n = unit([-(high[i < W - 1 ? at + 1 : at] - high[i ? at - 1 : at]) * .5, -(high[j < H - 1 ? at + W : at] - high[j ? at - W : at]) * .5, 1]);
+    const lit = Math.max(0, toward(n, LIGHT_FROM)), wet = Math.max(0, toward(n, SHINE_FROM)) ** 22, tone = rough(i / 60 + 9, j / 60, 3), shade = (.22 + .86 * lit) * (.8 + .4 * tone), at4 = at * 4;
+    [84 + 20 * tone, 94 + 12 * tone, 108].forEach((v, k) => { px.data[at4 + k] = v * shade + wet * [54, 66, 80][k]; });
+    px.data[at4 + 3] = 255;
   }
-  g.putImageData(px, 0, 0);
-  const below = sheet(W, H), b = below.getContext("2d"), fade = b.createLinearGradient(0, 0, 0, H * .62); // the same rock in the water, fading with depth
-  b.save(); b.translate(0, H); b.scale(1, -1); b.drawImage(c, 0, 0); b.restore(); b.globalCompositeOperation = "destination-in"; fade.addColorStop(0, "rgba(0,0,0,.3)"); fade.addColorStop(1, "rgba(0,0,0,0)"); b.fillStyle = fade; b.fillRect(0, 0, W, H);
-  return {c, below, top, W, H};
+  g.putImageData(px, 0, 0); return c;
 }
-// A cloud: many soft puffs piled on a flat foot, white where the light falls and blue below.
-function cloudOf(own) {
-  const W = 460, H = 250, c = sheet(W, H), g = c.getContext("2d"), puffs = [];
+// A cloud: many soft puffs piled on a flat foot. `lit` is its color in the light, `deep` in its own shadow.
+function cloudOf(own, lit, deep) {
+  const W = 460, H = 250, c = sheet(W, H), g = c.getContext("2d"), puffs = [], between = up => deep.map((v, k) => Math.round(v + (lit[k] - v) * up)).join(",");
   for(let i = 0; i < 130; i++) { const x = chance(i + own * 31) * 2 - 1, hump = Math.sqrt(1 - x * x) * (.42 + .58 * bumps(x * 2.1 + own * 9 + 5, 3)), y = hump * Math.sqrt(chance(i * 3 + own)); puffs.push([W / 2 + x * W * .36, H * .72 - y * H * .5, 20 + 32 * hump * (.6 + .4 * chance(i + 80)), y]); }
   puffs.sort((a, b) => b[3] - a[3]);
   const puff = (x, y, r, rgb, much) => { const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, `rgba(${rgb},${much})`); s.addColorStop(.55, `rgba(${rgb},${much * .62})`); s.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  puffs.forEach(([x, y, r, up]) => { puff(x, y + r * .12, r, "150,158,204", .5); puff(x - r * .2, y - r * .28, r * .74, `${214 + 40 * up},${214 + 36 * up},${236 + 18 * up}`, .5 + .3 * up); });
+  puffs.forEach(([x, y, r, up]) => { puff(x, y + r * .12, r, between(.1), .5); puff(x - r * .2, y - r * .28, r * .74, between(.35 + .65 * up), .45 + .35 * up); });
   g.globalCompositeOperation = "destination-out"; const foot = g.createLinearGradient(0, H * .66, 0, H * .92); foot.addColorStop(0, "rgba(0,0,0,0)"); foot.addColorStop(1, "#000"); g.fillStyle = foot; g.fillRect(0, H * .6, W, H * .4);
   return c;
 }
-const skyOf = (g, w, tall, view, ...stops) => { const c = g.createLinearGradient(0, 0, 0, tall); stops.forEach(([at, color]) => c.addColorStop(Math.min(1, at * view / tall), color)); c.addColorStop(1, stops[stops.length - 1][1]); g.fillStyle = c; g.fillRect(0, 0, w, tall); };
-// `view` is how high the picture is. Under it is only quiet color, for the words.
+const washOf = (g, w, tall, ...stops) => { const c = g.createLinearGradient(0, 0, 0, tall); stops.forEach(([at, color]) => c.addColorStop(at, color)); g.fillStyle = c; g.fillRect(0, 0, w, tall); };
+// The eight corners of the emerald, `inn` pixels in from the edge.
+const cutOf = (w, tall, inn) => { const c = w * .13 - inn * .42, l = inn, r = w - inn, a = inn, b = tall - inn; return [[l + c, a], [r - c, a], [r, a + c], [r, b - c], [r - c, b], [l + c, b], [l, b - c], [l, a + c]]; };
 const VIEWS = {
-  felt(g, w, tall, view, t) {
-    skyOf(g, w, tall, view, [0, "#3f5c9c"], [.55, "#7f86bd"], [.86, "#b79fc0"], [1.16, "#5a5890"], [1.55, "#353c70"]);
-    glowAt(g, w * .7, view * .42, view * .75, "255,232,206", .5); glowAt(g, w * .7, view * .42, view * .2, "255,248,232", .95);
-    [[.5, .24, .62, 2.2, .55, 1], [.1, .52, .84, 3.4, .9, 2], [.75, .72, 1.02, 5, 1, 3]].forEach(([x, y, size, fast, much, own]) => { // far ones are smaller, softer and slower
-      const c = onceOf("cloud" + own, () => cloudOf(own)), wide = w * size, round = w + wide, left = ((x * w + t * fast) % round + round) % round - wide * .5;
-      g.globalAlpha = much; g.drawImage(c, left - wide * .5, view * y - wide * .3, wide, wide * 250 / 460); g.globalAlpha = 1;
+  // The last warm light over a sea of clouds.
+  felt(g, w, tall, t) {
+    washOf(g, w, tall, [0, "#3f365c"], [.36, "#64476a"], [.6, "#8f566a"], [.74, "#c47a68"], [.84, "#e6a274"], [1, "#a8646a"]);
+    const sunY = tall * .79, warm = .5 + .5 * Math.sin(t * .5);
+    glowAt(g, w * .7, sunY, w * .8, "255,186,128", .3 + .06 * warm); glowAt(g, w * .7, sunY, w * .17, "255,240,212", .95);
+    [[.84, .62, 1.6, [255, 214, 178], [190, 116, 116], 1], [.93, .95, 2.8, [250, 186, 160], [146, 86, 106], 2], [1.05, 1.35, 4.4, [196, 124, 128], [92, 58, 88], 3]].forEach(([y, size, fast, lit, deep, own]) => { // the far ones are smaller, lighter and slower
+      const wide = w * size, apart = wide * .56, c = onceOf("cloud" + own, () => cloudOf(own, lit, deep)), n = Math.ceil(w / apart) + 2, off = t * fast % apart;
+      for(let i = -1; i < n; i++) g.drawImage(c, i * apart + off - wide * .5, tall * y - wide * .27, wide, wide * 250 / 460);
     });
-    const c = g.createLinearGradient(0, view * .8, 0, view * 1.16); c.addColorStop(0, "rgba(90,88,144,0)"); c.addColorStop(1, "#5a5890"); g.fillStyle = c; g.fillRect(0, view * .8, w, view * .36);
+    const c = g.createLinearGradient(0, tall * .84, 0, tall); c.addColorStop(0, "rgba(72,46,74,0)"); c.addColorStop(1, "rgba(72,46,74,.9)"); g.fillStyle = c; g.fillRect(0, tall * .84, w, tall * .16);
   },
-  hard(g, w, tall, view, t) {
-    skyOf(g, w, tall, view, [0, "#536270"], [.6, "#6f7d88"], [.98, "#3b4650"], [1.5, "#232b33"]);
-    const {c, below, top, W, H} = onceOf("boulder", boulderOf), wide = Math.min(w * .66, view * 1.12), high = wide * H / W, left = (w - wide) / 2 - w * .02, foot = view * .98, up = foot - high * .95;
-    const lake = g.createLinearGradient(0, foot - 12, 0, foot + view * .3); lake.addColorStop(0, "rgba(150,170,186,.34)"); lake.addColorStop(1, "rgba(60,74,86,0)"); g.fillStyle = lake; g.fillRect(0, foot - 10, w, view * .34);
-    g.drawImage(below, left, foot - high * .07, wide, high * .8);
-    fillOf(g, "rgba(14,20,26,.34)", () => g.ellipse(left + wide / 2, foot - 3, wide * .47, 9, 0, 0, 7)); g.drawImage(c, left, up, wide, high);
-    // Rain. Every drop ends where it lands: on the rock it splashes, on the water it makes a ring.
-    g.lineCap = "round";
-    for(let i = 0; i < 15; i++) {
-      const every = 2.6 + 1.9 * chance(i + 50), turn = Math.floor((t + every * chance(i)) / every), now = (t + every * chance(i)) % every, x = w * chance(i * 7 + turn * 3.7), col = Math.floor((x - left) / wide * W), stone = col > 6 && col < W - 6 && top[col] < H * .8;
-      const land = stone ? up + (top[col] / H + .02 + .1 * chance(i + turn)) * high : foot + 4 + view * .2 * chance(i * 3 + turn), fall = .62, long = 15;
-      if(now < fall) { const y = -20 + (land + 20) * now / fall; g.strokeStyle = "rgba(214,228,240,.42)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y - long); g.lineTo(x, y); g.stroke(); continue; }
-      const p = (now - fall) / (stone ? .42 : 1.7); if(p >= 1) continue;
-      if(stone) [-1, .2, 1].forEach(k => discAt(g, x + k * 9 * p, land - 26 * p * (1 - p) * (1.2 - .3 * Math.abs(k)) + 5 * p * p, 1.1, `rgba(222,234,244,${.7 * (1 - p)})`));
-      else { g.strokeStyle = `rgba(214,228,240,${.5 * (1 - p)})`; g.lineWidth = 1.1; g.beginPath(); g.ellipse(x, land, 24 * Math.sqrt(p), 6 * Math.sqrt(p), 0, 0, 7); g.stroke(); }
+  // Stone getting wet: drops land, gather, and find their way down.
+  hard(g, w, tall, t) {
+    g.drawImage(onceOf("stone", stoneWall), 0, 0, w, tall);
+    const sheen = g.createRadialGradient(w * (.2 + .1 * Math.sin(t * .2)), 0, 0, w * .2, 0, tall * .8); sheen.addColorStop(0, "rgba(190,214,236,.2)"); sheen.addColorStop(1, "rgba(18,24,34,.3)"); g.fillStyle = sheen; g.fillRect(0, 0, w, tall);
+    const wayOf = (own, y) => w * (.08 + .84 * chance(own * 5 + 2)) + 34 * (bumps(own * 7.3, y / 74) - .5) + 9 * (bumps(own * 3.1 + 9, y / 21) - .5); // the way the water takes, bending around the stone
+    g.lineCap = g.lineJoin = "round";
+    for(let i = 0; i < 6; i++) {
+      const every = 11 + 7 * chance(i + 20), now = (t + every * chance(i + 4)) % every, own = i + Math.floor((t + every * chance(i + 4)) / every) * 6, run = now / every, r = 2.3 + 1.5 * chance(own);
+      const y = -20 + (tall + 150) * (run + .028 * Math.sin(run * 40 + own)), x = wayOf(own, y); // it holds on, lets go, and holds on again
+      const trail = g.createLinearGradient(0, y - 130, 0, y); trail.addColorStop(0, "rgba(206,226,244,0)"); trail.addColorStop(1, "rgba(206,226,244,.34)"); g.strokeStyle = trail; g.lineWidth = r * .9; g.beginPath(); for(let k = 130; k >= 0; k -= 6) g.lineTo(wayOf(own, y - k), y - k); g.stroke();
+      fillOf(g, "rgba(14,20,30,.45)", () => g.ellipse(x + .8, y + 1.6, r, r * 1.35, 0, 0, 7)); fillOf(g, "rgba(150,176,200,.62)", () => g.ellipse(x, y, r, r * 1.35, 0, 0, 7)); discAt(g, x - r * .3, y - r * .55, r * .36, "rgba(255,255,255,.95)");
+    }
+    for(let i = 0; i < 9; i++) { // where rain lands: a small ring, and a bead that dries
+      const every = 3.4 + 2.6 * chance(i + 60), turn = Math.floor((t + every * chance(i + 9)) / every), now = (t + every * chance(i + 9)) % every, x = w * chance(i * 7 + turn * 3.7), y = tall * chance(i * 3 + turn * 5.1), p = now / .7;
+      if(p < 1) { g.strokeStyle = `rgba(220,234,248,${.5 * (1 - p) ** 2})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 2 + 11 * Math.sqrt(p), 0, 7); g.stroke(); }
+      const left = 1 - now / every, r = 1.1 + 1.2 * chance(i + turn); discAt(g, x + .5, y + .8, r, `rgba(12,18,28,${.45 * left})`); discAt(g, x, y, r, `rgba(170,194,216,${.6 * left})`); discAt(g, x - r * .3, y - r * .3, r * .35, `rgba(255,255,255,${.95 * left})`);
     }
   },
-  well(g, w, tall, view, t) {
-    skyOf(g, w, tall, view, [0, "#7c4a3c"], [.6, "#9a5c43"], [1.05, "#5f3636"], [1.6, "#36222c"]);
-    const x = w / 2, y = view * .54, r = view * .35, warm = .5 + .5 * Math.sin(t * .8);
-    g.save(); g.globalCompositeOperation = "lighter"; glowAt(g, x, y, view * .95, "255,178,96", .42 + .1 * warm); glowAt(g, x, y, view * .52, "255,226,166", .3 + .1 * warm);
-    g.translate(x, y); g.rotate(t * .035); // the light it stands in
-    for(let i = 0; i < 7; i++) { const mid = i / 7 * Math.PI * 2, long = view * (.7 + .3 * chance(i)), c = g.createRadialGradient(0, 0, r * .6, 0, 0, long); c.addColorStop(0, `rgba(255,222,160,${.034 + .014 * Math.sin(t * .6 + i * 2)})`); c.addColorStop(1, "rgba(255,222,160,0)"); [.3, .24, .18, .12, .06].forEach(wide => fillOf(g, c, () => { g.moveTo(0, 0); g.arc(0, 0, long, mid - wide, mid + wide); })); }
+  // The whole card is one cut emerald. The light in it moves as if someone turned it slowly in their hand.
+  well(g, w, tall, t) {
+    const turn = .5 * Math.sin(t * .34), light = [-.62 + turn * .7, -.72 + .2 * Math.sin(t * .23)], rings = [0, w * .035, w * .085].map(inn => cutOf(w, tall, inn)), path = ps => { g.beginPath(); ps.forEach(p => g.lineTo(p[0], p[1])); g.closePath(); };
+    const green = (v, clear = 1) => { const stops = [[0, 44, 32], [4, 92, 62], [22, 150, 100], [108, 226, 170], [226, 255, 242]], at = Math.max(0, Math.min(.999, v)) * 4, i = Math.floor(at); return `rgba(${stops[i].map((c, k) => Math.round(c + (stops[i + 1][k] - c) * (at - i)))},${clear})`; };
+    g.save(); g.lineJoin = "round"; path(rings[0]); g.clip();
+    const deep = g.createLinearGradient(0, 0, w * .5, tall); deep.addColorStop(0, "#0c7a55"); deep.addColorStop(.5, "#065a40"); deep.addColorStop(1, "#04402f"); g.fillStyle = deep; g.fillRect(0, 0, w, tall);
+    // Inside it is smooth: slow pools of light and shadow deep in the green, and two wide panes that catch the light in turn.
+    [[.2, .3, .7, "3,58,42", .5], [.85, .22, .6, "34,170,116", .3], [.3, .72, .65, "44,190,130", .34], [.9, .66, .6, "2,50,38", .5], [.55, .95, .6, "70,214,150", .2]].forEach(([x, y, size, rgb, much], i) => glowAt(g, w * (x + .1 * Math.sin(t * .21 + i * 2)), tall * (y + .06 * Math.sin(t * .17 + i * 1.3)), w * size, rgb, much));
+    [[-.25, .5, 1], [.45, .62, -1]].forEach(([x, wide, way]) => { const left = w * (x + .16 * turn), c = g.createLinearGradient(left, 0, left + w * wide, w * .2); c.addColorStop(0, "rgba(150,250,204,0)"); c.addColorStop(.5, `rgba(150,250,204,${.1 + .07 * turn * way * 2})`); c.addColorStop(1, "rgba(150,250,204,0)"); g.fillStyle = c; g.fillRect(0, 0, w, tall); });
+    g.save(); g.globalCompositeOperation = "lighter"; glowAt(g, w * (.5 + .22 * turn), tall * .8, w * .62, "40,200,130", .3 + .05 * Math.sin(t * .6)); g.restore();
+    // The cut edges, in two steps. Each fades softly into the next.
+    [0, 1].forEach(k => rings[k].forEach((a, i) => {
+      const j = (i + 1) % 8, b = rings[k][j], c = rings[k + 1][j], d = rings[k + 1][i], n = unit([a[1] - b[1], b[0] - a[0]]).map(x => -x), v = Math.max(0, (n[0] * light[0] + n[1] * light[1]) * .5 + .5), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], e = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+      const s = g.createLinearGradient(...m, ...e), shine = k ? .2 + .36 * v : .1 + .74 * v ** 1.3; s.addColorStop(0, green(shine + .1, k ? .8 : 1)); s.addColorStop(1, green(shine - .06, k ? .5 : .95)); g.fillStyle = s; path([a, b, c, d]); g.fill();
+    }));
+    [1, 2].forEach(k => { g.strokeStyle = `rgba(206,255,232,${k === 1 ? .34 : .4})`; g.lineWidth = 1; path(rings[k]); g.stroke(); });
+    const p = (t % 8) / 2.4; // now and then a soft band of light slides over it
+    if(p < 1) { const x = -w * .6 + p * w * 2.2, c = g.createLinearGradient(x - w * .3, 0, x + w * .3, w * .22); c.addColorStop(0, "rgba(232,255,244,0)"); c.addColorStop(.5, `rgba(232,255,244,${.26 * Math.sin(p * Math.PI)})`); c.addColorStop(1, "rgba(232,255,244,0)"); g.fillStyle = c; g.fillRect(0, 0, w, tall); }
     g.restore();
-    g.save(); g.translate(x, view * 1); g.scale(1, .13); glowAt(g, 0, 0, r * 1.15, "40,14,14", .5); g.restore();
-    g.save(); g.translate(x, y + 3 * Math.sin(t * .7)); g.scale(r, r); drawEmerald(g, t); g.restore();
+    // It catches the light on a corner.
+    [[7, 0], [2, 3.1], [4, 6.4]].forEach(([i, late]) => { const much = Math.max(0, Math.sin((t + late) * .62)) ** 12, [x, y] = rings[1][i], long = 15 * much; if(much < .03) return; glowAt(g, x, y, long * 1.3, "236,255,246", .7 * much); fillOf(g, "#fff", () => { for(let k = 0; k < 8; k++) { const a = k / 4 * Math.PI, r = k % 2 ? long * .08 : long; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } }); });
   },
 };
 const FINE = {felt:1.5, hard:2, well:3}; // the soft ones have nothing sharp in them, so they can be light for the phone
-// The picture of a card, `under` tells how high it is. It only moves while `awake()`.
-function viewOf(id, under, awake = () => true) {
-  const clock = state.viewClock = state.viewClock || {t:stillness() ? 20 : 0}, still = stillness();
-  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => { const much = awake(); if(!w || much === null) return; if(!still && much) clock.t += dt; VIEWS[id](g, w, tall, under(tall), clock.t); });
-  canvas.fine = FINE[id]; return canvas;
-}
 // The `many` best things to show of what someone said, from different days if there are, in the order they happened. Painful ones are never in here.
 function wordsOfWeek(list, many) {
   const fine = list.filter((x, i) => !isRaw(x.m.text) && x.m.text.trim() && list.findIndex(y => sameName(y.m.text) === sameName(x.m.text)) === i), seen = new Set(), best = [];
@@ -2226,8 +2206,8 @@ function weekInWords(all, stats, dates, weekly) {
   if(stats.avgMood !== null) out.push(["You felt on top of the world.", "You mostly felt good.", "Your mood was steady.", "It was a rough " + (weekly ? "week." : "month."), "It was a really hard " + (weekly ? "week." : "month.")][Math.round(stats.avgMood)]);
   all.forEach(({m}) => { partsOf(m).forEach(id => add(tally, id)); (m.about || []).forEach(id => { const w = state.world.find(x => x.id === id); if(w && !w.removed && kindOf(w).person && w.named) add(folk, isRaw(m.text) ? "" : w.name); }); });
   const part = top(tally), who = top(folk);
-  if(part) out.push({mind:"Your mind", love:"Love", people:"Family and friends", fun:"Hobbies and fun", money:"Money", work:"Work", body:"Your body"}[part] + " came up the most.");
-  if(who) out.push("You talked about " + who + " more than anyone.");
+  const about = part && {mind:"Your mind", love:"Love", people:"Family and friends", fun:"Hobbies and fun", money:"Money", work:"Work", body:"Your body"}[part];
+  if(who && about && part !== "people" && part !== "love") out.push(about + " and " + who + " came up the most."); else if(who) out.push("You talked about " + who + " more than anyone."); else if(about) out.push(about + " came up the most.");
   const rated = dates.filter(d => (state.days[d]?.night?.rating ?? null) !== null).sort((a, b) => state.days[b].night.rating - state.days[a].night.rating);
   if(rated.length > 2 && state.days[rated[0]].night.rating > state.days[rated[1]].night.rating) out.push(new Date(rated[0] + "T12:00:00").toLocaleDateString("en-US", weekly ? {weekday:"long"} : {month:"long", day:"numeric"}) + " was your brightest day.");
   if(!out.length && stats.daysActive) out.push(stats.daysActive === 1 ? "You wrote on one day." : "You wrote on " + stats.daysActive + " days.");
@@ -2235,20 +2215,28 @@ function weekInWords(all, stats, dates, weekly) {
 }
 // The row of cards. Swipe, or tap a card for the next one.
 function weekCards(cards) {
-  const still = stillness(), away = cards.map((_, i) => i);
+  const still = stillness(), away = cards.map((_, i) => i), clock = state.viewClock = state.viewClock || {t:still ? 20 : 0}, seen = state.sumSeen = state.sumSeen || {};
   const all = cards.map((c, i) => {
-    const title = h("h2", null, c.label); let wide = 0, under = 0;
-    const canvas = viewOf(c.id, () => { if(canvas.clientWidth !== wide) { wide = canvas.clientWidth; under = title.offsetTop - 12; } return under; }, () => Math.abs(away[i]) < 1.35 ? i === state.sumAt : null);
-    return h("section", {className:"slab slab-" + c.id, "aria-label":c.label, onClick:e => { if(!e.target.closest("button")) go(i + 1); }}, canvas, title, h("div", {className:"slab-words"}, ...c.words),
-      c.more ? h("button", {className:"slab-more", onClick:c.more}, "Read more", ico("right")) : null);
+    const canvas = h("canvas", {"aria-hidden":"true"}); let drawn = "";
+    canvas.fine = FINE[c.id]; canvas.resting = () => i !== state.sumAt && drawn === canvas.clientWidth + "," + canvas.clientHeight; // only the card in front moves, which also keeps the blur light for the phone
+    alive(canvas, (g, w, tall, dt) => { if(!w) return; if(!still && i === state.sumAt) clock.t += dt; VIEWS[c.id](g, w, tall, clock.t); drawn = w + "," + tall; });
+    return h("section", {className:"slab slab-" + c.id + (still || seen[c.id] ? " said" : ""), "aria-label":c.label, onClick:e => { if(!e.target.closest("button")) go(i + 1); }}, h("div", {className:"slab-in"}, canvas, h("h2", null, c.label), h("div", {className:"slab-words"}, ...c.words),
+      c.more ? h("button", {className:"slab-more", onClick:c.more}, "Read more", ico("right")) : null));
   });
+  const airs = cards.map(c => h("i", {className:"air-" + c.id})); // the light each card throws on the page
   const dots = cards.map(() => h("i")), row = h("div", {className:"slabs"}, ...all);
   const spot = i => all[i].offsetLeft + all[i].offsetWidth / 2 - row.clientWidth / 2;
   const go = i => { if(i < all.length) row.scrollTo({left:spot(i), behavior:still ? "auto" : "smooth"}); };
   const settle = () => {
     if(!row.clientWidth) return;
     const wide = all[1] ? all[1].offsetLeft - all[0].offsetLeft : row.clientWidth;
-    all.forEach((el, i) => { const d = away[i] = (spot(i) - row.scrollLeft) / wide, k = Math.max(-1, Math.min(1, d)); if(!still) el.style.transform = `translateX(${k * -26}px) perspective(1000px) rotateY(${k * -14}deg) scale(${1 - .08 * Math.abs(k)})`; el.style.opacity = 1 - .45 * Math.abs(k); });
+    all.forEach((el, i) => {
+      const d = away[i] = (spot(i) - row.scrollLeft) / wide, k = Math.max(-1, Math.min(1, d)), far = Math.abs(k);
+      const look = el.firstChild.style; // only what is inside moves: the card itself has to stay put, or the row stops in the wrong place
+      if(!still) look.transform = `translateX(${k * -26}px) scale(${1 - .08 * far})`;
+      look.filter = far < .05 ? "" : `blur(${(far * 7).toFixed(1)}px)`; look.opacity = 1 - .35 * far; airs[i].style.opacity = 1 - far;
+      if(far < .4) { el.classList.add("here"); seen[cards[i].id] = true; } // its words come in once it is in front
+    });
     state.sumAt = away.reduce((best, d, i) => Math.abs(d) < Math.abs(away[best]) ? i : best, 0);
     dots.forEach((x, i) => { x.className = i === state.sumAt ? "on" : ""; });
   };
@@ -2256,7 +2244,8 @@ function weekCards(cards) {
   state.sumAt = Math.min(state.sumAt || 0, all.length - 1);
   const first = state.sumAt;
   queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(first); settle(); }); // back to the card they came from
-  return [row, h("div", {className:"slab-dots", "aria-hidden":"true"}, ...dots)];
+  all[first].classList.add("here");
+  return [h("div", {className:"slab-air", "aria-hidden":"true"}, ...airs), row, h("div", {className:"slab-dots", "aria-hidden":"true"}, ...dots)];
 }
 
 function renderSummary(wrap) {
@@ -2298,31 +2287,30 @@ function renderSummary(wrap) {
     const move = n => () => {
       const d = new Date(anchor + "T12:00:00");
       if(weekly) d.setDate(d.getDate() + 7 * n); else d.setMonth(d.getMonth() + n, 1);
-      state.summaryAnchor = dateKey(d); state.sumAt = 0; render();
+      state.summaryAnchor = dateKey(d); state.sumAt = 0; state.sumSeen = null; render();
     };
     wrap.appendChild(h("div", {className:"day-nav"},
       h("button", {className:"header-btn", "aria-label":"Previous " + mode, onClick:move(-1)}, ico("left")),
       pageTitle(title),
       h("button", {className:"header-btn", "aria-label":"Next " + mode, ...(isCurrent ? {disabled:""} : {}), onClick:() => { if(!isCurrent) move(1)(); }}, ico("right"))));
     const glance = weekInWords(all, stats, dates, weekly);
+    const line = (kind, icon, name, text) => h("p", {className:"say-" + kind}, h("small", null, ico(icon), name), h("span", null, text));
     const cards = groups.map(({id, label}) => {
-      const kinds = KINDS[id].filter(k => k !== "goals" && has(k)), quotes = [];
-      kinds.forEach(k => wordsOfWeek(all.filter(x => sameKind(k, x.m.type)), id !== "felt" && kinds.length === 1 ? 2 : 1).forEach(x => quotes.push(h("p", null, h("small", null, ONE_OF[k]), h("span", null, x.text)))));
-      const done = id === "well" && goals.find(g => g.done && (g.text || "").trim());
-      if(done) quotes.push(h("p", {className:"slab-done", "aria-label":"Goal reached: " + done.text}, ico("check"), h("span", null, done.text)));
-      if(!quotes.length && kinds.length) quotes.push(h("p", null, h("span", null, "Something heavy. It stays covered here.")));
-      const say = id === "felt" ? [glance[0], glance.length > 1 ? glance[glance.length - 1] : null].filter(Boolean).map(x => h("p", {className:"slab-say"}, x)) : [];
-      return {id, label, words:[...say, ...quotes], more:kinds.length || id === "felt" && feelings.length || done ? show(id) : null};
+      const kinds = KINDS[id].filter(k => k !== "goals" && has(k)), done = id === "well" && goals.find(g => g.done && (g.text || "").trim()), words = id === "felt" ? glance.filter(x => !has("thought") || !x.startsWith("You wrote on")).slice(0, 3).map(x => h("p", {className:"slab-say"}, x)) : [];
+      if(id !== "felt" || !words.length) kinds.forEach(k => wordsOfWeek(all.filter(x => sameKind(k, x.m.type)), 1).forEach(x => words.push(line(k, typeOf({type:k}).icon, ONE_OF[k], x.text))));
+      if(done && words.length < 2) words.push(line("goal", "check", "Goal reached", done.text));
+      if(!words.length && kinds.length) words.push(h("p", null, h("span", null, "Something heavy. It stays covered here.")));
+      return {id, label, words, more:kinds.length || id === "felt" && feelings.length || done ? show(id) : null};
     });
     wrap.append(...(cards.length ? weekCards(cards) : [empty("Nothing here yet.")]));
     wrap.appendChild(h("div", {className:"switch quiet"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
-      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.sumAt = 0; render(); }}, m === "week" ? "Week" : "Month"))));
+      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.sumAt = 0; state.sumSeen = null; render(); }}, m === "week" ? "Week" : "Month"))));
     return;
   }
 
   // ─── One card, opened ───
   wrap.appendChild(h("button", {className:"world-back", onClick:show(null)}, ico("left"), title));
-  const page = h("section", {className:"card bloom"}, h("div", {className:"bloom-head"}, viewOf(open.id, tall => tall), h("h1", null, open.label))), kept = state.sumCard = state.sumCard || {};
+  const page = h("section", {className:"card bloom"}, h("div", {className:"bloom-head"}, h("h1", null, open.label))), kept = state.sumCard = state.sumCard || {};
   const part = (name, ...kids) => page.appendChild(h("div", {className:"bloom-part"}, name ? h("h3", null, name) : null, ...kids));
   if(open.id === "felt" && feelings.length) {
     const f = feelings.find(x => x.name === state.sumRing);
@@ -3814,6 +3802,7 @@ function alive(canvas, step) {
     seen = true;
     const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(canvas.fine || 3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
     before = now;
+    if(canvas.resting && canvas.resting()) { requestAnimationFrame(frame); return; } // it keeps the picture it has
     if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(tall * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, tall);
