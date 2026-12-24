@@ -697,8 +697,8 @@ body{background:none}
 html[data-theme="light"] .lights{--dim:var(--bg);--lit:50%}.lights{--dim:#2a1714;--lit:54%;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
 .lantern{width:100%;height:47px;height:clamp(33px,(100dvh - 610px)/5,47px);display:flex;align-items:center;justify-content:center;color:#140f1c}.lantern i{background-color:var(--c);transition:background-color .4s;width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px/1 "DM Sans",sans-serif;font-style:normal;background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),transparent 58%)}.lantern.has:not(.on){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.lantern.has:not(.on) i{background-color:color-mix(in srgb,var(--c) var(--lit),var(--dim));background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.2),transparent 58%)}html[data-theme="light"] .lantern.has:not(.on){color:#2b2236;text-shadow:none}
 .lantern.none{color:var(--text2)}.lantern.none i{background:none!important;font-weight:500}.lantern.today i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--text2)}
-.warmth{display:flex;align-items:center;justify-content:center;gap:10px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth .scale{position:relative;display:flex;justify-content:space-between;width:104px}.warmth .scale::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--line);opacity:.65}.warmth i{position:relative;width:12px;height:12px;border-radius:50%}
-.warmth canvas{position:absolute;left:-14px;top:50%;width:132px;height:36px;margin-top:-18px;pointer-events:none;opacity:.5}.warmth .scale i{background:color-mix(in srgb,var(--c) 66%,var(--bg))}
+.warmth{display:flex;align-items:center;justify-content:center;gap:10px;margin:-24px 0;height:20px;color:var(--text2);font-size:17px}.warmth .scale{position:relative;display:flex;justify-content:space-between;width:104px}.warmth .scale::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line);opacity:.34;filter:blur(.7px)}.warmth i{position:relative;width:12px;height:12px;border-radius:50%}
+.warmth canvas{position:absolute;left:-14px;top:50%;width:132px;height:36px;margin-top:-18px;pointer-events:none;opacity:.8}.warmth .scale i{background:color-mix(in srgb,var(--c) 66%,var(--bg))}
 .day-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(41vw,180px)) 12px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}.day-cards::-webkit-scrollbar{display:none}
 .day-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(82vw,360px);min-height:200px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:22px 24px 10px;border-radius:34px;color:#fff;text-shadow:0 1px 7px rgba(0,0,0,.35);opacity:.5;filter:blur(3px);transition:opacity .35s,filter .35s;cursor:pointer}.day-card.front{opacity:1;filter:none;cursor:auto}
 .day-card::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(closest-side,var(--sun),transparent);transform:translate(26%,var(--high));animation:warmth 7s ease-in-out infinite alternate}
@@ -2115,26 +2115,23 @@ function renderHistory(wrap) {
 const toneOf = day => { const r = day.night.rating ?? null, m = day.morning.mood ?? null; return r !== null ? (r < 4 ? 0 : r < 7 ? 1 : 2) : m !== null ? (m > 2 ? 0 : m === 2 ? 1 : 2) : null; };
 const LANTERNS = [[116, 122, 224], [92, 206, 142], [252, 206, 98]], WEATHER = [["rain", "a rainy day"], ["sprout", "a good day"], ["sun", "a sunny day"]], PLAIN = [206, 200, 220];
 // The light on the scale, on its way from color `a` to color `b`. `p` is how far the cards have moved, 0 to 1.
-// It is a ball that narrows into the line, runs through it like water through a pipe, and fills the next ball. What leaves one side comes out on the other.
+// It is diffused, like an LED behind frosted glass: strongest in the middle, and it melts away on every side. Nothing here may have an edge, or it looks like a stick sliding through.
+// In a ball it is gathered, on its way it stretches out. A ball shines as much as the light that is in it at that moment.
 function drawPipe(g, tall, a, b, p, light) {
   const part = x => Math.max(0, Math.min(1, x)), soft = x => { x = part(x); return x * x * (3 - 2 * x); }, y = tall / 2, X = tone => 20 + tone * 46;
-  const along = g.createLinearGradient(X(0), 0, X(2), 0); LANTERNS.forEach((c, i) => along.addColorStop(i / 2, `rgb(${c})`));
-  const ball = (tone, full, dir) => { // `dir` is the side where the line pulls it out into a funnel
+  const ball = (tone, full) => {
     if(full <= .01) return;
-    const x = X(tone), r = 6 * Math.sqrt(full), far = dir * (r + 9 * Math.min(1, 5 * full * (1 - full)));
-    glowAt(g, x, y, 13, LANTERNS[tone].join(","), (light ? .14 : .1) * full);
-    discAt(g, x, y, r, along);
-    if(dir && full < .99) fillOf(g, along, () => { g.moveTo(x, y - r); g.quadraticCurveTo(x + dir * r, y - 1.4, x + far, y - .9); g.lineTo(x + far, y + .9); g.quadraticCurveTo(x + dir * r, y + 1.4, x, y + r); });
+    const c = LANTERNS[tone].join(","), glow = g.createRadialGradient(X(tone), y, 0, X(tone), y, 7);
+    [[0, 1], [.5, .8], [.8, .35], [1, 0]].forEach(([at, much]) => glow.addColorStop(at, `rgba(${c},${much * full})`));
+    glowAt(g, X(tone), y, 15, c, (light ? .2 : .16) * full); discAt(g, X(tone), y, 7, glow);
   };
-  if(a === b) { if(a !== null) ball(a, 1, 0); return; }
-  if(a === null || b === null) { if(a !== null) ball(a, 1 - soft(p * 2), 0); else ball(b, soft(p * 2 - 1), 0); return; } // a day without a color: it fades where it is
-  const dir = Math.sign(b - a), head = soft(p / .66), tail = soft((p - .34) / .66), at = q => X(a) + (X(b) - X(a)) * q;
-  if(head > tail) {
-    g.strokeStyle = along; g.lineCap = "round";
-    g.lineWidth = 2.4; g.beginPath(); g.moveTo(at(tail), y); g.lineTo(at(head), y); g.stroke();
-    if(Math.abs(b - a) === 2) ball(1, .2 * soft(Math.min(head - .5, .5 - tail) * 5), 0); // it swells a little on its way through the middle
-  }
-  ball(a, 1 - soft(p / .42), dir); ball(b, soft((p - .58) / .42), -dir);
+  if(a === b) { if(a !== null) ball(a, 1); return; }
+  if(a === null || b === null) { if(a !== null) ball(a, 1 - soft(p * 2)); else ball(b, soft(p * 2 - 1)); return; } // a day without a color: it fades where it is
+  const mid = X(a) + (X(b) - X(a)) * soft(p), wide = 8 + (Math.abs(b - a) === 2 ? 34 : 24) * Math.sin(Math.PI * part(p)), much = x => { const d = Math.abs(x - mid) / wide; return d < 1 ? Math.pow(Math.cos(d * Math.PI / 2), 2) : 0; };
+  const along = g.createLinearGradient(X(0), 0, X(2), 0);
+  for(let i = 0; i <= 32; i++) { const t = i / 16, k = Math.min(1, Math.floor(t)), c = LANTERNS[k].map((v, n) => Math.round(v + (LANTERNS[k + 1][n] - v) * (t - k))); along.addColorStop(i / 32, `rgba(${c},${much(X(t)).toFixed(3)})`); }
+  g.fillStyle = along; [13, 11, 9, 7, 5, 3].forEach((high, i) => { g.globalAlpha = [.04, .05, .07, .11, .18, .26][i]; g.fillRect(X(0), y - high / 2, X(2) - X(0), high); }); g.globalAlpha = 1;
+  [0, 1, 2].forEach(tone => ball(tone, much(X(tone)) * (tone === a || tone === b ? 1 : .55)));
 }
 function monthOfLights(days) {
   const written = days.filter(wrote), blank = new Date(days[0] + "T12:00:00").getDay(), still = stillness(), light = getTheme() === "light";
