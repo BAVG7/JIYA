@@ -715,12 +715,23 @@ body{background:none}
 
 @keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-5px)}50%{transform:translate(-2px,-8px)}75%{transform:translate(-5px,-2px)}}
 html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
-/* The stones of a week */
-.stones{position:relative;width:min(100% + 24px,430px);align-self:center;margin:-18px -12px 0}
-.stones canvas{position:absolute;inset:0;width:100%;height:100%}
-.stone{position:absolute;width:33%;translate:-50% 0;display:flex;align-items:flex-end;justify-content:center;font-size:15px;font-weight:500;color:var(--text)}
+/* The cards and stones of a week */
+.slabs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - min(41vw,180px)) 10px;touch-action:pan-x pan-y;scrollbar-width:none;animation:label-in .6s both}
+.slabs::-webkit-scrollbar{display:none}
+.slab{position:relative;flex:0 0 min(82vw,360px);scroll-snap-align:center;scroll-snap-stop:always;min-height:clamp(380px,100dvh - 356px,500px);display:flex;flex-direction:column;padding:40px 40px 20px;color:#fff;text-align:left;cursor:pointer;will-change:transform}
+.slab canvas{position:absolute;inset:0;width:100%;height:100%}.slab>:not(canvas){position:relative}
+.slab-week canvas{border-radius:44px}.slab-loss canvas{border-radius:58px}.slab-gratitude canvas{border-radius:72px}.slab-thought canvas{border-radius:48px}.slab-goals canvas{border-radius:40px}.slab-rant canvas{border-radius:54px}
+.slab h2{font:700 36px/1.1 var(--serif);margin:0 0 20px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.slab-words{display:flex;flex-direction:column;gap:16px;font-size:17px;line-height:1.42;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.slab-words p{margin:0;overflow-wrap:anywhere}.slab-words small{display:block;font-size:13px;margin-bottom:2px;color:rgba(255,255,255,.82)}
+.slab-words p>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.slab-week .slab-words{gap:18px;font:600 25px/1.25 var(--serif)}
+.slab-struggle .slab-words{padding-right:28px}.slab-goal{display:flex;align-items:flex-start;gap:12px}.slab-goal i{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:1.6px solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:13px}.slab-goal.done i{background:#fff;color:#35276c}
+.slab-more{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;margin-top:auto;padding:10px 12px 0 0;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.slab-more .ico{font-size:14px}
+.slab-dots{display:flex;justify-content:center;gap:9px;margin:-32px 0 0}.slab-dots i{width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.22;transition:opacity .3s,scale .3s}.slab-dots .on{opacity:.85;scale:1.25}
+@media(max-height:700px){.slab-words p:nth-child(n+3){display:none}.slab{min-height:340px;padding-top:30px}.slab-week p:nth-child(3){display:block}}
 .stone-big{width:210px;height:210px;margin:-4px 0 -10px}
-.switch.quiet{background:none;padding:0;gap:6px;margin:-14px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}
+.switch.quiet{background:none;padding:0;gap:6px;margin:-34px 0 0}.switch.quiet button{min-width:84px;min-height:44px;font-weight:500}.switch.quiet .on{background:var(--soft);color:var(--text);font-weight:600}
 .bloom{animation:bloom .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}}
 .bloom-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px}
@@ -1831,7 +1842,7 @@ function render() {
   const calm = state.view === "world", pale = getTheme() === "light"; // Your world has a quiet teal of its own
   document.documentElement.dataset.place = calm ? "world" : "";
   if(!calm) state.worldClock = 0; // it spins into place each time you open it
-  if(state.view !== "summary") state.stoneClock = null; // the stones come to rest each time too
+  if(state.view !== "summary") state.sumAt = 0; // Summary starts at its first card
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", calm ? (pale ? "#dfebe8" : "#0a1516") : pale ? "#f5ede0" : "#0f0d0b");
   const app = document.getElementById("app");
   const form = ["morning","night","entry","bubble"].includes(state.modal?.type) && app.querySelector(".modal.keep-place"), scrolled = form ? form.scrollTop : 0;
@@ -2211,25 +2222,131 @@ function drawStone(g, id, x, y, r, t, lift = 0) {
   if(!stone.flat) { g.save(); g.translate(0, 1.08); g.scale(1, .17); glowAt(g, 0, 0, .95 - lift * .12, light ? "70,48,30" : stone.glow, light ? .3 : .34); g.restore(); }
   g.translate(0, stone.flat ? 0 : -.05 - .05 * lift); stone.draw(g, t); g.restore();
 }
-// How many lie next to each other, by how many there are.
-const STONE_ROWS = {1:[1], 2:[2], 3:[2, 1], 4:[2, 2], 5:[2, 1, 2], 6:[2, 2, 2], 7:[2, 3, 2], 8:[3, 2, 3]};
-function stoneField(stones, open) {
-  const W = 330, R = 39, ROW = 126, rows = STONE_ROWS[stones.length], H = rows.length * ROW + 16, still = stillness();
-  const spots = rows.flatMap((n, row) => Array.from({length:n}, (_, i) => ({x:W / 2 + (n === 1 ? 0 : n === 2 ? (i ? 76 : -76) : (i - 1) * 113), y:row * ROW + R + 12 + (n === 3 ? (i === 1 ? 10 : 0) : n === 2 ? (i + row) % 2 * 10 : 4)})));
-  const clock = state.stoneClock = state.stoneClock || {t:still ? 20 : 0}; let held = -1;
-  const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, wide, tall, dt) => {
-    if(!still) clock.t += dt;
-    const k = wide / W, t = clock.t;
-    stones.forEach((s, i) => { // they come to rest one after another, only when the page opens
-      const p = Math.max(0, Math.min(1, (t - i * .12) / .9)), here = 1 - (1 - p) ** 3, lift = Math.sin(t * .7 + i * 1.9);
-      g.globalAlpha = here; drawStone(g, s.id, spots[i].x * k, (spots[i].y - (1 - here) * 16) * k, R * k * (held === i ? .94 : 1), t + i * 3.1, lift); g.globalAlpha = 1;
-    });
-  });
-  return h("div", {className:"stones", style:{aspectRatio:W + "/" + H}}, canvas, ...stones.map((s, i) => h("button", {className:"stone", style:{left:spots[i].x / W * 100 + "%", top:(spots[i].y - R - 6) / H * 100 + "%", height:(R * 2 + 38) / H * 100 + "%"},
-    onPointerdown:() => { held = i; }, onPointerup:() => { held = -1; }, onPointercancel:() => { held = -1; }, onPointerleave:() => { held = -1; }, onClick:() => open(s.id)}, h("span", null, s.label))));
-}
 // One stone by itself, on its own page. It goes on moving where it was.
 const stoneOf = id => { const clock = state.stoneClock = state.stoneClock || {t:20}, still = stillness(); return alive(h("canvas", {className:"stone-big", "aria-hidden":"true"}), (g, wide, tall, dt) => { if(!still) clock.t += dt; drawStone(g, id, wide / 2, tall / 2, wide * .37, clock.t, Math.sin(clock.t * .7)); }); };
+
+// ─── The cards of a week ───
+// Summary is a row of big cards to swipe through, and each is made of its stone. The style sheet rounds the soft ones. They are dark enough in both themes that white
+// words are easy to read on them. Drawn in pixels, `w` by `tall`.
+const washOf = (g, w, tall, ...colors) => { const c = g.createLinearGradient(0, 0, w * .3, tall); colors.forEach((x, i) => c.addColorStop(i / (colors.length - 1), x)); g.fillStyle = c; g.fillRect(0, 0, w, tall); };
+const CRAG = Array.from({length:9}, (_, y) => Array.from({length:7}, (_, x) => { // the corners of the rock, a little uneven at the edges too
+  const n = y * 7 + x, sideX = x === 0 || x === 6, sideY = y === 0 || y === 8, corner = sideX && sideY ? .055 : 0;
+  return [x / 6 + (sideX ? (x ? -1 : 1) * (corner + .022 * chance(n)) : (chance(n) - .5) * .11), y / 8 + (sideY ? (y ? -1 : 1) * (corner * .6 + .014 * chance(n + 90)) : (chance(n + 40) - .5) * .08), chance(n * 2 + 7) * 46];
+}));
+const CRAG_CRACK = [[4, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [4, 5], [4, 6], [3, 6], [3, 7], [3, 8]];
+const FACES = {
+  // The colors of a pearl, but at dusk.
+  week(g, w, tall, t) {
+    washOf(g, w, tall, "#54467f", "#3b4478", "#2f3a63");
+    [["236,140,176", 0, .9], ["112,170,240", 1.7, .5], ["244,178,128", 3.2, .8], ["108,206,190", 4.6, .5]].forEach(([rgb, a, much]) => glowAt(g, w * (.5 + .48 * Math.cos(a + t * .13)), tall * (.55 + .44 * Math.sin(a * 1.3 + t * .1)), w * .62, rgb, .36 * much));
+    for(let i = 0; i < 4; i++) { const y = tall * (.6 + i * .12); g.strokeStyle = "rgba(255,255,255,.075)"; g.lineWidth = 16; g.beginPath(); for(let x = -20; x <= w + 20; x += 20) g.lineTo(x, y + 16 * Math.sin(x / w * 4.4 + t * .28 + i * 1.5)); g.stroke(); }
+  },
+  // The card is the emerald: cut corners, two steps along the edge, and the flat table in the middle holds the words.
+  win(g, w, tall, t) {
+    const rim = i => { const c = 46 - i * .55, a = i + c; return [[a, i], [w - a, i], [w - i, a], [w - i, tall - a], [w - a, tall - i], [a, tall - i], [i, tall - a], [i, a]]; };
+    const from = unit([-.5 + .5 * Math.sin(t * .4), -.7 + .3 * Math.cos(t * .29), .62]), edge = [0, 11, 24].map(rim), mid = [w / 2, tall / 2], best = {much:0};
+    const c = g.createLinearGradient(0, 0, w * .5, tall); c.addColorStop(0, "#17805a"); c.addColorStop(.5, "#0e5f43"); c.addColorStop(1, "#083f2d");
+    fillOf(g, c, () => edge[0].forEach(p => g.lineTo(...p)));
+    edge[2].forEach((p, i) => { const q = edge[2][(i + 1) % 8], a = Math.atan2((p[1] + q[1]) / 2 - mid[1], (p[0] + q[0]) / 2 - mid[0]); fillOf(g, `rgba(150,255,205,${.02 + .1 * Math.max(0, toward([-Math.cos(a) * .6, -Math.sin(a) * .6, .5], from))})`, () => { g.moveTo(...p); g.lineTo(...q); g.lineTo(...mid); }); }); // the sides at the back, seen through the stone
+    [[0, 1, .95], [1, 2, .6]].forEach(([out, into, lean], ring) => edge[out].forEach((p, i) => {
+      const j = (i + 1) % 8, q = edge[out][j], long = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [(q[1] - p[1]) / long * Math.sin(lean), -(q[0] - p[0]) / long * Math.sin(lean), Math.cos(lean)];
+      const lit = Math.max(0, toward(n, from)), glint = Math.max(0, toward(n, unit([from[0], from[1], from[2] + 1]))) ** 22;
+      if(glint > best.much) { best.much = glint; best.at = [(p[0] * 2 + q[0]) / 3, (p[1] * 2 + q[1]) / 3]; }
+      g.fillStyle = g.strokeStyle = rampOf([[5, 58, 40], [18, 122, 82], [72, 204, 146], [190, 250, 222]], .1 + .6 * lit + .08 * chance(i + ring * 8) + .3 * glint); g.lineWidth = .7;
+      g.beginPath(); [p, q, edge[into][j], edge[into][i]].forEach(x => g.lineTo(...x)); g.closePath(); g.fill(); g.stroke();
+    }));
+    const much = Math.max(0, (best.much - .5) * 2); if(!much) return;
+    const [x, y] = best.at, r = 26 * much; glowAt(g, x, y, r, "235,255,245", .6); fillOf(g, "#fff", () => { for(let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, d = i % 2 ? r * .09 : r; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } });
+  },
+  // Rough rock with an uneven edge. The gold runs through its crack from top to bottom.
+  struggle(g, w, tall, t) {
+    const at = CRAG.map(row => row.map(([x, y, z]) => [x * w, y * tall, z])), from = unit([-.55 + .22 * Math.sin(t * .22), -.66, .6]);
+    const side = (a, b, c, n) => { const face = acrossOf(a, b, c), lit = Math.max(0, toward(face[2] < 0 ? face.map(x => -x) : face, from)); g.fillStyle = g.strokeStyle = rampOf([[30, 21, 16], [58, 42, 31], [94, 69, 50], [142, 108, 78]], .02 + .62 * lit + .16 * chance(n)); g.lineWidth = .8; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.closePath(); g.fill(); g.stroke(); };
+    for(let y = 0; y < 8; y++) for(let x = 0; x < 6; x++) { side(at[y][x], at[y][x + 1], at[y + 1][x + 1], y * 12 + x); side(at[y][x], at[y + 1][x + 1], at[y + 1][x], y * 12 + x + 6); }
+    for(let i = 0; i < 90; i++) discAt(g, w * (.04 + .92 * chance(i + 300)), tall * (.03 + .94 * chance(i + 500)), .8 + 1.3 * chance(i), chance(i + 9) > .5 ? "rgba(14,8,4,.34)" : "rgba(255,226,184,.16)");
+    const lit = .5 + .5 * Math.sin(t * .8), line = CRAG_CRACK.map(([x, y]) => at[y][x].slice(0, 2));
+    [[17, .07], [8, .2], [2.4, 1]].forEach(([wide, much], i) => limb(g, i === 2 ? "#ffe2a4" : `rgba(255,186,88,${much * (.7 + .6 * lit)})`, wide, ...line));
+  },
+  // Smooth, with rain on the water at its foot. The drops fall first, and where they land the water moves.
+  loss(g, w, tall, t) {
+    washOf(g, w, tall, "#51677d", "#364859", "#1f2b38");
+    [.2, .36, .5].forEach((y, i) => { g.strokeStyle = `rgba(216,230,242,${.07 - i * .012})`; g.lineWidth = 5; g.beginPath(); for(let x = -10; x <= w + 10; x += 18) g.lineTo(x, tall * y + 26 * Math.sin(x / w * 3 + i * .5) + 2 * Math.sin(t * .2 + i)); g.stroke(); });
+    const sea = tall * .8, c = g.createLinearGradient(0, sea, 0, tall); c.addColorStop(0, "rgba(128,164,194,.2)"); c.addColorStop(1, "rgba(20,32,44,.5)");
+    fillOf(g, c, () => { g.moveTo(0, tall); for(let x = 0; x <= w; x += 12) g.lineTo(x, sea + 2.5 * Math.sin(x / 38 + t * .6)); g.lineTo(w, tall); });
+    [[.8, .87, 4.4, 0], [.2, .92, 6.2, 2.1], [.58, .95, 7.6, 4.8]].forEach(([x, y, every, late]) => {
+      const now = (t + late) % every, fall = .8, cx = x * w, land = y * tall;
+      if(now < fall) { const p = now / fall, down = tall * .6 + (land - tall * .6) * p * p; g.strokeStyle = `rgba(200,222,240,${.7 * Math.min(1, p * 4)})`; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, down - 6 - 8 * p); g.lineTo(cx, down); g.stroke(); }
+      else [0, .3, .6].forEach(wait => { const p = (now - fall - wait) / 2.8; if(p <= 0 || p >= 1) return; g.strokeStyle = `rgba(196,218,236,${.6 * (1 - p)})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, land, 62 * Math.sqrt(p), 15 * Math.sqrt(p), 0, 0, 7); g.stroke(); });
+    });
+  },
+  // Warm all the way through. The light in it breathes.
+  gratitude(g, w, tall, t) {
+    const warm = .5 + .5 * Math.sin(t * .8); washOf(g, w, tall, "#a5524a", "#8e4043", "#64283a");
+    glowAt(g, w * (.62 + .05 * Math.sin(t * .24)), tall * 1.02, tall * (.58 + .06 * warm), "255,170,104", .62 + .2 * warm); glowAt(g, w * .62, tall * 1.06, tall * .3, "255,234,190", .55 + .2 * warm);
+    glowAt(g, w * .2, tall * .02, w * .6, "255,196,160", .24);
+  },
+  // Mist inside a clear stone, thick at the bottom and thin behind the words.
+  thought(g, w, tall, t) {
+    washOf(g, w, tall, "#46629f", "#2f4680", "#1c2b57");
+    for(let i = 0; i < 12; i++) { const p = (t * .022 + i / 12) % 1, low = i % 3; glowAt(g, w * (-.25 + 1.5 * p), tall * (low ? .84 + .1 * Math.sin(i * 2.4 + t * .12) : .2 + .1 * Math.sin(i)), w * (.24 + .16 * chance(i + 4)), "226,238,255", (low ? .44 : .13) * Math.sin(p * Math.PI)); }
+  },
+  // The inside of a crystal cave: they grow up from the ground.
+  goals(g, w, tall, t) {
+    washOf(g, w, tall, "#4d3a92", "#35276c", "#1d143f"); glowAt(g, w * .5, tall * 1.02, w * .75, "150,112,240", .4);
+    [[.61, .09, 4], [.86, .18, 2.4]].forEach(([x, size, own]) => { g.save(); g.translate(w * x, tall * 1.005 - size * tall * .62); g.scale(size * tall, size * tall); [...CRYSTALS].sort((p, q) => p.z - q.z).forEach(c => drawSolid(g, c, own + .12 * Math.sin(t * .22 + own), -.1, [[52, 34, 108], [98, 72, 184], [152, 122, 232], [212, 196, 255], [252, 248, 255]], {clear:.82, shine:.5, dull:.06, own:.14})); g.restore(); });
+  },
+  rant(g, w, tall, t) {
+    washOf(g, w, tall, "#8a4a30", "#6b3526", "#45211c");
+    for(let i = 0; i < 7; i++) { g.strokeStyle = `rgba(246,196,132,${.2 - i * .02})`; g.lineWidth = 11; g.beginPath(); for(let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 2, r = 30 + i * 34 + 9 * Math.sin(a * 3 + i + t * .18); g.lineTo(w * .74 + Math.cos(a) * r, tall * .9 + Math.sin(a) * r * .8); } g.stroke(); }
+  },
+};
+// Up to three things someone said, from different days if there are, in the order they happened. Painful ones are never in here.
+function wordsOfWeek(list) {
+  const fine = list.filter((x, i) => !isRaw(x.m.text) && x.m.text.trim() && list.findIndex(y => sameName(y.m.text) === sameName(x.m.text)) === i), seen = new Set(), best = [];
+  [...fine].sort((a, b) => (b.m.text.length > 24) - (a.m.text.length > 24)).forEach(x => { if(best.length < 3 && !seen.has(x.date)) { seen.add(x.date); best.push(x); } });
+  fine.forEach(x => { if(best.length < 3 && !best.includes(x)) best.push(x); });
+  const brief = text => { let out = ""; for(const part of text.match(/[^.!?]+[.!?]*/g) || [text]) { if(out && (out + part).length > 110) break; out += part; } return out.trim(); };
+  return best.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.m.at < b.m.at ? -1 : 1).map(x => ({date:x.date, text:brief(x.m.text)}));
+}
+// The week in a few plain sentences, worked out on the phone. Never how many wins or losses there were.
+function weekInWords(all, stats, dates, weekly) {
+  const out = [], tally = new Map(), folk = new Map(), add = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+  const top = map => { const [a, b] = [...map].sort((x, y) => y[1] - x[1]); return a && a[1] > 1 && (!b || a[1] > b[1]) ? a[0] : null; };
+  if(stats.avgMood !== null) out.push(["You felt on top of the world.", "You mostly felt good.", "Your mood was steady.", "It was a rough " + (weekly ? "week." : "month."), "It was a really hard " + (weekly ? "week." : "month.")][Math.round(stats.avgMood)]);
+  all.forEach(({m}) => { partsOf(m).forEach(id => add(tally, id)); (m.about || []).forEach(id => { const w = state.world.find(x => x.id === id); if(w && !w.removed && kindOf(w).person && w.named) add(folk, isRaw(m.text) ? "" : w.name); }); });
+  const part = top(tally), who = top(folk);
+  if(part) out.push({mind:"Your mind", love:"Love", people:"Family and friends", fun:"Hobbies and fun", money:"Money", work:"Work", body:"Your body"}[part] + " came up the most.");
+  if(who) out.push("You talked about " + who + " more than anyone.");
+  const rated = dates.filter(d => (state.days[d]?.night?.rating ?? null) !== null).sort((a, b) => state.days[b].night.rating - state.days[a].night.rating);
+  if(rated.length > 2 && state.days[rated[0]].night.rating > state.days[rated[1]].night.rating) out.push(new Date(rated[0] + "T12:00:00").toLocaleDateString("en-US", weekly ? {weekday:"long"} : {month:"long", day:"numeric"}) + " was your brightest day.");
+  if(!out.length && stats.daysActive) out.push(stats.daysActive === 1 ? "You wrote on one day." : "You wrote on " + stats.daysActive + " days.");
+  return out;
+}
+// The row of cards. Swipe, or tap a card for the next one.
+function weekCards(cards) {
+  const clock = state.stoneClock = state.stoneClock || {t:stillness() ? 20 : 0}, still = stillness(), away = cards.map((_, i) => i);
+  const all = cards.map((c, i) => {
+    const canvas = alive(h("canvas", {"aria-hidden":"true"}), (g, w, tall, dt) => { if(!still && i === state.sumAt) clock.t += dt; if(Math.abs(away[i]) < 1.35 && w) FACES[c.id](g, w, tall, clock.t + i * 5); });
+    canvas.fine = {win:3, struggle:3, goals:2.5, loss:2}[c.id] || 1.25; // the soft ones have nothing sharp in them, so they can be light for the phone
+    return h("section", {className:"slab slab-" + c.id, "aria-label":c.label, onClick:e => { if(!e.target.closest("button")) go(i + 1); }}, canvas, h("h2", null, c.label), h("div", {className:"slab-words"}, ...c.words),
+      c.more ? h("button", {className:"slab-more", onClick:c.more}, c.moreLabel || "Read more", ico("right")) : null);
+  });
+  const dots = cards.map(() => h("i")), row = h("div", {className:"slabs"}, ...all);
+  const spot = i => all[i].offsetLeft + all[i].offsetWidth / 2 - row.clientWidth / 2;
+  const go = i => { if(i < all.length) row.scrollTo({left:spot(i), behavior:still ? "auto" : "smooth"}); };
+  const settle = () => {
+    if(!row.clientWidth) return;
+    const wide = all[1] ? all[1].offsetLeft - all[0].offsetLeft : row.clientWidth;
+    all.forEach((el, i) => { const d = away[i] = (spot(i) - row.scrollLeft) / wide, k = Math.max(-1, Math.min(1, d)); if(!still) el.style.transform = `translateX(${k * -26}px) perspective(1000px) rotateY(${k * -14}deg) scale(${1 - .08 * Math.abs(k)})`; el.style.opacity = 1 - .45 * Math.abs(k); });
+    state.sumAt = away.reduce((best, d, i) => Math.abs(d) < Math.abs(away[best]) ? i : best, 0);
+    dots.forEach((x, i) => { x.className = i === state.sumAt ? "on" : ""; });
+  };
+  row.addEventListener("scroll", settle, {passive:true});
+  state.sumAt = Math.min(state.sumAt || 0, all.length - 1);
+  const first = state.sumAt;
+  queueMicrotask(() => { if(!row.clientWidth) return; row.scrollLeft = spot(first); settle(); }); // back to the card they came from
+  return [row, h("div", {className:"slab-dots", "aria-hidden":"true"}, ...dots)];
+}
 
 function renderSummary(wrap) {
   if(!state.summaryAnchor) state.summaryAnchor = today();
@@ -2252,25 +2369,35 @@ function renderSummary(wrap) {
     {name:"Days", icon:"sun", avg:stats.avgRating, value:d => day(d)?.night?.rating, share:v => (v + 1) / 10, word:v => v + 1 + " out of 10", color:"var(--gold)"},
   ].filter(f => f.avg !== null);
   const names = {win:"Wins", gratitude:"Grateful", struggle:"Struggles", loss:"Losses", thought:"Thoughts", rant:"Rants"};
-  const stones = [
-    ...["win", "gratitude"], "feeling", ...["struggle", "loss", "thought", "goals", "rant"],
-  ].filter(id => id === "feeling" ? feelings.length : id === "goals" ? goals.length : all.some(x => x.m.type === id)).map(id => ({id, label:{feeling:"Feeling", goals:"Goals"}[id] || names[id]}));
+  const has = id => id === "feeling" ? feelings.length : id === "goals" ? goals.length : all.some(x => x.m.type === id);
+  const stones = ["feeling", "win", "struggle", "loss", "rant", "gratitude", "thought", "goals"].filter(has).map(id => ({id, label:{feeling:"Feeling", goals:"Goals"}[id] || names[id]}));
   const open = stones.find(s => s.id === state.sumOpen);
 
-  // ─── Nothing chosen yet: just the stones ───
+  const openGoals = () => { state.view = "goals"; state.goalScope = weekly ? "weekly" : "monthly"; state.dayDate = today(); initDay(); render(); scrollTo(0, 0); };
+
+  // ─── The cards, one after the other ───
   if(!open) {
     const move = n => () => {
       const d = new Date(anchor + "T12:00:00");
       if(weekly) d.setDate(d.getDate() + 7 * n); else d.setMonth(d.getMonth() + n, 1);
-      state.summaryAnchor = dateKey(d); state.stoneClock = null; render();
+      state.summaryAnchor = dateKey(d); state.sumAt = 0; render();
     };
     wrap.appendChild(h("div", {className:"day-nav"},
       h("button", {className:"header-btn", "aria-label":"Previous " + mode, onClick:move(-1)}, ico("left")),
-      pageTitle(title, stones.length ? (isCurrent ? "What it's made of" : "What it was made of") : ""),
+      pageTitle(title),
       h("button", {className:"header-btn", "aria-label":"Next " + mode, ...(isCurrent ? {disabled:""} : {}), onClick:() => { if(!isCurrent) move(1)(); }}, ico("right"))));
-    wrap.appendChild(stones.length ? stoneField(stones, id => show(id)()) : empty("Nothing here yet."));
+    const glance = weekInWords(all, stats, dates, weekly), dayOf = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", weekly ? {weekday:"long"} : {month:"long", day:"numeric"});
+    const cards = [
+      glance.length ? {id:"week", label:"At a glance", words:glance.map(x => h("p", null, x)), more:has("feeling") ? show("feeling") : null, moreLabel:"How you felt"} : null,
+      ...stones.filter(s => s.id !== "feeling").map(({id, label}) => {
+        if(id === "goals") return {id, label, words:goals.slice(0, 4).map(g => h("p", {className:"slab-goal" + (g.done ? " done" : "")}, h("i", {"aria-label":g.done ? "Done" : "Open"}, g.done ? ico("check") : null), h("span", null, g.text || "Untitled"))), more:openGoals, moreLabel:"Open goals"};
+        const said = wordsOfWeek(all.filter(x => x.m.type === id));
+        return {id, label, words:said.length ? said.map(x => h("p", null, h("small", null, dayOf(x.date)), h("span", null, x.text))) : [h("p", null, h("span", null, "Something heavy. It stays covered here."))], more:show(id)};
+      }),
+    ].filter(Boolean);
+    wrap.append(...(cards.length ? weekCards(cards) : [empty("Nothing here yet.")]));
     wrap.appendChild(h("div", {className:"switch quiet"}, ...["week","month"].map(m => h("button", {className:mode === m ? "on" : "", "aria-pressed":String(mode === m),
-      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.stoneClock = null; render(); }}, m === "week" ? "Week" : "Month"))));
+      onClick:() => { if(mode === m) return; state.summaryMode = m; state.summaryAnchor = today(); state.sumAt = 0; render(); }}, m === "week" ? "Week" : "Month"))));
     return;
   }
 
@@ -2290,7 +2417,7 @@ function renderSummary(wrap) {
         })), weekly ? weekLetters() : null) : null);
   } else if(open.id === "goals") {
     page(...goals.slice(0, 5).map(g => h("div", {className:"goal"}, h("span", {className:"tick" + (g.done ? " on" : "")}, g.done ? ico("check") : null), h("div", {className:"goal-text" + (g.done ? " done" : "")}, g.text || "Untitled"))),
-      h("button", {className:"link more", onClick:() => { state.view = "goals"; state.goalScope = weekly ? "weekly" : "monthly"; state.dayDate = today(); initDay(); render(); scrollTo(0, 0); }}, goals.length > 5 ? "See all" : "Open goals"));
+      h("button", {className:"link more", onClick:openGoals}, goals.length > 5 ? "See all" : "Open goals"));
   } else page(smallCards(all.filter(x => x.m.type === open.id).slice(0, MOST_LIGHTS).map(({m, date}) => ({id:m.id, text:isRaw(m.text) ? COVERED : m.text, date})), state.sumCard = state.sumCard || {open:null}));
 }
 
@@ -3765,7 +3892,7 @@ function alive(canvas, step) {
   const frame = now => {
     if(!canvas.isConnected) { if(!seen) requestAnimationFrame(frame); return; } // the page has moved on
     seen = true;
-    const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
+    const w = canvas.clientWidth, tall = canvas.clientHeight, dpr = Math.min(canvas.fine || 3, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000 || 0);
     before = now;
     if(canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(tall * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(tall * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
