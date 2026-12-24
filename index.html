@@ -3977,12 +3977,99 @@ const TRAIN = {
   ember:b => { const times = [.7, 1.3, 1.9, 2.5, 3.1], jab = side => [[.3, 110 + side * 16, 100], ...times.flatMap((t, i) => i % 2 === (side < 0 ? 1 : 0) ? [[t - .15, 110 + side * 13, 96], [t, 110 + side * 58, 92], [t + .3, 110 + side * 58, 92], [t + .5, 110 + side * 16, 100]] : []), [4, 110 + side * 16, 100]]; return {...b, L:jab(-1), R:jab(1), body:[[.3, 0, 4], ...times.flatMap((t, i) => { const s = i % 2 ? -1 : 1; return [[t - .15, -2 * s, 5], [t, 5 * s, 6, 4 * s], [t + .3, 5 * s, 6, 4 * s]]; }), [4]], fx:["", times.map((t, i) => { const s = i % 2 ? -1 : 1; return '<g transform="translate(' + (110 + s * 58) + ' 92) scale(' + s + ' 1)">' + fx("reach", '<path style="fill:#ff8a2b" d="M0-9Q26-24 58-16Q46-6 60 2Q42 6 46 18Q18 18 0 9Z"/><path style="fill:#ffd24a" d="M0-5Q22-12 38-8Q30 0 34 5Q14 8 0 5Z"/>', t - .5, "animation-duration:.5s") + '</g>'; }).join("")]}; },
   tea:b => curls({...b, hide:""}, [["L", "10-11", 0], ["R", "12-14", 0]], {L:[72, 114], R:[148, 118], high:70}), cabbages:b => lifting(b, LOADS.crate(), {top:4}),
 };
-// What someone takes in their hand and brings to you on a hard day. Everyone else puts a hand on their heart.
+// What each of them really does on a hard day. Nobody cheers you up: they stop, put down whatever they fight, play or show off with, and stay with you.
+// Athletes and protectors go down on one knee, others sit down on the floor, and some give you the one thing they have. Whoever isn't here puts a hand on their heart.
+const soft01 = (t, from, long) => { const p = Math.max(0, Math.min(1, (t - from) / long)); return p * p * (3 - 2 * p); };
+// Their own legs bend, so nothing is added. "knee": one foot steps out and the other knee goes to the floor. "sit": legs crossed on the floor.
+const goDown = (how, at = 1.1, more) => ({body:[[at - .2], [at + .8, 0, how === "sit" ? 11 : 9], [2.9, 0, how === "sit" ? 11 : 9, -2], [4, 0, how === "sit" ? 11 : 9]], also:find => {
+  const legs = [...find("0")[0].ownerSVGElement.querySelectorAll("path")].filter(p => !p.closest("[data-extra]") && /^M[\d.]+ 12[2-6](v1[24]|L[\d.]+ 1[34]\d)/.test(p.getAttribute("d") || "")), hips = legs.flatMap(p => [...p.getAttribute("d").matchAll(/M([\d.]+) ([\d.]+)/g)].map(m => [+m[1], +m[2]])).slice(0, 2), other = more && more(find);
+  return (t, on, extra) => {
+    const p = soft01(t, at, .8), down = (how === "sit" ? 11 : 9) * p, mix = (a, b) => (a + (b - a) * p).toFixed(1), step = 5 * Math.sin(p * Math.PI);
+    const bend = ([x, y], knee, foot, toe, lift) => "M" + x + " " + (y + down).toFixed(1) + "L" + mix(x, knee[0]) + " " + mix(133, knee[1]) + "L" + mix(x, foot[0]) + " " + (+mix(140, foot[1]) - lift).toFixed(1) + "L" + mix(x, toe[0]) + " " + (+mix(140, toe[1]) - lift).toFixed(1);
+    const d = how === "sit" ? [bend(hips[0], [80, 135], [108, 141], [114, 141], 0), bend(hips[1], [140, 135], [112, 141], [106, 141], 0)] : [bend(hips[0], [83, 128], [83, 140], [77, 140], step), bend(hips[1], [122, 140], [137, 140], [140, 135], 0)];
+    legs.forEach((leg, i) => leg.setAttribute("d", legs.length > 1 ? d[i] || "M0 0" : i ? "M0 0" : d.join("")));
+    if(other) other(t, on, extra);
+  };
+}});
+const FLOWER = c => line("#5fae5a", "M0 0Q3-12 0-24", 3) + item("#6cc070", "M1-9Q10-18 15-10Q9-4 1-9Z") + [0, 72, 144, 216, 288].map(a => '<g transform="translate(0 -28) rotate(' + a + ')">' + item(c, "M0-1Q-7-9 0-13Q7-9 0-1Z") + '</g>').join("") + '<circle style="fill:#ffd24a;stroke-width:1.800" cy="-28" r="4"/>';
+const slideIn = (part, spot, at) => [part, spot, [at], [at + .4, 0, 0, 0, .05, 1], [at + .42, 0, 0, 0, .05, 0], [4, 0, 0, 0, .05, 0]];
+const under = at => ["+", [110, 60], [0, 0, 0, 0, .94, 0], [at, 0, 0, 0, .94, 0], [at + .04, 0, 0, 0, 1, 1], [4]]; // the hair stays out of sight until the helmet lifts
+const OPEN_ARMS = {L:[[.3], [1.3, 62, 92], [4, 60, 90]], R:[[.3], [1.3, 158, 92], [4, 160, 90]], body:[[.3], [1.3, 0, -1, 0], [2.6, 0, 2, 2], [4, 0, 1, 0]]};
+const ON_HEART = (at = 1.6) => ({R:[[at - .6], [at, 116, 100], [4, 116, 100]]});
 const BRINGS = {
-  tea:(b) => ({...b, hide:"12-14", hold:[["L", "10-11", 0]], L:[[.4], [1.5, 84, 104], [4, 84, 104]], look:{"10-11":[[.4, 1, 1], [1.5, 1.35, 1]]}}), cook:b => ({...b, hide:"4.1", hold:[["L", "8-11", 0]], L:[[.4], [1.5, 88, 102], [4, 88, 102]], look:{"8-11":[[.4, 1, 1], [1.5, 1.25, 1]]}}),
+  tea:b => ({...b, hide:"12-14", hold:[["L", "10-11", 0]], L:[[.4], [1.5, 84, 104], [4, 84, 104]], look:{"10-11":[[.4, 1, 1], [1.5, 1.35, 1]]}}), cook:b => ({...b, hide:"4.1", hold:[["L", "8-11", 0]], L:[[.4], [1.5, 88, 102], [4, 88, 102]], look:{"8-11":[[.4, 1, 1], [1.5, 1.25, 1]]}}),
   navigator:b => ({...b, add:sized(MEALS.fruit, 1.3), hold:[["R", "+", [2, 8]]], R:[[0, 130, 116], [.5, 130, 116], [1.5, 118, 104], [4, 118, 104]]}),
   // The hat comes off
   sailor:b => ({...b, R:[[.3], [.85, 143, 53], [1, 143, 53], [1.55, 166, 84], [2.1, 134, 102], [4, 134, 102]], pick:[["R", "3.7", [143, 53], [0, 0], .95]], turn:{"3.7":[[.95, 0], [2.1, -14]]}}), musician:b => ({...b, R:[[.3], [.85, 127, 5], [1, 127, 5], [1.55, 172, 66], [2.1, 132, 112], [4, 132, 112]], pick:[["R", "7.2", [127, 5], [0, 0], .95]], turn:{"7.2":[[.95, 0], [2.1, -18]]}}),
+  // The helmet comes off, and he takes a knee, as they do when someone is hurt
+  football:b => ({...b, ...goDown("knee", 1.2), hide:null, at:"5.8", add:BARE(["#1c1716"]) + CROPPED + '</g>', pick:[["LR", "5.8-10", [110, 64], [0, 0], .7]], fly:[["5.8-10", [110, 64], 2.1, "LR", 2.13, [-31, 47], 0, 0]], look:{"5.8-10":[[1.2, 1, 1], [2, .86, 1]]}, grow:[under(.78)], move:[["5.11", [138, 108], [0, 30, 25, 24], [4, 30, 25, 24]]],
+    L:[[.2], [.6, 88, 64], [.72, 88, 64], [1.1, 86, 26], [2.05, 60, 111, 1], [4, 62, 104, 1]], R:[[.2], [.6, 132, 64], [.72, 132, 64], [1.1, 130, 26], [2.05, 98, 111, 1], [2.15, 98, 111, 1], [2.7, 118, 102], [4, 118, 102]]}),
+  hoops:b => ({...b, ...goDown("knee", .8), hide:null, add:null, freeze:"11", move:[["11", [156, 0], [0, 0, 130], [4, 0, 130]]], R:[[.5], [1.6, 153, 118, 1], [4, 153, 118, 1]], L:[[.8], [1.7, 86, 112], [4, 86, 112]]}),
+  soccer:b => ({...b, ...goDown("knee", .8), feet:"4", hide:null, freeze:"11", move:[["11", [152, 118], [0, 4, 11], [4, 4, 11]]], ...ON_HEART(1.7), L:[[.8], [1.7, 82, 112], [4, 82, 112]]}),
+  sprint:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7), L:[[.8], [1.7, 82, 112], [4, 82, 112]]}), lift:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7), L:[[.8], [1.7, 84, 112], [4, 84, 112]]}),
+  // Shields, hammers, swords and bows are put down
+  guardian:b => ({...b, ...goDown("knee", 1.4), hide:null, freeze:"12", hold:[["R", "12", 0]], fly:[["12", 0, 1.25, "R", 1.28, [18, 10], 0, 0]], hits:[[1.27, 0, 2]], R:[[.4], [1.2, 162, 116], [1.32, 162, 116], [2.2, 116, 100], [4, 116, 100]]}),
+  thunder:b => ({...b, ...goDown("knee", 1.4), hide:null, freeze:"14", hold:[["R", "14.1-2", [146, 72]]], turn:{"14.1-2":[[.3, 0], [1.2, 165], [4, 165]]}, R:[[0, 146, 72], [.3, 146, 72], [1.2, 152, 98, 1], [4, 152, 98, 1]], hits:[[1.22, 0, 4]]}),
+  swordsman:b => ({...b, ...goDown("sit", 1.5), hide:"13", freeze:"8", hold:[["L", "8.0", 0], ["R", "8.1", 0]], turn:{"8.0":[[.3, 0], [1.2, -55]], "8.1":[[.3, 0], [1.2, 55]]}, fly:[["8.0", 0, 1.3, "L", 1.33, [-9, 27], 0, 0], ["8.1", 0, 1.3, "R", 1.33, [9, 27], 0, 0]],
+    L:[[.3], [1.2, 70, 137, 1], [1.4, 70, 137, 1], [2.2, 88, 116], [4, 88, 116]], R:[[.3], [1.2, 150, 137, 1], [1.4, 150, 137, 1], [2.2, 132, 116], [4, 132, 116]]}),
+  archer:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7)}), flyer:b => ({...b, ...goDown("knee", .8), ...ON_HEART(1.7)}),
+  // The claws slide back in, and he sits down
+  claws:b => ({...b, ...goDown("sit", 1.3), hide:null, freeze:"9", split:"9.1", with:{L:"9.1.0-2,9.2", R:"9.1.3-5,9.3"}, grow:[slideIn("9.1.0-2", [69, 91], .6), slideIn("9.1.3-5", [151, 91], .6)], L:[[1.1], [2.1, 86, 116], [4, 86, 116]], R:[[1.1], [2.1, 134, 116], [4, 134, 116]]}),
+  // The claws go in, and the arms cross over the heart
+  panther:b => ({...b, hide:null, freeze:"4", split:"4.4", with:{L:"4.4.0-2", R:"4.4.3-5"}, grow:[slideIn("4.4.0-2", [78, 92], .5), slideIn("4.4.3-5", [142, 92], .5)], L:[[.9], [1.6, 123, 97], [4, 123, 97]], R:[[.9], [1.6, 97, 97], [4, 97, 97]], body:[[1.3], [2, 0, 3, 0], [2.7, 0, 5, 0], [3.4, 0, 3, 0], [4, 0, 3]]}),
+  // The giant calms down and is a man again
+  giant:b => ({...b, stiff:null, off:null, add:HANDS.giant.add, at:"3", freeze:"3", move:[["3", [110, 141], [0], [.5, 0, 0, 0, 1.03], [.9, 0, 0, 0, .98], [1.3, 0, 0, 0, .9], [1.7, 0, 0, 0, .7, 1], [2, 0, 0, 0, .62, 0], [4, 0, 0, 0, .62, 0]], ["+", [110, 141], [0, 0, 0, 0, 1.45, 0], [1.5, 0, 0, 0, 1.45, 0], [1.75, 0, 0, 0, 1.25, 1], [2.2], [2.9, 0, 0, -2], [3.5, 0, 0, 1], [4]]]}),
+  // The gold goes out, and he comes down to you
+  powerUp:b => ({...b, ...goDown("knee", 1.6), at:"13", add:'<g style="--hair:#26222c">' + TALL + '</g>', grow:[["13", [110, 50], [.4], [.9, 0, 0, 0, 1.05, 1], [1.3, 0, 0, 0, .94, 0], [4, 0, 0, 0, .94, 0]], ["+", [110, 50], [0, 0, 0, 0, .96, 0], [.9, 0, 0, 0, .96, 0], [1.2, 0, 0, 0, 1, 1], [4]]], ...ON_HEART(2.5)}),
+  // Too proud to say anything, but he sits down and stays
+  rival:b => ({...b, ...goDown("sit", .9), L:[], R:[]}),
+  // A mask comes off for someone they trust
+  swinger:b => ({...b, at:"3.1.4", add:softFace(BARE(["#5a3b28"], "#f2cba4") + '<g transform="translate(-4 4)">' + HEAD() + TOUSLED + '</g></g>'), pick:[["L", "3.1.4-5", [92, 52], [0, 0], .8]], look:{"3.1.4-5":[[1.2, 1, 1], [2, .62, 1]]}, grow:[under(.84)], L:[[.3], [.7, 92, 52], [.82, 92, 52], [1.3, 72, 26], [2, 76, 96], [4, 76, 96]]}),
+  inventor:b => ({...b, freeze:"2,2.2", at:"2.2.7", add:'<path style="fill:#f0c9a2" d="M96 54Q110 46 124 54L121 71Q110 82 99 71Z"/><g class="face"><path d="M104 60v3M116 60v3M105 69q5 4 10 0"/></g>', grow:[["2.2.7-9", [110, 62], [.5], [1.1, 0, -23, 0, .86], [4, 0, -23, 0, .86]]], move:[["2", [110, 140], [.3], [1.6, 0, 8], [4, 0, 8]]], ...ON_HEART(2.2)}),
+  magnet:b => ({...b, freeze:"12-13", at:"10", add:BARE(["#dcd9d4"]) + SMOOTH + '</g>', pick:[["R", "10-11", [128, 48], [0, 0], 1.5]], look:{"10-11":[[1.7, 1, 1], [2.5, .8, 1]]}, grow:[under(1.55)], move:[["12", [110, 80], [.4], [1.2, 0, 48], [4, 0, 48]], ["13", [110, 50], [.4], [1.3, 0, 87], [4, 0, 87]]], L:[[0, 74, 86], [.4, 74, 86], [1.3, 86, 114], [4, 86, 114]], R:[[.4], [1.35, 128, 48], [1.52, 128, 48], [1.9, 152, 34], [2.6, 142, 100], [4, 142, 100]]}),
+  // Whoever flies or rides comes down to where you are
+  android:b => ({...b, ...goDown("knee", 1.5), freeze:"3", move:[["3", [110, 100], [.3], [1.5, 0, 10], [4, 0, 10]]], ...ON_HEART(2.4)}),
+  air:b => ({...b, hide:"5.1.0-1", freeze:"5,5.0", move:[["5.1", [110, 130], [.4], [1.5, 0, 26], [4, 0, 26]], ["5.0", [110, 141], [.4], [1.35, 0, 0, 0, .1, .6], [1.45, 0, 0, 0, .05, 0], [4, 0, 0, 0, .05, 0]]], L:[[1.4], [2.1, 107, 103], [4, 107, 103]], R:[[1.4], [2.1, 113, 103], [4, 113, 103]], body:[[1.9], [2.6, 0, -1.5], [3.3, 0, 1], [4]]}),
+  tiny:b => ({...b, move:[["4.5", [114, 100], [.5], [1.3, -44, 42, 0, 1.9, 1, 30], [4, -44, 42, 0, 1.9]]], hits:[[1.3, 0, 3]], R:[[1.4], [2.1, 114, 101], [4, 114, 101]]}),
+  wings:b => ({...b, ...goDown("knee", 1.1, find => { const pair = find("4.0")[0]; pair.style.cssText = "transform-box:view-box;transform-origin:0 0"; return t => { const k = 1 - .5 * soft01(t, .4, 1); pair.setAttribute("transform", "translate(110 " + (12 * (1 - k)).toFixed(1) + ") scale(" + k.toFixed(3) + " 1) translate(-110 0)"); }; }), freeze:"4,4.0", ...ON_HEART(2)}),
+  professor:b => ({...b, body:[[0, 40], [.3, 40], [1.4, -3, 0, -3], [1.8], [4]], R:[[0, 138, 106], [1.6, 138, 106], [2.3, 116, 100], [4, 116, 100]]}),
+  // The little warmth, water or life they have in their hands
+  ember:b => ({...b, hide:"7.0-1", freeze:"7", with:{R:"7.2-3"}, grow:[["7.2-3", [156, 103], [0, 0, 0, 0, .05, 0], [1.1, 0, 0, 0, .05, 0], [1.2, 0, 0, 0, .15, 1], [1.6, 0, 0, 0, .66, 1], [1.9, 0, 0, 0, .5, 1], [2.3, 0, 0, 0, .6, 1], [2.7, 0, 0, 0, .52, 1], [3.2, 0, 0, 0, .6, 1], [4, 0, 0, 0, .55, 1]]], R:[[0, 134, 112], [.4, 134, 112], [1.1, 140, 102], [4, 140, 102]], L:[[.4], [1.1, 88, 114], [4, 88, 114]]}),
+  tide:b => ({...b, at:null, add:'<circle style="fill:#5cc0ee;stroke:none;opacity:.45" r="15"/><circle style="fill:#9fdcf7;stroke:none;opacity:.7" r="9"/><circle style="fill:#f0fbff;stroke:none" r="4"/>', move:[["+", [0, 0], [0, 150, 141, 0, .2, 0], [.4, 150, 141, 0, .2, 0], [.7, 150, 139, 0, .6, 1], [1.6, 138, 100, 0, 1, 1], [2.3, 138, 101, 0, 1.15, 1], [3, 138, 101, 0, 1, 1], [4, 138, 101, 0, 1.12, 1]]], R:[[.3], [.7, 146, 114], [1.6, 136, 104], [4, 136, 104]], L:[[.3], [1.1, 88, 114], [4, 88, 114]]}),
+  scholar:b => ({...b, add:FLOWER("#f7a8c8"), hold:[["R", "+", [0, -2]]], look:{"+":[[.8, .05, 0], [.9, .1, 1], [1.9, 1.15, 1], [2.2, 1.05, 1]]}, R:[[.2], [.8, 140, 104], [4, 140, 102]], L:[[.4], [1.1, 88, 114], [4, 88, 114]]}),
+  scarlet:b => ({...b, at:null, add:'<circle style="fill:#ff4f63;stroke:none;opacity:.22" r="17"/><circle style="fill:#ff8a8f;stroke:none;opacity:.55" r="9"/><circle style="fill:#fff0e6;stroke:none" r="4"/>', grow:[["+", [0, 0], [0, 110, 100, 0, .1, 0], [1.1, 110, 100, 0, .1, 0], [1.2, 110, 100, 0, .2, 1], [2, 110, 98, 0, 1.1, 1], [2.7, 110, 98, 0, .92, 1], [3.4, 110, 98, 0, 1.08, 1], [4, 110, 98]]], L:[[.3], [1.1, 97, 106], [4, 97, 106]], R:[[.3], [1.1, 123, 106], [4, 123, 106]]}),
+  // He plants a seed next to you
+  sniper:b => ({...b, at:null, add:FLOWER("#ffb347"), move:[["+", [0, 0], [0, 158, 141, 0, .02, 0], [1.5, 158, 141, 0, .02, 0], [1.6, 158, 141, 0, .1, 1], [2.7, 158, 141, 0, 1.3, 1], [3, 158, 141, 0, 1.2, 1], [4, 158, 141, 0, 1.22, 1]]], R:[[.3], [1.1, 154, 130, 1], [1.4, 154, 130, 1], [2.2, 116, 100], [4, 116, 100]]}),
+  // A bandaged heart out of the bag
+  doctor:b => ({...b, add:heartOf("doctor"), pick:[["R", "+", [0, 0], [164, 116], 1]], look:{"+":[[.9, .3, 0], [1.05, .6, 1], [1.8, 1.25, 1]]}, R:[[.3], [.9, 162, 116], [1.05, 162, 116], [1.8, 134, 98], [4, 134, 98]]}),
+  cabbages:b => ({...b, pick:[["R", "12-13", [126, 85], [0, 0], 1]], body:[[.3], [.9, 10, 0, 6], [1.1, 10, 0, 6], [1.9], [4]], R:[[.3], [.9, 176, 85], [1.05, 176, 85], [1.9, 130, 104], [4, 130, 104]], L:[[.3], [1.1, 88, 114], [4, 88, 114]]}),
+  // A seat for you comes out of the ground
+  earth:b => ({...b, hide:"11-12", at:null, add:item("#97897a", "M-22 0L-20-17Q-14-23 0-22Q16-23 20-16L23 0Z") + '<path class="soft" d="M-12-14L-4-10M7-15L12-8"/>', move:[["+", [0, 0], [0, 162, 141, 0, .05, 0], [1.05, 162, 141, 0, .05, 0], [1.1, 162, 141, 0, .15, 1], [1.4, 162, 141, 0, 1.1, 1], [1.6, 162, 141], [4, 162, 141]]], L:[[.3], [.8, 84, 82], [1.05, 82, 112], [4, 86, 114]], R:[[.3], [.8, 136, 82], [1.05, 138, 112], [1.7, 146, 104], [4, 146, 104]], body:[[.3], [.8, 0, -2], [1.05, 0, 7], [1.3, 0, 7], [1.9, 0, 1, 2], [4, 0, 1, 2]], hits:[[1.05, 0, 3]]}),
+  // Room for you on the rock: two pats, come sit here
+  fisher:b => ({...b, body:[[.3], [1, -12, 0, -2], [4, -12, 0, 0]], R:[[.8], [1.4, 136, 98], [1.6, 136, 108], [1.8, 136, 99], [2, 136, 108], [2.2, 136, 101], [2.4, 136, 108], [4, 136, 108]]}),
+  spark:b => ({...b, ...goDown("sit", .8), ...ON_HEART(1.8)}), spy:b => ({...b, ...goDown("sit", .8), ...ON_HEART(1.8)}), sister:b => ({...b, ...goDown("sit", .8), ...ON_HEART(1.8)}),
+  // A fist held out to yours
+  runner:b => ({...b, fists:"L", fist:5.5, L:[[.3], [.9, 82, 104], [1.4, 56, 90], [2.3, 58, 90], [4, 56, 90]], R:[[.3], [1, 90, 116], [4, 90, 116]], body:[[.3], [1.4, -2, 0, -4], [4, -2, 0, -3]]}),
+  // Hugs
+  builder:b => ({...b, L:[[.3], [1.3, 40, 82], [4, 42, 84]], R:[[.3], [1.3, 180, 82], [4, 178, 84]]}), boomerang:b => ({...b, ...OPEN_ARMS}), helmsman:b => ({...b, fists:"L", fist:7, L:[[.4], [1.4, 60, 96], [4, 60, 95]], R:[], body:[[.4], [1.4, -2, 0, -4], [4, -2, 0, -3]]}),
+  // The metal hand is held out, open
+  silverArm:b => ({...b, freeze:"8", grow:[["8.0-4", [126, 98], [.4], [1.5, 0, 0, 74], [4, 0, 0, 72]]], L:[[.4], [1.3, 88, 114], [4, 88, 114]]}),
+};
+// Animals just lie down next to you. The cat closes its eyes slowly and opens them again: that is how cats say they trust you.
+const morph = (a, b, p) => { const to = b.match(/-?[\d.]+/g); let i = 0; return a.replace(/-?[\d.]+/g, n => (+n + (to[i++] - n) * p).toFixed(1)); };
+const LIES_DOWN = {
+  cat:{hide:"7", also:find => {
+    const [tail] = find("3"), [body] = find("4"), [paws] = find("5"), [head] = find("6"), eyes = head.querySelector(".face path"); [tail, head].forEach(el => { el.style.animation = "none"; }); eyes.parentNode.style.animation = "none";
+    return t => {
+      const p = soft01(t, .5, 1.3), low = soft01(t, .8, 1.4), breath = Math.sin(t * 2.2) * 1.2 * p, shut = soft01(t, 2.5, .5) * (1 - soft01(t, 3.5, .5));
+      body.setAttribute("d", morph("M84 140C78 102 92 84 110 84C128 84 142 102 136 140Z", "M66 141C62 116 84 " + (103 - breath) + " 118 " + (102 - breath) + "C152 " + (102 - breath) + " 170 116 164 141Z", p));
+      tail.setAttribute("d", morph("M134 126C160 128 163 106 151 99", "M158 134C186 142 178 122 190 124", p)); paws.setAttribute("d", morph("M101 140L101 131M119 140L119 131", "M60 140L78 140M56 136L72 136", p));
+      head.setAttribute("transform", "translate(" + (-28 * low).toFixed(1) + " " + (46 * low + breath * .3).toFixed(1) + ") rotate(" + (-5 * low).toFixed(1) + " 110 70)");
+      eyes.setAttribute("d", morph("M100 67Q100 69 100 71M120 67Q120 69 120 71", "M96.500 68Q100 73 103.500 68M116.500 68Q120 73 123.500 68", shut));
+    };
+  }},
+  bison:{in:"4", off:"4.0", freeze:"4,4.1", body:[[.4], [1.7, 0, 17], [2.6, 0, 18], [3.4, 0, 17], [4, 0, 17]]},
+  lemur:{in:"3", freeze:"3", grow:[["3.6-7", [110, 110], [.5], [1.4, 0, 6, 0, 1.6], [4, 0, 6, 0, 1.6]]], body:[[.4], [1.4, 0, 3], [2.6, 0, 4], [4, 0, 3]]},
 };
 // How they are glad about a win. "own" is their own move. Whoever isn't here throws both arms up.
 const CHEERS = {
@@ -4000,6 +4087,7 @@ const CHEERS = {
 // What disappears for a quiet log: a finish line, magic, a burning foot, stones in the air.
 const AWAY = {sprint:"6,7.3", scarlet:"3.8-9", runner:"5.2.1", cook:"4.1,8-11"};
 function doing(who, move) {
+  if(move === "here" && LIES_DOWN[who]) return {calm:true, front:false, fx:["", ""], body:[[0], [4]], ...LIES_DOWN[who]};
   if(who === "lemur" && move === "eat") return {in:"3", calm:true, body:again(3, 1, t => [[.5 + t], [.9 + t, 0, 3], [1.1 + t, 0, 3], [1.4 + t]]), grow:[["3.6-7", [110, 110], [0], ...again(3, 1, (t, i) => { const s = 1 - i * .25; return [[.5 + t, 0, 0, 0, s], [.9 + t, 0, -14, 0, s], [1.1 + t, 0, -14, 0, s - .25 - (i > 1 ? .2 : 0), i > 1 ? 0 : 1], [1.4 + t, 0, 0, 0, s - .25, i > 1 ? 0 : 1]]; })]]};
   const own = who === "flyer" && !["train", "cheer", "signature"].includes(move) ? HANDS.landed : HANDS[who];
   if(!own || ["lean", "heavy"].includes(move) || move === "warm" && !["lift", "archer"].includes(who)) return null;
@@ -4026,7 +4114,7 @@ function doing(who, move) {
   }
   // A deep breath: the arms go out and up, the chest opens, and everything sinks down again.
   if(move === "power") return {...base, front:false, ...(fore || stiff ? {} : {L:[[.3], [1.1, mid - 48, 84], [1.7, mid - 38, 46], [2, mid - 38, 46], [2.8, mid - 34, 104], [3.4]], R:[[.3], [1.1, mid + 48, 84], [1.7, mid + 38, 46], [2, mid + 38, 46], [2.8, mid + 34, 104], [3.4]]}), body:[[.2], [.6, 0, 3], [1.7, 0, -4], [2, 0, -4], [2.8, 0, 4], [3.5]]};
-  if(move === "here") return BRINGS[who] ? {...BRINGS[who]({...base, front:false}), body:[[.3], [1.5, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]], fx:["", ""]} : {...base, front:false, ...(stiff ? {} : fore ? {L:[[.3], [1.3, 60, 114], [4, 60, 114]], R:[[.3], [1.3, 160, 114], [4, 160, 114]]} : {[hand]:[[.4], [1.3, mid - 4 * s, 100], [4, mid - 4 * s, 100]]}), body:[[.3], [1.4, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]]};
+  if(move === "here") return BRINGS[who] ? {body:[[.3], [1.5, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]], fx:["", ""], ...BRINGS[who]({...base, front:false})} : {...base, front:false, ...(stiff ? {} : fore ? {L:[[.3], [1.3, 60, 114], [4, 60, 114]], R:[[.3], [1.3, 160, 114], [4, 160, 114]]} : {[hand]:[[.4], [1.3, mid - 4 * s, 100], [4, mid - 4 * s, 100]]}), body:[[.3], [1.4, 0, 1, -3], [2.6, 0, 2, -3], [4, 0, 1, -3]]};
   // Both hands on the chest, and out comes a heart, made of what they are made of. It beats twice.
   if(move === "love") { const cup = side => [[.3], [.8, mid + 5 * side, 100], [1.2, mid + 5 * side, 100], [1.9, mid + 17 * side, 111], [4, mid + 17 * side, 111]]; return {...base, ...(stiff || fore ? {} : {L:cup(-1), R:cup(1)}), add:heartOf(who), fx:[rise(() => sized(heartOf(who), .5), 4), ""], body:[[.3], [1.1, 0, 2], [1.9, 0, -1], [2.6, 0, 1], [4]],
     grow:[["+", [0, 0], [0, mid, 100, 0, .1, 0], [1, mid, 100, 0, .1, 0], [1.15, mid, 100, 0, .5, 1], [1.9, mid, 104, 0, 1.7], [2.15, mid, 104, 0, 1.45], [2.35, mid, 104, 0, 1.7], [2.6, mid, 104, 0, 1.45], [3, mid, 104, 0, 1.5], [3.2, mid, 104, 0, 1.72], [3.5, mid, 104, 0, 1.5], [4, mid, 104, 0, 1.5]]]}; }
