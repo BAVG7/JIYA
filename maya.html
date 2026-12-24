@@ -856,18 +856,31 @@ html[data-place="world"]{--bit:color-mix(in srgb,var(--teal) 86%,#fff)}
 .cast-one .scene{width:100%;margin:0}.cast-one .scene svg{overflow:hidden}
 .cast-one[aria-pressed="false"],.cast-one.off{opacity:.45;filter:grayscale(1)}.cast-one[aria-pressed="false"] .scene *,.cast-one.off .scene *{animation-play-state:paused}
 /* Writing */
-.modal.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink)}.writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
-.writing .step .btn-skip{margin-top:4px}.writing .btn.waits{opacity:.45}
+.modal.writing{--dawn-text:var(--gold);--mic:var(--honey);--mic-ink:var(--honey-ink);--text2:#d3c6ba;--sheet:rgba(255,226,186,.115);--sheet-edge:rgba(255,214,150,.3);--shade:0 16px 40px -20px rgba(0,0,0,.7);--under:#241a26;background:linear-gradient(#17131f,#2a1d2b 42%,#4a2f33 80%)}
+html[data-theme="light"] .modal.writing{--gold:#714708;--text2:#4e4338;--sheet:rgba(255,253,248,.93);--sheet-edge:rgba(190,130,50,.42);--shade:0 14px 34px -16px rgba(120,76,24,.5);--under:#fffaf2;background:linear-gradient(#cfe4ea,#f6ebd8 40%,#fdd9ae 80%)}
+html[data-sky="night"] .modal.writing{background:linear-gradient(#12111f,#1f1b36 42%,#383158 80%)}html[data-sky="night"][data-theme="light"] .modal.writing{background:linear-gradient(#cdd3ee,#e9e5f4 40%,#d6cdec 80%)}
+.writing .step{margin-top:min(5vh,40px)}.writing .step textarea{line-height:1.55}
+.paper,.writing .step textarea.quiet{background:var(--sheet);box-shadow:var(--shade)}.paper{margin-top:20px;border:1px solid var(--sheet-edge);border-radius:28px;transition:border-color .4s,box-shadow .4s}
+.paper:focus-within,.paper.on{border-color:color-mix(in srgb,var(--honey) 75%,transparent);box-shadow:var(--shade),0 0 34px -4px color-mix(in srgb,var(--honey) 38%,transparent)}
+.writing .step .paper textarea{display:block;margin:0;padding:18px 20px 4px;background:none;border:0;box-shadow:none}
+.paper-foot{display:flex;align-items:center;gap:12px;min-height:66px;padding:4px 10px 10px 20px}.paper-says{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-width:0}.paper .note-says{text-align:left;line-height:1.35}.paper .note-more .link{min-height:44px}
+.paper .note-mic{flex:none;width:52px;height:52px;font-size:22px}.paper.on .note-mic{animation:note-glow 2.4s ease-in-out infinite}.paper.busy .note-mic{opacity:.5}
+.writing .btn{transition:opacity .45s,visibility .45s}.writing .btn.waits,.writing.talking .step>.btn{opacity:0;visibility:hidden}
+.writing .step .btn-skip{margin-top:12px;color:var(--text);font-weight:600}.writing .step .btn-self{background:var(--sheet);border:1px solid var(--sheet-edge)}
 .write-said{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px auto 0;max-width:320px;text-align:center;font-size:16px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere}
 .write-kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
-.write-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(96px,15dvh,122px);padding:10px 8px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 32%,transparent);background:radial-gradient(90% 90% at 50% 12%,rgba(var(--c),.24),rgba(var(--c),.08) 72%,rgba(var(--c),.05));transition:transform .25s,opacity .3s,box-shadow .3s}
-.write-kind .ico{margin-bottom:5px;font-size:24px;color:color-mix(in srgb,rgb(var(--c)) 84%,#fff)}html[data-theme="light"] .write-kind .ico{color:color-mix(in srgb,rgb(var(--c)) 52%,#2a1c10)}
-.write-kind b{font-size:17px;font-weight:600}.write-kind small{font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 72%,transparent)}
-.write-kind.on{transform:scale(1.03);background:rgba(var(--c),.42);box-shadow:0 0 34px 2px rgba(var(--c),.35)}.write-kinds:has(.on) .write-kind:not(.on){opacity:.45}
-.step .write-cats .pill{border:1px solid transparent}.step .write-cats .pill .ico{color:var(--c)}.step .write-cats .pill.on{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
-.write-more{margin-top:8px}.write-more .write-open:empty{display:none}.step .write-open{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.step .write-more .pill.on{color:var(--gold)}
-.write-saved{position:absolute;left:0;right:0;top:calc(40% + 74px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 1.45s ease both}
-@keyframes write-saved{0%,18%{opacity:0;transform:translateY(8px)}45%,74%{opacity:1;transform:none}100%{opacity:0}}
+.write-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(96px,15dvh,122px);padding:10px 8px;border-radius:26px;text-align:center;color:var(--text);border:1px solid color-mix(in srgb,rgb(var(--c)) 50%,transparent);background:radial-gradient(95% 95% at 50% 8%,color-mix(in srgb,rgb(var(--c)) 40%,var(--under)),color-mix(in srgb,rgb(var(--c)) 17%,var(--under)) 78%);box-shadow:var(--shade);transition:transform .25s,opacity .3s,box-shadow .3s}
+html[data-theme="light"] .write-kind{border-color:color-mix(in srgb,rgb(var(--c)) 88%,#5a3c14);background:radial-gradient(95% 95% at 50% 8%,color-mix(in srgb,rgb(var(--c)) 62%,var(--under)),color-mix(in srgb,rgb(var(--c)) 26%,var(--under)) 82%)}
+.write-kind .ico{margin-bottom:5px;font-size:24px;color:color-mix(in srgb,rgb(var(--c)) 78%,#fff)}html[data-theme="light"] .write-kind .ico{color:color-mix(in srgb,rgb(var(--c)) 34%,#2a1c10)}
+.write-kind b{font-size:17px;font-weight:600}.write-kind small{font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--text) 84%,transparent)}
+.write-kind.on{transform:scale(1.03);box-shadow:0 0 34px 4px rgba(var(--c),.6)}.write-kinds:has(.on) .write-kind:not(.on){opacity:.45}
+.writing .opt{background:var(--sheet);border-color:var(--sheet-edge);box-shadow:var(--shade)}
+.writing .step .pill{background:var(--sheet);border-color:var(--sheet-edge)}.writing .step .pill.add{background:color-mix(in srgb,var(--under) 45%,transparent);border-color:color-mix(in srgb,var(--text2) 60%,transparent)}
+.step .write-cats .pill .ico{color:var(--c)}.writing .step .write-cats .pill.on{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 42%,var(--under))}
+.write-more{margin-top:8px}.write-more .write-open:empty{display:none}.step .write-open{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.step .write-more .pill.on{color:var(--gold)}.writing .step .write-more .pill.on{border-color:var(--gold)}
+.write-saved{position:absolute;left:0;right:0;top:calc(40% - 134px);text-align:center;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);animation:write-saved 2.2s ease both}.write-saved.up{top:calc(40% + 74px);animation-duration:1.45s}
+@keyframes write-saved{0%,24%{opacity:0;transform:translateY(8px)}45%,78%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.paper.on .note-mic{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 35%,transparent)}}
 .set-name{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-22px 0 -20px;padding:0 14px;font-size:16px;color:var(--text2)}.set-name b{font-weight:600;color:var(--text)}.set-name .ico{font-size:15px;color:var(--gold)}
 /* Settings */
 .at-settings{gap:18px}.at-settings .page-title{padding:0}
@@ -2692,23 +2705,73 @@ function keepTyped() {
 }
 document.addEventListener("visibilitychange", () => { if(document.hidden) keepTyped(); });
 
-function closeModal() { keepTyped(); state.modal = null; entryOpen = null; render(); updateTalk(); }
+function closeModal() { if(voice.rec?.kind === "draft") stopTalking(); keepTyped(); state.modal = null; entryOpen = null; render(); updateTalk(); }
 
 // ─── WRITING ───
 // What someone writes becomes a light, the same one that floats on the water in History later. It waits at the top of the page, grows a little with the words, takes the color
-// of what it is, and when it is saved it comes to the middle and rises. One question per page: the words, what it is, what it is about.
+// of what it is, and when it is saved it goes down onto the water. One question per page: the words, what it is, what it is about.
 const WRITE_TONES = {win:[250, 204, 100], gratitude:[242, 160, 130], thought:[128, 170, 226], feeling:[128, 170, 226], rant:[128, 170, 226], struggle:[190, 160, 128], loss:[132, 134, 222], goal:[116, 196, 136]}, WRITE_WAITING = [255, 214, 150];
 const KIND_NOTES = {win:"Big or small", gratitude:"Something good", thought:"Anything on your mind", struggle:"Something hard", loss:"Something that hurt", goal:"Something to do"};
+// Behind the writing pages is a quiet lake: evening in dark, early morning in light. Every light on it is something written that day, so nobody starts on an empty page.
+// The new light shines on the water while they write, and the water moves a little with every word.
 function writeLight(form, top) {
-  const still = stillness(); if(!form.light) form.light = {size:0, rgb:null, beat:0, t:0, sent:0};
-  return alive(h("canvas", {className:"air", "aria-hidden":"true"}), (g, w, tall, dt) => {
-    const L = form.light, ease = 1 - Math.exp(-dt * 3), much = form.much ? form.much() : 1, pale = getTheme() === "light"; L.t += still ? 0 : dt;
+  const still = stillness(), night = document.documentElement.dataset.sky === "night"; if(!form.light) form.light = {size:0, rgb:null, beat:0, t:20, sent:0, hear:0};
+  const said = (state.day?.moments || []).slice(-7), others = form.sent ? said.slice(0, -1) : said, wave = new Uint8Array(1024);
+  const hill = (g, w, y, high, at) => { g.moveTo(0, y); g.bezierCurveTo(w * (at - .3), y - high * .3, w * (at - .15), y - high, w * at, y - high); g.bezierCurveTo(w * (at + .17), y - high, w * (at + .3), y - high * .2, w, y); };
+  return alive(Object.assign(h("canvas", {className:"air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
+    const L = form.light, ease = 1 - Math.exp(-dt * 3), much = form.much ? form.much() : 1, pale = getTheme() === "light", pick = (dark, light) => pale ? light : dark; L.t += still ? 0 : dt;
+    let loud = 0; if(voice.rec?.kind === "draft" && voice.rec.analyser) { voice.rec.analyser.getByteTimeDomainData(wave); loud = Math.min(1, Math.sqrt(wave.reduce((n, v) => n + (v - 128) ** 2, 0) / wave.length) / 22); }
+    L.hear += ((still ? 0 : loud) - L.hear) * (1 - Math.exp(-dt * 9));
     L.size = still ? much : L.size + (much - L.size) * ease; L.rgb = L.rgb && !still ? mixRgb(L.rgb, form.rgb || WRITE_WAITING, ease) : form.rgb || WRITE_WAITING; L.beat *= Math.exp(-dt * 4);
     if(form.sent) L.sent += dt;
-    const p = easy(L.sent / .65), up = Math.max(0, L.sent - .85), y0 = top() + (tall * .4 - top()) * p - up * up * 260, big = (1 + .06 * Math.sin(L.t * .9) + .16 * L.beat) * (1 + 1.5 * p), on = Math.max(0, 1 - up / .5), rgb = ofRgb(L.rgb, 1).slice(5, -3);
-    glowAt(g, w / 2, y0, (30 + 46 * L.size) * big, rgb, (pale ? .62 : .42) * on);
-    const r = (8 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .75), on)); c.addColorStop(.5, ofRgb(mixRgb(L.rgb, [255, 255, 250], .3), .9 * on)); c.addColorStop(1, ofRgb(L.rgb, 0)); discAt(g, w / 2, y0, r, c);
+    const H = tall * .8, deep = tall - H, t = L.t, warm = night ? pick([112, 98, 190], [178, 164, 226]) : pick([214, 122, 66], [255, 190, 116]), tone = pale ? mixRgb(L.rgb, [226, 132, 30], .3) : L.rgb, rgb = ofRgb(tone, 1).slice(5, -3), line = (c, a) => ofRgb(c, Math.max(0, a));
+    g.save(); g.translate(w / 2, H); g.scale(1, .55); glowAt(g, 0, 0, w * .95, warm.join(), pick(.42, .6) + .05 * Math.sin(t * .4)); g.restore();
+    fillOf(g, ofRgb(night ? pick([44, 38, 72], [176, 172, 208]) : pick([62, 38, 44], [198, 204, 184]), pick(.6, .62)), () => hill(g, w, H, tall * .075, .76));
+    fillOf(g, ofRgb(night ? pick([34, 30, 58], [158, 156, 196]) : pick([46, 30, 40], [172, 188, 164]), pick(.75, .7)), () => hill(g, w, H, tall * .052, .2));
+    const water = g.createLinearGradient(0, H, 0, tall); water.addColorStop(0, ofRgb(night ? pick([66, 58, 110], [206, 200, 232]) : pick([104, 62, 50], [252, 218, 178]))); water.addColorStop(.4, ofRgb(night ? pick([40, 36, 72], [184, 184, 220]) : pick([54, 38, 52], [206, 216, 208]))); water.addColorStop(1, ofRgb(pick([24, 20, 36], night ? [160, 164, 208] : [158, 200, 208])));
+    g.fillStyle = water; g.fillRect(0, H, w, deep + 1);
+    g.save(); g.translate(w / 2, H); g.scale(1, .1); glowAt(g, 0, 0, w * .6, (pale ? [255, 250, 236] : mixRgb(warm, [255, 220, 180], .3)).map(Math.round).join(), pick(.4, .8)); g.restore(); // haze, so sky and water have no hard line between them
+    g.save(); g.translate(w / 2, H + deep * .4); g.scale(.3, 1); glowAt(g, 0, 0, deep * .75, rgb, pick(.12, .2) + .16 * L.size + .1 * L.beat + .25 * L.hear); g.restore();
+    for(let i = 0; i < 26; i++) { // light broken up by small waves
+      const d = .04 + .94 * chance(i * 3 + 1), near = i % 2 === 0, x = w * (.5 + (chance(i * 7 + 2) - .5) * (near ? .1 + .3 * d : 1.05)) + Math.sin(t * .22 + i) * 9, a = Math.max(0, Math.sin(t * (.45 + .3 * chance(i)) + i * 2.1)), long = (5 + 20 * d) * (.7 + .5 * chance(i * 5));
+      g.fillStyle = near ? line(mixRgb(tone, [255, 255, 250], pick(.3, .55)), a * (.26 + .4 * L.size + .4 * L.beat + .5 * L.hear)) : line(pick([255, 206, 170], [255, 255, 255]), a * pick(.13, .5)); g.beginPath(); g.ellipse(x, H + deep * d, long * 1.25, .7 + 1.1 * d, 0, 0, 7); g.fill(); // thin at both ends, like real ones
+    }
+    others.forEach((m, i) => { // what was already said today
+      const c = WRITE_TONES[m.type] || WRITE_WAITING, d = [.3, .52, .74, .2, .46, .8, .62][i], x = w * [.2, .82, .33, .66, .08, .7, .93][i] + Math.sin(t * .17 + i * 2) * 5, y = H + deep * d + Math.sin(t * .7 + i * 1.9) * 1.6, r = 2.4 + 3 * d;
+      glowAt(g, x, y, r * 6, ofRgb(pale ? mixRgb(c, [120, 70, 20], .15) : c, 1).slice(5, -3), pick(.42, .5)); discAt(g, x, y, r, ofRgb(mixRgb(c, [255, 255, 250], .6), .95));
+      g.save(); g.translate(x, y + r * 2.6); g.scale(.5, 1.5); glowAt(g, 0, 0, r * 2.4, c.join(), pick(.34, .4)); g.restore();
+    });
+    // Saved: it comes to the middle, then goes down onto the water and stays there with the others. A goal rises instead, up to the tree.
+    const goal = form.kind === "goal", p = easy(L.sent / .65), down = goal ? 0 : easy((L.sent - .95) / .85), up = goal ? Math.max(0, L.sent - .85) : 0, mid = top() + (tall * .4 - top()) * p, land = H + deep * .34;
+    const y0 = mid + (land - mid) * down - up * up * 260, big = (1 + .06 * Math.sin(t * .9) + .16 * L.beat + .5 * L.hear) * (1 + 1.5 * p) * (1 - .68 * down), on = Math.max(0, 1 - up / .5), wet = Math.max(0, L.sent - 1.65);
+    if(!goal && wet) for(let i = 0; i < 3; i++) { const r = (wet - i * .16) * 90, a = .5 * (1 - r / 80); if(r > 0 && a > 0) { g.strokeStyle = line(mixRgb(tone, [255, 255, 250], .5), a); g.lineWidth = 1.6; g.beginPath(); g.ellipse(w / 2, land, r, r * .24, 0, 0, 7); g.stroke(); } }
+    [[1.45, .2, .3], [1, .22, .3], [.6, .2, .3]].forEach(([k, dim, bright]) => glowAt(g, w / 2, y0, (38 + 52 * L.size) * big * k, rgb, pick(dim, bright) * on)); // three soft ones, so it has no edge
+    const r = (9 + 8 * L.size) * big, c = g.createRadialGradient(w / 2, y0, 0, w / 2, y0, r); c.addColorStop(0, ofRgb(mixRgb(L.rgb, [255, 255, 250], .8), on)); c.addColorStop(.5, ofRgb(mixRgb(L.rgb, [255, 255, 250], .3), .92 * on)); c.addColorStop(1, ofRgb(L.rgb, 0)); discAt(g, w / 2, y0, r, c);
   });
+}
+// The sheet to write on, with a mic in its corner. Talking adds to what is already there, so a thought can start in writing and end out loud. The words only land here: nothing is saved or sorted until they choose to.
+function renderPaper(form, ta) {
+  const mic = h("button", {className:"note-mic"}, ico("mic")), says = h("span", {className:"note-says", role:"status"}), more = h("span", {className:"note-more"}), el = h("div", {className:"paper"}, ta, h("div", {className:"paper-foot"}, h("span", {className:"paper-says"}, says, more), mic));
+  const mine = () => form.talking && voice.mode !== "idle";
+  mic.addEventListener("click", () => {
+    if(voice.mode === "recording") return stopTalking();
+    if(voice.mode !== "idle") return;
+    ta.blur(); form.talking = form.talked = true; startTalking("draft"); stopIfGone("draft", ".paper");
+  });
+  el.fill = () => { ta.value = state.modalDraft; ta.scrollTop = ta.scrollHeight; if(form.light) form.light.beat = 1; el.changed?.(); };
+  el.update = () => {
+    const mode = voice.mode; if(mode === "idle") form.talking = false;
+    const on = mode === "recording" && mine(), seconds = on ? Math.floor((performance.now() - voice.rec.startedAt) / 1000) : 0, left = mode === "idle" ? voice.waiting.filter(r => r.kind === "draft") : [];
+    el.classList.toggle("on", on); el.classList.toggle("busy", mode !== "idle" && !on); document.querySelector(".modal.writing")?.classList.toggle("talking", mine());
+    mic.setAttribute("aria-label", on ? "Stop talking" : "Talk instead of writing");
+    says.textContent = on ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") + " · tap when done" : mine() ? mode === "starting" ? "Starting…" : "Writing it down…" : mode !== "idle" ? "One moment…"
+      : left.length ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ") : form.talked && voice.problem ? voice.problem : ta.value.trim() ? "Or say the rest" : "Or say it out loud";
+    const key = on ? "on" : left.length ? "left" : ""; if(more.dataset.now === key) return; more.dataset.now = key;
+    const button = (label, onClick) => h("button", {className:"link", onClick}, label);
+    more.replaceChildren(...(on ? [button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
+      : left.length ? [button("Try again", () => { form.talking = form.talked = true; writeDownWaiting(); }), button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) Promise.all(voice.waiting.filter(r => r.kind === "draft").map(dropRecording)).then(() => { voice.problem = ""; updateTalk(); }); })] : []));
+  };
+  return el;
 }
 // The first guess at what it is about, from the names and words in it. Worked out on the phone, and one tap changes it.
 const PART_CAT = {body:"health", mind:"mental", love:"love", money:"finance", work:"career", fun:"hobbies", people:"relationships"};
@@ -2732,12 +2795,13 @@ function tagPicker(tags, start) {
 const fitWords = (ta, most) => requestAnimationFrame(() => { const {lineHeight, paddingTop} = getComputedStyle(ta); ta.rows = Math.max(3, Math.min(most, Math.round((ta.scrollHeight - parseFloat(paddingTop)) / parseFloat(lineHeight)))); });
 function writePage(modal, form, back) {
   const top = h("div", {className:"steps-top"}, back ? h("button", {"aria-label":"Back", onClick:back}, ico("left")) : h("span", {className:"blank"}), h("button", {"aria-label":"Close", onClick:closeModal}, "×")), page = h("div", {className:"step" + (form.enter !== false ? " enter" : "")});
-  form.enter = false; modal.classList.add("keep-place", "steps", "writing"); modal.append(writeLight(form, () => top.offsetTop + 24), top, page);
+  form.enter = false; modal.classList.add("keep-place", "steps", "writing"); const air = writeLight(form, () => top.offsetTop + 24); modal.append(air, top, page);
+  new ResizeObserver(() => { if(page.isConnected) air.style.height = Math.max(modal.clientHeight, page.offsetTop + page.offsetHeight + 24) + "px"; }).observe(page); // the lake reaches the end of a longer page
   return page;
 }
 function renderWriting(modal) {
   const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
-  if(form.sent) { modal.classList.add("steps", "writing"); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved", role:"status"}, form.sent)); return; }
+  if(form.sent) { modal.classList.add("steps", "writing"); modal.append(writeLight(form, () => 36), h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : ""), role:"status"}, form.sent)); return; }
   const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
   const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : "what"); });
   form.much = () => Math.min(1, said().length / 200);
@@ -2746,20 +2810,21 @@ function renderWriting(modal) {
     state.modalDraft = ""; state.modalCats = []; state.modalWhere = state.modalWith = null; keepTyped();
     const after = () => { if(state.modal === form) closeModal(); if(list) afterLog(list); };
     if(stillness() || list && aboutLog(list) === "crisis") { toast(text); return after(); }
-    form.much = () => 1; form.sent = text; render(); setTimeout(after, 1450);
+    form.much = () => 1; form.sent = text; render(); setTimeout(after, form.kind === "goal" ? 1450 : 2200);
   };
   if(step === "words") {
-    const ta = h("textarea", {placeholder:"Just write it", "aria-label":"What's going on?", rows:innerHeight > 760 ? 6 : 5}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")); let rest;
+    const ta = h("textarea", {placeholder:"Start anywhere. One word is enough.", "aria-label":"What's going on?", rows:innerHeight > 700 ? 5 : 4}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")), paper = renderPaper(form, ta);
     ta.value = state.modalDraft || "";
     const main = h("button", {className:"btn btn-next", onClick:() => {
       if(!said()) return ta.focus();
       if(!key) return go("what");
       if(voice.mode !== "idle") return toast("Still writing down the last one");
       sortTyped(said());
-    }}, key ? "Sort it for me" : "Next"), self = key ? h("button", {className:"btn btn-skip", onClick:() => said() ? go("what") : ta.focus()}, "I'll sort it myself") : null;
-    const show = () => { [main, self].forEach(b => b?.classList.toggle("waits", !said())); asks.classList.toggle("hush", !!said()); };
+    }}, key ? "Sort it for me" : "Next"), self = key ? h("button", {className:"btn btn-skip btn-self", onClick:() => said() ? go("what") : ta.focus()}, "I'll sort it myself") : null;
+    const show = () => { [main, self].forEach(b => b?.classList.toggle("waits", !said())); asks.classList.toggle("hush", !!said()); paper.update(); };
+    paper.changed = show;
     ta.addEventListener("input", () => { state.modalDraft = ta.value; if(form.light) form.light.beat = 1; show(); });
-    page.append(...[form.spoke ? h("div", {className:"ask-caught kept", role:"status"}, h("b", null, ico("check"), "What you said is kept")) : null, h("h2", null, form.spoke ? "Write the rest" : "What's going on?"), asks, ta, main, self].filter(Boolean));
+    page.append(...[form.spoke ? h("div", {className:"ask-caught kept", role:"status"}, h("b", null, ico("check"), "What you said is kept")) : null, h("h2", null, form.spoke ? "Write the rest" : "What's going on?"), asks, paper, main, self].filter(Boolean));
     return show();
   }
   if(step === "what") {
@@ -4815,12 +4880,12 @@ function dropRecording(r) { voice.waiting = voice.waiting.filter(x => x !== r); 
 function dropAllRecordings() { voice.waiting = []; return voiceStore("readwrite", s => s.clear()); }
 
 // ─── Recording ───
-async function startTalking() {
+async function startTalking(into) { // `into`: the words go somewhere else than the page behind it, such as what is being written
   if(voice.mode !== "idle") return;
   const s = voiceSettings();
   if(!s.groqKey && !s.deepgramKey) { voice.problem = "Voice needs a one-time setup first."; updateTalk(); return; }
   voice.mode = "starting"; voice.problem = ""; voice.write = false; updateTalk();
-  const r = {chunks:[], date:voice.date, kind:voice.kind, ask:voice.ask};
+  const r = {chunks:[], date:voice.date, kind:into || voice.kind, ask:into ? null : voice.ask};
   try {
     // Created inside the tap, otherwise iOS leaves it suspended.
     r.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -4830,7 +4895,7 @@ async function startTalking() {
     r.analyser.fftSize = 1024;
     const source = r.ctx.createMediaStreamSource(r.stream);
     source.connect(r.analyser);
-    if(r.kind !== "day" && r.kind !== "note" && s.groqKey) startTape(r, source);
+    if(!["day", "note", "draft"].includes(r.kind) && s.groqKey) startTape(r, source);
     r.recorder = new MediaRecorder(r.stream, {audioBitsPerSecond:64000});
     r.recorder.ondataavailable = e => { if(e.data.size) r.chunks.push(e.data); };
     r.recorder.onstop = () => finishTalking(r);
@@ -4881,11 +4946,11 @@ async function finishTalking(r) {
 // Turns every waiting recording into text, oldest first.
 async function writeDownWaiting() {
   voice.mode = "working"; voice.problem = ""; updateTalk();
-  let talk = null, saved = 0, note = false, logged = [];
+  let talk = null, saved = 0, note = false, words = false, logged = [];
   try {
     for(const r of [...voice.waiting]) {
       const out = await writeDown(r);
-      if(r.kind === "day") { addResult(out); saved += out.ids.length; logged.push(...state.days[out.date].moments.filter(m => out.ids.includes(m.id))); } else if(r.kind === "note") note = true; else talk = out;
+      if(r.kind === "day") { addResult(out); saved += out.ids.length; logged.push(...state.days[out.date].moments.filter(m => out.ids.includes(m.id))); } else if(r.kind === "note") note = true; else if(r.kind === "draft") words = true; else talk = out;
     }
   } catch(e) {
     console.warn("Writing down failed:", e);
@@ -4893,7 +4958,7 @@ async function writeDownWaiting() {
   }
   const write = voice.write; // "Write instead" was tapped: go on with the next open question
   voice.mode = "idle"; voice.ask = null; voice.write = false;
-  const here = !!document.querySelector(".talk:not(.leaving)"), noteHere = !!document.querySelector(".note-talk");
+  const here = !!document.querySelector(".talk:not(.leaving)"), noteHere = !!document.querySelector(".note-talk,.paper");
   if(voice.problem) voice.result = null; // the page has to show the recording that is still waiting
   if(talk && !voice.problem && here && voice.kind === talk.kind && talk.date === state.dayDate) {
     closeTalk(true);
@@ -4907,6 +4972,7 @@ async function writeDownWaiting() {
   updateTalk();
   if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
   else if(saved && (!here || voice.problem)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !state.modal) afterLog(logged); }
+  else if(words && !noteHere && state.modal?.type !== "write") toast("Added to what you were writing");
   else if(note && !noteHere) toast("Added to your feedback. Send it from Settings when you're ready.");
   else if(voice.problem && !here && !noteHere) toast("Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
@@ -6315,6 +6381,7 @@ async function writeDown(r) {
     await dropRecording(r);
     throw new Error("I couldn't make out any words. Try again.");
   }
+  if(r.kind === "draft") { keepWords(heard[heard.length - 1].text); await dropRecording(r); return; }
   if(r.kind === "note") { keepNote(heard[heard.length - 1].text); await dropRecording(r); return; }
   let c = null;
   if(s.groqKey) try { c = await (r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r)); } catch(e) { console.warn("Couldn't tidy up:", e); }
@@ -6585,7 +6652,7 @@ function skipRundown() {
 }
 
 function updateTalk() {
-  document.querySelector(".note-talk")?.update();
+  document.querySelectorAll(".note-talk,.paper").forEach(el => el.update());
   const screen = document.querySelector(".talk:not(.leaving)");
   if(!screen) return;
   const mode = voice.mode, waiting = mode === "idle" ? voice.waiting.length : 0;
@@ -6979,6 +7046,26 @@ function keepNote(text) {
   const before = noteText().trim();
   if(!DB.set("note", {text:before ? before + "\n\n" + text : text})) throw new Error("This phone is out of room.");
 }
+// The same for an entry that is being written: the words are added behind the ones already there, in the page or in the draft.
+function keepWords(text) {
+  const add = before => (before || "").trim() ? before.trimEnd() + (/\n\s*$/.test(before) ? "\n" : " ") + text : text, full = new Error("This phone is out of room.");
+  if(state.modal?.type === "write" && !state.modal.sent) {
+    const before = state.modalDraft; state.modalDraft = add(before); keepTyped();
+    if(DB.get("drafts").any?.text !== state.modalDraft) { state.modalDraft = before; throw full; }
+    document.querySelector(".paper")?.fill();
+  } else {
+    const drafts = DB.get("drafts"); drafts.any = {...drafts.any, text:add(drafts.any?.text)};
+    if(!DB.set("drafts", drafts)) throw full;
+  }
+}
+// Leaving the page while talking keeps what was said.
+function stopIfGone(kind, where) {
+  const watch = setInterval(() => {
+    if(voice.mode === "starting") return;
+    if(voice.mode !== "recording" || voice.rec.kind !== kind) return clearInterval(watch);
+    if(!document.querySelector(where) || performance.now() - voice.rec.startedAt > VOICE_MAX_SECONDS * 1000) stopTalking(); else updateTalk();
+  }, 500);
+}
 function renderNoteTalk(changed) {
   const mic = h("button", {className:"note-mic"}, ico("mic")), says = h("div", {className:"note-says", role:"status"}), more = h("div", {className:"note-more"});
   const el = h("div", {className:"note-talk"}, mic, says, more), waiting = () => voice.waiting.filter(r => r.kind === "note");
@@ -6988,11 +7075,7 @@ function renderNoteTalk(changed) {
     if(voice.mode !== "idle") return;
     Object.assign(voice, {kind:"note", date:today(), ask:null});
     startTalking();
-    const watch = setInterval(() => { // leaving the page keeps what was said
-      if(voice.mode === "starting") return;
-      if(voice.mode !== "recording" || voice.rec.kind !== "note") return clearInterval(watch);
-      if(!document.querySelector(".note-talk") || performance.now() - voice.rec.startedAt > VOICE_MAX_SECONDS * 1000) stopTalking(); else updateTalk();
-    }, 500);
+    stopIfGone("note", ".note-talk");
   });
   el.update = () => {
     const mode = voice.mode, seconds = mode === "recording" ? Math.floor((performance.now() - voice.rec.startedAt) / 1000) : 0, left = mode === "idle" ? waiting() : [];
