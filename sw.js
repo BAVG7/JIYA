@@ -12,6 +12,8 @@ addEventListener("notificationclick", event => {
   if(to.origin !== location.origin) return;
   event.waitUntil(clients.matchAll({type:"window", includeUncontrolled:true}).then(open => {
     const here = open.find(c => new URL(c.url).pathname === to.pathname);
-    return here ? here.focus() : clients.openWindow(to.href);
+    if(!here) return clients.openWindow(to.href);
+    if(to.hash) here.postMessage({to:to.hash.slice(1)}); // the open page goes to what it was about
+    return here.focus();
   }));
 });
