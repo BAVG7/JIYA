@@ -1057,7 +1057,7 @@ const CONFIG = {
   clientId: "704893313229-pj27ucfuf82r0hvdj0bue8hf4ler3sr0.apps.googleusercontent.com",
   appTitle: "My Journal",
   page: "teen", // the name of this file
-  sender: "", // where the notifications come from. Empty: there is no page for them in Settings
+  sender: "https://jiya-hello.bavg7.workers.dev", // where the notifications come from. Empty: there is no page for them in Settings
 };
 const VOICE_SETUP_VIEW = "settings"; // the tab with the voice keys
 
@@ -8844,8 +8844,9 @@ function renderSettingsPage(wrap) {
 const HELLOS = {morning:["sun", "Morning", "07:30", "04:00", "11:59"], night:["moon", "Evening", "21:00", "17:00", "23:59"]}, DAYS_AHEAD = 10;
 const HOW_OFTEN = {off:"Not at all", one:"Once", more:"Keep at me"}, COMES_BY = TEEN ? {one:["16:30"], more:["15:45", "17:45", "19:30"]} : {one:["15:00"], more:["12:30", "16:00", "19:00"]}; // for a teen after school
 const FROM_JIYA = {
-  morning:["The sun's up. How did you sleep?", "What would make today a good one?", "One sentence is enough to start the day.", "How does your body feel this morning?", "A new day. What matters to you in it?", "Take a breath. I'm here when you want to talk.", "What's the first thing on your mind?"],
-  night:["How was today?", "What was the best part of today?", "Anything you'd like to put down before you sleep?", "The day can rest now. So can you.", "What's one small thing you're thankful for?", "Is there something you'd like to let go of?", "What made you smile today?"],
+  morning:["Are you ready to start your day?", "Ready to start your day? Tell me how you slept.", "Are you ready for today? One sentence is enough to start.", "Ready to start your day? Take a breath first.", "Are you ready to start your day? What matters to you today?", "The sun's up. Are you ready to start your day?", "Ready when you are. What would make today a good one?"],
+  night:["Are you ready to wind down?", "Ready to wind down? Tell me how today was.", "It's getting late. Are you ready to wind down?", "Ready to wind down? What was the best part of today?", "Are you ready to wind down? Put the day down here first.", "Ready to wind down? What are you thankful for tonight?", "The day can rest now. Are you ready to wind down?"],
+  softly:{morning:"Take it slow today. I'm here when you want to talk.", night:"The day can rest now. I'm here if you want to talk."}, // around something heavy
   last:"I'll be quiet for a while now. I'm here whenever you want me.",
 };
 // What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer.
@@ -8881,11 +8882,11 @@ function planAhead() {
   const hard = d => isRaw(saidOn(d)) || isRaw((state.dG[now] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" "));
   const add = (date, time, title, body, to) => { const at = new Date(date + "T" + time + ":00").getTime(); if(at > soon) list.push({at, title, body, to}); return at; };
   for(let i = 0; i < DAYS_AHEAD; i++) {
-    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date);
+    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && (hard(now) || hard(addDays(now, -1)));
     if(i === DAYS_AHEAD - 1) { add(date, s.night.on ? s.night.time : "18:00", "Jiya", FROM_JIYA.last, ""); break; }
-    if(s.morning.on && !(day && morningStarted(day))) add(date, s.morning.time, "Good morning", turnOf(FROM_JIYA.morning, date), "");
-    if(s.night.on && !nightStarted(day)) add(date, s.night.time, "Good evening", turnOf(FROM_JIYA.night, date), "");
-    if(s.day === "off" || i < 2 && (hard(now) || hard(addDays(now, -1)))) continue; // nobody gets pushed around something heavy
+    if(s.morning.on && !(day && morningStarted(day))) add(date, s.morning.time, "Good morning, " + callMe(), quiet ? FROM_JIYA.softly.morning : turnOf(FROM_JIYA.morning, date), "morning..." + date);
+    if(s.night.on && !nightStarted(day)) add(date, s.night.time, "Good evening, " + callMe(), quiet ? FROM_JIYA.softly.night : turnOf(FROM_JIYA.night, date), "night..." + date);
+    if(s.day === "off" || quiet) continue; // nobody gets pushed around something heavy
     const times = COMES_BY[s.day], goal = open.length > 0, left = times.filter(t => new Date(date + "T" + t + ":00").getTime() > soon);
     let what = s.day === "one" ? [goal && dayNumber(date) % 2 ? "goal" : "check"] : ["check", goal ? "goal" : "check", "push"];
     if(done) what = times.map(t => goal && t === (left.includes(times[1]) ? times[1] : left[0]) ? "goal" : ""); // they wrote: only an open goal can bring them back, once
@@ -9003,9 +9004,14 @@ function setNotify(wrap) {
 // A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
 const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
 function openFrom() {
-  const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
+  const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals", "morning", "night"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
   if(state.modal || voice.mode !== "idle" || voice.result || document.querySelector(".lights-out")) return;
+  if(to === "morning" || to === "night") { // straight to the rundown they were asked about, if it is still that time and they didn't do it yet
+    const talk = document.querySelector(".talk:not(.leaving)"), day = state.days[date], due = to === "morning" ? date === today() && new Date().getHours() < 12 && !morningStarted(day) : date === (currentNight() || today()) && !nightStarted(day);
+    if(due && !(talk && voice.kind === to)) { closeTalk(true); openTalk(to, date); } else if(!talk) openTalk("day");
+    return;
+  }
   // Only today's one, if they are still welcome, and never with a joke on a day that turned hard.
   const open = openGoals(), hard = isRaw(saidOn(today())) || isRaw(saidOn(addDays(today(), -1))), fits = Object.keys(GREETS).includes(what) && date === today() && who === whoComes(date) && isWelcome(date)(who) && !hard && (what !== "goal" || open.length);
   if(fits) { const say = what === "push" && wrote(date) ? "check" : what; closeTalk(true); return void openTalk("day", today(), "guest", {who, what:say, line:comesSaying(who, say, date, notifySettings().named && goalByName(open))}); }
