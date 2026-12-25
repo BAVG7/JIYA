@@ -8851,7 +8851,7 @@ function setParents(wrap) {
     setMore("What your parent should know", false, h("p", null, FOR_THEM), h("button", {className:"btn btn-ghost", onClick:() => sendWords(FOR_THEM)}, "Send them this")),
     setMore("When something is really wrong", false, h("p", null, "Jiya never tells anyone by itself. So if you are not safe, or someone is hurting you, please tell a grown-up you trust. " + CARE.next), h("button", {className:"btn btn-ghost", onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up")));
   const answer = x => {
-    const ta = h("textarea", {rows:3, "aria-label":"Your answer"}), send = h("button", {className:"btn btn-gold set-main", onClick:async () => { if(await sendWords(ta.value)) list(); }}, "Send it"); ta.value = x.says();
+    const ta = h("textarea", {rows:3, "aria-label":"Your answer", style:"display:block;margin-bottom:16px"}), send = h("button", {className:"btn btn-gold set-main", onClick:async () => { if(await sendWords(ta.value)) list(); }}, "Send it"); ta.value = x.says();
     const ready = () => { send.disabled = !ta.value.trim(); send.style.opacity = send.disabled ? .5 : 1; }; ta.addEventListener("input", ready);
     place.replaceChildren(setHead("Parents", ico(x.icon), x.q, "This is all they get. Change anything you like."), ...(x.picks ? [h("div", {className:"pills", style:{justifyContent:"center", margin:"6px 0 18px"}}, ...x.picks.map(text => h("button", {className:"pill", onClick:() => { ta.value = text; ready(); }}, text)))] : []),
       h("label", {className:"set-field"}, h("span", null, "Your answer"), ta), send, h("button", {className:"btn btn-ghost set-main", style:{marginTop:"10px"}, onClick:list}, "Not now"));
