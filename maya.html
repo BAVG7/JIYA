@@ -890,6 +890,10 @@ html[data-theme="light"] .waiting-choice{border-color:color-mix(in srgb,rgb(var(
 .tree-text{padding:9px 0;text-align:left;font-size:18px;line-height:1.36;color:var(--text);overflow-wrap:anywhere;transition:color .8s}.tree-text .carried{margin-top:2px;color:var(--text2)}
 .tree-row.done .tree-text{color:var(--text2)}
 .tree-more{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 14px}.tree-more .pill{min-height:44px}
+/* what they say when a goal is done: it belongs to whoever sits on the branch beside it, so it points there */
+.tree-says{align-self:flex-start;position:relative;margin:0 0 8px;padding:6px 13px;border-radius:15px 15px 15px 5px;line-height:1.3;color:var(--gold);background:var(--gold-soft-bg);transform-origin:0 100%;animation:says-in .55s cubic-bezier(.3,1.2,.5,1) both}.tree-says.there{animation:none}.tree-says b{display:block;font-size:15px;font-weight:600}.tree-says small{display:block;font-size:14px;color:var(--text2)}
+html[data-theme="light"] .tree-says{background:var(--sheet-white);box-shadow:inset 0 0 0 1px var(--edge),var(--lift)}
+@keyframes says-in{from{opacity:0;transform:translateX(-10px) scale(.9)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.tree-says{animation:none}}
 .tree-hint{padding:9px 0;font-size:18px;color:var(--text2)}
 .goal-add{margin:-34px -6px 0;border:0}.goal-add button{flex:0 0 92px;width:92px;height:56px;margin:0 12px 0 0;font-size:22px}.goal-add input{font-size:18px}
 @media(max-height:760px){.tree{margin-top:-34px;padding-bottom:18px}.tree-text{padding:6px 0;line-height:1.28}.tree-text .carried{margin-top:0}.tree-more{padding-bottom:10px}}
@@ -1047,6 +1051,7 @@ const VOICE_SETUP_VIEW = "settings"; // the tab with the voice keys
 
 // ─── Moment types ───
 // Their colors are in the CSS, under "One color for every kind of entry".
+const TEEN = !!CONFIG.teen, DEFAULT_NAME = CONFIG.greet || CONFIG.userName;
 const MOMENT_TYPES = [
   {id:"win",      icon:"star", label:"Win"},
   {id:"loss",     icon:"rain", label:"Loss"},
@@ -1065,9 +1070,9 @@ const PROD = ["Nothing Done","Barely","Some Progress","Solid","Crushed It"];
 const CORE_CATEGORIES = [
   {id:"health",       icon:"dumbbell", label:"Health",          desc:"Workouts, sleep, food, meal prep, doctor, hydration, recovery", color:"var(--green)"},
   {id:"finance",      icon:"coin", label:"Finance",         desc:"Spending, saving, investing, deals, budgeting, purchases",       color:"var(--yellow)"},
-  {id:"career",       icon:"briefcase", label:"Career",          desc:"Work output, projects shipped, skills built, side hustles",      color:"var(--blue)"},
+  {id:"career",       icon:"briefcase", label:TEEN ? "School" : "Career", desc:TEEN ? "Classes, homework, tests, projects, clubs, a job" : "Work output, projects shipped, skills built, side hustles", color:"var(--blue)"},
   {id:"relationships",icon:"people", label:"Relationships",   desc:"Family, friends, meaningful conversations",                      color:"var(--orange)"},
-  {id:"love",         icon:"heart", label:"Love life",       desc:"Your partner, dating, time together",                            color:"var(--pink)"},
+  {id:"love",         icon:"heart", label:"Love life",       desc:TEEN ? "Crushes, dating, matters of the heart" : "Your partner, dating, time together", color:"var(--pink)"},
   {id:"hobbies",      icon:"spark", label:"Hobbies & Fun",   desc:"Music, games, sport for fun, travel, making things",             color:"var(--purple)"},
   {id:"growth",       icon:"sprout", label:"Personal Growth", desc:"Learning, reading, reflection, habits, mindset, new skills",     color:"var(--teal)"},
   {id:"mental",       icon:"waves", label:"Mental/Emotional",desc:"Mood, stress, therapy, meditation, processing hard stuff",       color:"var(--teal)"},
@@ -3149,7 +3154,7 @@ function renderModal() {
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
   else if(state.modal.type === "care") modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, CARE.see), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")),
-    h("p", {className:"care"}, CARE.next), h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:closeModal}, "Okay"));
+    h("p", {className:"care"}, CARE.next), TEEN ? h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up") : null, h("button", {className:"btn " + (TEEN ? "btn-ghost" : "btn-gold"), style:{marginTop:TEEN ? "10px" : "18px"}, onClick:closeModal}, "Okay"));
 
   else if(state.modal.type === "confirm") {
     const id = state.modal.id;
@@ -3227,8 +3232,9 @@ function slideOn(area, at, end) {
 // ─── After a rundown: Jiya says one kind thing ───
 // Everything here is worked out on the phone. Nothing is sent anywhere.
 // Never explain a bad night away and never point out what went wrong: say what is there, then give one next step.
-const CARE = {see:"I'm really glad you said that.", next:"You don't have to carry it alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
-const IN_CRISIS = /\b(suicid\w*|kill(ing)? myself|end(ing)? my life|want(ed)? to die|wanna die|hurt(ing)? myself|self.?harm\w*|better off dead)\b/i;
+const REACH_OUT = TEEN ? "Please go to a grown-up you trust right now." : "Please reach out to someone you trust right now.";
+const CARE = {see:"I'm really glad you said that.", next:"You don't have to carry it alone. " + REACH_OUT + " In the US or Canada you can call or text 988, any time."};
+const IN_CRISIS = /\b(suicid\w*|kill(ing)? myself|end(ing)? my life|want(ed)? to die|wanna die|hurt(ing)? myself|self.?harm\w*|better off dead|(want to|wanna|gonna|going to|might|should|i.?ll) kms|unaliv\w*|cutting myself|cut myself on purpose|(don.?t|do not) want to (live anymore|exist|be alive|be here anymore|wake up again)|no reason to live|wish i (was|were) dead)\b/i;
 // Only lines that were checked in the book itself, all long out of copyright. The third part is that book, so anyone can pick it up.
 const QUOTES = {
   low:[["The journey of a thousand li commenced with a single step.", "Lao Tzu", "Tao Te Ching"], ["The best way out is always through.", "Robert Frost", "North of Boston"], ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson", "Poems"]],
@@ -3265,7 +3271,7 @@ const dayNumber = date => Math.round(new Date(date + "T12:00:00").getTime() / 86
 function morningWords(m, date) {
   const said = [m.text, m.intent, m.stressor].join(" "), late = /^0[0-4]:/.test(m.bedtime || "");
   const has = v => !isBlank(v), tired = has(m.energy) && m.energy <= 1, strong = has(m.energy) && m.energy >= 3, slept = has(m.sleep) && m.sleep >= 3, short = has(m.sleep) && m.sleep <= 1, bad = has(m.mood) && m.mood >= 3, good = has(m.mood) && m.mood <= 1;
-  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to carry it alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
+  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to carry it alone. " + REACH_OUT + " In the US or Canada you can call or text 988, any time."};
   if(HEAVY.test(said)) return {mood:"low", quiet:true, see:"That's a lot to carry.", next:"Be gentle with yourself today. One thing at a time is enough."};
   if(short && strong) return {mood:"bright", see:"Short night, strong start.", next:"Do the big thing first."};
   if(late && tired) return {mood:"low", see:"A late night.", next:"Pick one thing today."};
@@ -3280,7 +3286,7 @@ function morningWords(m, date) {
 }
 function nightWords(n) {
   const said = [n.text, n.ratingWhy, n.lessons, n.tomorrowIntent].join(" "), tomorrow = (n.tomorrowIntent || "").trim().replace(/[.!]+$/, "");
-  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to get through tonight alone. Please reach out to someone you trust right now. In the US or Canada you can call or text 988, any time."};
+  if(IN_CRISIS.test(said)) return {crisis:true, see:"I'm really glad you said that.", next:"You don't have to get through tonight alone. " + REACH_OUT + " In the US or Canada you can call or text 988, any time."};
   if(HEAVY.test(said)) return {quiet:true, next:"That was a lot for one day. You can put it down now."};
   if(!isBlank(n.rating) && n.rating <= 3) return {next:"This day is over. Tomorrow starts clean."};
   if(tomorrow && tomorrow.length <= 44) return {next:"“" + tomorrow + "” can wait until morning."};
@@ -3861,9 +3867,9 @@ function afterLog(list, then) {
 }
 // For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
 // light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
-function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = ""} = {}) {
+function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = "", crew} = {}) {
   document.querySelector(".visit")?.remove();
-  const friend = friendFor(list);
+  const friend = crew ? drawFriend(crew, "gather") : friendFor(list); // `crew`: this one, with everyone they belong to
   if(!friend) return null;
   const still = stillness(), clock = {t:0, left:0}; let over = null, ended = false;
   const lights = Array.from({length:["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
@@ -5440,7 +5446,7 @@ function maybeLookBack() {
 // tidies the words and either fills in the morning rundown or sorts them into entries.
 // The recording itself is only kept until that works.
 const VOICE_MAX_SECONDS = 600; // 10 min of WAV is about 19 MB, under Groq's 25 MB free limit
-const voiceSettings = () => ({groqKey:"", deepgramKey:"", names:"Jiya", about:"", ...DB.get("voice")});
+const voiceSettings = () => ({groqKey:"", deepgramKey:"", names:"Jiya", about:"", ...DB.get("voice"), ...(TEEN ? {deepgramKey:""} : {})}); // Deepgram is not meant for anyone under 18, so a teen journal never sends it anything
 // mode: idle | starting | recording | working. kind: morning | day. ask: the follow-up being answered. result: what was just saved.
 const voice = {mode:"idle", kind:"day", rec:null, date:today(), waiting:[], problem:"", ask:null, result:null};
 
@@ -5660,19 +5666,19 @@ const oneOf = values => ({type:"string", enum:[...new Set(values)]});
 // Bubbles are marked `removed`, never deleted: the backup guard needs them, and so they don't come back.
 const SECTIONS = [
   {id:"mind",   label:"Mind",             color:"var(--teal)",   means:"Moods, stress, learning, and what gives you peace"},
-  {id:"love",   label:"Love life",        color:"var(--pink)",   means:"You and your partner"},
+  {id:"love",   label:"Love life",        color:"var(--pink)",   means:TEEN ? "Crushes, dating, and matters of the heart" : "You and your partner"},
   {id:"people", label:"Family & Friends", color:"var(--orange)", means:"The people around you, and your pets"},
   {id:"fun",    label:"Hobbies & Fun",    color:"var(--purple)", means:"What you do just because you love it"},
   {id:"money",  label:"Money",            color:"var(--yellow)", means:"Earning, saving and spending"},
-  {id:"work",   label:"Work",             color:"var(--blue)",   means:"Your job, your projects, and what you're building"},
+  {id:"work",   label:TEEN ? "School" : "Work", color:"var(--blue)", means:TEEN ? "Classes, homework, and what you're building" : "Your job, your projects, and what you're building"},
   {id:"body",   label:"Body",             color:"var(--green)",  means:"Exercise, sleep, food, and how your body feels"},
 ];
 const KINDS = [
   {id:"partner",   label:"Partner",      section:"love",   person:true},
   {id:"family",    label:"Family",       section:"people", person:true},
   {id:"friend",    label:"Friend",       section:"people", person:true},
-  {id:"work",      label:"Work",         section:"work"},
-  {id:"coworker",  label:"Coworker",     section:"work",   person:true},
+  {id:"work",      label:TEEN ? "School" : "Work", section:"work"},
+  {id:"coworker",  label:TEEN ? "Classmate" : "Coworker", section:"work",   person:true},
   {id:"person",    label:"Someone else", section:"people", person:true},
   {id:"pet",       label:"Pet",          section:"people", person:true},
   {id:"health",    label:"Body",         section:"body"},
@@ -5690,6 +5696,7 @@ const isPartner = w => w.kind === "partner" || (["family","friend","person"].inc
 const sectionOf = w => SECTIONS.find(s => s.id === (isPartner(w) ? "love" : w.kind === "aim" ? partOfWords(w.name) || "fun" : kindOf(w).section));
 // Which part of life a goal or a label of their own is about, when nobody said. First the names in their world, then plain words.
 const PART_WORDS = [
+  ...(TEEN ? [["work", /\b(school|homework|class(es)?|exams?|tests?|quiz(zes)?|grades?|teachers?|essays?|college|assignments?|study\w*|semester|finals)\b/i]] : []),
   ["love", /\b(wife|husband|girlfriend|boyfriend|fianc[eé]e?|date night|anniversary|marriage|my partner)\b/i],
   ["money", /\b(sav(e|ing)|pay|paid|bills?|budget|debt|invest\w*|tax(es)?|bank|rent|loan|credit|money|finance\w*|house|car)\b|\$\d/i],
   ["body", /\b(gym|work ?out|exercise|(go|going|for a) (run|walk|swim)|running|jog\w*|stretch\w*|sleep|in bed|go to bed|eat|meals?|protein|water|doctor|dentist|weight|yoga|fitness|health\w*)\b/i],
@@ -7921,16 +7928,16 @@ function renderNoteTalk(changed) {
 
 // Said in two places: on the voice page and on the privacy page. It has to stay complete, so change it with every change in what is sent.
 const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
-  ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to Groq and Deepgram to be turned into text."],
+  ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to " + (TEEN ? "Groq" : "Groq and Deepgram") + " to be turned into text."],
   ["During a rundown", "Each answer also goes to Groq by itself when you pause, so Jiya can show what it caught."],
   ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
   CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
   ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
-  ["Is it kept?", "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
+  ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
   ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
   const isReady = () => { const s = voiceSettings(); return !!(s.groqKey || s.deepgramKey); };
-  const says = () => isReady() ? setHead("Voice setup", ico("mic"), "Ready to listen", "The more Jiya knows, the better it understands you.") : setHead("Voice setup", ico("mic"), "Voice isn't set up yet", "It needs a key from Groq, from Deepgram, or best of all from both.");
+  const says = () => isReady() ? setHead("Voice setup", ico("mic"), "Ready to listen", "The more Jiya knows, the better it understands you.") : setHead("Voice setup", ico("mic"), "Voice isn't set up yet", TEEN ? "It needs one key from Groq. Whoever gave you Jiya can help." : "It needs a key from Groq, from Deepgram, or best of all from both.");
   let head = says();
   const field = (key, label, attrs, tag) => {
     const el = h(tag || "input", attrs);
@@ -7939,8 +7946,8 @@ function renderVoiceCard() {
     return h("label", {className:"set-field"}, h("span", null, label), el);
   };
   const secret = {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false"};
-  const keys = setMore("Keys", !isReady(), field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}), field("deepgramKey", "Deepgram key", secret),
-    h("button", {className:"link", onClick:() => { if(confirm("Remove both keys from this device? Talking stops working until you add them again.")) { DB.set("voice", {...voiceSettings(), groqKey:"", deepgramKey:""}); render(); toast("Keys removed"); } }}, "Remove keys from this device"));
+  const keys = setMore("Keys", !isReady(), field("groqKey", "Groq key", {...secret, placeholder:"gsk_…"}), TEEN ? null : field("deepgramKey", "Deepgram key", secret),
+    h("button", {className:"link", onClick:() => { if(confirm((TEEN ? "Remove the key" : "Remove both keys") + " from this device? Talking stops working until you add " + (TEEN ? "it" : "them") + " again.")) { DB.set("voice", {...voiceSettings(), groqKey:"", deepgramKey:""}); render(); toast(TEEN ? "Key removed" : "Keys removed"); } }}, TEEN ? "Remove the key from this device" : "Remove keys from this device"));
   return [head, isReady() ? null : keys, // first when they are missing, out of the way once they are in
     field("names", "Names and words it should know", {rows:2, placeholder:"With a comma between them"}, "textarea"),
     field("about", "About you", {rows:4, placeholder:"Who the people in your life are, what you do, what you often talk about…"}, "textarea"),
@@ -8256,7 +8263,9 @@ function drawUnder(g, c, x, ground, tall, t, ink) {
   fillOf(g, c1, () => { side(-1).forEach(p => g.lineTo(...p)); side(1).reverse().forEach(p => g.lineTo(...p)); }); g.strokeStyle = "rgba(235,250,255,.7)"; g.lineWidth = 1.2; [-3, 2.5].forEach(k => { g.beginPath(); for(let y = ground - 2; y > top + 3; y -= 5) g.lineTo(x + sway(y) + k + Math.sin(y * .12 + t * 8), y); g.stroke(); });
 }
 // The tree behind the list. `rows` are {el, goal, rgb, gone}. It grows out of the ground once for each list, and after that only what is new grows.
-function growTree(rows, kind, crew) {
+const JOY = {start:1.1, up:1.7}; // how long after the tap the light sets off from the ground, and how long it takes to the top
+const joyOf = (list, kind) => { const c = state.cheer, all = list.length > 0 && list.every(g => g.done); return {all, age:all && c && c.party && c.scope === kind ? (performance.now() - c.at) / 1000 : 99}; };
+function growTree(rows, kind, crew, list) {
   const still = stillness(), light = getTheme() === "light", kindOfTree = TREES[kind], green = light ? [96, 150, 92] : [104, 162, 106], bark = light ? [150, 112, 80] : [124, 94, 74], text = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
   const grown = state.trees = state.trees || {}, places = state.climbers = state.climbers || {}, dust = [];
   let t = 0, was = 0, full = null, shake = 0; const loose = [];
@@ -8267,6 +8276,7 @@ function growTree(rows, kind, crew) {
     const ground = tall - 1, spots = rows.map(r => 34 + r.el.offsetTop + r.el.firstChild.offsetHeight / 2), top = spots.length ? 2 : ground - 46, high = ground - top;
     was = still ? high : Math.min(high, (grown[kind] ?? 0) + dt * Math.max(150, high / 1.9)); grown[kind] = was === high && rows.length ? Infinity : was; // once it is grown, it stays grown, also when a row unfolds
     const done = rows.length ? rows.reduce((sum, r) => sum + (ripened.get(r.goal.id) || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.6));
+    const joy = still ? {all:list.length > 0 && list.every(g => g.done), age:99} : joyOf(list, kind), gleam = (joy.age - JOY.start) / JOY.up, pale = light ? "255,186,60" : "255,220,140"; // the light that goes up when everything is done
     const tip = ground - was, up = y => (ground - y) / Math.max(1, high), young = rows.length ? 1 : .5;
     const tree = {x:y => 62 + 4 * Math.sin((ground - y) * .017) * Math.min(1, (ground - y) / 50) + (still ? 0 : Math.sin(t * .45 + up(y) * 1.4) * 1.5 * up(y) * up(y)) + shake * (.25 + .75 * up(y)), half:y => kindOfTree.trunk * young * (1 + .22 * full) * (1 - (rows.length ? .3 : .56) * up(y)) * .5 * (.35 + .65 * easy(was / Math.max(1, high)))};
     const wood = (from, to, bend, wide) => { g.strokeStyle = ofRgb(bark); g.lineCap = "round"; const steps = 8; let [px, py] = from; for(let i = 1; i <= steps; i++) { const q = i / steps, x = (1 - q) * (1 - q) * from[0] + 2 * q * (1 - q) * bend[0] + q * q * to[0], y = (1 - q) * (1 - q) * from[1] + 2 * q * (1 - q) * bend[1] + q * q * to[1]; g.lineWidth = wide * (1 - .62 * q); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y; } };
@@ -8280,8 +8290,14 @@ function growTree(rows, kind, crew) {
       if(still) o = want; else if(r.born > .7) o = want > o ? Math.min(1, o + dt / 1.5) : Math.max(0, o - dt / .7);
       if(r.born >= 1 || still) ripened.set(id, o); r.o = o;
       if(much < .02) return;
-      const k = easy(o), x = tree.x(from), end = [x + (97 - x) * much, from + (y - 12 + r.dip * .3 - from) * much], seat = r.seat = Math.min(ground - 6, y + 13), left = [x - 33 * much, seat - 5 * much + r.dip * 1.15];
+      const lit = joy.all && r.o > .6 && gleam >= up(y); r.lush = still ? +joy.all : r.lush === undefined && r.born >= 1 && joy.age > 60 ? +joy.all : Math.max(0, Math.min(1, (r.lush || 0) + (lit ? dt / 1.4 : -dt / 1.2)));
+      if(lit && gleam < 1.6 && !r.shone) { r.shone = true; for(let n = 0; n < 12; n++) dust.push({x:30 + 78 * chance(n * 3 + i), y:y + 16 * (chance(n * 7 + i) - .5), vx:(chance(n * 5 + i) - .5) * 16, vy:-16 - 26 * chance(n * 11 + i), age:-n * .07, rgb:light ? [255, 176, 40] : [255, 226, 150]}); } if(!joy.all) r.shone = false;
+      const full = easy(r.lush), k = easy(o), x = tree.x(from), end = [x + (97 - x) * much, from + (y - 12 + r.dip * .3 - from) * much], seat = r.seat = Math.min(ground - 6, y + 13), left = [x - 33 * much, seat - 5 * much + r.dip * 1.15];
       wood([x, from], end, [x + 22 * much, from - 2], kindOfTree.trunk * .5); wood([x, seat + 3], left, [x - 16 * much, seat + 3], kindOfTree.trunk * .52);
+      if(full > .02) { // every branch of a finished list is full of leaves
+        [.34, .62, .86].forEach((q, n) => { const s = n % 2 ? 1 : -1; spray(x + (end[0] - x) * q, from + (end[1] - from) * q * (.4 + .6 * q) + 1, s > 0 ? .75 : -1.25, 2, .7, much * full * .8, i * 11 + n); });
+        [.45, .8].forEach((q, n) => spray(x + (left[0] - x) * q, seat + 1 + (left[1] - seat) * q, n ? Math.PI + 1 : Math.PI - .75, 2, .7, much * full * .72, i * 13 + n));
+      }
       spray(end[0], end[1], -.5, 2 + Math.round(5 * k), .9 + 2.5 * k, much * (.62 + .42 * k), i * 7);
       spray(left[0], left[1], Math.PI + .3, 2 + Math.round(4 * k), 1 + 1.8 * k, much * (.6 + .4 * k), i * 7 + 3);
     });
@@ -8329,6 +8345,7 @@ function growTree(rows, kind, crew) {
     });
     for(let y = ground; y > tip; y -= 3) { const to = Math.max(tip, y - 4), flare = 1 + .5 * Math.max(0, 1 - (ground - y) / 12); g.lineCap = "round"; g.lineWidth = Math.max(1.4, tree.half(y) * 2 * flare); g.strokeStyle = ofRgb(mixRgb(bark, green, .25 * up(y))); g.beginPath(); g.moveTo(tree.x(y), y); g.lineTo(tree.x(to), to); g.stroke(); }
     g.strokeStyle = light ? "rgba(255,244,226,.34)" : "rgba(255,236,214,.16)"; g.lineWidth = 1; g.beginPath(); for(let y = ground - 4; y > tip + 6; y -= 5) g.lineTo(tree.x(y) - tree.half(y) * .4, y); g.stroke();
+    if(gleam > 0 && gleam < 1.35) { const y = ground - Math.min(1.1, gleam) * high, a = Math.min(1, gleam * 5) * (1 - easy((gleam - .9) / .45)); for(let n = 0; n < 9; n++) { const at = Math.min(ground, y + n * 9); glowAt(g, tree.x(at), at, 26 - n * 1.6, pale, a * (.5 - n * .05)); } glowAt(g, tree.x(y), y, 54, pale, .5 * a); }
     // What claws, blades and a steel hand leave in the bark, with a few chips that fall. The tree is whole again a little later.
     crew.forEach(c => { c.marks = (c.marks || []).filter(m => m.age < 5); c.marks.forEach(m => {
       m.age += dt; const y = ground - m.h, x = tree.x(y), w = tree.half(y), seen = Math.min(1, (5 - m.age) / 2), tone = c.hush ? "200,200,215" : light ? "255,238,208" : "226,196,160"; g.lineCap = "round"; g.strokeStyle = `rgba(${tone},${.95 * seen})`; g.lineWidth = 1.3;
@@ -8361,7 +8378,7 @@ function growTree(rows, kind, crew) {
 function fadeTop(g, gone, clear) { const c = g.createLinearGradient(0, 0, 0, clear); c.addColorStop(0, "rgba(0,0,0,1)"); c.addColorStop(gone / clear, "rgba(0,0,0,1)"); c.addColorStop(1, "rgba(0,0,0,0)"); return c; }
 // What is behind the list: soft light through leaves, and a low hill the tree stands on. Every goal that gets ripe adds leaves, and the ones beside it catch its color.
 // It is out of focus and faint, because the words are on top of it.
-function growShade(rows, kind) {
+function growShade(rows, kind, list) {
   const still = stillness(), light = getTheme() === "light", hour = new Date().getHours(), moon = hour >= 21 || hour < 4, green = light ? [78, 158, 78] : [92, 150, 104], leaves = [];
   let t = 0, here = still || state.trees?.[kind] === Infinity ? 1 : 0, full = null;
   const canvas = alive(h("canvas", {className:"tree-shade", "aria-hidden":"true"}), (g, w, tall, dt) => {
@@ -8369,6 +8386,12 @@ function growShade(rows, kind) {
     if(!still) t += dt; here = Math.min(1, here + dt / 3.2);
     const ground = tall - 49, done = rows.length ? rows.reduce((sum, r) => sum + (r.o || 0), 0) / rows.length : 0; full = full === null || still ? done : full + (done - full) * (1 - Math.exp(-dt * 1.2));
     glowAt(g, w * .86, 24, 230, moon ? "150,150,225" : light ? "255,206,128" : "255,190,130", (light ? .34 : .15) * easy(here) * (.75 + .25 * full + (still ? 0 : .06 * Math.sin(t * .5))));
+    // Everything done: the whole page gets warm for a moment, and small lights rise behind the words, like fireflies out of the grass.
+    const joy = still ? {all:false, age:99} : joyOf(list, kind), since = joy.age - JOY.start;
+    if(since > 0 && since < 9) {
+      const warm = easy(since / 1.6) * (1 - easy((since - 5) / 4)); glowAt(g, w * .5, ground - Math.min(1, since / 2) * ground * .5, Math.max(w, tall) * .62, light ? "255,206,110" : "255,190,110", (light ? .5 : .2) * warm);
+      for(let i = 0; i < 46; i++) { const late = 3.4 * chance(i * 3 + 1), q = (since - late) / (3.2 + 2 * chance(i * 7)); if(q <= 0 || q >= 1) continue; const x = w * chance(i * 5 + 2) + 14 * Math.sin(since * 1.1 + i * 2), y = ground - (ground - 30) * q * (.55 + .45 * chance(i * 11)), a = Math.sin(Math.PI * q) * (.7 + .3 * Math.sin(since * 3 + i)), r = 1.3 + 1.7 * chance(i * 13); glowAt(g, x, y, r * 6, light ? "255,176,40" : "255,220,140", .5 * a); discAt(g, x, y, r, light ? `rgba(246,160,30,${a})` : `rgba(255,240,200,${a})`); }
+    }
     const hill = g.createLinearGradient(0, ground - 20, 0, tall); hill.addColorStop(0, ofRgb(green, light ? .34 : .2)); hill.addColorStop(1, ofRgb(green, 0));
     fillOf(g, hill, () => { g.moveTo(0, tall); g.lineTo(0, ground + 9); g.quadraticCurveTo(w * .2, ground - 13, w * .5, ground + 2); g.quadraticCurveTo(w * .8, ground + 15, w, ground - 4); g.lineTo(w, tall); });
     // they hang in from the top and the right, where the fewest words are
@@ -8477,7 +8500,7 @@ function renderGoals(wrap) {
   const rows = shown.map(g => {
     const part = SECTIONS.find(s => s.id === partOfGoal(g)), open = state.openGoal === g.id, row = {goal:g, sun:sunOn(g, scope, key), rgb:mixRgb(colorOf(part && part.id), [255, 255, 255], .32).map(Math.round)};
     const show = () => { row.el.classList.toggle("done", !!g.done); bud.setAttribute("aria-pressed", String(!!g.done)); bud.setAttribute("aria-label", (g.done ? "Not done: " : "Done: ") + g.text); };
-    const tick = () => { tickGoal(g); row.burst = g.done && !stillness(); keepHelper(g); saveGoals(); if(open) { state.openGoal = null; render(); } else { show(); gather(); } };
+    const tick = () => { tickGoal(g); row.burst = g.done && !stillness(); keepHelper(g); saveGoals(); state.cheer = g.done ? cheerFor(g, list, scope, now, hush) : null; celebrate(true); if(open) { state.openGoal = null; render(); } else { show(); gather(); } };
     const bud = h("button", {className:"tree-fruit", onClick:tick});
     row.el = h("div", {className:"tree-row"}, bud, h("div", {className:"tree-main"},
       h("button", {className:"tree-text", "aria-expanded":String(open), onClick:() => { state.openGoal = open ? null : g.id; render(); }}, g.text, carried(g)),
@@ -8501,12 +8524,38 @@ function renderGoals(wrap) {
     crew.filter(c => !at.has(c.who)).forEach(c => { c.el?.remove(); crew.splice(crew.indexOf(c), 1); });
     at.forEach((goal, who) => { let c = crew.find(x => x.who === who); if(!c) { c = Object.assign(climberOf(who, hush), {lead:who === now}); if(!c.el && !c.look.figure) return; crew.push(c); if(c.el) section.appendChild(c.el); } c.goal = goal; });
   };
+  // The words come when they have climbed up to it. When everything is done, the tree goes first, and then they come close.
+  const celebrate = fresh => {
+    section?.querySelector(".tree-says")?.remove(); const c = state.cheer, row = c && rows.find(r => r.goal.id === c.id), since = c ? performance.now() - c.at : 0;
+    if(!c || c.scope !== scope || !row || !row.goal.done || since > 60000) { state.cheer = null; return; }
+    const here = () => state.cheer === c && section.isConnected, still = stillness();
+    const say = () => { if(here() && !section.querySelector(".tree-says")) row.el.querySelector(".tree-text").after(h("span", {className:"tree-says" + (c.said ? " there" : ""), role:"status"}, h("b", null, c.nice), h("small", null, c.count))); c.said = true; };
+    const lead = () => crew.find(x => x.lead), there = () => { const l = lead(); return still || !l || (l.el ? performance.now() - c.at > 1600 : l.at === c.id && !l.trip); };
+    const look = () => { if(!here()) return; if(c.said || there() || performance.now() - c.at > 4000) say(); else setTimeout(look, 150); }; look();
+    if(c.party && !c.met) { const come = () => { if(!here() || c.met || state.modal) return; if(!c.said) return setTimeout(come, 200); c.met = true; setTimeout(() => { if(!here() || state.modal || document.querySelector(".talk")) return; visit([{type:"win", text:row.goal.text, categories:row.goal.area ? [row.goal.area] : []}], {rgb:WRITE_TONES.win, crew:now, says:list.length === 1 ? "You did it, " + callMe() + "." : "You did all of it, " + callMe() + "."}); }, still ? 600 : 2600); }; setTimeout(come, fresh ? 1200 : 300); }
+  };
   const planted = scope === "monthly" ? forestOf(month) : scope === "weekly" ? plantsOf(week) : [], hint = scope === "monthly" && planted.length < 3 ? "Every day you finish a goal, a tree grows here." : scope === "weekly" && !planted.length ? "Every day you finish a goal, something grows here." : "";
-  const section = h("section", {className:"tree on-" + scope, "aria-label":title}, growShade(rows, scope), growGround(scope, planted, colorOf, rows), hint ? h("div", {className:"tree-seed"}, hint) : null, growTree(rows, scope, crew), ...rows.map(r => r.el),
+  const section = h("section", {className:"tree on-" + scope, "aria-label":title}, growShade(rows, scope, list), growGround(scope, planted, colorOf, rows), hint ? h("div", {className:"tree-seed"}, hint) : null, growTree(rows, scope, crew, list), ...rows.map(r => r.el),
     list.length ? null : h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("div", {className:"tree-main"}, h("div", {className:"tree-hint"}, "What would you like to do " + when + "?"))),
     list.length > shown.length ? h("div", {className:"tree-row"}, h("div", {className:"tree-fruit"}), h("button", {className:"link more", onClick:() => { state.allGoals = true; render(); }}, "+" + (list.length - shown.length) + " more")) : null);
-  wrap.appendChild(section); gather();
+  wrap.appendChild(section); gather(); celebrate();
   wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the tree, where a seed would go
+}
+
+// ─── When a goal is done ───
+// Whoever is with them today climbs up to it and says something nice right there, and how many are done. It only ever counts what is done, never "1 of 5": what is still open is not
+// a bad grade. When the whole list is done, light goes up through the tree, every branch fills with leaves, and then they stand there together for a moment.
+// Quiet after 9 pm. Nothing is said about anything raw, or about food, weight or the body, and there is no party on a day with something raw in it.
+// `state.cheer` is {id, scope, at, all, party, nice, count}: kept outside the page, because the page can be built again while it is going on.
+const COUNTED = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+function cheerFor(g, list, scope, who, late) {
+  const hard = isRaw(saidOn(today()) + " " + list.map(x => x.text).join(" ")), hush = late || hard; // a soft word is enough then
+  const n = list.filter(x => x.done).length, all = n === list.length, when = {daily:"today", weekly:"this week", monthly:"this month"}[scope];
+  if(isRaw(g.text) || ABOUT_BODY.test(g.text) || NOT_THIS.test(g.text)) return null;
+  const own = !who || hush ? [] : linesFor(who, "cheer"), kin = !who || hush ? [] : (TALKS_LIKE[NATURE[who]] || "").split(";").filter(x => x.startsWith("cheer:")).flatMap(x => x.slice(6).split("|"));
+  const lines = hush ? ["Well done"] : [...new Set([...own, ...kin, "That counts", "Look at you go"])], nice = lines[(dayNumber(today()) + n) % lines.length]; // a different one each time
+  const count = all ? n === 1 ? "That's the one you wanted" : "That's all of them" : "That's " + (COUNTED[n] || n) + " " + when;
+  return {id:g.id, scope, at:performance.now(), all, party:all && !hush, nice, count};
 }
 
 // ─── A goal that keeps waiting ───
@@ -8569,7 +8618,7 @@ function renderWaitingModal(modal) {
 // ─── SETTINGS ───
 // One glance: a small landscape where the sun and the moon switch between light and dark, and a card for each thing someone may want to change. Every card says in a few
 // words how it is, so most of the time nobody has to open it. `state.openSet` is the page that is open, or null.
-const SET_TONES = {Name:[244, 200, 120], Characters:[243, 165, 130], "Voice setup":[240, 194, 110], Backup:[112, 184, 206], Privacy:[158, 149, 232], Feedback:[214, 142, 178]};
+const SET_TONES = {Name:[244, 200, 120], Characters:[243, 165, 130], "Voice setup":[240, 194, 110], Backup:[112, 184, 206], Privacy:[158, 149, 232], Parents:[214, 142, 178], Feedback:[214, 142, 178]};
 const openSet = name => { state.openSet = name; state.view = VOICE_SETUP_VIEW; render(); scrollTo(0, 0); };
 const agoOf = iso => { const min = Math.round((Date.now() - new Date(iso)) / 60000); return min < 1 ? "just now" : min === 1 ? "a minute ago" : min < 60 ? min + " minutes ago" : "at " + new Date(iso).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); };
 // How the backup is doing: a few words for the card, then a title and a line for its page.
@@ -8627,7 +8676,7 @@ function renderSetup(modal) {
       known ? null : skip("I already have a journal", () => endSetup(() => openSet("Backup")))].filter(Boolean));
   }
   if(step === "name") {
-    const input = h("input", {className:"setup-line", maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"next", "aria-label":"What may I call you?", placeholder:CONFIG.userName}); input.value = DB.get("you").name || "";
+    const input = h("input", {className:"setup-line", maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"next", "aria-label":"What may I call you?", placeholder:CONFIG.greet ? "Your name" : CONFIG.userName}); input.value = DB.get("you").name || "";
     input.addEventListener("input", () => { DB.set("you", {name:input.value.trim()}); bigWave(form, input, 40); }); input.addEventListener("keydown", e => { if(e.key === "Enter") { e.preventDefault(); next(); } });
     return page.append(title("What may I call you?"), hint("Your name, a nickname, anything you like to hear"), input, main("Next"));
   }
@@ -8636,7 +8685,7 @@ function renderSetup(modal) {
     const mine = () => state.world.filter(w => !w.removed && w.named && kindOf(w).person);
     const show = () => { const all = mine(), ready = !!input.value.trim(); kinds.classList.toggle("waits", !ready); button.textContent = all.length ? "Next" : "Skip";
       chips.replaceChildren(...all.map(w => h("button", {className:"pill on", "aria-label":"Take " + w.name + " away", onClick:() => { w.removed = true; saveWorld(); show(); }}, h("span", null, w.name + (kindOf(w).id === "person" ? "" : ", " + kindOf(w).label.toLowerCase())), ico("close")))); };
-    const kinds = h("div", {className:"pills setup-kinds"}, ...["partner", "family", "friend", "pet", "person"].map(id => { const k = KINDS.find(x => x.id === id); return h("button", {className:"pill", onClick:e => {
+    const kinds = h("div", {className:"pills setup-kinds"}, ...(TEEN ? ["family", "friend", "coworker", "pet", "person"] : ["partner", "family", "friend", "pet", "person"]).map(id => { const k = KINDS.find(x => x.id === id); return h("button", {className:"pill", onClick:e => {
       const name = input.value.trim(); if(!name) return input.focus();
       let w = findWorld(name); if(w) { w.removed = false; delete w.into; w.kind = id; w.checked = true; } else { w = newBubble(name, id); w.checked = true; if(["partner", "friend", "pet"].includes(id)) w.relation = id; state.world.push(w); }
       saveWorld(); bigWave(form, e.currentTarget, 70); input.value = ""; show(); input.focus();
@@ -8674,25 +8723,26 @@ function renderSetup(modal) {
   if(step === "keys") {
     const field = (key, label) => { const el = h("input", {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false", placeholder:"Paste it here"}); el.value = voiceSettings()[key]; el.addEventListener("input", () => { DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}); show(); }); return h("label", {className:"set-field"}, h("span", null, label), el); }, button = main("Next");
     const show = () => { const s = voiceSettings(); button.textContent = s.groqKey || s.deepgramKey ? "Next" : "Later"; };
-    page.append(title("So I can hear you"), hint("I need two keys, only this once. Whoever gave you Jiya can help. Until then you can write."), field("groqKey", "Groq key"), field("deepgramKey", "Deepgram key"), button); return show();
+    page.append(title("So I can hear you"), hint("I need " + (TEEN ? "one key" : "two keys") + ", only this once. Whoever gave you Jiya can help. Until then you can write."), field("groqKey", "Groq key"), ...(TEEN ? [] : [field("deepgramKey", "Deepgram key")]), button); return show();
   }
   if(step === "yours") {
     const d = state.drive, safe = d.signedIn;
-    return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), "Two services, Groq and Deepgram, write it down. Settings always shows what gets sent"))),
+    return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), (TEEN ? "One service, Groq, writes" : "Two services, Groq and Deepgram, write") + " it down. Settings always shows what gets sent")),
+      TEEN ? h("div", null, ico("people"), h("span", null, h("b", null, "Your parents"), "They can ask how you are. You decide what they hear, and Jiya never shows them your words")) : null),
       ...(safe || !d.ready ? [main("Next")] : [main("Turn on my backup", () => driveSignIn(false)), skip("Later")]));
   }
   page.append(h("div", {className:"setup-mic small", "aria-hidden":"true"}, ico("mic")), title("That's it, " + callMe() + "."), h("p", {className:"setup-says"}, "There's no wrong way to do this. One sentence is enough."), main("Start", () => endSetup()));
 }
 
-const callMe = () => (DB.get("you").name || "").trim() || CONFIG.userName;
+const callMe = () => (DB.get("you").name || "").trim() || DEFAULT_NAME;
 function setName(wrap) {
   const hour = new Date().getHours(), day = hour >= 4 && hour < 18, hi = () => (hour >= 4 && hour < 12 ? "Good morning, " : day ? "Hello, " : "Good evening, ") + callMe();
   const head = setHead("Name", ico(day ? "sun" : "moon"), hi(), "This is how Jiya greets you, from the morning to the night.");
-  const input = h("input", {maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"done", placeholder:CONFIG.userName});
+  const input = h("input", {maxlength:"24", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"done", placeholder:CONFIG.greet ? "Your name" : CONFIG.userName});
   input.value = DB.get("you").name || "";
   input.addEventListener("input", () => { DB.set("you", {name:input.value.trim()}); head.querySelector("h1").textContent = hi(); });
   input.addEventListener("keydown", e => { if(e.key === "Enter") openSet(null); });
-  wrap.append(head, h("label", {className:"set-field"}, h("span", null, "What should Jiya call you?"), input), h("p", {className:"set-why"}, "Your name, a nickname, anything you like to hear. Leave it empty to go back to " + CONFIG.userName + "."));
+  wrap.append(head, h("label", {className:"set-field"}, h("span", null, "What should Jiya call you?"), input), h("p", {className:"set-why"}, "Your name, a nickname, anything you like to hear. Leave it empty to go back to " + DEFAULT_NAME + "."));
 }
 
 // Light and dark are one landscape: the sun rises on the left while the moon goes down on the right, and the other way around. In the dark a window lights up in the
@@ -8729,22 +8779,64 @@ function skySwitch() {
   return h("div", {className:"sky-switch", role:"group", "aria-label":"Light or dark"}, canvas, side("light", "Light"), side("auto", "Automatic"), side("dark", "Dark"));
 }
 
-const SET_PAGES = {Name:setName, Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy, Feedback:wrap => setFeedback(wrap)};
+const SET_PAGES = {Name:setName, Characters:setCharacters, "Voice setup":wrap => wrap.append(...renderVoiceCard().filter(Boolean)), Backup:setBackup, Privacy:setPrivacy, ...(TEEN ? {Parents:setParents} : {}), Feedback:wrap => setFeedback(wrap)};
 function renderSettingsPage(wrap) {
   wrap.classList.add("at-settings");
   const page = SET_PAGES[state.openSet];
   if(page && (state.openSet !== "Feedback" || CONFIG.feedbackTo)) { wrap.append(h("button", {className:"world-back", onClick:() => openSet(null)}, ico("left"), "Settings")); page(wrap); return; }
   state.openSet = null;
   const s = voiceSettings(), here = hereToday(), back = backupSays();
-  const tile = (name, symbol, title, small, needs) => h("button", {className:"set-tile" + (needs ? " needs" : "") + (name === "Feedback" ? " wide" : ""), style:"--c:" + SET_TONES[name], onClick:() => openSet(name)}, h("i", {"aria-hidden":"true"}, symbol), h("span", null, h("b", null, title), h("small", null, small)));
+  const tile = (name, symbol, title, small, needs) => h("button", {className:"set-tile" + (needs ? " needs" : "") + (["Feedback", "Parents"].includes(name) ? " wide" : ""), style:"--c:" + SET_TONES[name], onClick:() => openSet(name)}, h("i", {"aria-hidden":"true"}, symbol), h("span", null, h("b", null, title), h("small", null, small)));
   const backup = tile("Backup", ico("cloud"), "Backup", back.small, back.needs);
   backup.classList.add("set-live"); backup.update = () => { const now = backupSays(); backup.querySelector("small").textContent = now.small; backup.classList.toggle("needs", !!now.needs); };
   wrap.append(pageTitle("Settings"), h("button", {className:"set-name", onClick:() => { openSet("Name"); document.querySelector(".set-field input")?.focus(); }}, h("span", null, "Jiya calls you ", h("b", null, callMe())), ico("pen")), skySwitch(), ...(themeChoice() === "auto" ? [h("p", {className:"sky-says"}, "Follows your phone. Always dark after 9 pm.")] : []), h("div", {className:"set-tiles"},
     tile("Characters", here ? pictureIn(here.drawing, "62 12 96 96") : ico("people"), "Characters", here ? here.name + " today" : "Who keeps you company"),
     tile("Voice setup", ico("mic"), "Voice", s.groqKey || s.deepgramKey ? "Ready" : "Not set up yet", !s.groqKey && !s.deepgramKey),
     backup, tile("Privacy", ico("lock"), "Privacy", "Who can see what"),
-    CONFIG.feedbackTo ? tile("Feedback", ico("bubble"), "Tell " + CONFIG.feedbackTo, "What you like, or what's missing") : null));
+    CONFIG.feedbackTo ? tile("Feedback", ico("bubble"), "Tell " + CONFIG.feedbackTo, "What you like, or what's missing") : null,
+    TEEN ? tile("Parents", ico("people"), "When a parent asks", "You decide what they hear") : null));
 }
+
+// ─── When a parent asks ───
+// Only in a teen journal. A parent can ask four general questions, out loud or in a message. The answer is worked out on this phone from how the last week felt, never with their
+// words in it. The writer always sees it first, can change every word, and is the only one who can send it. Nothing is kept, and nobody gets a sign that it was opened or not sent.
+// Rules that never loosen: no words from an entry, no numbers, nothing about who or what was heavy, nothing by itself, and no love life in a suggestion.
+const FOR_A_PARENT = {mind:"my own thoughts", people:"the people around me", fun:"the things I love doing", money:"money", work:"school", body:"taking care of myself"};
+const lastWeek = () => Array.from({length:7}, (_, i) => addDays(today(), -i));
+function partsLately(types) {
+  const n = {}; lastWeek().forEach(date => (state.days[date]?.moments || []).forEach(m => { if(!isRaw(m.text || "") && (!types || types.includes(m.type))) partsOf(m).forEach(id => { if(FOR_A_PARENT[id]) n[id] = (n[id] || 0) + 1; }); }));
+  return Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 2).map(id => FOR_A_PARENT[id]).join(", and ");
+}
+const PARENT_ASKS = [
+  {icon:"heart", q:"How have you been?", says:() => {
+    const days = lastWeek(), tones = days.map(d => state.days[d]).filter(Boolean).map(toneOf).filter(x => x !== null), mean = tones.reduce((a, b) => a + b, 0) / tones.length;
+    return days.some(d => isRaw(saidOn(d))) ? "Some of it has been heavy. I'd like it if we talked." : !tones.length ? "I haven't written much lately. Ask me in person?" : mean >= 1.4 ? "Mostly good lately." : mean >= .7 ? "Up and down, but okay." : "It's been a lot lately. Be a little patient with me.";
+  }},
+  {icon:"bubble", q:"What's been on your mind?", says:() => { const parts = partsLately(); return parts ? "Mostly " + parts + "." : "Nothing special right now."; }},
+  {icon:"star", q:"What's going well?", says:() => { const parts = partsLately(["win", "gratitude"]), done = lastWeek().some(d => (state.dG[d] || []).some(g => g.done && !g.killed)); return parts ? "Something with " + parts + (done ? ". And I got some goals done." : ".") : done ? "I got some goals done." : "I'm still looking for it. Ask me again soon."; }},
+  {icon:"people", q:"How can I help?", says:() => "Just listen for a bit.", picks:["Just listen for a bit.", "Let's do something together.", "Give me some space for now. I'll come to you.", "I could use some help with something.", "Can we talk tonight?"]},
+];
+async function sendWords(text) {
+  text = text.trim(); if(!text) return false;
+  try { if(navigator.share) { await navigator.share({text}); return true; } await navigator.clipboard.writeText(text); toast("Copied. Paste it in a message"); return true; }
+  catch(e) { if(e.name !== "AbortError") toast("That didn't work. You can copy the words yourself."); return false; }
+}
+function setParents(wrap) {
+  const place = h("div");
+  const list = () => place.replaceChildren(setHead("Parents", ico("people"), "You decide what they hear", "When a parent asks, tap the question. You see the answer first, and it never has your words in it."),
+    h("div", {className:"set-lines"}, ...PARENT_ASKS.map(x => setLine(x.icon, x.q, null, () => answer(x)))),
+    setMore("What your parent should know", false, h("p", null, FOR_THEM), h("button", {className:"btn btn-ghost", onClick:() => sendWords(FOR_THEM)}, "Send them this")),
+    setMore("When something is really wrong", false, h("p", null, "Jiya never tells anyone by itself. So if you are not safe, or someone is hurting you, please tell a grown-up you trust. " + CARE.next), h("button", {className:"btn btn-ghost", onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up")));
+  const answer = x => {
+    const ta = h("textarea", {rows:3, "aria-label":"Your answer", style:"display:block;margin-bottom:16px"}), send = h("button", {className:"btn btn-gold set-main", onClick:async () => { if(await sendWords(ta.value)) list(); }}, "Send it"); ta.value = x.says();
+    const ready = () => { send.disabled = !ta.value.trim(); send.style.opacity = send.disabled ? .5 : 1; }; ta.addEventListener("input", ready);
+    place.replaceChildren(setHead("Parents", ico(x.icon), x.q, "This is all they get. Change anything you like."), ...(x.picks ? [h("div", {className:"pills", style:{justifyContent:"center", margin:"6px 0 18px"}}, ...x.picks.map(text => h("button", {className:"pill", onClick:() => { ta.value = text; ready(); }}, text)))] : []),
+      h("label", {className:"set-field"}, h("span", null, "Your answer"), ta), send, h("button", {className:"btn btn-ghost set-main", style:{marginTop:"10px"}, onClick:list}, "Not now"));
+    scrollTo(0, 0);
+  };
+  list(); wrap.append(place);
+}
+const FOR_THEM = "I have a journal called Jiya. What I write in it is mine, but you can always ask me four things: How have you been? What's been on your mind? What's going well? How can I help? I'll send you an answer when I'm ready. It won't have my own words from the journal in it. The app doesn't warn anyone by itself, so if you're worried about me, please just ask me.";
 
 function setCharacters(wrap) {
   const here = hereToday(), card = renderCastCard(), says = card.querySelector(".cast-says"); card.querySelector(".card-title").remove();
@@ -8786,8 +8878,9 @@ function setPrivacy(wrap) {
   wrap.append(setHead("Privacy", ico("lock"), "Your journal is yours", "Who can see what, in plain words."), h("div", {className:"set-lines"},
     setLine("page", "It lives on this device", "Everything you save is kept here first."),
     setLine("cloud", "The backup is in your own Drive", "Only if you sign in. Jiya can only see the files it made there."),
-    setLine("mic", "Talking goes to two services", "Groq and Deepgram turn your voice into text. Only typing sends them nothing, unless you ask Jiya to sort it."),
+    setLine("mic", TEEN ? "Talking goes to one service" : "Talking goes to two services", (TEEN ? "Groq turns" : "Groq and Deepgram turn") + " your voice into text. Typing alone sends nothing, unless you ask Jiya to sort it."),
     CONFIG.feedbackTo ? setLine("bubble", CONFIG.feedbackTo + " can't read your journal", CONFIG.feedbackTo + " only gets feedback you send yourself: the words, the tags and the time.") : setLine("people", "Nobody reads along", "Jiya has no server of its own, no ads and no tracking.")),
+    ...(TEEN ? [h("div", {className:"set-lines"}, setLine("heart", "A parent can ask", "You see the answer first, and only you can send it.", () => openSet("Parents")))] : []),
     setMore("Exactly what gets sent", false, whatGetsSent()));
 }
 
