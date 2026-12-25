@@ -146,8 +146,8 @@ Wherever someone can write, they should be able to talk, also outside the journa
 | End of a week, end of a month | The days you wrote come back as lights: a week on the water at sunset, a month in a ring around the moon. One line, "Look back" or "Not now" | Approved, December 2026 |
 | The first time | Five easy questions, one per page, on the writing lake, whose light grows with every step. Then your own world, three pages of tour, and where your words live. Every question can be skipped | Approved, December 2026 |
 | A goal that waited long | The longer it has been growing, the more sun its fruit has had: from green to gold. So older means almost ripe, never late | Approved, December 2026 |
-| When a goal is done | Whoever is with you climbs up to it and says one nice line, with how many are done. Only what is done is counted. When all of them are done, light goes up through the tree, every branch fills with leaves, and the whole crew comes out for you. Quiet at night and on a hard day | New, waiting for Jimmy |
-| My Journal, for a teen | The same journal, with school instead of work and only one voice service. A parent can ask four general questions. The writer sees the answer first, can change it, and is the only one who can send it. Never their own words | New, waiting for Jimmy |
+| When a goal is done | Whoever is with you climbs up to it and says one nice line, with how many are done. Only what is done is counted. When all of them are done, light goes up through the tree, every branch fills with leaves, and the whole crew comes out for you. Quiet at night and on a hard day | Live, December 2026 |
+| My Journal, for a teen | The same journal, with school instead of work and only one voice service. A parent can ask four general questions. The writer sees the answer first, can change it, and is the only one who can send it. Never their own words | Live, December 2026 |
 
 ## How we work on it
 
