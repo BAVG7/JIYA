@@ -8902,9 +8902,10 @@ function goalDone(g) {
 // Two things that go together are not a reason, so no sentence says "because". And most things that look like a pattern in a few weeks are luck, so one only counts when
 //   - both sides have enough days, and the difference is big enough to notice in real life,
 //   - mixing up the days at random hardly ever gives a difference like it, counted for everything that was compared (Holm),
-//   - and the earlier and the later days both say it.
+//   - the earlier and the later days both say it,
+//   - and two weekly looks in a row say it (`lookForHelps()`). Tried on made-up people without any pattern: over half a year, about 4 of 100 heard something that was only luck.
 // What isn't filled in is not known, so those days are left out and never guessed. Days with something raw in them are left out too: nobody's grief is a pattern.
-const HELP_DAYS = 180, HELP_SIDE = 7, HELP_SURE = .05, HELP_MIX = 4000;
+const HELP_DAYS = 180, HELP_SIDE = 7, HELP_SURE = .02, HELP_MIX = 4000;
 const HELPS = [ // x: which side a day (or a goal) is on, y: how it went from 0 to 1. `a` is said when the first side goes better, `b` when the other does. Without a `b` that is never said.
   {id:"sleep-goals", y:"goals", icon:"bed", x:d => d.sleep === null ? null : d.sleep >= 3, sides:["After a good night", "Other nights"], a:"You finish more after a good night"},
   {id:"sleep-day", y:"day", icon:"bed", x:d => d.sleep === null ? null : d.sleep >= 3, sides:["After a good night", "Other nights"], a:"Good nights and good days go together for you"},
