@@ -1,0 +1,14 @@
+{
+  // Keeps the Google sign-in of all three journals alive. The only secret is GOOGLE_SECRET, which Jimmy puts in at Cloudflare himself. It never goes in this repo.
+  "name": "jiya-keeper",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": {
+    "ORIGINS": "https://bavg7.github.io",
+    "CLIENT_ID": "704893313229-pj27ucfuf82r0hvdj0bue8hf4ler3sr0.apps.googleusercontent.com"
+  },
+  "observability": {"enabled": false}
+}

@@ -151,6 +151,7 @@ Read `DESIGN.md` first: it holds the philosophy, colours, words and the status o
 - The guard compares whole days and goals. If two devices edit the same restored day, the last one to sync still wins.
 - Each sync writes the full journal to `<app>-journal-latest.json` and to today's dated file, plus the dated file of an edited past day.
 - Keep the Google scope at `drive.file`, which only reaches files the app created.
+- **Staying signed in:** Google gives a page a key for an hour. `keeper/` is a small Cloudflare Worker (`CONFIG.keeper`) that knows the client secret and renews it (`renewToken()`). The lasting key is on the phone only, storage key `driveKey`: never put it in `buildSyncPayload()` or a log, and the keeper must never store it or see journal data. The client secret is only at Cloudflare, never in this repo. When the keeper is gone or not ready, everything has to keep working the old way: the cached hour key, one silent try, then "Reconnect".
 
 ## Before finishing a change
 

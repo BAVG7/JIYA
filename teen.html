@@ -1059,6 +1059,7 @@ const CONFIG = {
   appTitle: "My Journal",
   page: "teen", // the name of this file
   sender: "https://jiya-hello.bavg7.workers.dev", // where the notifications come from. Empty: there is no page for them in Settings
+  keeper: "https://jiya-keeper.bavg7.workers.dev", // keeps the Google sign-in alive (see keeper/). Empty, or not ready: Google asks again about every hour
 };
 const VOICE_SETUP_VIEW = "settings"; // the tab with the voice keys
 
@@ -1457,23 +1458,7 @@ function driveInit() {
             render();
             return;
           }
-          const expiresAt = Date.now() + (response.expires_in * 1000) - 60000; // refresh 1 min early
-          state.drive.accessToken = response.access_token;
-          state.drive.tokenExpiresAt = expiresAt;
-          state.drive.signedIn = true;
-          state.drive.askAll = false;
-          DB.set("driveSignedIn", {...DB.get("driveSignedIn"), flag: true});
-          // Persist the token so the next cold launch within ~55 min needs zero auth round-trip.
-          DB.set("driveToken", {
-            accessToken: response.access_token,
-            expiresAt: expiresAt,
-          });
-          gapi.client.setToken({access_token: response.access_token});
-          setDriveStatus("synced");
-          fetchUserEmail();
-          render();
-          // Initial sync after sign-in
-          scheduleDriveSync(0);
+          welcomeToDrive(response);
         },
       });
       state.drive.ready = true;
@@ -1488,16 +1473,24 @@ function driveInit() {
         gapi.client.setToken({access_token: cached.accessToken});
         setDriveStatus("synced");
         fetchUserEmail();
-        render();
+        render(); keeperIsReady();
         // Opportunistic sync on boot (any pending local changes)
         scheduleDriveSync(500);
         return;
       }
 
-      // No valid cached token. If user was previously signed in, try ONE silent refresh.
-      // If it fails (common in PWA mode), we flip to needsAuth rather than nagging.
-      const wasSignedIn = DB.get("driveSignedIn").flag;
-      if(wasSignedIn) {
+      // No valid token anymore, but a lasting key: the first sync renews it, without asking anyone.
+      if(DB.get("driveKey").key && CONFIG.keeper) {
+        state.drive.signedIn = true; state.drive.userEmail = DB.get("driveSignedIn").email || null;
+        setDriveStatus("syncing"); render(); scheduleDriveSync(0); keeperIsReady();
+        return;
+      }
+      // Signed in the old way. With the keeper there, one more tap and it lasts. Without it, try ONE silent refresh.
+      // If that fails (common in PWA mode), we flip to needsAuth rather than nagging.
+      const wasSignedIn = DB.get("driveSignedIn").flag, lasts = await keeperIsReady();
+      if(wasSignedIn && lasts) {
+        setDriveStatus("needsAuth"); render();
+      } else if(wasSignedIn) {
         state.drive.signedIn = true; // optimistic — callback will correct if silent fails
         state.drive.silentAttempted = true;
         setDriveStatus("syncing"); // briefly show we're trying
@@ -1511,6 +1504,67 @@ function driveInit() {
     }
   });
 }
+
+// ─── The keeper: a small helper at Cloudflare that renews the Google sign-in ───
+// Google gives a page a key for an hour. A key that lasts can only be renewed by someone who knows this app's password, and that is all the keeper knows (see keeper/).
+// The lasting key is on this device only: storage key `driveKey`, never in a backup. If the keeper is gone, everything works the old way.
+async function askKeeper(what, data) {
+  const res = await fetch(CONFIG.keeper + "/" + what, {...(data ? {method:"POST", headers:{"Content-Type":"application/json", "X-Requested-With":"XmlHttpRequest"}, body:JSON.stringify(data)} : {}), signal:AbortSignal.timeout(15000)}), said = await res.json();
+  if(!res.ok) throw Object.assign(new Error("The sign-in helper said " + said.said), {said:said.said});
+  return said;
+}
+// Asked once when Jiya opens, because the tap on "Reconnect" has to open Google's window right away.
+async function keeperIsReady() {
+  if(!CONFIG.keeper || !navigator.onLine) return false;
+  try { state.drive.lasts = (await askKeeper("ready")).ready === true; } catch(e) { state.drive.lasts = false; }
+  return state.drive.lasts;
+}
+
+function useToken({access_token, expires_in}) {
+  state.drive.accessToken = access_token; state.drive.tokenExpiresAt = Date.now() + expires_in * 1000 - 60000; // renew 1 min early
+  // Kept, so opening Jiya again within the hour needs nothing from Google.
+  DB.set("driveToken", {accessToken:access_token, expiresAt:state.drive.tokenExpiresAt});
+  gapi.client.setToken({access_token});
+}
+function welcomeToDrive(token) {
+  useToken(token);
+  state.drive.signedIn = true; state.drive.askAll = false;
+  DB.set("driveSignedIn", {...DB.get("driveSignedIn"), flag:true});
+  setDriveStatus("synced");
+  fetchUserEmail();
+  render();
+  scheduleDriveSync(0);
+}
+
+// Someone said yes at Google. The keeper turns that into a key for now and one that lasts.
+async function signInToLast({code, error}) {
+  if(error || !code) return;
+  setDriveStatus("syncing"); render();
+  try {
+    const got = await askKeeper("start", {code});
+    if(got.key) DB.set("driveKey", {key:got.key});
+    welcomeToDrive(got);
+  } catch(e) {
+    console.warn("Signing in to stay didn't work:", e);
+    if(e.said === "broken") state.drive.lasts = false; // the next tap goes the old way, so nobody is ever locked out
+    state.drive.signedIn = false; setDriveStatus("needsAuth"); render(); toast("That didn't work. Tap Reconnect once more.");
+  }
+}
+
+let renewing = null;
+const renewToken = () => renewing = renewing || (async () => {
+  try {
+    for(let again = 0;; again++) try { useToken(await askKeeper("renew", DB.get("driveKey"))); return; }
+    catch(e) {
+      if(e.said === "gone" || e.said === "wrong") DB.set("driveKey", {}); // taken back at Google, or too old: only a new yes helps
+      if(e.said === "broken") state.drive.lasts = false;
+      if(["gone", "wrong", "broken"].includes(e.said)) throw new Error("NEEDS_AUTH");
+      if(again) { clearTimeout(renewTimer); renewTimer = setTimeout(() => scheduleDriveSync(0), 60000); throw new Error("Couldn't reach Google just now. It tries again by itself."); }
+      await new Promise(next => setTimeout(next, 3000));
+    }
+  } finally { renewing = null; }
+})();
+let renewTimer = 0;
 
 function clearCachedToken() {
   state.drive.accessToken = null;
@@ -1533,12 +1587,19 @@ function driveSignIn(silent) {
     setDriveStatus("error", "Drive not initialized");
     return;
   }
+  if(!silent && state.drive.lasts) {
+    const {email} = DB.get("driveSignedIn");
+    google.accounts.oauth2.initCodeClient({client_id:CONFIG.clientId, scope:DRIVE_SCOPE, ux_mode:"popup", ...(email ? {login_hint:email} : {}), callback:signInToLast, error_callback:() => {}}).requestCode();
+    return;
+  }
   // Whoever said yes before only has to tap. Google asks for everything again only the first time, or when something is missing.
   const {flag, email} = DB.get("driveSignedIn");
   state.drive.tokenClient.requestAccessToken({prompt: silent || flag && !state.drive.askAll ? "" : "consent", ...(flag && email ? {login_hint:email} : {})});
 }
 
 function driveSignOut() {
+  const {key} = DB.get("driveKey"); DB.set("driveKey", {}); clearTimeout(renewTimer);
+  if(key && CONFIG.keeper) askKeeper("forget", {key}).catch(() => {}); // so the lasting key stops working at Google too
   if(state.drive.accessToken && google?.accounts?.oauth2) {
     google.accounts.oauth2.revoke(state.drive.accessToken, () => {});
   }
@@ -1572,6 +1633,7 @@ function ensureFreshToken() {
       resolve();
       return;
     }
+    if(DB.get("driveKey").key && CONFIG.keeper) { renewToken().then(resolve, reject); return; }
     if(!state.drive.tokenClient) {
       reject(new Error("Not initialized"));
       return;
@@ -1589,14 +1651,7 @@ function ensureFreshToken() {
         reject(new Error("NEEDS_AUTH"));
         return;
       }
-      const expiresAt = Date.now() + (response.expires_in * 1000) - 60000;
-      state.drive.accessToken = response.access_token;
-      state.drive.tokenExpiresAt = expiresAt;
-      DB.set("driveToken", {
-        accessToken: response.access_token,
-        expiresAt: expiresAt,
-      });
-      gapi.client.setToken({access_token: response.access_token});
+      useToken(response);
       resolve();
     };
     state.drive.tokenClient.requestAccessToken({prompt: ""});
@@ -1917,8 +1972,10 @@ async function performDriveSync() {
     // Surface token-related errors from Drive API calls (401) the same way.
     const msg = e.message || String(e);
     if(/401|unauthorized|invalid_token|insufficient/i.test(msg)) {
-      if(/insufficient/i.test(msg)) state.drive.askAll = true;
       clearCachedToken();
+      if(/insufficient/i.test(msg)) { state.drive.askAll = true; DB.set("driveKey", {}); }
+      // The hour's key stopped early, but the lasting one may still be good: once, and not over and over.
+      else if(DB.get("driveKey").key && Date.now() - (state.drive.triedAgain || 0) > 600000) { state.drive.triedAgain = Date.now(); scheduleDriveSync(0); return; }
       setDriveStatus("needsAuth");
       render();
       return;
@@ -1937,7 +1994,7 @@ function scheduleDriveSync(delayMs) {
 
 // Online/offline awareness
 window.addEventListener("online", () => {
-  if(state.drive.signedIn) scheduleDriveSync(500);
+  keeperIsReady(); if(state.drive.signedIn) scheduleDriveSync(500);
 });
 window.addEventListener("offline", () => {
   if(state.drive.signedIn) setDriveStatus("offline");
@@ -7977,6 +8034,7 @@ const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
   ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
   ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
   CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." : "They are off, so nothing is sent for them."] : null,
+  CONFIG.keeper ? ["Staying signed in to Google", "If you use the backup, a small helper renews your sign-in. Your Google key passes through it and isn't kept there. Your journal never goes there: it goes straight to your own Drive."] : null,
   ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
   const isReady = () => { const s = voiceSettings(); return !!(s.groqKey || s.deepgramKey); };
