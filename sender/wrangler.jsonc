@@ -1,0 +1,16 @@
+{
+  // The sender for the notifications of all three journals. Nothing in here is secret: it makes its own signing key and keeps it at Cloudflare.
+  "name": "jiya-hello",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {"bindings": [{"name": "SENDER", "class_name": "Sender"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Sender"]}],
+  "vars": {
+    "HOME": "https://bavg7.github.io/JIYA/",
+    "ORIGINS": "https://bavg7.github.io",
+    "CONTACT": "https://bavg7.github.io/JIYA/"
+  },
+  "observability": {"enabled": false}
+}

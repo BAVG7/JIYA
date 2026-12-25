@@ -1,0 +1,4 @@
+# Leftovers of the sender while it is tried out
+.wrangler/
+node_modules/
+.dev.vars
