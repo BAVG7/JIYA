@@ -879,6 +879,17 @@ html[data-theme="light"] .waiting-choice{border-color:color-mix(in srgb,rgb(var(
 .w-sway{transform-origin:27px 9px;animation:w-sway 5s ease-in-out infinite alternate}@keyframes w-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .w-shrink{transform:scale(.5);animation:w-shrink 8s ease-in-out infinite}@keyframes w-shrink{0%,12%{transform:scale(1);opacity:1}48%,86%{transform:scale(.5);opacity:1}94%{transform:scale(.5);opacity:0}95%{transform:scale(1);opacity:0}to{transform:scale(1);opacity:1}}
 .w-hop{transform:translate(16px,0);animation:w-hop 8s infinite}@keyframes w-hop{0%,10%{transform:none;opacity:1;animation-timing-function:ease-out}16%{transform:translate(8px,-11px);animation-timing-function:ease-in}22%,28%{transform:translate(16px,0);animation-timing-function:ease-out}34%{transform:translate(24px,-11px);animation-timing-function:ease-in}40%,86%{transform:translate(32px,0);opacity:1}94%{transform:translate(32px,0);opacity:0}95%{transform:none;opacity:0}to{transform:none;opacity:1}}
+.help-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -8px;outline:none}.help-row::-webkit-scrollbar{display:none}
+.help-card{--k:236,201,138;--k-ink:var(--gold);flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;padding:8px 14px 6px;display:flex;flex-direction:column;align-items:center;text-align:center}.help-card.tone-goal,.help-card.tone-said{--k:120,206,150}.help-card.tone-slept{--k:166,156,240}
+html[data-theme="light"] .help-card{--k:232,156,24}html[data-theme="light"] :is(.help-card.tone-goal,.help-card.tone-said){--k:34,150,88}html[data-theme="light"] .help-card.tone-slept{--k:104,92,214}
+.help-sign{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;color:rgb(var(--k));background:radial-gradient(circle,rgba(var(--k),.34),rgba(var(--k),.1) 56%,transparent 71%)}.help-sign :is(.ico,svg){width:38px;height:38px}
+.help-card h2{margin:10px 0 0;font:600 26px/1.28 var(--serif);color:var(--text);text-wrap:balance;max-width:320px}.help-sides{width:100%;max-width:310px;margin-top:26px;display:grid;gap:17px;text-align:left}.help-side span{display:block;font-size:15px;color:var(--text);margin-bottom:8px}
+.help-side div{display:flex;gap:7px}.help-side i{flex:1;max-width:24px;aspect-ratio:1;border-radius:50%;background:rgba(var(--k),.17);box-shadow:inset 0 0 0 1px rgba(var(--k),.34)}.help-side i.on{background:rgb(var(--k));box-shadow:0 0 10px rgba(var(--k),.4)}.help-side + .help-side i.on{background:rgba(var(--k),.62);box-shadow:none}
+.help-sides small{font-size:14px;line-height:1.45;color:var(--text2)}.help-many{margin-top:14px;font-size:17px;color:var(--text2)}.help-fit{display:flex;gap:10px;width:100%;max-width:310px;margin-top:26px}.help-fit .btn{flex:1;margin:0}.help-fits{display:flex;align-items:center;gap:8px;margin-top:30px;font-size:16px;color:var(--text2)}.help-fits svg{width:20px;height:20px;color:rgb(var(--k))}
+.help-dots{display:flex;justify-content:center;gap:8px;margin-top:20px}.help-dots i{width:7px;height:7px;border-radius:50%;background:var(--text2);opacity:.35;transition:opacity .3s}.help-dots i.on{opacity:1;background:var(--gold)}
+.help-none{--ink:color-mix(in srgb,rgb(var(--c)) 72%,#fff);text-align:center;padding:26px 10px 10px}.help-none svg{width:120px;height:96px}.help-none h2{margin-top:14px;font:600 25px/1.3 var(--serif);color:var(--text)}.help-none p{margin:12px auto 0;max-width:300px;font-size:16px;line-height:1.5;color:var(--text2)}
+html[data-theme="light"] .help-none{--ink:color-mix(in srgb,rgb(var(--c)) 74%,#2a1c10)}.to-helps{margin:6px auto 22px}.help-none .w-bark{fill:none;stroke:#a5815f;stroke-width:2.4;stroke-linecap:round}.waiting.help-ask b{-webkit-line-clamp:2;text-wrap:balance}.waiting.help-ask em{color:var(--gold)}
+.help-ask i{display:grid;place-items:center;color:rgb(var(--c))}.help-ask i :is(.ico,svg){width:28px;height:28px}
 .w-way{stroke-dasharray:2 5;opacity:.7}.w-over{transform-origin:30px 44px;animation:w-over 9s ease-in-out infinite alternate}@keyframes w-over{from{transform:rotate(-52deg)}to{transform:rotate(52deg)}}
 .day-way{margin:20px auto 0;width:100%;max-width:350px;touch-action:pan-y;cursor:grab;--orb:#ffcf6b;--orb-in:#fff3cf}.day-way.moon{--orb:#b3abf2;--orb-in:#efecff}.day-way svg{display:block;width:100%;overflow:visible}.day-way :is(path,polyline){fill:none;stroke-linecap:round;stroke-linejoin:round}.dw-land{stroke:color-mix(in srgb,var(--text2) 55%,transparent);stroke-width:1.5}.dw-way{stroke:color-mix(in srgb,var(--text2) 60%,transparent);stroke-width:1.6;stroke-dasharray:.1 7}.dw-long{stroke:var(--orb);stroke-width:5}.dw-orb{fill:var(--orb-in);stroke:var(--orb);stroke-width:4}.dw-glow{fill:var(--orb);opacity:.28}.day-way text{font-size:12.500px;font-weight:500;text-anchor:middle;fill:var(--text2)}
 html[data-theme="light"] .day-way{--orb:#f0a020;--orb-in:#fff1c4}html[data-theme="light"] .day-way.moon{--orb:#7a6fd6;--orb-in:#f3f0ff}
@@ -1725,6 +1736,7 @@ function buildSyncPayload() {
     world: state.world,
     loops: state.loops,
     me: state.me,
+    helps: {found:helpsOf().found, said:helpsOf().said}, // what goes together for them, and what they say about it
     setup: {at:DB.get("setup").at || "", matters:DB.get("setup").matters || []},
     about: {names:voiceSettings().names, about:voiceSettings().about}, // never the voice keys
     meta: {
@@ -1863,6 +1875,7 @@ function restoreFromDrive() {
     mergeWorld(copy.world, data.world);
     mergeLoops(copy.loops, data.loops);
     mergeMe(copy.me, data.me);
+    if(data.helps) { const k = helpsOf(); DB.set("helps", {...k, found:k.found.length ? k.found : data.helps.found || [], said:{...data.helps.said, ...k.said}}); }
     if(data.setup?.at && !DB.get("setup").matters?.length) DB.set("setup", {...DB.get("setup"), at:DB.get("setup").at || data.setup.at, matters:data.setup.matters || []});
     if(!mine.about) mine.about = data.about?.about || "";
     if(!mine.names || mine.names === "Jiya") mine.names = data.about?.names || mine.names;
@@ -2286,11 +2299,11 @@ function renderToday(wrap) {
     state.openRundown = state.openRundown === kind ? null : kind; render();
     document.querySelector(".at-today .sky-panel")?.scrollIntoView({block:"nearest", behavior:stillness() ? "auto" : "smooth"});
   }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), h("span", null, name + " rundown")) : null;
-  // One thing to do next, never more: the morning, then a goal whose time is over, then one that waits, then the night. Skipping it is fine, and nothing is ever late.
+  // One thing to do next, never more: the morning, then a goal whose time is over, then one that waits, then something Jiya noticed, then the night. Skipping it is fine, and nothing is ever late.
   const hour = new Date().getHours(), night = currentNight() || state.dayDate;
   const next = !isToday ? null : hour >= 4 && hour < 12 ? !hasMorning && "morning" : (hour >= 18 || hour < 4) && !nightStarted(state.days[night]) && "night";
-  const planned = isToday && next !== "morning" ? planToAsk() : null, due = planned ? null : next, waits = isToday && !due && !planned ? waitingGoal() : null;
-  const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : planned ? renderPlanAsk(planned) : waits ? renderWaiting(waits) : null;
+  const planned = isToday && next !== "morning" ? planToAsk() : null, due = planned ? null : next, waits = isToday && !due && !planned ? waitingGoal() : null, helps = isToday && !due && !planned && !waits ? helpToTell() : null;
+  const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : planned ? renderPlanAsk(planned) : waits ? renderWaiting(waits) : helps ? renderHelpAsk(helps) : null;
   const marks = [due === "morning" ? null : mark("morning", "Morning", hasMorning), due === "night" ? null : mark("night", "Night", hasNight)].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
     h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase(), onClick:() => { state.openRundown = null; render(); }},
@@ -6609,7 +6622,7 @@ function renderMe(wrap, home) {
     const on = state.meOpen === l.id;
     return h("div", {className:"me-line" + (on ? " on" : "")}, h("button", {"aria-expanded":String(on), onClick:() => { state.meOpen = on ? null : l.id; state.meKept = {open:null}; render(); document.querySelector(".me-line.on")?.scrollIntoView({block:"nearest", behavior:stillness() ? "auto" : "smooth"}); }}, l.text), on ? meSource(l) : null);
   })));
-  wrap.append(meState(), h("button", {className:"link more", onClick:() => openModal({type:"me", about:"how"})}, "How this works"));
+  wrap.append(h("button", {className:"btn btn-ghost to-helps", onClick:openHelps}, withIcon("sprout", "What helps you")), meState(), h("button", {className:"link more", onClick:() => openModal({type:"me", about:"how"})}, "How this works"));
   if(!meNow.doing && wordsDue() && meNow.tried !== me.notes.length + today()) setTimeout(() => { if(!meNow.doing) findWords(); });
 }
 function meSource(l) {
@@ -6645,13 +6658,21 @@ function renderMeSheet(modal) {
       h("button", {className:"btn btn-gold", onClick:() => { state.modal = null; readEarlier(); render(); }}, "Yes, read them"), h("button", {className:"btn btn-ghost", style:{marginTop:"10px"}, onClick:closeModal}, "Not now"));
     return;
   }
+  if(state.modal.about === "helps") {
+    modal.append(head("How this works"), h("div", {className:"set-lines"},
+      say("lock", "Worked out on your phone", "Jiya only counts and compares here, without AI. What she finds is kept in your own backup."),
+      say("clock", "She takes her time", "She looks once a week and only tells you what shows up again and again."),
+      say("waves", "Together doesn't mean because", "Two things can go together for a reason nobody sees."),
+      say("check", "You have the last word", "Tap \u201cNot really\u201d, and she won't say it again.")));
+    return;
+  }
   const flip = h("button", {className:"onoff", role:"switch", "aria-label":"Get to know me", "aria-checked":String(knowsMe()), onClick:() => { DB.set("voice", {...voiceSettings(), knowMe:!knowsMe()}); if(!knowsMe()) { meNow.run++; meNow.doing = ""; } flip.setAttribute("aria-checked", String(knowsMe())); showMe(); }}, h("i"));
   modal.append(head("How this works"), h("div", {className:"set-lines"},
     say("bubble", "It comes from your own words", "When you talk, Jiya also notes what it says about you. Tap a sentence to see where it came from."),
     say("check", "You have the last word", "Tap a sentence, then \u201cThat's not me\u201d, and Jiya won't say it again."),
     say("sprout", "It's never finished", "It changes as you do. It's not a test, a score or a diagnosis, and Jiya can be wrong.")),
     h("div", {className:"set-row"}, h("span", null, "Get to know me"), flip),
-    state.me.notes.length ? h("button", {className:"btn btn-ghost", onClick:() => { if(!confirm("Forget everything Jiya has learned about you? Your entries stay.")) return; meNow.run++; Object.assign(meNow, {doing:"", problem:"", tried:""}); state.me = {...blankMe(), seen:true}; saveMe(); state.modal = null; render(); toast("Forgotten"); }}, "Forget what Jiya knows about me") : null);
+    state.me.notes.length ? h("button", {className:"btn btn-ghost", onClick:() => { if(!confirm("Forget everything Jiya has learned about you? Your entries stay.")) return; meNow.run++; Object.assign(meNow, {doing:"", problem:"", tried:""}); state.me = {...blankMe(), seen:true}; saveMe(); DB.set("helps", {}); state.modal = null; render(); toast("Forgotten"); }}, "Forget what Jiya knows about me") : null);
 }
 function renderWorld(wrap) {
   const mentions = worldMentions(), count = w => (mentions.get(w.id) || []).length;
@@ -6667,6 +6688,7 @@ function renderWorld(wrap) {
     return renderOne(wrap, one, home, edit);
   }
   if(state.worldSection === "me") return renderMe(wrap, go(null));
+  if(state.worldSection === "helps") return renderHelps(wrap, go("me"));
   if(back) wrap.appendChild(h("button", {className:"world-back", onClick:go(null)}, ico("left"), "Your world"));
   if(state.worldLegend) { // what every bubble stands for
     wrap.append(pageTitle("What each one means"), h("section", {className:"card legend"},
@@ -8851,6 +8873,102 @@ function goalDone(g) {
   state.modal = null; state.goalScope = "daily"; state.openGoal = null; state.trees = null; state.allGoals = list.indexOf(g) > 4; state.cheer = cheerFor(g, list, "daily", who, hour >= 21 || hour < 4); openPage("goals"); updateTalk();
 }
 
+// ─── What helps you ───
+// Which things go together with a good day or a finished goal, worked out here on the phone. Only counting and comparing: no AI, nothing is sent, and nothing in here gives advice.
+// Code is for what has to be right every time. What to do about it, and how to say that to someone, needs a feel for the person and is for Jiya's AI later, which then gets these facts and never does the math itself.
+// Two things that go together are not a reason, so no sentence says "because". And most things that look like a pattern in a few weeks are luck, so one only counts when
+//   - both sides have enough days, and the difference is big enough to notice in real life,
+//   - mixing up the days at random hardly ever gives a difference like it, counted for everything that was compared (Holm),
+//   - and the earlier and the later days both say it.
+// What isn't filled in is not known, so those days are left out and never guessed. Days with something raw in them are left out too: nobody's grief is a pattern.
+const HELP_DAYS = 180, HELP_SIDE = 7, HELP_SURE = .05, HELP_MIX = 4000;
+const HELPS = [ // x: which side a day (or a goal) is on, y: how it went from 0 to 1. `a` is said when the first side goes better, `b` when the other does. Without a `b` that is never said.
+  {id:"sleep-goals", y:"goals", icon:"bed", x:d => d.sleep === null ? null : d.sleep >= 3, sides:["After a good night", "Other nights"], a:"You finish more after a good night"},
+  {id:"sleep-day", y:"day", icon:"bed", x:d => d.sleep === null ? null : d.sleep >= 3, sides:["After a good night", "Other nights"], a:"Good nights and good days go together for you"},
+  {id:"bed-sleep", y:"slept", icon:"moon", x:d => d.bed === null ? null : d.bed < 1440, sides:["In bed before midnight", "Later"], a:"You sleep better when you're in bed before midnight"},
+  {id:"few-goals", y:"goals", icon:"target", x:d => d.many === null ? null : d.many <= 3, sides:["Up to three goals", "More than three"], a:"You finish more when you pick a few", b:"You finish more on days with a lot on your list"},
+  {id:"morning-goals", y:"goals", icon:"sun", x:d => d.morning, sides:["With a morning rundown", "Without"], a:"You finish more when you start with your morning rundown"},
+  {id:"move-day", y:"day", icon:"dumbbell", x:d => d.moved, sides:["Days with a win for your health", "Other days"], a:"Doing something for your health goes with your better days"},
+  {id:"people-day", y:"day", icon:"people", x:d => d.people, sides:["Days with a good moment together", "Other days"], a:"Good moments with people go with your better days"},
+  {id:"time-goal", y:"goal", icon:"clock", x:g => g.timed, sides:["Goals with a time", "Goals without one"], a:"You finish more when a goal has a time", b:"Goals without a time go better for you"},
+  {id:"early-goal", y:"goal", icon:"sun", x:g => g.from === null ? null : g.from < 720, sides:["Before noon", "Later in the day"], a:"What you plan before noon gets done more often", b:"What you plan for later in the day gets done more often"},
+  {id:"short-goal", y:"goal", icon:"sprout", x:g => g.mins === null ? null : g.mins <= 30, sides:["Half an hour or less", "Longer"], a:"Short plans work best for you", b:"You do well when you take your time"},
+];
+const HELP_ENOUGH = {goals:.2, day:.12, slept:.2, goal:.2}; // of the whole scale
+function helpRows({days, goals, now, raw}) {
+  const from = addDays(now, -HELP_DAYS), byDay = [], byGoal = [], level = v => v === undefined ? null : v, minutes = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ""); return m ? (+m[1] < 12 ? 1440 : 0) + +m[1] * 60 + +m[2] : null; };
+  [...new Set([...Object.keys(days), ...Object.keys(goals)])].filter(d => d >= from && d < now && !raw(d)).sort().forEach(date => { // today isn't over yet
+    const d = days[date] || {}, m = d.morning || {}, n = d.night || {}, list = (goals[date] || []).filter(g => !g.killed && (g.firstSeen || date) >= addDays(date, -3)), well = (type, part) => (d.moments || []).some(x => type.includes(x.type) && (x.categories || []).includes(part)); // one that has waited for longer says more about the goal than about the day
+    const sleep = level(m.sleep), rating = level(n.rating);
+    byDay.push({date, sleep, bed:minutes(m.bedtime), many:list.length || null, morning:!!m.loggedAt, moved:well(["win"], "health"), people:["relationships", "love"].some(p => well(["win", "gratitude"], p)), goals:list.length ? list.filter(g => g.done).length / list.length : null, day:rating === null ? null : rating / 9, slept:sleep === null ? null : sleep / 4});
+    list.forEach(g => { const p = (g.plans || []).filter(p => p.on === date).pop(); byGoal.push({date, timed:!!p, from:p ? +p.from.slice(0, 2) * 60 + +p.from.slice(3) : null, mins:p ? p.mins : null, goal:g.done ? 1 : 0}); });
+  });
+  return {byDay, byGoal};
+}
+// The same days always give the same answer, so nothing comes and goes when a page is opened twice.
+function helpDice(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function helpCompare(rows, test) {
+  const all = rows.map(r => ({x:test.x(r), y:r[test.y]})).filter(r => r.x !== null && r.y !== null), n = all.length, k = all.filter(r => r.x).length; if(k < HELP_SIDE || n - k < HELP_SIDE) return null;
+  const gap = list => { let a = 0, b = 0, na = 0, nb = 0; list.forEach(r => { if(r.x) { a += r.y; na++; } else { b += r.y; nb++; } }); return na && nb ? {gap:a / na - b / nb, a:a / na, b:b / nb, least:Math.min(na, nb)} : null; };
+  const whole = gap(all), half = [all.slice(0, n >> 1), all.slice(n >> 1)].map(gap), ys = all.map(r => r.y), sum = ys.reduce((s, y) => s + y, 0), roll = helpDice(n * 1000 + k); let luck = 0;
+  for(let i = 0; i < HELP_MIX; i++) { let s = 0; for(let j = 0; j < k; j++) { const o = j + Math.floor(roll() * (n - j)), t = ys[j]; ys[j] = ys[o]; ys[o] = t; s += ys[j]; } if(Math.abs(s / k - (sum - s) / (n - k)) >= Math.abs(whole.gap) - 1e-9) luck++; }
+  return {...whole, n, luck:(luck + 1) / (HELP_MIX + 1), steady:half.every(h => h && h.least >= 2 && Math.sign(h.gap) === Math.sign(whole.gap) && Math.abs(h.gap) >= HELP_ENOUGH[test.y] / 3)};
+}
+function whatHelps(from) {
+  const {byDay, byGoal} = helpRows(from), tried = HELPS.map(t => ({t, r:helpCompare(t.y === "goal" ? byGoal : byDay, t)})).filter(x => x.r).sort((a, b) => a.r.luck - b.r.luck), out = [];
+  for(let i = 0; i < tried.length; i++) {
+    const {t, r} = tried[i]; if(r.luck > HELP_SURE / (tried.length - i)) break; // the more there was to compare, the surer it has to be
+    const say = r.gap > 0 ? t.a : t.b; if(!say || !r.steady || Math.abs(r.gap) < HELP_ENOUGH[t.y]) continue;
+    const first = r.gap > 0; out.push({id:t.id + (first ? "" : "-other"), say, icon:t.icon, about:t.y, sides:first ? t.sides : [...t.sides].reverse(), shares:first ? [r.a, r.b] : [r.b, r.a], n:r.n, of:t.y === "goal" ? "goals" : "days"});
+  }
+  return [...out, ...whatGotInTheWay(from)];
+}
+// What people said themselves needs no test, only that they said it more than once or twice.
+function whatGotInTheWay({goals, now, raw}) {
+  const from = addDays(now, -90), seen = new Set(), said = Object.entries(goals).filter(([d]) => d >= from && !raw(d)).flatMap(([, list]) => list).flatMap(g => (g.plans || []).filter(p => p.at && (p.how === "no" || p.how === "some")).map(p => ({...p, key:g.id + p.on + p.from}))).filter(p => !seen.has(p.key) && seen.add(p.key)); // a goal that rolled over carries its plans along
+  const top = list => { const n = new Map(); list.forEach(x => n.set(x, (n.get(x) || 0) + 1)); return [...n].sort((a, b) => b[1] - a[1]); }, whys = top(said.flatMap(p => p.why || [])), apps = top(said.map(p => p.app).filter(Boolean)), clear = list => list.length && list[0][1] >= 4 && (!list[1] || list[0][1] >= list[1][1] + 2);
+  return [clear(whys) && !(whys[0][0] === "app" && clear(apps)) ? {id:"why-" + whys[0][0], why:whys[0][0], about:"said", times:whys[0][1], n:said.length} : null, clear(apps) ? {id:"app-" + apps[0][0].toLowerCase(), app:apps[0][0], about:"said", times:apps[0][1], n:said.length} : null].filter(Boolean);
+}
+// Jiya looks once a week. What she found is kept as `helps`: {at, last:[ids], found:[facts], said:{id:"yes"|"no"}, seen:[ids], offered}. It is in the backup too, with what they said about it.
+const HELP_WHY = {tired:"being tired", app:"an app or a game", came:"something coming up", long:"needing more time", big:"a goal feeling too big", mood:"not feeling like it"};
+const helpsOf = () => ({at:"", last:[], found:[], said:{}, seen:[], offered:"", ...DB.get("helps")}), helpsNow = () => { const k = helpsOf(); return k.found.filter(f => k.said[f.id] !== "no"); };
+function lookForHelps(always) {
+  const kept = helpsOf(), now = today(); if(!always && kept.at && kept.at <= now && addDays(kept.at, 7) > now) return;
+  const facts = whatHelps({days:state.days, goals:state.dG, now, raw:d => isRaw(saidOn(d))}).filter(f => !(f.app && isRaw(f.app))), before = new Map(kept.found.map(f => [f.id, f]));
+  const found = facts.filter(f => f.about === "said" || before.has(f.id) || kept.last.includes(f.id)); // told, or seen twice
+  kept.found.forEach(f => { if(!facts.some(x => x.id === f.id) && !f.fading) found.push({...f, fading:true}); }); // missing one time can be luck too
+  DB.set("helps", {...kept, at:now, last:facts.map(f => f.id), found}); scheduleDriveSync();
+}
+const helpSays = f => f.say || "You often name " + (f.app || HELP_WHY[f.why] || "the same thing") + " when a goal has to wait";
+// The one new thing for Today, as the last of all that could stand there. It goes away by itself after three days, and never comes on or after a heavy day.
+function helpToTell() {
+  const k = helpsOf(), now = today(), hour = new Date().getHours(); if(hour < 8 || hour >= 20 || !comesBack() || aroundHeavy()) return null;
+  const f = helpsNow().find(f => !k.seen.includes(f.id)); if(!f || k.offered && k.offered <= now && addDays(k.offered, 3) <= now) return null;
+  if(!k.offered) DB.set("helps", {...k, offered:now}); return f;
+}
+const renderHelpAsk = f => h("button", {className:"waiting help-ask", style:"--c:" + lanterns()[2], onClick:openHelps}, h("i", {"aria-hidden":"true"}, ico(helpIcon(f))), h("span", {className:"waiting-text"}, h("em", null, "I noticed something"), h("b", null, helpSays(f))), ico("right"));
+const helpIcon = f => f.icon || (f.app || f.why === "app" ? "phone" : IN_THE_WAY.find(x => x[0] === f.why)?.[1] || "target");
+function openHelps() { openPage("world"); state.worldSection = "helps"; state.helpAt = 0; render(); scrollTo(0, 0); }
+function renderHelps(wrap, home) {
+  const list = helpsNow(), kept = helpsOf(), at = Math.min(state.helpAt || 0, Math.max(0, list.length - 1));
+  if(list.some(f => !kept.seen.includes(f.id)) || kept.offered) DB.set("helps", {...kept, seen:[...new Set([...kept.seen, ...list.map(f => f.id)])], offered:""});
+  wrap.append(h("button", {className:"world-back", onClick:home}, ico("left"), "Back"), h("div", {className:"part-head bloom"}, pageTitle("What helps you"), h("p", null, list.length ? "Counted from your own days" : "")));
+  const how = h("button", {className:"link more", onClick:() => openModal({type:"me", about:"helps"})}, "How this works");
+  if(!list.length) { wrap.append(h("section", {className:"help-none", style:"--c:" + lanterns()[1]}, picture("keep"), h("h2", null, "Nothing I'm sure of yet"), h("p", null, "Your mornings, goals and evenings show it over a few weeks. I'd rather wait than guess.")), how); return; }
+  const dots = h("div", {className:"help-dots", "aria-hidden":"true"}, ...list.map(() => h("i"))), mark = n => { state.helpAt = n; [...dots.children].forEach((d, i) => d.classList.toggle("on", i === n)); };
+  const row = h("div", {className:"help-row", tabindex:"0", "aria-label":"What helps you, " + list.length + (list.length === 1 ? " card" : " cards")}, ...list.map(f => helpCard(f)));
+  row.addEventListener("scroll", () => { const n = Math.round(row.scrollLeft / Math.max(1, row.clientWidth)); if(n !== state.helpAt && list[n]) mark(n); }, {passive:true});
+  wrap.append(row, ...(list.length > 1 ? [dots] : []), how); mark(at); if(at) requestAnimationFrame(() => { row.scrollLeft = at * row.clientWidth; });
+}
+function helpCard(f) {
+  const of = f.about === "slept" ? 5 : 10, full = s => Math.max(0, Math.min(of, Math.round(f.about === "day" ? s * 9 + 1 : f.about === "slept" ? s * 4 + 1 : s * 10))), tone = {goals:"goal", goal:"goal", day:"day", slept:"slept", said:"said"}[f.about];
+  const what = {goals:"goals finished", goal:"goals finished", day:"how your day was", slept:"how you slept"}[f.about], line = (name, share, n = full(share), all = of) => h("div", {className:"help-side", role:"img", "aria-label":name + ": " + n + " of " + all}, h("span", null, name), h("div", null, ...Array.from({length:all}, (_, i) => h("i", {className:i < n ? "on" : ""}))));
+  const say = word => () => { const k = helpsOf(); DB.set("helps", {...k, said:{...k.said, [f.id]:word}}); scheduleDriveSync(); if(word === "no") toast("Then I won't say it again"); render(); }, said = helpsOf().said[f.id];
+  const sides = f.about === "said" ? h("p", {className:"help-many"}, "You named it " + f.times + " times") : h("div", {className:"help-sides"}, line(f.sides[0], f.shares[0]), line(f.sides[1], f.shares[1]), h("small", null, "Out of " + of + ", " + what + ". From " + f.n + " " + f.of + "."));
+  return h("section", {className:"help-card tone-" + tone}, h("span", {className:"help-sign", "aria-hidden":"true"}, ico(helpIcon(f))), h("h2", null, helpSays(f)), sides,
+    said === "yes" ? h("p", {className:"help-fits"}, ico("check"), "You said it fits") : h("div", {className:"help-fit"}, h("button", {className:"btn btn-ghost", onClick:say("no")}, "Not really"), h("button", {className:"btn btn-gold", onClick:say("yes")}, "That fits")));
+}
+
 // ─── SETTINGS ───
 // One glance: a small landscape where the sun and the moon switch between light and dark, and a card for each thing someone may want to change. Every card says in a few
 // words how it is, so most of the time nobody has to open it. `state.openSet` is the page that is open, or null.
@@ -9544,6 +9662,7 @@ function wayBack() {
   if(state.view === "today" && state.dayDate === today()) return null;
   return () => openPage(state.view === "today" && state.histBack ? "history" : "today");
 }
+setTimeout(lookForHelps, 2500); // a new week can bring something new, and the page doesn't wait for it
 if(/Android/.test(navigator.userAgent) && window.CloseWatcher) {
   let watch = null;
   const arm = () => {
