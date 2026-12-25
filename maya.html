@@ -300,6 +300,7 @@ html[data-theme="light"] .world-bubble{background:radial-gradient(circle at 34% 
 .setup-lands{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;margin-top:20px}.setup-land{width:33.33%;display:flex;flex-direction:column;align-items:center;gap:11px;padding:2px;font-size:14.5px;line-height:1.2;color:var(--text);transition:opacity .35s}.setup-ball{width:78px;height:78px;border-radius:50%;transition:transform .4s,box-shadow .4s}.setup-land[aria-pressed="true"]{font-weight:600}.setup-land[aria-pressed="true"] .setup-ball{transform:scale(1.1);box-shadow:0 0 0 3px var(--c),0 0 28px color-mix(in srgb,var(--c) 60%,transparent)}.setup-lands:has([aria-pressed="true"]) .setup-land[aria-pressed="false"]{opacity:.6}
 .setup-friends{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.setup-friend{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 4px 12px;border:1.5px solid var(--sheet-edge);border-radius:22px;background:var(--sheet);font-size:14px;line-height:1.2;color:var(--text);transition:opacity .35s,border-color .35s}.setup-friend .scene{width:82px;height:88px;margin:0;pointer-events:none}.setup-friend .scene svg{width:100%;height:100%}.setup-friend[aria-pressed="true"]{border-color:var(--honey);font-weight:600}.setup-friend[aria-pressed="false"]{opacity:.55}
 .setup .world-map{margin:-34px 0 -22px;width:min(100% + 20px,max(210px,(100svh - 430px)*.75));min-width:0}.first-world .step{padding-bottom:0}.first-world .step .btn-next{margin-top:8px}.setup .set-field{margin-top:20px}
+.notify-friend{width:min(66%,34svh);margin:0 auto 4px}.notify-friend .friend .scene{margin:0;padding:0;-webkit-mask:none;mask:none}.notify-friend .friend .scene svg{width:100%}.setup .switch{width:fit-content;margin:22px auto 0}.setup .switch button{min-width:118px;min-height:44px}.notify-line{min-height:3.9em;margin-top:18px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 20px/1.3 var(--serif);text-wrap:balance}.setup .step .notify-line + .btn-next{margin-top:8px}@media(max-height:700px){.setup .step:has(.notify-friend){margin-top:-34px}.notify-friend{width:22svh}.setup .switch{margin-top:14px}.notify-line{min-height:3.2em;margin-top:8px;font-size:17px}}
 .setup-mic{width:128px;height:128px;margin:34px auto 26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--honey);color:var(--honey-ink);box-shadow:0 0 0 10px color-mix(in srgb,var(--honey) 22%,transparent),0 0 60px color-mix(in srgb,var(--honey) 50%,transparent);animation:mic-breath 6s ease-in-out infinite}.setup-mic.small{width:92px;height:92px;font-size:32px;margin-top:min(12vh,96px)}
 .setup-kinds-shown{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin-top:22px}.setup-kinds-shown span{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--name)}.setup-kinds-shown .ico{color:var(--ink);font-size:18px}
 .setup-skies{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;text-align:center}.setup-skies .sky{display:block;width:92px;height:92px;margin:0 auto 18px}.setup-skies b{font-size:17px}.setup-skies p{margin-top:6px;font-size:15px;line-height:1.45;text-wrap:balance;color:var(--text2)}
@@ -1451,7 +1452,7 @@ function driveInit() {
             // Silent refresh failed (e.g. PWA cookie jar stale). Don't error-nag
             // the user — flip to needsAuth so they can one-tap reconnect.
             clearCachedToken();
-            state.drive.signedIn = false;
+            state.drive.signedIn = false; state.drive.askAll = true; // the next tap asks for everything
             setDriveStatus("needsAuth", response.error);
             render();
             return;
@@ -1460,7 +1461,8 @@ function driveInit() {
           state.drive.accessToken = response.access_token;
           state.drive.tokenExpiresAt = expiresAt;
           state.drive.signedIn = true;
-          DB.set("driveSignedIn", {flag: true});
+          state.drive.askAll = false;
+          DB.set("driveSignedIn", {...DB.get("driveSignedIn"), flag: true});
           // Persist the token so the next cold launch within ~55 min needs zero auth round-trip.
           DB.set("driveToken", {
             accessToken: response.access_token,
@@ -1531,7 +1533,9 @@ function driveSignIn(silent) {
     setDriveStatus("error", "Drive not initialized");
     return;
   }
-  state.drive.tokenClient.requestAccessToken({prompt: silent ? "" : "consent"});
+  // Whoever said yes before only has to tap. Google asks for everything again only the first time, or when something is missing.
+  const {flag, email} = DB.get("driveSignedIn");
+  state.drive.tokenClient.requestAccessToken({prompt: silent || flag && !state.drive.askAll ? "" : "consent", ...(flag && email ? {login_hint:email} : {})});
 }
 
 function driveSignOut() {
@@ -1556,7 +1560,7 @@ async function fetchUserEmail() {
     });
     if(res.ok) {
       const data = await res.json();
-      state.drive.userEmail = data.email;
+      state.drive.userEmail = data.email; DB.set("driveSignedIn", {...DB.get("driveSignedIn"), email:data.email}); // so Google knows who is coming back. Only on this phone
       render();
     }
   } catch(e) { /* non-fatal */ }
@@ -1912,7 +1916,8 @@ async function performDriveSync() {
     }
     // Surface token-related errors from Drive API calls (401) the same way.
     const msg = e.message || String(e);
-    if(/401|unauthorized|invalid_token/i.test(msg)) {
+    if(/401|unauthorized|invalid_token|insufficient/i.test(msg)) {
+      if(/insufficient/i.test(msg)) state.drive.askAll = true;
       clearCachedToken();
       setDriveStatus("needsAuth");
       render();
@@ -3156,7 +3161,7 @@ function renderChange(modal) {
 
 function renderModal() {
   // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
-  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup", "askNotify"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
   if(state.modal.type === "write") renderWriting(modal);
@@ -3165,6 +3170,7 @@ function renderModal() {
   else if(state.modal.type === "waiting") renderWaitingModal(modal);
   else if(state.modal.type === "me") renderMeSheet(modal);
   else if(state.modal.type === "setup") renderSetup(modal);
+  else if(state.modal.type === "askNotify") renderAskNotify(modal);
 
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
@@ -7512,7 +7518,7 @@ function updateTalk() {
     : kind === "night" ? (voice.date === night || (isToday && new Date().getHours() >= 18) ? "Good night, " + callMe() : "Night rundown")
     : isToday && new Date().getHours() < 12 ? "Good morning, " + callMe() : "Morning rundown");
   const invite = kind === "day" && isToday && !voice.ask, lead = screen.querySelector(".talk-lead"), due = invite && mode === "idle" && !waiting ? loopDue() : null;
-  if(asks) put(".talk-lead", nameOfWho(guest.who));
+  if(asks) put(".talk-lead", ""); // their picture says who it is
   else if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
   else if(due) { if(lead.dataset.loop !== due.id || !lead.querySelector(".come-back")) { lead.hidden = false; lead.dataset.loop = due.id; lead.replaceChildren(renderLoop(due)); } }
   else if(!lead.querySelector(".invite")) { lead.hidden = false; lead.replaceChildren(renderInvite(screen.classList.contains("hello") ? "1s" : "0s")); }
@@ -8007,6 +8013,7 @@ function onOpen() {
   const now = today(), newDay = openedOn !== now, hour = new Date().getHours();
   if(!newDay && Date.now() - leftAt < AWAY_MINUTES * 60000) return;
   if(newDay) { openedOn = now; rolloverGoals(); }
+  if(mayAskNotify()) { document.querySelector(".talk")?.remove(); state.modal = {type:"askNotify"}; return render(); } // once, and then on to what fits now
   voice.result = null; entryOpen = null;
   state.view = "today"; state.dayDate = now;
   initDay(); render();
@@ -8690,7 +8697,7 @@ const pictureIn = (drawing, view) => { const el = h("div", {className:"scene", "
 const ASKS_FIRST = ["name", "people", "matters", "friends", "about"], TOUR = ["talk", "sky", "path"], MOST_MATTERS = 3;
 const hasWritten = () => Object.values(state.days).some(dayHasContent);
 const needsSetup = () => !DB.get("setup").at && !(CONFIG.testMode && hasWritten());
-const setupSteps = () => { const s = voiceSettings(); return ["hello", ...ASKS_FIRST, "world", ...TOUR, ...(s.groqKey || s.deepgramKey ? [] : ["keys"]), "yours", "ready"]; };
+const setupSteps = () => { const s = voiceSettings(); return ["hello", ...ASKS_FIRST, "world", ...TOUR, ...(s.groqKey || s.deepgramKey ? [] : ["keys"]), "yours", ...(canAskNotify() ? ["notify"] : []), "ready"]; };
 function openSetup() { state.view = "today"; state.modal = {type:"setup", step:DB.get("setup").step || "hello", way:setupSteps()}; render(); }
 // Straight to what fits now: the morning, the night or just talking.
 function endSetup(then) {
@@ -8762,6 +8769,7 @@ function renderSetup(modal) {
     const show = () => { const s = voiceSettings(); button.textContent = s.groqKey || s.deepgramKey ? "Next" : "Later"; };
     page.append(title("So I can hear you"), hint("I need " + (TEEN ? "one key" : "two keys") + ", only this once. Whoever gave you Jiya can help. Until then you can write."), field("groqKey", "Groq key"), ...(TEEN ? [] : [field("deepgramKey", "Deepgram key")]), button); return show();
   }
+  if(step === "notify") return askNotifyPage(page, form, next);
   if(step === "yours") {
     const d = state.drive, safe = d.signedIn;
     return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), (TEEN ? "One service, Groq, writes" : "Two services, Groq and Deepgram, write") + " it down. Settings always shows what gets sent")),
@@ -8873,7 +8881,6 @@ const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent), asAnApp = () => n
 // Who comes by on a date. Once they came, they stay for the day (see `companionOf()`).
 const whoComes = date => { const kept = DB.get("companion"); return kept.date === date ? kept.who : cameBy(date) || whoFor({mood:"steady", quiet:false}, date); };
 function cameBy(date) { const c = DB.get("notify").came?.[date]; return c && c.at <= Date.now() ? c.who : ""; }
-const nameOfWho = who => who === "cat" ? "The cat" : NAMES[who] || "Jiya";
 const saying = (who, what, date) => turnOf(COMES_SAYING[NATURE[who]]?.[what] || COMES_SAYING.protector[what], date);
 // Everything this phone wants to say in the coming days: [{at, title, body, to}]. After that it is quiet until someone opens Jiya again.
 function planAhead() {
@@ -8892,7 +8899,7 @@ function planAhead() {
     if(done) what = times.map(t => goal && t === (left.includes(times[1]) ? times[1] : left[0]) ? "goal" : ""); // they wrote: only an open goal can bring them back, once
     times.forEach((t, n) => {
       if(!what[n]) return;
-      const says = n && what[n] === "check" ? "again" : what[n], at = add(date, t, nameOfWho(who), comesSaying(who, says, date, named), comesTo(who, says, date));
+      const says = n && what[n] === "check" ? "again" : what[n], at = add(date, t, "Jiya", comesSaying(who, says, date, named), comesTo(who, says, date));
       if(who && (!came[date] || at < came[date].at)) came[date] = {who, at};
     });
   }
@@ -8951,7 +8958,7 @@ async function turnOn(hello) { // straight from the tap: nothing may be waited f
   finally { notify.busy = false; }
 }
 async function turnOff() {
-  const {told, came, ...kept} = DB.get("notify"); DB.set("notify", {...kept, on:false, lost:false}); notify.trouble = "";
+  const {told, came, ...kept} = DB.get("notify"); DB.set("notify", {...kept, on:false, lost:false, asked:true}); notify.trouble = "";
   try { const sub = await (await notifyReady() && notify.pm.getSubscription()); if(sub) { const {endpoint} = sub; await sub.unsubscribe(); await askSender("/off", {endpoint}); } } catch(e) { console.warn("Notifications off:", e); } // without its address nothing arrives, and the sender drops it by itself
 }
 // Makes the list again: when the app opens, and a moment after something was written or a goal changed.
@@ -8965,7 +8972,7 @@ async function checkNotify() {
     if(s.lost !== notifySettings().lost) document.querySelectorAll(".notify-live").forEach(el => el.update());
   } catch(e) { console.warn("Notifications:", e); }
 }
-const notifySays = () => { const s = notifySettings(), n = Object.keys(HELLOS).filter(k => s[k].on).length + (s.day !== "off"); return !s.on ? "Let someone come and get you" : s.lost ? "Your phone turned them off" : !n ? "None for now" : s.day === "off" ? "From Jiya" : nameOfWho(whoComes(today())) + " comes by today"; };
+const notifySays = () => { const s = notifySettings(), n = Object.keys(HELLOS).filter(k => s[k].on).length + (s.day !== "off"); return !s.on ? "Let someone come and get you" : s.lost ? "Your phone turned them off" : !n ? "None for now" : s.day === "off" ? "From Jiya" : "Your character comes by"; };
 function setNotify(wrap) {
   const live = h("div", {className:"set-live notify-live"}), tone = text => h("p", {className:"set-why", role:"status"}, text);
   let changed = 0;
@@ -8973,20 +8980,20 @@ function setNotify(wrap) {
   const change = what => { DB.set("notify", {...DB.get("notify"), ...what}); tellSoon(); };
   const onoff = (name, on, go) => h("button", {className:"onoff", role:"switch", "aria-label":name, "aria-checked":String(on), onClick:e => { const now = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(now)); go(now); }}, h("i"));
   const paint = () => {
-    const s = notifySettings(), who = whoComes(today()), name = nameOfWho(who), head = (title, line) => setHead("Notifications", ico("bell"), title, line);
+    const s = notifySettings(), who = whoComes(today()), head = (title, line) => setHead("Notifications", ico("bell"), title, line);
     const main = (text, go) => { const el = h("button", {className:"btn btn-gold set-main", onClick:async () => { el.disabled = true; el.textContent = "One moment…"; await go(); paint(); }}, text); if(notify.busy) el.disabled = true; return el; };
     const parts = [];
     if(s.on && !s.lost) {
-      const comes = {off:"Nobody comes by.", one:name + " comes by once today. Someone else tomorrow.", more:name + " comes by up to three times, until you've written. After that, only an open goal can bring them back."};
+      const comes = {off:"Nobody comes by.", one:"Your character of the day comes by once.", more:"Your character of the day comes by up to three times, until you've written. After that, only an open goal can bring them back."};
       const often = h("small", {role:"status"}, who ? comes[s.day] : s.day === "off" ? comes.off : "Jiya comes by. You turned all characters off."), pick = h("div", {className:"switch", role:"group", "aria-label":"How often during the day"}, ...Object.entries(HOW_OFTEN).map(([k, label]) => h("button", {className:k === s.day ? "on" : "", "aria-pressed":String(k === s.day), onClick:() => { if(notifySettings().day === k) return; change({day:k}); paint(); }}, label)));
-      parts.push(head(s.day === "off" || !who ? "Jiya says hello" : name + " is on it", "Jiya in the morning and evening, and your character of the day in between."),
+      parts.push(head(s.day === "off" || !who ? "Jiya says hello" : "Your character is on it", "Jiya in the morning and evening, and your character in between. It's a new one every day."),
         h("div", {className:"hellos"}, ...Object.entries(HELLOS).map(([k, [icon, label, , min, max]]) => {
           const time = h("input", {type:"time", min, max, "aria-label":label + ", what time"}); time.value = s[k].time; time.disabled = !s[k].on;
           time.addEventListener("change", () => { const t = time.value; if(t >= min && t <= max) return change({[k]:{...notifySettings()[k], time:t}}); time.value = notifySettings()[k].time; toast("Pick a time between " + clockText(min) + " and " + clockText(max)); });
           return h("div", {className:"set-row hello-row"}, ico(icon), h("span", null, label), time, onoff(label, s[k].on, on => { change({[k]:{...notifySettings()[k], on}}); time.disabled = !on; }));
         }), h("div", {className:"hello-row hello-day"}, h("b", null, "During the day"), pick, often),
           s.day === "off" ? null : h("div", {className:"set-row hello-row"}, ico("target"), h("span", null, "Say which goal", h("small", null, "Then its name is on your lock screen")), onoff("Say which goal", s.named, named => change({named})))),
-        h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:who ? name : "Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:comesTo(who, s.day === "more" ? "push" : "check", today())})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
+        h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:"Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:comesTo(who, s.day === "more" ? "push" : "check", today())})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
         h("button", {className:"link", onClick:async () => { await turnOff(); paint(); toast("Notifications are off"); }}, "Turn them off"));
     } else if(onIPhone && !asAnApp()) parts.push(head("Open Jiya from its icon", "An iPhone only allows notifications for an app on your Home Screen. In Safari, tap Share, then Add to Home Screen."));
     else if(!window.pushManager && !(navigator.serviceWorker && window.PushManager)) parts.push(head("Not on this phone yet", onIPhone ? "They need a newer iOS. You can look for an update in the iPhone's Settings, under General." : "This browser can't show notifications. Chrome can."));
@@ -9001,6 +9008,32 @@ function setNotify(wrap) {
   live.update = paint; notify.trouble = ""; paint(); if(notifySettings().on) notifyReady().catch(() => {}); // so that a tap has everything at hand
   wrap.append(live, setMore("What the sender knows", false, h("p", null, "Your phone writes the messages itself and locks them, and only your phone can open them. The sender gets the address your phone gave for notifications, and a list of times with locked messages for the next days. It can see when your phone leaves a new list, which happens when you open Jiya, write or finish a goal."), h("p", null, "It never gets your name, your goals or anything you wrote. It runs at Cloudflare, and " + (onIPhone ? "Apple" : "Google") + " brings the message to your phone. Neither of them can read it.")));
 }
+// Asks once, by itself: the first time someone opens Jiya after this came, or as a part of the first setup. The answer is kept as `asked`, and then it is only in Settings.
+const canAskNotify = () => { const n = DB.get("notify"); return !!CONFIG.sender && !n.on && !n.asked && window.Notification?.permission !== "denied" && (!onIPhone || asAnApp()) && !!(window.pushManager || navigator.serviceWorker && window.PushManager); };
+// Not without internet, because then it can't work, and not around something heavy. Then it waits for another day.
+const mayAskNotify = () => canAskNotify() && navigator.onLine && !isRaw(saidOn(today())) && !isRaw(saidOn(addDays(today(), -1)));
+function renderAskNotify(modal) {
+  const form = state.modal, page = writePage(modal, form, null); form.much = () => .6; form.rgb = [238, 191, 115]; modal.classList.add("setup");
+  page.previousElementSibling.lastChild.replaceWith(h("span", {className:"blank"})); // "Not now" is the way out
+  askNotifyPage(page, form, () => { if(state.modal !== form) return; state.modal = null; openedOn = ""; onOpen(); });
+}
+// Whoever is with them today asks it, and says what it would sound like.
+function askNotifyPage(page, form, next) {
+  const who = whoComes(today()), hour = new Date().getHours(), done = () => { DB.set("notify", {...DB.get("notify"), asked:true}); next(); };
+  const line = h("p", {className:"notify-line", role:"status"}), trouble = h("p", {className:"setup-small", role:"alert"}), often = () => form.often || "one"; trouble.hidden = true;
+  const pick = h("div", {className:"switch", role:"group", "aria-label":"How often"}, ...[["one", "Once a day"], ["more", "Keep at me"]].map(([k, label]) => h("button", {onClick:() => { form.often = k; show(); }}, label)));
+  const show = () => { [...pick.children].forEach((b, i) => { const on = ["one", "more"][i] === often(); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", String(on)); }); line.textContent = "“" + saying(who, often() === "more" ? "push" : "check", today()) + "”"; };
+  const say = text => { trouble.textContent = text; trouble.hidden = !text; };
+  const yes = h("button", {className:"btn btn-next", onClick:async () => {
+    say(""); yes.disabled = true; yes.textContent = "One moment…"; DB.set("notify", {...DB.get("notify"), day:often()});
+    let ok = false; if(notify.key) ok = await turnOn(NOTIFY_ON); else { try { await notifyReady(); notify.trouble = "Ready. Tap it once more."; } catch(e) { notify.trouble = notifyTrouble(e); } } // a phone only asks for permission right after a tap
+    if(ok) { toast("Notifications are on"); return done(); }
+    yes.disabled = false; yes.textContent = "Turn on notifications"; say(notify.trouble); notify.trouble = "";
+  }}, "Turn on notifications"), later = h("button", {className:"btn btn-skip", onClick:done}, "Not now");
+  notifyReady().catch(() => {}); // so the tap has everything at hand
+  page.append(...[who ? h("div", {className:"notify-friend", "aria-hidden":"true"}, drawFriend(who, hour >= 21 || hour < 4 ? "lean" : "signature", hour >= 21 || hour < 4)) : h("img", {className:"setup-logo", src:APP_ICON, alt:""}), h("h2", null, "Can I come and get you?"), h("span", {className:"ask-hint"}, who ? "A new character every day. And Jiya in the morning and at night." : "During the day, in the morning and at night"), pick, line, yes, trouble, later, h("p", {className:"setup-small"}, "Only your phone can read them. You can change it any time in Settings.")]); show();
+}
+
 // A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
 const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
 function openFrom() {
@@ -9274,6 +9307,7 @@ function wayBack() {
   const talk = all(".talk:not(.leaving)");
   if(!state.modal && talk) return voice.mode === "recording" ? () => stopTalking() : voice.mode === "idle" ? () => closeTalk() : () => {}; // what was said is always kept
   if(state.modal?.type === "setup") return press(all(".modal [aria-label=Back]"));
+  if(state.modal?.type === "askNotify") return press(all(".modal .btn-skip"));
   if(state.modal) return press(all(".modal [aria-label=Back]") || all(".modal [aria-label=Close]")) || closeModal;
   const up = all("#app [data-back]") || all("#app .world-back"); if(up) return press(up);
   if(state.view === "today" && state.dayDate === today()) return null;
