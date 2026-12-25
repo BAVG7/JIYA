@@ -552,7 +552,7 @@ html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,252,246,.95),rgba(2
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
 .visit-who .friend-says{margin:10px 24px 6px;font-size:25px;line-height:1.25;color:var(--text);text-wrap:balance;animation:friend-says .7s .7s ease-out both}@keyframes friend-says{from{opacity:0;transform:translateY(8px)}}
 .visit-who>p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.friend-says{font-family:var(--serif);font-weight:700}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
-.visit.on-talk{z-index:510;pointer-events:auto}.visit.greets,html[data-sky="night"] .visit.greets{--veil:rgba(15,11,18,.95),rgba(15,11,18,.96)}html[data-theme="light"] .visit.greets,html[data-sky="night"][data-theme="light"] .visit.greets{--veil:rgba(255,253,249,.98),rgba(255,245,232,.97)}.visit.on-talk.leaving{pointer-events:none}
+.visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}
 html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
 @keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
@@ -1010,6 +1010,13 @@ html[data-theme="light"] .talk.day .talk-orb::before{inset:-9%;background:radial
 .talk.day .talk-lead{font-size:20px!important;line-height:1.35}
 .talk.day .talk-space{margin:0 0 min(3vh,24px)}
 @media(max-width:350px){.talk.day .talk-lead{font-size:17px!important}}
+
+/* Whoever came with a notification stands where the mic is, until the first tap. The small mic says that a tap on them starts it, and then goes to the middle. */
+.talk.asks h1{font-size:28px;line-height:1.22;color:var(--text);text-wrap:balance}
+.talk-guest{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:appear .8s ease-out both}.talk-guest .friend{flex:0 0 118%;margin-top:-17%}.talk-guest .friend .scene{margin:0;padding:0;-webkit-mask:none;mask:none}.talk-guest .friend .scene svg{width:100%}
+.asks .talk-orb{margin-top:14px}.asks .talk-status{margin-top:10px}.guest-leaves .talk-guest{animation:guest-away .85s ease-in-out both}@keyframes guest-away{to{opacity:0;transform:scale(.84);filter:blur(6px)}}.guest-leaves .guest-mic{bottom:calc(50% - 22px);opacity:0;transform:scale(1.9);transition:bottom .7s cubic-bezier(.4,0,.2,1),transform .8s ease-in,opacity .35s .5s}.guest-mic{position:absolute;left:calc(50% - 22px);bottom:-1%;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--honey-ink);background:var(--honey);pointer-events:none}
+@media(max-height:700px){.talk.asks h1{font-size:23px}.guest-mic{left:calc(50% - 17px);bottom:-3%;width:34px;height:34px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.talk-guest{animation:none}.guest-leaves :is(.talk-guest,.guest-mic){display:none}}
 
 /* One invitation at a time under the greeting. The words change while it is faded out. */
 .invite{display:block;font-weight:600;animation:invite 5.5s ease-in-out infinite backwards}
@@ -3876,12 +3883,12 @@ function afterLog(list, then) {
 }
 // For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
 // light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
-function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = "", crew, who, move, line, stay = 4300} = {}) {
+function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = "", crew} = {}) {
   document.querySelector(".visit")?.remove();
-  const hour = new Date().getHours(), friend = crew ? drawFriend(crew, "gather") : who ? drawFriend(who, move, hour >= 21 || hour < 4, false, line) : friendFor(list); // `crew`: this one, with everyone they belong to. `who`: this one, who came with a notification
+  const friend = crew ? drawFriend(crew, "gather") : friendFor(list); // `crew`: this one, with everyone they belong to
   if(!friend) return null;
   const still = stillness(), clock = {t:0, left:0}; let over = null, ended = false;
-  const lights = Array.from({length:!who && ["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
+  const lights = Array.from({length:["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
   // Two layers, so the lights pass behind them and in front of them.
   const layer = front => alive(Object.assign(h("canvas", {className:"air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
     if(!front) { clock.t += dt; if(ended) clock.left += dt; }
@@ -3902,7 +3909,7 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on =
     if(ended) return;
     over = h("div", {className:"visit " + on, ...(on.includes("on-talk") ? {onClick:leave} : {})}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
     document.body.append(over); if(!on) addEventListener("pointerdown", leave);
-    setTimeout(leave, stay);
+    setTimeout(leave, 4300);
   }, wait);
   return {leave};
 }
@@ -7420,7 +7427,7 @@ function letGo(screen, date) {
   });
   setTimeout(() => layer.remove(), 7000);
 }
-function openTalk(kind, date, enter) {
+function openTalk(kind, date, enter, guest) { // `guest`: {who, what, line}, whoever came with a notification. They stand where the mic is, and a tap on them starts it
   date = date || today();
   if(!isDateEditable(date)) { toast("This day is read-only"); return; }
   if(voice.rec?.kind === "note") { toast("Finish your feedback first"); return; }
@@ -7429,7 +7436,7 @@ function openTalk(kind, date, enter) {
   Object.assign(voice, {kind, date});
   if(voice.mode === "idle") Object.assign(voice, {problem:"", ask:null});
   const canvas = h("canvas", {width:600, height:600});
-  const screen = h("div", {className:"talk " + kind + (enter === "open" ? " hello" : kind !== "day" && !enter ? " rise" : ""), role:"region", "aria-label":"Talk"},
+  const screen = h("div", {className:"talk " + kind + (enter === "open" ? " hello" : kind !== "day" && !enter ? " rise" : "") + (guest ? " has-guest" : ""), role:"region", "aria-label":"Talk"},
     h("div", {className:"talk-face"},
       h("button", {className:"talk-sync", "aria-label":"Backup", onClick:() => {
         closeTalk(true);
@@ -7439,7 +7446,7 @@ function openTalk(kind, date, enter) {
       h("h1"),
       h("div", {className:"talk-sub talk-lead"}),
       kind !== "day" ? renderAsk((kind === "night" ? nightQuestions : morningQuestions)(date)) : h("div", {className:"talk-space"}),
-      h("button", {className:"talk-orb", onClick:() => { if(voice.mode === "idle") startTalking(); else stopTalking(); }}, canvas),
+      h("button", {className:"talk-orb", onClick:() => { if(voice.mode === "idle") startTalking(); else stopTalking(); }}, canvas, guest ? h("span", {className:"talk-guest"}) : null, guest ? h("i", {className:"guest-mic"}, ico("mic")) : null),
       h("div", {className:"talk-status", role:"status"}),
       h("div", {className:"talk-sub talk-note"}),
       h("div", {className:"talk-actions"}),
@@ -7453,8 +7460,8 @@ function openTalk(kind, date, enter) {
     move:dx => { screen.style.transition = "none"; screen.style.transform = "translateX(" + -dx + "px)"; },
     end:go => { screen.style.transition = ""; if(go) closeTalk(); else screen.style.transform = ""; },
   });
-  if(enter && enter !== "open") screen.style.transform = "translateX(-100%)";
-  document.body.appendChild(screen);
+  if(enter && !["open", "guest"].includes(enter)) screen.style.transform = "translateX(-100%)";
+  screen.guest = guest; document.body.appendChild(screen);
   updateTalk();
   if(kind === "night" && screen.classList.contains("rise")) letGo(screen, date);
   drawOrb(canvas, kind, screen.classList.contains("rise"), enter === "open");
@@ -7496,15 +7503,20 @@ function updateTalk() {
   updateTalkSync();
   if(showResult) { drawResult(); return; }
   const put = (cls, text) => { const el = screen.querySelector(cls); el.textContent = text; el.hidden = !text; };
-  put("h1", voice.ask ? voice.ask.question
+  // Whoever came with a notification waits here until the first tap. Then they make room for the mic, and what they asked stays until it is answered.
+  const guest = screen.guest; if(guest && !guest.left) { if(mode === "idle") seatGuest(screen, guest); else { guest.left = true; leaveGuest(screen); } }
+  if(guest && (mode === "working" || mode === "idle" && guest.left)) guest.heard = true;
+  const asks = guest && !guest.heard; screen.classList.toggle("asks", !!asks);
+  put("h1", asks ? guest.line : voice.ask ? voice.ask.question
     : kind === "day" ? "What's going on, " + callMe() + "?"
     : kind === "night" ? (voice.date === night || (isToday && new Date().getHours() >= 18) ? "Good night, " + callMe() : "Night rundown")
     : isToday && new Date().getHours() < 12 ? "Good morning, " + callMe() : "Morning rundown");
   const invite = kind === "day" && isToday && !voice.ask, lead = screen.querySelector(".talk-lead"), due = invite && mode === "idle" && !waiting ? loopDue() : null;
-  if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
+  if(asks) put(".talk-lead", nameOfWho(guest.who));
+  else if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
   else if(due) { if(lead.dataset.loop !== due.id || !lead.querySelector(".come-back")) { lead.hidden = false; lead.dataset.loop = due.id; lead.replaceChildren(renderLoop(due)); } }
   else if(!lead.querySelector(".invite")) { lead.hidden = false; lead.replaceChildren(renderInvite(screen.classList.contains("hello") ? "1s" : "0s")); }
-  put(".talk-status", {idle:"Tap to talk", starting:"Starting…", recording:"Listening", working:voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
+  put(".talk-status", {idle:asks ? "Tap me to talk" : "Tap to talk", starting:"Starting…", recording:"Listening", working:voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
     : mode === "working" ? "You can leave this page. It saves by itself."
     : waiting ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
@@ -7514,6 +7526,7 @@ function updateTalk() {
   const button = (label, onClick) => h("button", {onClick}, label);
   const write = kind !== "day" ? () => { closeTalk(true); openModal({type:kind, straight:true, enter:true}); } : () => openModal({type:"write"});
   const writeLabel = kind === "day" && Object.keys(DB.get("drafts")).length ? "Finish writing" : "Write instead";
+  const goals = asks && guest.what === "goal" ? button("My goals", () => { closeTalk(true); openPage("goals"); }) : null; // to check it off
   // At night the rundown and the everyday mic are one tap apart.
   const other = kind === "night" ? button("Just talk", () => { skipRundown(); openTalk("day"); })
     : kind === "day" && night && !nightStarted(state.days[night]) ? button("Night rundown", () => openTalk("night", night)) : null;
@@ -7527,11 +7540,19 @@ function updateTalk() {
         button("Try again", writeDownWaiting),
         button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
         button("Write", write)]
-    : ready ? [button(writeLabel, write), other].filter(Boolean)
-    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); scrollTo(0, 0); }), button(writeLabel, write)]
+    : ready ? [goals, button(writeLabel, write), other].filter(Boolean)
+    : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); scrollTo(0, 0); }), goals, button(writeLabel, write)].filter(Boolean)
   ));
 }
 // The journal's header is out of sight here, so its backup dot is shown on this page too.
+function seatGuest(screen, guest) {
+  const el = screen.querySelector(".talk-guest"), hour = new Date().getHours(); if(!el.firstChild) el.append(drawFriend(guest.who, GREETS[guest.what], hour >= 21 || hour < 4));
+}
+// They fade away, and the small mic next to them goes to the middle and becomes the big one.
+function leaveGuest(screen) {
+  screen.classList.remove("has-guest"); screen.classList.add("guest-leaves");
+  setTimeout(() => { screen.classList.remove("guest-leaves"); screen.querySelectorAll(".talk-guest,.guest-mic").forEach(el => el.remove()); }, 1000);
+}
 function updateTalkSync() {
   const dot = document.querySelector(".talk-sync");
   if(!dot) return;
@@ -7756,7 +7777,7 @@ function drawOrb(canvas, kind, rising, hello) {
     if(now - looked < 1000) return; looked = now;
     const px = Math.max(600, Math.min(1000, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1)))); if(canvas.width !== px) canvas.width = canvas.height = px; sharp = px / 600;
   };
-  let born = performance.now();
+  let born = performance.now(); const seat = canvas.closest(".talk"); let taken = seat.classList.contains("has-guest") ? 1 : 0; // 1 = someone stands here, so only soft rings are drawn. It goes to 0 when they make room for the mic
   const face = FACE_TIMES[night ? "moon" : "sun"].mic; // when the letter starts turning into the mic
   let loud = 0, heat = 0, before = 0;
   // A pause is 3 quiet seconds after at least a second of talking. "Quiet" is measured against the room.
@@ -7800,6 +7821,8 @@ function drawOrb(canvas, kind, rising, hello) {
     if(voice.mode !== "idle" && now - born < face) born = now - face; // they are ready to talk, so the face makes room
     const age = now - born, sky = rising && !calm ? Math.max(0, Math.min(1, 1 - (age - face) / 650)) : 0; // 1 = sun or moon, 0 = mic
     const low = night ? 0 : sky;
+    if(taken && !seat.classList.contains("has-guest")) taken = calm ? 0 : Math.max(0, taken - Math.min(.05, (now - before) / 1000) / .8);
+    const micIn = 1 - taken * taken * (3 - 2 * taken); // how much of the mic is there
     const turn = Math.max(0, Math.min(1, (age - 550) / 600)), mic = hello && !calm ? turn * turn * (3 - 2 * turn) : 1; // 0 = logo, 1 = mic
     const own = rest.map((v, i) => { const c = v + (active[i] - v) * heat, d = c + (sun[i] - c) * low; return Math.round([217,138,107][i] * (1 - mic) + d * mic); });
     if(art) art.step(on ? art.names[ask.about()] || "mic" : voice.mode === "working" ? "" : "mic", ask, loud, Math.min(.05, (now - before) / 1000), own);
@@ -7820,6 +7843,8 @@ function drawOrb(canvas, kind, rising, hello) {
         g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
       }
       g.closePath();
+      const full = g.globalAlpha;
+      if(taken) { g.globalAlpha = full * (1 - micIn); if(!layer) { g.fillStyle = "rgba(" + colour + "," + (light ? .16 : .1) + ")"; g.fill(); } g.strokeStyle = "rgba(" + colour + "," + [.9, .35, .18][layer] + ")"; g.lineWidth = layer ? 3 : 4; g.stroke(); g.globalAlpha = full * micIn; }
       if(layer === 0) {
         g.fillStyle = "rgb(" + colour + ")";
         const lit = !light ? 0 : !art ? 1 : art.art === "mic" ? art.in : 0; // in light mode the mic is lit from the inside, so its color stays clean
@@ -7827,8 +7852,10 @@ function drawOrb(canvas, kind, rising, hello) {
         g.fill(); if(art) { g.save(); g.clip(); art.inside(g, ink, base); g.restore(); art.around(g, base); }
       } else if(light && !art) { g.strokeStyle = "rgba(255,253,244," + (on ? .95 : .8) / layer + ")"; g.lineWidth = 3.5; g.stroke(); }
       else { const clear = art && light; g.strokeStyle = "rgba(" + around + "," + (clear ? on ? 1 : .6 : on ? .6 : .35) / (clear ? .6 + layer * .55 : layer) * alive + ")"; g.lineWidth = clear ? 4.5 : 3; g.stroke(); }
+      g.globalAlpha = full;
     }
     g.fillStyle = g.strokeStyle = ink;
+    g.globalAlpha *= micIn;
     if(art && (on || art.art !== "mic" || art.in < 1)) { if(art.art === "mic") { g.globalAlpha *= softly(art.in); drawLogoMic(g, 1, rgb(ink)); } }
     else if(on) box(-26, -26, 52, 52, 10);
     else if(voice.mode === "idle") {
@@ -8973,21 +9000,16 @@ function setNotify(wrap) {
   live.update = paint; notify.trouble = ""; paint(); if(notifySettings().on) notifyReady().catch(() => {}); // so that a tap has everything at hand
   wrap.append(live, setMore("What the sender knows", false, h("p", null, "Your phone writes the messages itself and locks them, and only your phone can open them. The sender gets the address your phone gave for notifications, and a list of times with locked messages for the next days. It can see when your phone leaves a new list, which happens when you open Jiya, write or finish a goal."), h("p", null, "It never gets your name, your goals or anything you wrote. It runs at Cloudflare, and " + (onIPhone ? "Apple" : "Google") + " brings the message to your phone. Neither of them can read it.")));
 }
-// A tapped notification opens where it was about. Whoever sent it is there first, in person, and says it again.
+// A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
 const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
 function openFrom() {
   const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
-  if(state.modal || voice.mode !== "idle" || document.querySelector(".lights-out")) return;
-  document.querySelector(".visit.greets")?.remove();
-  const talk = document.querySelector(".talk:not(.leaving)"), kind = talk ? voice.kind : "day", on = talk ? voice.date : today(), mine = openFrom.last = {};
-  const go = () => { if(openFrom.last !== mine || state.modal || voice.mode !== "idle") return; if(to === "goals") { document.querySelectorAll(".talk").forEach(el => el.remove()); openPage("goals"); } else if(!document.querySelector(".talk:not(.leaving)")) openTalk(kind, on, kind === "day" ? "open" : undefined); };
+  if(state.modal || voice.mode !== "idle" || voice.result || document.querySelector(".lights-out")) return;
   // Only today's one, if they are still welcome, and never with a joke on a day that turned hard.
   const open = openGoals(), hard = isRaw(saidOn(today())) || isRaw(saidOn(addDays(today(), -1))), fits = Object.keys(GREETS).includes(what) && date === today() && who === whoComes(date) && isWelcome(date)(who) && !hard && (what !== "goal" || open.length);
-  if(!fits) return go();
-  const says = comesSaying(who, what === "push" && wrote(date) ? "check" : what, date, notifySettings().named && goalByName(open));
-  if(to === "goals") go(); else talk?.remove(); // the talk page comes up fresh when they leave
-  visit(null, {who, move:GREETS[what], line:says, on:"on-talk greets", stay:5600, gone:to === "goals" ? null : go});
+  if(fits) { const say = what === "push" && wrote(date) ? "check" : what; closeTalk(true); return void openTalk("day", today(), "guest", {who, what:say, line:comesSaying(who, say, date, notifySettings().named && goalByName(open))}); }
+  if(to === "goals") { closeTalk(true); openPage("goals"); } else if(!document.querySelector(".talk:not(.leaving)")) openTalk("day");
 }
 
 // ─── When a parent asks ───
