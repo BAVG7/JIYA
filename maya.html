@@ -982,9 +982,11 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 .set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
 .set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
 .set-main{width:100%;min-height:52px}.set-live>.set-main{margin-top:8px}.set-why{margin-top:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
-.set-head h1{position:relative}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
+.set-head h1{position:relative;text-wrap:balance}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
 .set-head>i{position:relative;overflow:visible}.saved-now{position:absolute;right:-4px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--honey);color:var(--honey-ink);font-size:15px;animation:saved-in .7s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes saved-in{from{opacity:0;transform:scale(.4)}}
 .set-lines{display:flex;flex-direction:column;gap:9px}
+.pause-steps{list-style:none;counter-reset:step;margin:20px 0 16px;padding:0;display:flex;flex-direction:column;gap:14px}.pause-steps li{counter-increment:step;display:flex;gap:14px;font-size:16px;line-height:1.5;color:var(--text2)}.pause-steps b{color:var(--text)}
+.pause-steps li::before{content:counter(step);flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--gold);font-weight:700;font-variant-numeric:lining-nums}.pause-link{margin-top:14px;width:100%}
 .set-line{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:13px 18px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text);transition:transform .15s}.set-line>span:nth-child(2){flex:1;min-width:0}.set-line>.ico{font-size:19px;color:var(--gold)}.set-line>.ico:nth-child(3){font-size:14px;color:var(--text3)}
 .set-line b{display:block;font-size:16px;font-weight:600;line-height:1.35}.set-line small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--text2)}
 .set-more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px;font-size:16px;font-weight:600;color:var(--gold);list-style:none;cursor:pointer}.set-more summary::-webkit-details-marker{display:none}.set-more summary .ico{font-size:14px;transition:transform .2s}.set-more[open] summary .ico{transform:rotate(180deg)}
@@ -8033,7 +8035,7 @@ const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
   CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
   ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
   ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
-  CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." : "They are off, so nothing is sent for them."] : null,
+  CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." + (DB.get("notify").door?.on ? " With the pause on, it also learns when you opened an app you picked, and not which one." : "") : "They are off, so nothing is sent for them."] : null,
   CONFIG.keeper ? ["Staying signed in to Google", "If you use the backup, a small helper renews your sign-in. Your Google key passes through it and isn't kept there. Your journal never goes there: it goes straight to your own Drive."] : null,
   ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
@@ -8912,25 +8914,25 @@ const HOW_OFTEN = {off:"Not at all", one:"Once", more:"Keep at me"}, COMES_BY = 
 const FROM_JIYA = {
   morning:["Are you ready to start your day?", "Ready to start your day? Tell me how you slept.", "Are you ready for today? One sentence is enough to start.", "Ready to start your day? Take a breath first.", "Are you ready to start your day? What matters to you today?", "The sun's up. Are you ready to start your day?", "Ready when you are. What would make today a good one?"],
   night:["Are you ready to wind down?", "Ready to wind down? Tell me how today was.", "It's getting late. Are you ready to wind down?", "Ready to wind down? What was the best part of today?", "Are you ready to wind down? Put the day down here first.", "Ready to wind down? What are you thankful for tonight?", "The day can rest now. Are you ready to wind down?"],
-  softly:{morning:"Take it slow today. I'm here when you want to talk.", night:"The day can rest now. I'm here if you want to talk."}, // around something heavy
+  softly:{morning:"Take it slow today. I'm here when you want to talk.", night:"The day can rest now. I'm here if you want to talk.", pause:"I'm here if you want to talk first."}, // around something heavy
   last:"I'll be quiet for a while now. I'm here whenever you want me.",
 };
-// What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer.
+// What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer, "pause" is for the moment someone opens an app they picked.
 // Pushy is fine, and funny is better. Never that someone failed, forgot, is late or should feel bad, and nothing about how many days it has been.
 const COMES_SAYING = {
-  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving this game until you talk to me."]},
-  fighter:{check:["Training break. How's your day going?", "I came all this way. How's it going?"], goal:["There's a goal still standing. Did you beat it?", "Did you get to that goal yet? I want to hear it."], push:["Round three. Open the journal.", "I don't give up, you know. One sentence."]},
-  protector:{check:["All quiet out here, so I came to check on you. How's it going?", "Just making my rounds. How are you?"], goal:["You've got a goal waiting. Did it happen?", "Did you get to that goal? I'll cover for you while you do."], push:["I've got all day, and I'm staying put. One sentence.", "Even heroes stop to write things down. Your turn."]},
-  maker:{check:["Putting my tools down for a minute. How's your day?", "What did you make of today so far?"], goal:["One of your goals is almost ready. Did you finish it?", "Is that goal done yet? I'd love to see it."], push:["I pulled up a chair and I'm staying. Tell me one thing.", "This page is still empty. Let's put one line on it."]},
-  sea:{check:["Ahoy. How's the day sailing?", "The log needs a line. What happened today?"], goal:["There's a treasure left on your map. Did you find it?", "That goal is right ahead. Are we there yet?"], push:["I'm not lifting the anchor until you write one line.", "All hands on deck. That means you."]},
-  element:{check:["Breathe in. Breathe out. Now tell me one thing.", "How does today feel so far?"], goal:["One of your goals is still growing. Did it happen?", "Ready for that goal? Start small."], push:["The wind won't rest until you write one line.", "Come sit for a minute. Just one line."]},
-  mind:{check:["You're on my mind. How's it going?", "What are you thinking right now? One sentence."], goal:["There's still one goal open. Did it happen?", "Think about that goal. Is it done?"], push:["This is me, thinking at you very hard. One sentence.", "You were just about to open the journal. I can tell."]},
-  animal:{check:["I'm sitting on your journal. How's your day?", "I came to say hi. How's it going?"], goal:["I found one of your goals. Is it done?", "That goal is still running around. Did you catch it?"], push:["I knocked something over. Now that I have your attention: one sentence.", "I'm lying on your keyboard until you write something."]},
+  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving this game until you talk to me."], pause:["Quick time-out. What are you looking for right now?", "Before you run in: what's the plan?", "One breath on the bench first. What do you need?"]},
+  fighter:{check:["Training break. How's your day going?", "I came all this way. How's it going?"], goal:["There's a goal still standing. Did you beat it?", "Did you get to that goal yet? I want to hear it."], push:["Round three. Open the journal.", "I don't give up, you know. One sentence."], pause:["Hold your stance a second. What are you looking for?", "Breathe first, then go. What do you need right now?", "What are you here for? Say it out loud, then go."]},
+  protector:{check:["All quiet out here, so I came to check on you. How's it going?", "Just making my rounds. How are you?"], goal:["You've got a goal waiting. Did it happen?", "Did you get to that goal? I'll cover for you while you do."], push:["I've got all day, and I'm staying put. One sentence.", "Even heroes stop to write things down. Your turn."], pause:["A small pause. What are you looking for right now?", "Take one breath with me first. What do you need?", "Go ahead if you like. What are you hoping to find?"]},
+  maker:{check:["Putting my tools down for a minute. How's your day?", "What did you make of today so far?"], goal:["One of your goals is almost ready. Did you finish it?", "Is that goal done yet? I'd love to see it."], push:["I pulled up a chair and I'm staying. Tell me one thing.", "This page is still empty. Let's put one line on it."], pause:["Hands still for a second. What are you looking for?", "What do you want to make of the next ten minutes?", "Before you dive in: what do you need right now?"]},
+  sea:{check:["Ahoy. How's the day sailing?", "The log needs a line. What happened today?"], goal:["There's a treasure left on your map. Did you find it?", "That goal is right ahead. Are we there yet?"], push:["I'm not lifting the anchor until you write one line.", "All hands on deck. That means you."], pause:["Drop the anchor for one breath. Where are you headed?", "Which way are you sailing? What are you looking for?", "Calm water for a second. What do you need right now?"]},
+  element:{check:["Breathe in. Breathe out. Now tell me one thing.", "How does today feel so far?"], goal:["One of your goals is still growing. Did it happen?", "Ready for that goal? Start small."], push:["The wind won't rest until you write one line.", "Come sit for a minute. Just one line."], pause:["Breathe in. Breathe out. What are you looking for?", "One slow breath first. What do you need right now?", "Let the water settle for a second. What are you here for?"]},
+  mind:{check:["You're on my mind. How's it going?", "What are you thinking right now? One sentence."], goal:["There's still one goal open. Did it happen?", "Think about that goal. Is it done?"], push:["This is me, thinking at you very hard. One sentence.", "You were just about to open the journal. I can tell."], pause:["One thought before you go in. What are you looking for?", "What do you need right now? The answer can be nothing.", "Quiet for a second. What are you hoping to find?"]},
+  animal:{check:["I'm sitting on your journal. How's your day?", "I came to say hi. How's it going?"], goal:["I found one of your goals. Is it done?", "That goal is still running around. Did you catch it?"], push:["I knocked something over. Now that I have your attention: one sentence.", "I'm lying on your keyboard until you write something."], pause:["Pet me before you go in. What are you looking for?", "Stretch first, then scroll. What do you need right now?", "I'm sitting in the doorway. Where are you headed?"]},
 };
 // The same line again, for the greeting when it is tapped. "again" is a second "check" on one day, and `named` the goal they said by name.
 const goalByName = open => open.find(g => !ABOUT_BODY.test(g.text) && !NOT_THIS.test(g.text)); // a goal about food, weight or something heavy never gets its name on a screen
 const openGoals = () => (state.dG[today()] || []).filter(g => !g.done && !g.killed && !isRaw(g.text));
-const comesSaying = (who, what, date, named) => what === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what === "again" ? "check" : what, what === "again" ? addDays(date, 1) : date);
+const comesSaying = (who, what, date, named) => what === "pause2" ? saying(who, "pause", addDays(date, 1)) : what === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what === "again" ? "check" : what, what === "again" ? addDays(date, 1) : date);
 const comesTo = (who, what, date) => (what === "goal" ? "goals" : "talk") + (who ? "." + who + "." + what + "." + date : ""); // the end of the link: where it goes, who said it, what and when. Locked with the rest.
 const notifySettings = () => { const n = DB.get("notify"); return {...n, on:!!n.on, day:HOW_OFTEN[n.day] ? n.day : "one", named:!!n.named, morning:{on:true, time:HELLOS.morning[2], ...n.morning}, night:{on:true, time:HELLOS.night[2], ...n.night}}; };
 const notify = {pm:null, ready:null, trouble:"", busy:false}; // `ready` is done once this phone's part and the sender's key are here, because an iPhone only asks for permission right after a tap
@@ -8939,15 +8941,15 @@ const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent), asAnApp = () => n
 // Who comes by on a date. Once they came, they stay for the day (see `companionOf()`).
 const whoComes = date => { const kept = DB.get("companion"); return kept.date === date ? kept.who : cameBy(date) || whoFor({mood:"steady", quiet:false}, date); };
 function cameBy(date) { const c = DB.get("notify").came?.[date]; return c && c.at <= Date.now() ? c.who : ""; }
+const isHardDay = d => isRaw(saidOn(d)) || isRaw((state.dG[today()] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" ")), aroundHeavy = () => isHardDay(today()) || isHardDay(addDays(today(), -1));
 const saying = (who, what, date) => turnOf(COMES_SAYING[NATURE[who]]?.[what] || COMES_SAYING.protector[what], date);
 // Everything this phone wants to say in the coming days: [{at, title, body, to}]. After that it is quiet until someone opens Jiya again.
 function planAhead() {
   const s = notifySettings(), now = today(), soon = Date.now() + 60000, list = [], came = {}; if(!s.morning.on && !s.night.on && s.day === "off") return {list, came};
   const open = openGoals(), named = s.named && goalByName(open);
-  const hard = d => isRaw(saidOn(d)) || isRaw((state.dG[now] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" "));
   const add = (date, time, title, body, to) => { const at = new Date(date + "T" + time + ":00").getTime(); if(at > soon) list.push({at, title, body, to}); return at; };
   for(let i = 0; i < DAYS_AHEAD; i++) {
-    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && (hard(now) || hard(addDays(now, -1)));
+    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && aroundHeavy();
     if(i === DAYS_AHEAD - 1) { add(date, s.night.on ? s.night.time : "18:00", "Jiya", FROM_JIYA.last, ""); break; }
     if(s.morning.on && !(day && morningStarted(day))) add(date, s.morning.time, "Good morning, " + callMe(), quiet ? FROM_JIYA.softly.morning : turnOf(FROM_JIYA.morning, date), "morning..." + date);
     if(s.night.on && !nightStarted(day)) add(date, s.night.time, "Good evening, " + callMe(), quiet ? FROM_JIYA.softly.night : turnOf(FROM_JIYA.night, date), "night..." + date);
@@ -8963,6 +8965,19 @@ function planAhead() {
   }
   return {list:list.sort((a, b) => a.at - b.at), came};
 }
+
+// ─── The pause ───
+// Someone can have the Shortcuts app on their iPhone call a private link when they open an app they picked. Then the character of the day asks what they are looking for.
+// Nothing gets blocked, nothing is counted, and nobody is told what to do: they can walk on. The link is made here (`door` under "notify", so not in the backup), and the messages
+// for it are sealed like all the others. The sender hands one over at most once in ten minutes. It learns that the link was called, and not by which app.
+function planPauses() {
+  if(!DB.get("notify").door?.on) return null;
+  return Array.from({length:DAYS_AHEAD}, (_, i) => {
+    const date = addDays(today(), i), who = whoComes(date), when = {since:new Date(date + "T00:00:00").getTime(), until:new Date(addDays(date, 1) + "T00:00:00").getTime()};
+    return i < 2 && aroundHeavy() ? [{...when, title:"Jiya", body:FROM_JIYA.softly.pause, to:"talk"}] : ["pause", "pause2"].map(what => ({...when, title:"Jiya", body:comesSaying(who, what, date), to:comesTo(who, what, date)}));
+  }).flat();
+}
+const pauseLink = () => CONFIG.sender + "/knock/" + DB.get("notify").door.key;
 
 // Locks a message the way every notification is locked (RFC 8291), but here instead of at the sender.
 const toBytes = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), fromBytes = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -8990,9 +9005,9 @@ function notifyReady() {
 }
 // Leaves the new list with the sender, if there is anything new in it. `hello` is a message to show right now.
 async function tellSender(sub, hello) {
-  const {list, came} = planAhead(), as = JSON.stringify([sub.endpoint, list]), had = DB.get("notify").told;
+  const {list, came} = planAhead(), pauses = planPauses(), key = pauses && DB.get("notify").door.key, as = JSON.stringify([sub.endpoint, list, ...(pauses ? [key, pauses] : [])]), had = DB.get("notify").told;
   if(!hello && had?.as === as && Date.now() - had.at < 7 * 86400000) return;
-  const data = {endpoint:sub.endpoint, plan:await Promise.all(list.map(async m => ({at:m.at, body:await seal(m, sub)})))}, first = async m => askSender("/on", {...data, hello:await seal(m, sub)});
+  const data = {endpoint:sub.endpoint, plan:await Promise.all(list.map(async m => ({at:m.at, body:await seal(m, sub)}))), ...(pauses ? {door:{key, nudges:await Promise.all(pauses.map(async m => ({since:m.since, until:m.until, body:await seal(m, sub)})))}} : {})}, first = async m => askSender("/on", {...data, hello:await seal(m, sub)});
   if(hello) await first(hello); else try { await askSender("/on", data); } catch(e) { if(e.said !== "new") throw e; await first(NOTIFY_ON); } // the sender doesn't know this phone anymore
   const n = DB.get("notify"); DB.set("notify", {...n, on:true, lost:false, came:{...Object.fromEntries(Object.entries(n.came || {}).filter(([d, c]) => d === today() && c.at <= Date.now())), ...Object.fromEntries(Object.entries(came).filter(([d]) => !(d === today() && n.came?.[d]?.at <= Date.now())))}, told:{at:Date.now(), as}});
 }
@@ -9033,11 +9048,30 @@ async function checkNotify() {
 const notifySays = () => { const s = notifySettings(), n = Object.keys(HELLOS).filter(k => s[k].on).length + (s.day !== "off"); return !s.on ? "Let someone come and get you" : s.lost ? "Your phone turned them off" : !n ? "None for now" : s.day === "off" ? "From Jiya" : "Your character comes by"; };
 function setNotify(wrap) {
   const live = h("div", {className:"set-live notify-live"}), tone = text => h("p", {className:"set-why", role:"status"}, text);
-  let changed = 0;
+  let changed = 0, pausing = false;
   const tellSoon = () => { clearTimeout(changed); changed = setTimeout(async () => { const was = notify.trouble; try { const sub = await (await notifyReady() && notify.pm.getSubscription()); if(sub) await tellSender(sub); notify.trouble = ""; } catch(e) { notify.trouble = "That is saved here, but the sender doesn't know yet. It gets another try when you open Jiya again."; } if(notify.trouble !== was) paint(); }, 900); };
   const change = what => { DB.set("notify", {...DB.get("notify"), ...what}); tellSoon(); };
   const onoff = (name, on, go) => h("button", {className:"onoff", role:"switch", "aria-label":name, "aria-checked":String(on), onClick:e => { const now = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(now)); go(now); }}, h("i"));
+  // The page for the pause. The steps are for the Shortcuts app of iOS 27, with the older ones below.
+  const paintPause = () => {
+    const door = DB.get("notify").door, who = whoComes(today()), step = (...what) => h("li", null, h("span", null, ...what)), b = text => h("b", null, text), leave = () => { pausing = false; paint(); scrollTo(0, 0); };
+    const copy = h("button", {className:"btn btn-gold set-main", onClick:async () => {
+      if(!DB.get("notify").door?.on) { change({door:{key:DB.get("notify").door?.key || fromBytes(crypto.getRandomValues(new Uint8Array(24))), on:true}}); paintPause(); }
+      try { await navigator.clipboard.writeText(pauseLink()); toast("Copied. Now open Shortcuts"); }
+      catch(e) { const el = h("input", {className:"pause-link", readonly:"", "aria-label":"Your private link"}); el.value = pauseLink(); live.querySelector(".pause-steps").before(el); el.select(); toast("Hold down the link to copy it"); }
+    }}, door?.on ? "Copy my link again" : "Copy my link");
+    live.replaceChildren(...[setHead("Notifications", ico("bubble"), "A pause before you scroll", "Pick an app. When you open it, your character asks what you're looking for. Nothing gets blocked, so you can always walk on."), copy,
+      h("ol", {className:"pause-steps"}, step("Copy your link above. It's private, so keep it to yourself."), step("Open ", b("Shortcuts"), " and make a new shortcut with ", b("+"), "."),
+        step("Add the action ", b("Get Contents of URL"), ". Tap ", b("URL"), " and paste your link."), step("Tap ", b("Automation"), ", then ", b("App"), ". Pick the app, and ", b("Is Opened"), "."),
+        step("Let it run without asking. If your iPhone asks to connect to the link the first time, tap ", b("Allow"), ".")),
+      setMore("On iOS 26 or older", false, h("p", null, "In Shortcuts, tap Automation, then +, then App. Pick the app, choose Is Opened and Run Immediately, and tap Next. Make a new blank automation, add Get Contents of URL, and paste your link.")),
+      door?.on ? h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:"Jiya", body:aroundHeavy() ? FROM_JIYA.softly.pause : comesSaying(who, "pause", today()), to:aroundHeavy() ? "talk" : comesTo(who, "pause", today())})) toast("It should be there in a moment"); paintPause(); }}, "Show me what it's like") : null,
+      h("p", {className:"set-why"}, "It asks at most once in ten minutes. The sender learns that you opened an app you picked, and not which one."), notify.trouble ? tone(notify.trouble) : null,
+      door?.on ? h("button", {className:"link", onClick:() => { change({door:{...door, on:false}}); leave(); toast("The pause is off"); }}, "Turn the pause off") : null,
+      h("button", {className:"btn btn-ghost set-main", "data-back":"", onClick:leave}, "Back")].filter(Boolean));
+  };
   const paint = () => {
+    if(pausing && notifySettings().on && !notifySettings().lost) return paintPause();
     const s = notifySettings(), who = whoComes(today()), head = (title, line) => setHead("Notifications", ico("bell"), title, line);
     const main = (text, go) => { const el = h("button", {className:"btn btn-gold set-main", onClick:async () => { el.disabled = true; el.textContent = "One moment…"; await go(); paint(); }}, text); if(notify.busy) el.disabled = true; return el; };
     const parts = [];
@@ -9051,6 +9085,7 @@ function setNotify(wrap) {
           return h("div", {className:"set-row hello-row"}, ico(icon), h("span", null, label), time, onoff(label, s[k].on, on => { change({[k]:{...notifySettings()[k], on}}); time.disabled = !on; }));
         }), h("div", {className:"hello-row hello-day"}, h("b", null, "During the day"), pick, often),
           s.day === "off" ? null : h("div", {className:"set-row hello-row"}, ico("target"), h("span", null, "Say which goal", h("small", null, "Then its name is on your lock screen")), onoff("Say which goal", s.named, named => change({named})))),
+        onIPhone ? h("div", {className:"set-lines"}, setLine("bubble", "A pause before you scroll", s.door?.on ? "It's on" : "When you open an app you picked", () => { pausing = true; paint(); scrollTo(0, 0); })) : null,
         h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:"Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:comesTo(who, s.day === "more" ? "push" : "check", today())})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
         h("button", {className:"link", onClick:async () => { await turnOff(); paint(); toast("Notifications are off"); }}, "Turn them off"));
     } else if(onIPhone && !asAnApp()) parts.push(head("Open Jiya from its icon", "An iPhone only allows notifications for an app on your Home Screen. In Safari, tap Share, then Add to Home Screen."));
@@ -9061,7 +9096,7 @@ function setNotify(wrap) {
       if(!notify.key) { go.disabled = true; notifyReady().then(() => { go.disabled = false; }).catch(() => { notify.trouble = notify.trouble || notifyTrouble({}); if(live.isConnected && !live.querySelector(".set-why")) live.append(tone(notify.trouble), h("button", {className:"btn btn-ghost set-main", onClick:() => { notify.trouble = ""; paint(); }}, "Try again")); }); }
     }
     if(notify.trouble) parts.push(tone(notify.trouble));
-    live.replaceChildren(...parts);
+    live.replaceChildren(...parts.filter(Boolean));
   };
   live.update = paint; notify.trouble = ""; paint(); if(notifySettings().on) notifyReady().catch(() => {}); // so that a tap has everything at hand
   wrap.append(live, setMore("What the sender knows", false, h("p", null, "Your phone writes the messages itself and locks them, and only your phone can open them. The sender gets the address your phone gave for notifications, and a list of times with locked messages for the next days. It can see when your phone leaves a new list, which happens when you open Jiya, write or finish a goal."), h("p", null, "It never gets your name, your goals or anything you wrote. It runs at Cloudflare, and " + (onIPhone ? "Apple" : "Google") + " brings the message to your phone. Neither of them can read it.")));
@@ -9093,7 +9128,7 @@ function askNotifyPage(page, form, next) {
 }
 
 // A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
-const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
+const GREETS = {check:"here", again:"here", goal:"think", push:"signature", pause:"think", pause2:"think"};
 function openFrom() {
   const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals", "morning", "night"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
