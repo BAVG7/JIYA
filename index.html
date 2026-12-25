@@ -877,6 +877,12 @@ html[data-theme="light"] .waiting-choice{border-color:color-mix(in srgb,rgb(var(
 .w-sway{transform-origin:27px 9px;animation:w-sway 5s ease-in-out infinite alternate}@keyframes w-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .w-shrink{transform:scale(.5);animation:w-shrink 8s ease-in-out infinite}@keyframes w-shrink{0%,12%{transform:scale(1);opacity:1}48%,86%{transform:scale(.5);opacity:1}94%{transform:scale(.5);opacity:0}95%{transform:scale(1);opacity:0}to{transform:scale(1);opacity:1}}
 .w-hop{transform:translate(16px,0);animation:w-hop 8s infinite}@keyframes w-hop{0%,10%{transform:none;opacity:1;animation-timing-function:ease-out}16%{transform:translate(8px,-11px);animation-timing-function:ease-in}22%,28%{transform:translate(16px,0);animation-timing-function:ease-out}34%{transform:translate(24px,-11px);animation-timing-function:ease-in}40%,86%{transform:translate(32px,0);opacity:1}94%{transform:translate(32px,0);opacity:0}95%{transform:none;opacity:0}to{transform:none;opacity:1}}
+.w-way{stroke-dasharray:2 5;opacity:.7}.w-over{transform-origin:30px 44px;animation:w-over 9s ease-in-out infinite alternate}@keyframes w-over{from{transform:rotate(-52deg)}to{transform:rotate(52deg)}}
+.day-way{margin:20px auto 0;width:100%;max-width:350px;touch-action:pan-y;cursor:grab;--orb:#ffcf6b;--orb-in:#fff3cf}.day-way.moon{--orb:#b3abf2;--orb-in:#efecff}.day-way svg{display:block;width:100%;overflow:visible}.day-way :is(path,polyline){fill:none;stroke-linecap:round;stroke-linejoin:round}.dw-land{stroke:color-mix(in srgb,var(--text2) 55%,transparent);stroke-width:1.5}.dw-way{stroke:color-mix(in srgb,var(--text2) 60%,transparent);stroke-width:1.6;stroke-dasharray:.1 7}.dw-long{stroke:var(--orb);stroke-width:5}.dw-orb{fill:var(--orb-in);stroke:var(--orb);stroke-width:4}.dw-glow{fill:var(--orb);opacity:.28}.day-way text{font-size:12.500px;font-weight:500;text-anchor:middle;fill:var(--text2)}
+html[data-theme="light"] .day-way{--orb:#f0a020;--orb-in:#fff1c4}html[data-theme="light"] .day-way.moon{--orb:#7a6fd6;--orb-in:#f3f0ff}
+.writing .step .day-way + input[type=time]{margin-top:12px}.writing .step .switch{margin-top:16px;background:var(--sheet)}.writing .step .day-long{margin-top:14px;flex-wrap:nowrap;gap:7px}.writing .step .day-long .pill{flex:1;justify-content:center;padding:8px 4px;min-height:46px;font-size:15px;white-space:nowrap}.writing .step .day-long .pill.on{border-color:var(--gold);color:var(--gold);font-weight:600}
+.writing .way-kinds{gap:12px 10px;margin-top:22px}.way-kinds .write-kind{min-height:clamp(84px,12dvh,104px)}.way-kinds .write-kind b{font-size:16px;line-height:1.25}.way-next{margin-top:14px}.writing .waiting-choice{background-color:var(--under)}@media(max-height:700px){.day-way{margin-top:4px;max-width:270px}.writing .step .switch{margin-top:12px}.way-kinds .write-kind{min-height:70px;padding:6px}.writing .way-kinds{gap:9px;margin-top:14px}}
+.way-small{margin-top:20px}.way-apps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.writing .step .way-apps .pill{justify-content:center;min-height:54px;border-radius:27px;font-size:17px;font-weight:600}.writing .step .way-apps .pill.on{border-color:var(--gold);color:var(--gold)}
 .w-drift{animation:w-drift 8s ease-in-out infinite}@keyframes w-drift{0%{transform:translate(-22px,-9px) rotate(-24deg);opacity:0}12%{opacity:1}40%{transform:translate(-4px,3px) rotate(14deg)}66%{transform:translate(9px,-2px) rotate(-10deg);opacity:1}92%,to{transform:translate(24px,9px) rotate(20deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.waiting svg *,.waiting-choice svg *{animation:none}}
 .waiting-choice span{flex:1;min-width:0}.waiting-choice small{color:color-mix(in srgb,var(--text) 76%,transparent)}
@@ -980,9 +986,11 @@ html[data-theme="light"] :is(.set-tile,.set-head) i{color:color-mix(in srgb,rgb(
 .set-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 6px 8px}.set-head i{width:84px;height:84px;margin-bottom:8px;font-size:34px;box-shadow:0 0 44px 6px rgba(var(--c),.2)}
 .set-head h1{font-family:var(--serif);font-size:31px;line-height:1.12;font-weight:700;color:var(--gold);font-variant-numeric:lining-nums}.set-head p{margin:0;max-width:330px;font-size:16px;line-height:1.5;color:var(--text2)}.set-head .scene{width:min(74%,250px);margin:0 auto 2px}
 .set-main{width:100%;min-height:52px}.set-live>.set-main{margin-top:8px}.set-why{margin-top:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
-.set-head h1{position:relative}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
+.set-head h1{position:relative;text-wrap:balance}.dots{position:absolute;left:calc(100% + 7px);bottom:9px;display:flex;gap:5px}.set-head .dots b{width:6px;height:6px;margin:0;border-radius:50%;background:var(--gold);box-shadow:none;animation:dot-on 1.5s ease-in-out infinite}.set-head .dots b:nth-child(2){animation-delay:.25s}.set-head .dots b:nth-child(3){animation-delay:.5s}@keyframes dot-on{0%,70%,to{opacity:.22}30%{opacity:1}}
 .set-head>i{position:relative;overflow:visible}.saved-now{position:absolute;right:-4px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--honey);color:var(--honey-ink);font-size:15px;animation:saved-in .7s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes saved-in{from{opacity:0;transform:scale(.4)}}
 .set-lines{display:flex;flex-direction:column;gap:9px}
+.pause-steps{list-style:none;counter-reset:step;margin:20px 0 16px;padding:0;display:flex;flex-direction:column;gap:14px}.pause-steps li{counter-increment:step;display:flex;gap:14px;font-size:16px;line-height:1.5;color:var(--text2)}.pause-steps b{color:var(--text)}
+.pause-steps li::before{content:counter(step);flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--gold);font-weight:700;font-variant-numeric:lining-nums}.pause-link{margin-top:14px;width:100%}
 .set-line{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:13px 18px;border-radius:20px;background:var(--soft);text-align:left;color:var(--text);transition:transform .15s}.set-line>span:nth-child(2){flex:1;min-width:0}.set-line>.ico{font-size:19px;color:var(--gold)}.set-line>.ico:nth-child(3){font-size:14px;color:var(--text3)}
 .set-line b{display:block;font-size:16px;font-weight:600;line-height:1.35}.set-line small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--text2)}
 .set-more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px;font-size:16px;font-weight:600;color:var(--gold);list-style:none;cursor:pointer}.set-more summary::-webkit-details-marker{display:none}.set-more summary .ico{font-size:14px;transition:transform .2s}.set-more[open] summary .ico{transform:rotate(180deg)}
@@ -1056,6 +1064,7 @@ const CONFIG = {
   appTitle: "Jiya Journal",
   page: "index", // the name of this file
   sender: "https://jiya-hello.bavg7.workers.dev", // where the notifications come from. Empty: there is no page for them in Settings
+  keeper: "https://jiya-keeper.bavg7.workers.dev", // keeps the Google sign-in alive (see keeper/). Empty, or not ready: Google asks again about every hour
 };
 const VOICE_SETUP_VIEW = "sync"; // the tab with the voice keys
 
@@ -1493,23 +1502,7 @@ function driveInit() {
             render();
             return;
           }
-          const expiresAt = Date.now() + (response.expires_in * 1000) - 60000; // refresh 1 min early
-          state.drive.accessToken = response.access_token;
-          state.drive.tokenExpiresAt = expiresAt;
-          state.drive.signedIn = true;
-          state.drive.askAll = false;
-          DB.set("driveSignedIn", {...DB.get("driveSignedIn"), flag: true});
-          // Persist the token so the next cold launch within ~55 min needs zero auth round-trip.
-          DB.set("driveToken", {
-            accessToken: response.access_token,
-            expiresAt: expiresAt,
-          });
-          gapi.client.setToken({access_token: response.access_token});
-          setDriveStatus("synced");
-          fetchUserEmail();
-          render();
-          // Initial sync after sign-in
-          scheduleDriveSync(0);
+          welcomeToDrive(response);
         },
       });
       state.drive.ready = true;
@@ -1524,16 +1517,24 @@ function driveInit() {
         gapi.client.setToken({access_token: cached.accessToken});
         setDriveStatus("synced");
         fetchUserEmail();
-        render();
+        render(); keeperIsReady();
         // Opportunistic sync on boot (any pending local changes)
         scheduleDriveSync(500);
         return;
       }
 
-      // No valid cached token. If user was previously signed in, try ONE silent refresh.
-      // If it fails (common in PWA mode), we flip to needsAuth rather than nagging.
-      const wasSignedIn = DB.get("driveSignedIn").flag;
-      if(wasSignedIn) {
+      // No valid token anymore, but a lasting key: the first sync renews it, without asking anyone.
+      if(DB.get("driveKey").key && CONFIG.keeper) {
+        state.drive.signedIn = true; state.drive.userEmail = DB.get("driveSignedIn").email || null;
+        setDriveStatus("syncing"); render(); scheduleDriveSync(0); keeperIsReady();
+        return;
+      }
+      // Signed in the old way. With the keeper there, one more tap and it lasts. Without it, try ONE silent refresh.
+      // If that fails (common in PWA mode), we flip to needsAuth rather than nagging.
+      const wasSignedIn = DB.get("driveSignedIn").flag, lasts = await keeperIsReady();
+      if(wasSignedIn && lasts) {
+        setDriveStatus("needsAuth"); render();
+      } else if(wasSignedIn) {
         state.drive.signedIn = true; // optimistic — callback will correct if silent fails
         state.drive.silentAttempted = true;
         setDriveStatus("syncing"); // briefly show we're trying
@@ -1547,6 +1548,67 @@ function driveInit() {
     }
   });
 }
+
+// ─── The keeper: a small helper at Cloudflare that renews the Google sign-in ───
+// Google gives a page a key for an hour. A key that lasts can only be renewed by someone who knows this app's password, and that is all the keeper knows (see keeper/).
+// The lasting key is on this device only: storage key `driveKey`, never in a backup. If the keeper is gone, everything works the old way.
+async function askKeeper(what, data) {
+  const res = await fetch(CONFIG.keeper + "/" + what, {...(data ? {method:"POST", headers:{"Content-Type":"application/json", "X-Requested-With":"XmlHttpRequest"}, body:JSON.stringify(data)} : {}), signal:AbortSignal.timeout(15000)}), said = await res.json();
+  if(!res.ok) throw Object.assign(new Error("The sign-in helper said " + said.said), {said:said.said});
+  return said;
+}
+// Asked once when Jiya opens, because the tap on "Reconnect" has to open Google's window right away.
+async function keeperIsReady() {
+  if(!CONFIG.keeper || !navigator.onLine) return false;
+  try { state.drive.lasts = (await askKeeper("ready")).ready === true; } catch(e) { state.drive.lasts = false; }
+  return state.drive.lasts;
+}
+
+function useToken({access_token, expires_in}) {
+  state.drive.accessToken = access_token; state.drive.tokenExpiresAt = Date.now() + expires_in * 1000 - 60000; // renew 1 min early
+  // Kept, so opening Jiya again within the hour needs nothing from Google.
+  DB.set("driveToken", {accessToken:access_token, expiresAt:state.drive.tokenExpiresAt});
+  gapi.client.setToken({access_token});
+}
+function welcomeToDrive(token) {
+  useToken(token);
+  state.drive.signedIn = true; state.drive.askAll = false;
+  DB.set("driveSignedIn", {...DB.get("driveSignedIn"), flag:true});
+  setDriveStatus("synced");
+  fetchUserEmail();
+  render();
+  scheduleDriveSync(0);
+}
+
+// Someone said yes at Google. The keeper turns that into a key for now and one that lasts.
+async function signInToLast({code, error}) {
+  if(error || !code) return;
+  setDriveStatus("syncing"); render();
+  try {
+    const got = await askKeeper("start", {code});
+    if(got.key) DB.set("driveKey", {key:got.key});
+    welcomeToDrive(got);
+  } catch(e) {
+    console.warn("Signing in to stay didn't work:", e);
+    if(e.said === "broken") state.drive.lasts = false; // the next tap goes the old way, so nobody is ever locked out
+    state.drive.signedIn = false; setDriveStatus("needsAuth"); render(); toast("That didn't work. Tap Reconnect once more.");
+  }
+}
+
+let renewing = null;
+const renewToken = () => renewing = renewing || (async () => {
+  try {
+    for(let again = 0;; again++) try { useToken(await askKeeper("renew", DB.get("driveKey"))); return; }
+    catch(e) {
+      if(e.said === "gone" || e.said === "wrong") DB.set("driveKey", {}); // taken back at Google, or too old: only a new yes helps
+      if(e.said === "broken") state.drive.lasts = false;
+      if(["gone", "wrong", "broken"].includes(e.said)) throw new Error("NEEDS_AUTH");
+      if(again) { clearTimeout(renewTimer); renewTimer = setTimeout(() => scheduleDriveSync(0), 60000); throw new Error("Couldn't reach Google just now. It tries again by itself."); }
+      await new Promise(next => setTimeout(next, 3000));
+    }
+  } finally { renewing = null; }
+})();
+let renewTimer = 0;
 
 function clearCachedToken() {
   state.drive.accessToken = null;
@@ -1569,12 +1631,19 @@ function driveSignIn(silent) {
     setDriveStatus("error", "Drive not initialized");
     return;
   }
+  if(!silent && state.drive.lasts) {
+    const {email} = DB.get("driveSignedIn");
+    google.accounts.oauth2.initCodeClient({client_id:CONFIG.clientId, scope:DRIVE_SCOPE, ux_mode:"popup", ...(email ? {login_hint:email} : {}), callback:signInToLast, error_callback:() => {}}).requestCode();
+    return;
+  }
   // Whoever said yes before only has to tap. Google asks for everything again only the first time, or when something is missing.
   const {flag, email} = DB.get("driveSignedIn");
   state.drive.tokenClient.requestAccessToken({prompt: silent || flag && !state.drive.askAll ? "" : "consent", ...(flag && email ? {login_hint:email} : {})});
 }
 
 function driveSignOut() {
+  const {key} = DB.get("driveKey"); DB.set("driveKey", {}); clearTimeout(renewTimer);
+  if(key && CONFIG.keeper) askKeeper("forget", {key}).catch(() => {}); // so the lasting key stops working at Google too
   if(state.drive.accessToken && google?.accounts?.oauth2) {
     google.accounts.oauth2.revoke(state.drive.accessToken, () => {});
   }
@@ -1608,6 +1677,7 @@ function ensureFreshToken() {
       resolve();
       return;
     }
+    if(DB.get("driveKey").key && CONFIG.keeper) { renewToken().then(resolve, reject); return; }
     if(!state.drive.tokenClient) {
       reject(new Error("Not initialized"));
       return;
@@ -1625,14 +1695,7 @@ function ensureFreshToken() {
         reject(new Error("NEEDS_AUTH"));
         return;
       }
-      const expiresAt = Date.now() + (response.expires_in * 1000) - 60000;
-      state.drive.accessToken = response.access_token;
-      state.drive.tokenExpiresAt = expiresAt;
-      DB.set("driveToken", {
-        accessToken: response.access_token,
-        expiresAt: expiresAt,
-      });
-      gapi.client.setToken({access_token: response.access_token});
+      useToken(response);
       resolve();
     };
     state.drive.tokenClient.requestAccessToken({prompt: ""});
@@ -1952,8 +2015,10 @@ async function performDriveSync() {
     // Surface token-related errors from Drive API calls (401) the same way.
     const msg = e.message || String(e);
     if(/401|unauthorized|invalid_token|insufficient/i.test(msg)) {
-      if(/insufficient/i.test(msg)) state.drive.askAll = true;
       clearCachedToken();
+      if(/insufficient/i.test(msg)) { state.drive.askAll = true; DB.set("driveKey", {}); }
+      // The hour's key stopped early, but the lasting one may still be good: once, and not over and over.
+      else if(DB.get("driveKey").key && Date.now() - (state.drive.triedAgain || 0) > 600000) { state.drive.triedAgain = Date.now(); scheduleDriveSync(0); return; }
       setDriveStatus("needsAuth");
       render();
       return;
@@ -1972,7 +2037,7 @@ function scheduleDriveSync(delayMs) {
 
 // Online/offline awareness
 window.addEventListener("online", () => {
-  if(state.drive.signedIn) scheduleDriveSync(500);
+  keeperIsReady(); if(state.drive.signedIn) scheduleDriveSync(500);
 });
 window.addEventListener("offline", () => {
   if(state.drive.signedIn) setDriveStatus("offline");
@@ -2050,6 +2115,7 @@ const ICONS = {
   cloud:'<path d="M7.2 18.5a4.200 4.200 0 0 1-.4-8.400 5.600 5.600 0 0 1 10.800 1.300 3.600 3.600 0 0 1-.6 7.100z"/>', lock:'<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.800"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500M12 14.300v2"/>',
   sliders:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2.600"/><path d="M10.800 17.800h2.400"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/>',
   moon:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
   world:'<circle cx="12" cy="12" r="5.2"/><path transform="rotate(-24 12 12)" d="M16.2 8.900A10 3.400 0 1 1 7.800 8.900"/>',
@@ -2243,11 +2309,11 @@ function renderToday(wrap) {
     state.openRundown = state.openRundown === kind ? null : kind; render();
     document.querySelector(".at-today .sky-panel")?.scrollIntoView({block:"nearest", behavior:stillness() ? "auto" : "smooth"});
   }}, h("span", {className:"sky " + kind + (done ? "" : " unlit")}), h("span", null, name + " rundown")) : null;
-  // One thing to do next, never more: the morning, then a goal that waits, then the night. Skipping it is fine, and nothing is ever late.
+  // One thing to do next, never more: the morning, then a goal whose time is over, then one that waits, then the night. Skipping it is fine, and nothing is ever late.
   const hour = new Date().getHours(), night = currentNight() || state.dayDate;
-  const due = !isToday ? null : hour >= 4 && hour < 12 ? !hasMorning && "morning" : (hour >= 18 || hour < 4) && !nightStarted(state.days[night]) && "night";
-  const waits = isToday && !due ? waitingGoal() : null;
-  const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : waits ? renderWaiting(waits) : null;
+  const next = !isToday ? null : hour >= 4 && hour < 12 ? !hasMorning && "morning" : (hour >= 18 || hour < 4) && !nightStarted(state.days[night]) && "night";
+  const planned = isToday && next !== "morning" ? planToAsk() : null, due = planned ? null : next, waits = isToday && !due && !planned ? waitingGoal() : null;
+  const guide = due ? h("button", {className:"waiting guide-" + due, onClick:() => start(due)}, h("span", {className:"sky " + due}), h("span", {className:"waiting-text"}, h("b", null, due === "morning" ? "Your morning" : "Your night"), h("small", null, due === "morning" ? "How did you wake up?" : "How was your day?")), ico("right")) : planned ? renderPlanAsk(planned) : waits ? renderWaiting(waits) : null;
   const marks = [due === "morning" ? null : mark("morning", "Morning", hasMorning), due === "night" ? null : mark("night", "Night", hasNight)].filter(Boolean);
   const panel = (kind, name, at, glance, more) => h("section", {className:"panel sky-panel card open " + kind},
     h("button", {className:"panel-top", "aria-label":"Close " + name.toLowerCase(), onClick:() => { state.openRundown = null; render(); }},
@@ -2858,8 +2924,8 @@ function renderContent() {
 
 
 // ─── MODAL ───
-// Unfinished text is kept per type, and under "any" before a type is picked.
-const draftKey = cfg => cfg.type === "write" ? "any" : "";
+// Unfinished text is kept per type, under "any" before a type is picked, and under "why" with its goal for what got in the way.
+const draftKey = cfg => cfg.type === "write" ? "any" : cfg.type === "went" ? "why " + cfg.id : "";
 function openModal(cfg) {
   if(["write","entry","morning","night"].includes(cfg.type) && !isDateEditable(state.dayDate)) { toast("This day is read-only"); return; }
   state.modal = cfg;
@@ -3104,7 +3170,7 @@ function renderWriting(modal) {
   const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
   if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), form.met ? "" : h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
   const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
-  const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : "what"); });
+  const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : step === "time" ? "when" : "what"); });
   form.much = () => Math.min(1, said().length / 200);
   // It is saved before anything moves, so nothing can get lost on the way.
   const finish = (text, list) => {
@@ -3118,6 +3184,7 @@ function renderWriting(modal) {
     const timer = guest ? 0 : setTimeout(end, list ? 1950 : 1300);
     form.skip = () => { form.skip = null; clearTimeout(timer); if(guest) guest.leave(); else end(); };
   };
+  const goalFrom = (when, plan) => { const text = said(), low = aboutLog([{type:"thought", text, categories:[]}]) === "crisis"; addGoal(text, when, guessAbout(text)[0], plan); finish("On your tree", low ? [{type:"thought", text, categories:[]}] : null); };
   if(step === "words") {
     const ta = h("textarea", {placeholder:"Start anywhere. One word is enough.", "aria-label":"What's going on?", rows:innerHeight > 700 ? 5 : 4}), asks = h("span", {className:"ask-hint asks"}, renderInvite("0s")), paper = renderPaper(form, ta);
     ta.value = state.modalDraft || "";
@@ -3143,10 +3210,14 @@ function renderWriting(modal) {
     return;
   }
   if(step === "when") {
-    page.append(h("h2", null, "When would you like to do it?"), h("p", {className:"write-said"}, said()), h("div", {className:"opts", style:"--tone:rgb(" + WRITE_TONES.goal + ")"}, ...[["today", "sun", "Today"], ["this week", "calendar", "This week"], ["this month", "sprout", "This month"]].map(([when, icon, label]) => h("button", {className:"opt", onClick:() => {
-      if(form.sent) return; bigWave(form, page, 130); const text = said(), low = aboutLog([{type:"thought", text, categories:[]}]) === "crisis"; addGoal(text, when, guessAbout(text)[0]); finish("On your tree", low ? [{type:"thought", text, categories:[]}] : null);
+    page.append(h("h2", null, "When would you like to do it?"), h("p", {className:"write-said"}, said()), h("div", {className:"opts", style:"--tone:rgb(" + WRITE_TONES.goal + ")"}, ...[["at", "clock", "At a time"], ["today", "sun", "Today"], ["this week", "calendar", "This week"], ["this month", "sprout", "This month"]].map(([when, icon, label]) => h("button", {className:"opt", onClick:() => {
+      if(form.sent) return; if(when === "at") { const {rest, ...t} = timeIn(said()) || {}; if(rest) form.time = t; return go("time"); } bigWave(form, page, 130); goalFrom(when);
     }}, ico(icon), label))));
     return;
+  }
+  if(step === "time") {
+    timePage(page, form, null, plan => { if(form.sent) return; bigWave(form, page, 130); goalFrom("today", plan); });
+    page.firstChild.after(h("p", {className:"write-said"}, said())); return;
   }
   if(!form.guessed) { form.guessed = true; if(!state.modalCats.length) { state.modalCats = guessAbout(said()); form.guess = state.modalCats.length > 0; } }
   const type = MOMENT_TYPES.find(t => t.id === form.kind), hint = h("span", {className:"ask-hint"}, form.guess ? "Jiya's guess. Tap to change it." : "Pick as many as you like, or none");
@@ -3184,13 +3255,15 @@ function renderChange(modal) {
 
 function renderModal() {
   // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
-  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup", "askNotify"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup", "askNotify", "went", "goalTime"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
   if(state.modal.type === "write") renderWriting(modal);
   else if(state.modal.type === "entry") renderChange(modal);
   else if(state.modal.type === "bubble") renderBubbleModal(modal);
   else if(state.modal.type === "waiting") renderWaitingModal(modal);
+  else if(state.modal.type === "went") renderWent(modal);
+  else if(state.modal.type === "goalTime") renderGoalTime(modal);
   else if(state.modal.type === "me") renderMeSheet(modal);
   else if(state.modal.type === "setup") renderSetup(modal);
   else if(state.modal.type === "askNotify") renderAskNotify(modal);
@@ -3198,7 +3271,7 @@ function renderModal() {
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
   else if(state.modal.type === "care") modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, CARE.see), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")),
-    h("p", {className:"care"}, CARE.next), TEEN ? h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up") : null, h("button", {className:"btn " + (TEEN ? "btn-ghost" : "btn-gold"), style:{marginTop:TEEN ? "10px" : "18px"}, onClick:closeModal}, "Okay"));
+    h("p", {className:"care"}, CARE.next), ...(TEEN ? [h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up")] : []), h("button", {className:"btn " + (TEEN ? "btn-ghost" : "btn-gold"), style:{marginTop:TEEN ? "10px" : "18px"}, onClick:closeModal}, "Okay"));
 
   else if(state.modal.type === "confirm") {
     const id = state.modal.id;
@@ -5609,7 +5682,7 @@ async function writeDownWaiting() {
   updateTalk();
   if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
   else if(saved && (!here || voice.problem)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !voice.problem) seeLater(logged); }
-  else if(words && !noteHere && state.modal?.type !== "write") toast("Added to what you were writing");
+  else if(words && !noteHere && !(state.modal && draftKey(state.modal))) toast("Added to what you were writing");
   else if(note && !noteHere) toast("Added to your feedback. Send it from Settings when you're ready.");
   else if(voice.problem && !here && !noteHere) toast("Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
@@ -6853,7 +6926,7 @@ const threads = date => ({
   today:new Date(date + "T12:00:00").toLocaleDateString("en-US", {weekday:"long"}) + " " + date,
   open_threads:comesBack() ? state.loops.filter(loopOpen).slice(-8).map(({id, said, question}) => ({id, said, question})) : [],
 });
-const saidOn = date => { const d = state.days[date]; return d ? [...(d.moments || []).map(m => m.text), d.morning?.text, d.night?.text, d.night?.ratingWhy].filter(Boolean).join(" ") : ""; };
+const saidOn = date => { const d = state.days[date]; return d ? [...(d.moments || []).map(m => m.text), d.morning?.text, d.night?.text, d.night?.ratingWhy, ...(state.dG[date] || []).flatMap(g => g.plans || []).filter(p => p.words && dateKey(new Date(p.at)) === date).map(p => p.words)].filter(Boolean).join(" ") : ""; };
 const isRaw = text => HEAVY.test(text) || IN_CRISIS.test(text);
 // The one to ask about now, if there is one.
 function loopDue() {
@@ -7032,7 +7105,7 @@ ${MENTIONS}
 
 ${COME_BACK}
 
-"goals": things they said they want or need to do and haven't done. "text" is a short to-do in their own words, such as "Call my mom". "when" is "today" unless they said or clearly meant longer. "area" is the area of life it belongs to. Leave out vague wishes. Usually empty.
+"goals": things they said they want or need to do and haven't done. "text" is a short to-do in their own words, such as "Call my mom". Keep a time of day they named at the end of it, such as "Edit my video at 8 pm". "when" is "today" unless they said or clearly meant longer. "area" is the area of life it belongs to. Leave out vague wishes. Usually empty.
 
 "question": one short follow-up question a close friend would ask, about something specific they said. It should bring out a detail they will be glad to have later, such as why it happened, what helped, or what comes next. If they mentioned a person, pet or thing they care about that "their_world" says little about, asking about that is good. Never ask what someone's name is. Never yes-or-no, never advice, never something they already answered. If they are very upset, ask only something gentle. Leave it empty if there is "answering", or if nothing is worth asking.
 
@@ -7206,7 +7279,7 @@ function drawResult() {
     saveDay(r.date); drawResult();
   }, x => { const m = at(x); talk.check = talk.check.filter(y => y !== x); saveDay(r.date); open(m, "text"); });
   else if(g) { const done = () => { r.goals = r.goals.filter(x => x !== g); drawResult(); };
-    ask = asks("Make this a goal? “" + g.text + "”", ...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { addGoal(g.text, when, g.area); toast("On your tree for " + when); done(); })), button("No", done)); }
+    ask = asks("Make this a goal? “" + g.text + "”", ...["today", g.when === "this month" ? "this month" : "this week"].map(when => button(when[0].toUpperCase() + when.slice(1), () => { const at = planLabel(addGoal(g.text, when, g.area)); toast("On your tree for " + (at || when)); done(); })), button("No", done)); }
   else {
     if(!r.person && r.people.length) { r.person = askAbout(r.people[0]); r.people = []; }
     if(r.person) ask = renderWho(r.person, drawResult, () => { r.person = null; drawResult(); }, (old, name) => {
@@ -7223,10 +7296,12 @@ function drawResult() {
     button("Done", done, "btn-next talk-done"));
   front(); go(r.at, "auto");
 }
-function addGoal(text, when, area) {
+function addGoal(text, when, area, plan) {
+  const said = when === "today" ? timeIn(text) : null; plan = plan || said;
   const [store, key] = when === "today" ? [state.dG, today()] : when === "this week" ? [state.wG, weekOf(today())] : [state.mG, monthOf(today())];
-  (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO(), ...(area ? {area} : {})});
-  saveGoals();
+  const g = {id:Date.now() + Math.random(), text:said ? said.rest : text, done:false, killed:false, firstSeen:key, at:nowISO(), ...(area ? {area} : {}), ...(said && said.rest !== text ? {said:text} : {}), ...(plan ? {plans:[{on:plan.on, from:plan.from, mins:plan.mins}]} : {})};
+  (store[key] || (store[key] = [])).push(g);
+  saveGoals(); return g;
 }
 
 async function writeDown(r) {
@@ -7945,9 +8020,10 @@ function keepNote(text) {
 // The same for an entry that is being written: the words are added behind the ones already there, in the page or in the draft.
 function keepWords(text) {
   const add = before => (before || "").trim() ? before.trimEnd() + (/\n\s*$/.test(before) ? "\n" : " ") + text : text, full = new Error("This phone is out of room.");
-  if(state.modal?.type === "write" && !state.modal.sent) {
+  const key = state.modal && !state.modal.sent && draftKey(state.modal);
+  if(key) {
     const before = state.modalDraft; state.modalDraft = add(before); keepTyped();
-    if(DB.get("drafts").any?.text !== state.modalDraft) { state.modalDraft = before; throw full; }
+    if(DB.get("drafts")[key]?.text !== state.modalDraft) { state.modalDraft = before; throw full; }
     document.querySelector(".paper")?.fill();
   } else {
     const drafts = DB.get("drafts"); drafts.any = {...drafts.any, text:add(drafts.any?.text)};
@@ -7999,7 +8075,8 @@ const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
   CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
   ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
   ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
-  CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." : "They are off, so nothing is sent for them."] : null,
+  CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." + (DB.get("notify").door?.on ? " With the pause on, it also learns when you opened an app you picked, and not which one." : "") : "They are off, so nothing is sent for them."] : null,
+  CONFIG.keeper ? ["Staying signed in to Google", "If you use the backup, a small helper renews your sign-in. Your Google key passes through it and isn't kept there. Your journal never goes there: it goes straight to your own Drive."] : null,
   ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
   const isReady = () => { const s = voiceSettings(); return !!(s.groqKey || s.deepgramKey); };
@@ -8543,7 +8620,7 @@ function growGround(kind, trees, colorOf, rows) {
 function renderGoals(wrap) {
   const date = state.dayDate, week = weekOf(date), month = monthOf(date), scope = state.goalScope || "daily";
   const [title, store, key, carried, when] = {
-    daily:["Today", state.dG, date, g => { const n = dailyGoalStreak(g); return n > 1 ? h("span", {className:"carried"}, "Day " + n) : null; }, "today"],
+    daily:["Today", state.dG, date, g => { const n = dailyGoalStreak(g), says = [date === today() ? planLabel(g) : "", n > 1 ? "Day " + n : ""].filter(Boolean).join(" · "); return says ? h("span", {className:"carried"}, says) : null; }, "today"],
     weekly:["Week", state.wG, week, g => carriedLabel(g, week), "this week"],
     monthly:["Month", state.mG, month, g => carriedLabel(g, month), "this month"],
   }[scope];
@@ -8558,7 +8635,7 @@ function renderGoals(wrap) {
   const add = () => {
     const text = input.value.trim();
     if(!text) { input.focus(); return; }
-    (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO()});
+    if(store === state.dG && key === today()) addGoal(text, "today"); else (store[key] || (store[key] = [])).push({id:Date.now() + Math.random(), text, done:false, killed:false, firstSeen:key, at:nowISO()});
     state.newGoal = ""; state.allGoals = true; saveGoals(); render();
   };
   input.addEventListener("keydown", e => { if(e.key === "Enter") add(); });
@@ -8574,6 +8651,7 @@ function renderGoals(wrap) {
       open ? h("div", {className:"tree-more"},
         part ? h("div", {className:"tree-part"}, h("i", {style:"background:" + part.color}), part.label) : null, // what its color means
         h("button", {className:"pill", onClick:tick}, withIcon(g.done ? "back" : "check", g.done ? "Not yet" : "Done")),
+        scope === "daily" && date === today() && !g.done ? h("button", {className:"pill", onClick:() => openModal({type:"goalTime", id:g.id})}, withIcon("clock", planLabel(g) ? "Move it" : "Pick a time")) : null,
         // It is let go right away. The fruit only takes its time to fall.
         h("button", {className:"pill", "aria-label":"Let this goal go: " + g.text, onClick:() => {
           killGoal(store, g.id); state.openGoal = null; saveGoals(); row.gone = 0; row.el.classList.add("leaving");
@@ -8583,7 +8661,7 @@ function renderGoals(wrap) {
   });
   // Who is on the tree: everyone sits with the last thing that got done on their day, and today's companion is always there.
   const hour = new Date().getHours(), hush = hour >= 21 || hour < 4, now = companionOf({mood:"steady"}).who, crew = [];
-  const keepHelper = g => { const helped = DB.get("helped"); if(g.done && now) helped[g.id] = now; else delete helped[g.id]; const ids = Object.keys(helped); ids.slice(0, Math.max(0, ids.length - 300)).forEach(id => delete helped[id]); DB.set("helped", helped); };
+  const keepHelper = g => helpedBy(g, now);
   const gather = () => {
     const helped = DB.get("helped"), {off} = castToday(today()), at = new Map();
     rows.filter(r => r.goal.done).sort((a, b) => (a.goal.doneAt || "").localeCompare(b.goal.doneAt || "")).forEach(r => { const who = helped[r.goal.id]; if(who && !off.includes(who) && (who === now || !AT_THE_FOOT.includes(who))) at.set(who, r.goal); });
@@ -8614,6 +8692,7 @@ function renderGoals(wrap) {
 // a bad grade. When the whole list is done, light goes up through the tree, every branch fills with leaves, and then they stand there together for a moment.
 // Quiet after 9 pm. Nothing is said about anything raw, or about food, weight or the body, and there is no party on a day with something raw in it.
 // `state.cheer` is {id, scope, at, all, party, nice, count}: kept outside the page, because the page can be built again while it is going on.
+function helpedBy(g, who) { const helped = DB.get("helped"); if(g.done && who) helped[g.id] = who; else delete helped[g.id]; const ids = Object.keys(helped); ids.slice(0, Math.max(0, ids.length - 300)).forEach(id => delete helped[id]); DB.set("helped", helped); }
 const COUNTED = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 function cheerFor(g, list, scope, who, late) {
   const hard = isRaw(saidOn(today()) + " " + list.map(x => x.text).join(" ")), hush = late || hard; // a soft word is enough then
@@ -8631,7 +8710,7 @@ function cheerFor(g, list, scope, who, late) {
 // fine, and then the goal just stays. `goalAsk` is on the phone only: which one is asked about today, and when each was asked last.
 const WAITED = 3, ASK_AGAIN = 7;
 function waitingGoal() {
-  const now = today(), hour = new Date().getHours(), kept = DB.get("goalAsk"), day = state.days[now], open = (state.dG[now] || []).filter(g => !g.done && !g.killed);
+  const now = today(), hour = new Date().getHours(), kept = DB.get("goalAsk"), day = state.days[now], open = (state.dG[now] || []).filter(g => !g.done && !g.killed && !(planOpen(planOf(g)) && planOf(g).on >= now));
   if(currentNight() || day?.morning?.mood >= 3 || isRaw(saidOn(now) + " " + saidOn(addDays(now, -1)))) return null;
   if(hour < 4 || hour >= 18) return null;
   if(kept.date === now) return kept.over ? null : open.find(g => g.id === kept.id) || null;
@@ -8659,6 +8738,7 @@ const inFruits = body => '<svg viewBox="0 0 60 48">' + body + "</svg>", FRUITS =
   keep:inFruits('<path class="w-bark thick" d="M3 13Q28 5 57 11"/><g transform="translate(43 9) rotate(-28) scale(.8)">' + LEAF + '</g><g class="w-sway"><g transform="translate(27 25.500)">' + FRUIT + "</g></g>"),
   small:inFruits('<circle class="w-was" cx="30" cy="27" r="16"/><g transform="translate(30 27)"><g class="w-shrink"><g transform="scale(1.7)">' + FRUIT + "</g></g></g>"),
   week:inFruits([0, 1, 2, 3, 4, 5, 6].map(i => '<circle class="w-day" cx="' + (6 + i * 8) + '" cy="40" r="2"/>').join("") + '<g transform="translate(14 28)"><g class="w-hop">' + FRUIT + "</g></g>"),
+  time:inFruits('<path class="w-way" d="M5.200 31A28 28 0 0 1 54.800 31"/><path class="w-bark" d="M3 41.500h54"/><g class="w-over"><g transform="translate(30 16)"><circle class="w-fruit" r="7"/><path class="w-shine" d="M-3.500 -2a4 4 0 0 1 2.700 -2.300"/></g></g>'),
   away:inFruits('<path class="w-wind" d="M4 15h20a4 4 0 1 0-4-4M4 36h12"/><g transform="translate(36 27)"><g class="w-drift"><g transform="rotate(24)">' + LEAF + "</g></g></g>"),
 };
 const picture = name => { const el = h("i", {"aria-hidden":"true"}); el.innerHTML = FRUITS[name]; return el; };
@@ -8680,6 +8760,118 @@ function renderWaitingModal(modal) {
     choice(green, "small", "Make it smaller", "One small step you could do today", () => { form.smaller = true; render(); }),
     choice(mixRgb(green, blue, .55), "week", "Move it to this week", "It doesn't have to be today", () => { turnGoalInto(g, g.text, state.wG, weekOf(today())); finish("Moved to your week"); }),
     choice(blue, "away", "Let it go", "Not everything has to get done", () => { killGoal(state.dG, g.id); finish("Let go"); }));
+}
+
+// ─── A goal with a time ───
+// A goal for today can have a time: when they would like to do it, and for how long. Once that time is over and it isn't done, Jiya asks one time how it went, what got in the way, and
+// what they'd like to do next. That is what Jiya needs later to see why some things happen and others don't. It is a question and never a check: nobody missed anything, nothing is late.
+// Kept with the goal as `plans`, newest last: {on, from, mins}, and once it was answered also {how:"yes"|"some"|"no", why:[…], app, words, next:"time"|"small"|"keep"|"away", at}. `skipped` means
+// they didn't feel like answering. An older one without an answer means nobody knows, so never fill one in. A new time is a new plan, and the old one stays as it was.
+// `app` is the one they think it was, so it is told and not measured. What really was open may stand next to it later, but never overwrites it: people tell their own truth.
+const PLANS_A_DAY = 2, PLAN_LONGS = [[15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"]];
+const planOf = g => { const p = g.plans || []; return p[p.length - 1] || null; }, planStart = p => new Date(p.on + "T" + p.from + ":00").getTime(), planEnd = p => planStart(p) + p.mins * 60000, planOpen = p => !!p && !p.how && !p.skipped;
+const planDay = p => p.on === today() ? "Today" : p.on === addDays(today(), 1) ? "Tomorrow" : fmtS(p.on);
+const planLabel = g => { const p = planOf(g); return g.done || !planOpen(p) || p.on < today() ? "" : (p.on === today() ? "" : planDay(p) + ", ") + clockText(p.from); };
+const planCanMove = g => { const p = planOf(g); return planOpen(p) && planStart(p) > Date.now(); }; // it can still be moved
+function setPlan(g, p) { g.plans = [...(g.plans || []).slice(0, planCanMove(g) ? -1 : undefined), ...(p ? [{on:p.on, from:p.from, mins:p.mins}] : [])]; if(!g.plans.length) delete g.plans; }
+function answerPlan(g, what) { g.plans = [...g.plans.slice(0, -1), {...planOf(g), ...what, at:nowISO()}]; saveGoals(); }
+// The one to ask about: over, not done, from today or yesterday. Two a day at most, not after 10 pm, and not around something heavy.
+function planToAsk() {
+  const now = today(), hour = new Date().getHours(), all = state.dG[now] || []; if(hour < 4 || hour >= 22 || !comesBack() || aroundHeavy()) return null;
+  if(all.flatMap(g => g.plans || []).filter(p => p.at && dateKey(new Date(p.at)) === now).length >= PLANS_A_DAY) return null;
+  return all.filter(g => !g.done && !g.killed && planOpen(planOf(g)) && planEnd(planOf(g)) <= Date.now() && planOf(g).on >= addDays(now, -1) && !isRaw(g.text)).sort((a, b) => planEnd(planOf(b)) - planEnd(planOf(a)))[0] || null;
+}
+// "Edit my video from 8 to 9" already says when. Read here on the phone, only at the end of a sentence, and only when it is still to come. Without am or pm it is the next one that makes sense.
+const A_CLOCK = "(\\d{1,2})(?::([0-5]\\d))?\\s*([ap])?\\.?(?:m\\b\\.?)?", A_DAYPART = "(tonight|today|tomorrow(?: morning| afternoon| evening| night)?|(?:this|in the) (?:morning|afternoon|evening))";
+const SAID_WHEN = new RegExp("[\\s,]*(?:\\b" + A_DAYPART + ",?\\s+)?\\b(at|from|around)?\\s*\\b" + A_CLOCK + "(?:\\s*(?:to|until|till|-|–)\\s*" + A_CLOCK + ")?(?:\\s+" + A_DAYPART + ")?\\s*[.!]?\\s*$", "i");
+function timeIn(text) {
+  const m = SAID_WHEN.exec(text); if(!m || !m[2] && !m[5] && !m[8]) return null; // "Read 20" is not a time
+  const word = ((m[1] || "") + " " + (m[9] || "")).toLowerCase(), late = /tonight|afternoon|evening|night/.test(word), early = /morning/.test(word), next = /tomorrow/.test(word);
+  const at = (h, min, half) => +h > 23 || half && (+h > 12 || +h < 1) ? null : [half ? +h % 12 + (half.toLowerCase() === "p" ? 12 : 0) : +h].flatMap(x => half || x > 12 || x === 0 ? [x] : late ? [x % 12 + 12] : early ? [x % 12] : [x % 12, x % 12 + 12]).map(x => x * 60 + (+min || 0));
+  const starts = at(m[3], m[4], m[5] || (m[6] && +m[3] <= +m[6] ? m[8] : "")), d = new Date(), nowMin = d.getHours() * 60 + d.getMinutes(); if(!starts) return null;
+  const from = next ? starts.find(x => x >= 420) ?? starts[0] : starts.find(x => x > nowMin); if(from === undefined) return null;
+  const ends = m[6] ? at(m[6], m[7], m[8]) : null, to = ends && ends.concat(ends.map(x => x + 1440)).filter(x => x > from).sort((a, b) => a - b)[0], rest = text.slice(0, m.index).trim();
+  return {on:next ? addDays(today(), 1) : today(), from:inClock(from), mins:to && to - from <= 720 ? Math.max(5, to - from) : 60, rest:rest.length > 2 ? rest : text};
+}
+const inClock = min => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"), clockMin = hhmm => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3);
+// The next half hour that isn't right now, and after 9 pm tomorrow morning.
+function nextTime() { const d = new Date(), min = Math.ceil((d.getHours() * 60 + d.getMinutes() + 20) / 30) * 30; return min > 1260 ? {on:addDays(today(), 1), from:"09:00", mins:60} : {on:today(), from:inClock(Math.max(480, min)), mins:60}; }
+// Picking a time: the light goes over the day, from midnight to midnight, as the sun or the moon. It can be slid along its way, or typed. A time that is over today is tomorrow's.
+function timePage(page, form, g, done, without) {
+  const t = form.time = form.time || {...(g && planCanMove(g) ? planOf(g) : nextTime())}, place = min => [16 + 288 * min / 1440, 96 - 74 * Math.sin(Math.PI * min / 1440)];
+  const way = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / 20)); return Array.from({length:n + 1}, (_, i) => place(a + (b - a) * i / n).map(x => x.toFixed(1)).join()).join(" "); };
+  const sky = h("div", {className:"day-way"}), input = h("input", {type:"time", "aria-label":"What time"}), save = h("button", {className:"btn btn-next", onClick:() => { if(!input.value) return input.focus(); done(planned()); }});
+  const planned = () => ({...t, on:planEnd({...t, on:today()}) <= Date.now() || t.on !== today() ? addDays(today(), 1) : today()});
+  const days = h("div", {className:"switch", role:"group", "aria-label":"Which day"}, ...["Today", "Tomorrow"].map((label, i) => h("button", {onClick:() => { t.on = addDays(today(), i); show(); if(planned().on !== t.on) toast("That time is over for today"); }}, label)));
+  const longs = h("div", {className:"pills day-long", role:"group", "aria-label":"For how long"}, ...PLAN_LONGS.map(([mins, label]) => h("button", {className:"pill", onClick:() => { t.mins = mins; show(); }}, label)));
+  const show = () => {
+    const min = clockMin(t.from), sun = min >= 360 && min < 1140, [x, y] = place(min), p = planned(), i = p.on === today() ? 0 : 1; sky.className = "day-way " + (sun ? "sun" : "moon");
+    sky.innerHTML = '<svg viewBox="0 0 320 124" aria-hidden="true"><path class="dw-land" d="M0 98C60 90 110 103 170 97S270 90 320 98"/><polyline class="dw-way" points="' + way(0, 1440) + '"/><polyline class="dw-long" points="' + way(min, Math.min(1440, min + t.mins)) + '"/><circle class="dw-glow" cx="' + x + '" cy="' + y + '" r="23"/><circle class="dw-orb" cx="' + x + '" cy="' + y + '" r="11"/>' + [[360, "6 AM"], [720, "Noon"], [1080, "6 PM"]].map(([at, word]) => '<text x="' + place(at)[0] + '" y="118">' + word + "</text>").join("") + "</svg>";
+    [...days.children].forEach((b, n) => { b.classList.toggle("on", n === i); b.setAttribute("aria-pressed", String(n === i)); }); [...longs.children].forEach((b, n) => { const on = PLAN_LONGS[n][0] === t.mins; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    save.textContent = planDay(p) + " at " + clockText(t.from);
+  };
+  slideOn(sky, x => { const box = sky.getBoundingClientRect(), min = Math.max(0, Math.min(1425, Math.round((((x - box.left) / box.width * 320) - 16) / 288 * 96) * 15)); t.from = input.value = inClock(min); show(); }, () => {});
+  input.value = t.from; input.addEventListener("input", () => { if(input.value) { t.from = input.value; show(); } }); show();
+  page.append(h("h2", null, "When would you like to do it?"), sky, input, days, longs, save, ...(without ? [h("button", {className:"btn btn-skip", onClick:without}, "No time")] : []));
+}
+// From the tree: only the time.
+function renderGoalTime(modal) {
+  const form = state.modal, g = (state.dG[today()] || []).find(x => x.id === form.id && !x.done && !x.killed); if(!g) { setTimeout(closeModal); return; }
+  form.kind = "goal"; form.rgb = WRITE_TONES.goal; form.much = () => .5; const page = writePage(modal, form, null), end = said => { state.openGoal = null; saveGoals(); closeModal(); toast(said); };
+  timePage(page, form, g, p => { setPlan(g, p); end(planDay(p) + " at " + clockText(p.from)); }, planCanMove(g) ? () => { setPlan(g, null); end("No time, no rush"); } : null);
+  page.firstChild.after(h("p", {className:"write-said"}, g.text));
+}
+// One quiet line on Today, like a goal that waits.
+const renderPlanAsk = g => h("button", {className:"waiting", style:"--c:" + lanterns()[2], onClick:() => openModal({type:"went", id:g.id})}, picture("time"), h("span", {className:"waiting-text"}, h("em", {className:"k-goal"}, "Goal"), h("b", null, g.text), h("small", null, "How did it go?")), ico("right"));
+// What can get in the way. Things that happen to everyone, and none of them sounds like a fault.
+const IN_THE_WAY = [["tired", "bed", "I was tired"], ["app", "phone", "An app or a game"], ["came", "wind", "Something came up"], ["long", "clock", "I needed more time"], ["big", "hill", "It felt too big"], ["mood", "cloud", "I didn't feel like it"]];
+// The apps they named before come first, newest first, and then a few that many people have.
+const SOME_APPS = ["TikTok", "Instagram", "YouTube", "Messages", "A game", "The internet"];
+const namedApps = () => { const said = Object.values(state.dG).flat().flatMap(g => g.plans || []).filter(p => p.app).sort((a, b) => b.at.localeCompare(a.at)).map(p => p.app); return [...said, ...SOME_APPS].filter((x, i, all) => all.findIndex(y => sameName(y) === sameName(x)) === i).slice(0, 6); };
+// One question per page: how it went, what got in the way (and which app they think it was), what now. Every answer is kept the moment it is given, so stopping halfway is fine.
+function renderWent(modal) {
+  const form = state.modal, step = form.step || "how", g = (state.dG[today()] || []).find(x => x.id === form.id && !x.killed), p = g && planOf(g); if(!g || g.done || !p) { setTimeout(closeModal); return; }
+  form.kind = "goal"; form.rgb = WRITE_TONES.goal; form.much = () => ({how:.25, why:.45, app:.6, words:.6})[step] || .8;
+  const go = to => { if(state.modal !== form) return; form.step = to; form.enter = true; render(); }, before = {why:"how", app:"why", words:"why", next:"why", time:"next", small:"next"}[step], page = writePage(modal, form, before ? () => go(before) : null);
+  const end = said => { askedToday(); saveGoals(); closeModal(); if(said) toast(said); }, about = () => h("p", {className:"write-said"}, g.text), big = (icon, label, onClick) => h("button", {className:"opt", onClick}, ico(icon), label);
+  if(step === "how") return page.append(h("h2", null, "How did it go?"), about(), h("span", {className:"ask-hint"}, (p.on === today() ? "Today" : "Yesterday") + " at " + clockText(p.from)), h("div", {className:"opts", style:"--tone:rgb(" + WRITE_TONES.goal + ")"},
+    big("check", "I did it", () => { answerPlan(g, {how:"yes"}); askedToday(); goalDone(g); }), big("sprout", "I did some of it", () => { answerPlan(g, {how:"some"}); go("why"); }), big("cloud", "Not this time", () => { answerPlan(g, {how:"no"}); go("why"); })),
+    h("button", {className:"btn btn-skip", onClick:() => { if(planOpen(p)) answerPlan(g, {skipped:true}); end(); }}, "Skip this"));
+  if(step === "why") {
+    const tiles = IN_THE_WAY.map(([id, icon, label]) => h("button", {className:"write-kind k-goal", onClick:e => { if(form.moving) return; form.moving = true; answerPlan(g, {why:[id]}); e.currentTarget.classList.add("on"); bigWave(form, e.currentTarget, 130); setTimeout(() => { form.moving = false; go(id === "app" ? "app" : "next"); }, 420); }}, ico(icon), h("b", null, label)));
+    return page.append(h("h2", null, p.how === "some" ? "What got in the way of the rest?" : "What got in the way?"), h("div", {className:"write-kinds way-kinds"}, ...tiles), h("button", {className:"btn btn-skip btn-self", onClick:() => go("words")}, "Say it in my own words"), h("button", {className:"btn btn-skip", onClick:() => go("next")}, "I'm not sure"));
+  }
+  if(step === "app") {
+    const pick = app => { if(form.moving) return; form.moving = true; answerPlan(g, {app}); bigWave(form, page, 130); setTimeout(() => { form.moving = false; go("next"); }, 420); };
+    const input = h("input", {"aria-label":"Another one", placeholder:"Another one", maxlength:"40"}), save = h("button", {className:"btn btn-skip", onClick:() => { const app = input.value.trim(); if(app) pick(app); else go("next"); }}, "I'm not sure");
+    input.addEventListener("input", () => { const app = !!input.value.trim(); save.className = "btn " + (app ? "btn-next" : "btn-skip"); save.textContent = app ? "Next" : "I'm not sure"; }); input.addEventListener("keydown", e => { if(e.key === "Enter" && input.value.trim()) save.click(); });
+    return page.append(h("h2", null, "Which one do you think it was?"), h("span", {className:"ask-hint"}, "Your best guess is enough"), h("div", {className:"way-apps"}, ...namedApps().map(app => h("button", {className:"pill", onClick:e => { e.currentTarget.classList.add("on"); pick(app); }}, h("span", null, app)))),
+      h("div", {className:"way-small"}, input), save);
+  }
+  if(step === "words") {
+    const ta = h("textarea", {placeholder:"One sentence is enough", "aria-label":"What got in the way?", rows:4}), paper = renderPaper(form, ta), next = h("button", {className:"btn btn-next", onClick:() => {
+      const words = state.modalDraft.trim(); if(!words) return ta.focus(); answerPlan(g, {words}); state.modalDraft = ""; keepTyped();
+      const said = [{type:"thought", text:words, categories:[]}]; if(aboutLog(said) === "crisis") { end(); return afterLog(said); } if(isRaw(words)) return end("Saved. Be easy on yourself."); go("next"); // nobody has to plan anything after that
+    }}, "Next"), show = () => { next.classList.toggle("waits", !state.modalDraft.trim()); paper.update(); };
+    ta.value = state.modalDraft || p.words || ""; state.modalDraft = ta.value; paper.changed = show; ta.addEventListener("input", e => { state.modalDraft = ta.value; ripple(form, ta, e); show(); });
+    page.append(h("h2", null, "What got in the way?"), paper, h("div", {className:"write-go"}, next)); return show();
+  }
+  if(step === "time") return timePage(page, form, null, t => { answerPlan(g, {next:"time"}); setPlan(g, t); end(planDay(t) + " at " + clockText(t.from)); });
+  if(step === "small") {
+    const input = h("input", {"aria-label":"A smaller step", placeholder:"A smaller step", maxlength:"120"}), save = () => { const text = input.value.trim(); if(!text) return input.focus(); answerPlan(g, {next:"small"}); turnGoalInto(g, text, state.dG, today()); end("A smaller step it is"); };
+    input.addEventListener("keydown", e => { if(e.key === "Enter") save(); }); setTimeout(() => input.focus(), 60);
+    return page.append(h("h2", null, "What is the smallest part of it?"), about(), h("div", {className:"way-small"}, input), h("button", {className:"btn btn-next", onClick:save}, "Save"));
+  }
+  const [blue, green, gold] = lanterns(), choice = (rgb, pic, name, why, onClick) => h("button", {className:"waiting-choice", style:"--c:" + rgb.map(Math.round), onClick}, picture(pic), h("span", null, h("b", null, name), h("small", null, why)));
+  page.append(h("h2", null, "What would help?"), about(), h("div", {className:"way-next"},
+    choice(gold, "time", "Another time", "Pick when it fits better", () => go("time")), choice(green, "small", "Make it smaller", "One small step you could do", () => go("small")),
+    choice(mixRgb(green, blue, .55), "keep", "Just keep it", "It stays on your tree, without a time", () => { answerPlan(g, {next:"keep"}); end("It stays"); }), choice(blue, "away", "Let it go", "Not everything has to get done", () => { answerPlan(g, {next:"away"}); killGoal(state.dG, g.id); end("Let go"); })));
+}
+const askedToday = () => DB.set("goalAsk", {...DB.get("goalAsk"), date:today(), over:true}); // one question about goals is enough for a day
+// Done after all: straight to the tree, where whoever is with them climbs up to it.
+function goalDone(g) {
+  const hour = new Date().getHours(), list = (state.dG[today()] || []).filter(x => !x.killed), who = companionOf({mood:"steady"}).who; tickGoal(g); helpedBy(g, who); saveGoals();
+  state.modal = null; state.goalScope = "daily"; state.openGoal = null; state.trees = null; state.allGoals = list.indexOf(g) > 4; state.cheer = cheerFor(g, list, "daily", who, hour >= 21 || hour < 4); openPage("goals"); updateTalk();
 }
 
 // ─── SETTINGS ───
@@ -8877,25 +9069,26 @@ const HOW_OFTEN = {off:"Not at all", one:"Once", more:"Keep at me"}, COMES_BY = 
 const FROM_JIYA = {
   morning:["Are you ready to start your day?", "Ready to start your day? Tell me how you slept.", "Are you ready for today? One sentence is enough to start.", "Ready to start your day? Take a breath first.", "Are you ready to start your day? What matters to you today?", "The sun's up. Are you ready to start your day?", "Ready when you are. What would make today a good one?"],
   night:["Are you ready to wind down?", "Ready to wind down? Tell me how today was.", "It's getting late. Are you ready to wind down?", "Ready to wind down? What was the best part of today?", "Are you ready to wind down? Put the day down here first.", "Ready to wind down? What are you thankful for tonight?", "The day can rest now. Are you ready to wind down?"],
-  softly:{morning:"Take it slow today. I'm here when you want to talk.", night:"The day can rest now. I'm here if you want to talk."}, // around something heavy
+  softly:{morning:"Take it slow today. I'm here when you want to talk.", night:"The day can rest now. I'm here if you want to talk.", pause:"I'm here if you want to talk first."}, // around something heavy
+  went:["You had something planned. How did it go?", "Your time for that goal is over. How did it go?", "How did it go? Any answer is a good one.", "Did you get to it? You can tell me either way."], // after the time someone picked for a goal
   last:"I'll be quiet for a while now. I'm here whenever you want me.",
 };
-// What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer.
+// What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer, "pause" is for the moment someone opens an app they picked.
 // Pushy is fine, and funny is better. Never that someone failed, forgot, is late or should feel bad, and nothing about how many days it has been.
 const COMES_SAYING = {
-  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving this game until you talk to me."]},
-  fighter:{check:["Training break. How's your day going?", "I came all this way. How's it going?"], goal:["There's a goal still standing. Did you beat it?", "Did you get to that goal yet? I want to hear it."], push:["Round three. Open the journal.", "I don't give up, you know. One sentence."]},
-  protector:{check:["All quiet out here, so I came to check on you. How's it going?", "Just making my rounds. How are you?"], goal:["You've got a goal waiting. Did it happen?", "Did you get to that goal? I'll cover for you while you do."], push:["I've got all day, and I'm staying put. One sentence.", "Even heroes stop to write things down. Your turn."]},
-  maker:{check:["Putting my tools down for a minute. How's your day?", "What did you make of today so far?"], goal:["One of your goals is almost ready. Did you finish it?", "Is that goal done yet? I'd love to see it."], push:["I pulled up a chair and I'm staying. Tell me one thing.", "This page is still empty. Let's put one line on it."]},
-  sea:{check:["Ahoy. How's the day sailing?", "The log needs a line. What happened today?"], goal:["There's a treasure left on your map. Did you find it?", "That goal is right ahead. Are we there yet?"], push:["I'm not lifting the anchor until you write one line.", "All hands on deck. That means you."]},
-  element:{check:["Breathe in. Breathe out. Now tell me one thing.", "How does today feel so far?"], goal:["One of your goals is still growing. Did it happen?", "Ready for that goal? Start small."], push:["The wind won't rest until you write one line.", "Come sit for a minute. Just one line."]},
-  mind:{check:["You're on my mind. How's it going?", "What are you thinking right now? One sentence."], goal:["There's still one goal open. Did it happen?", "Think about that goal. Is it done?"], push:["This is me, thinking at you very hard. One sentence.", "You were just about to open the journal. I can tell."]},
-  animal:{check:["I'm sitting on your journal. How's your day?", "I came to say hi. How's it going?"], goal:["I found one of your goals. Is it done?", "That goal is still running around. Did you catch it?"], push:["I knocked something over. Now that I have your attention: one sentence.", "I'm lying on your keyboard until you write something."]},
+  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving this game until you talk to me."], pause:["Quick time-out. What are you looking for right now?", "Before you run in: what's the plan?", "One breath on the bench first. What do you need?"]},
+  fighter:{check:["Training break. How's your day going?", "I came all this way. How's it going?"], goal:["There's a goal still standing. Did you beat it?", "Did you get to that goal yet? I want to hear it."], push:["Round three. Open the journal.", "I don't give up, you know. One sentence."], pause:["Hold your stance a second. What are you looking for?", "Breathe first, then go. What do you need right now?", "What are you here for? Say it out loud, then go."]},
+  protector:{check:["All quiet out here, so I came to check on you. How's it going?", "Just making my rounds. How are you?"], goal:["You've got a goal waiting. Did it happen?", "Did you get to that goal? I'll cover for you while you do."], push:["I've got all day, and I'm staying put. One sentence.", "Even heroes stop to write things down. Your turn."], pause:["A small pause. What are you looking for right now?", "Take one breath with me first. What do you need?", "Go ahead if you like. What are you hoping to find?"]},
+  maker:{check:["Putting my tools down for a minute. How's your day?", "What did you make of today so far?"], goal:["One of your goals is almost ready. Did you finish it?", "Is that goal done yet? I'd love to see it."], push:["I pulled up a chair and I'm staying. Tell me one thing.", "This page is still empty. Let's put one line on it."], pause:["Hands still for a second. What are you looking for?", "What do you want to make of the next ten minutes?", "Before you dive in: what do you need right now?"]},
+  sea:{check:["Ahoy. How's the day sailing?", "The log needs a line. What happened today?"], goal:["There's a treasure left on your map. Did you find it?", "That goal is right ahead. Are we there yet?"], push:["I'm not lifting the anchor until you write one line.", "All hands on deck. That means you."], pause:["Drop the anchor for one breath. Where are you headed?", "Which way are you sailing? What are you looking for?", "Calm water for a second. What do you need right now?"]},
+  element:{check:["Breathe in. Breathe out. Now tell me one thing.", "How does today feel so far?"], goal:["One of your goals is still growing. Did it happen?", "Ready for that goal? Start small."], push:["The wind won't rest until you write one line.", "Come sit for a minute. Just one line."], pause:["Breathe in. Breathe out. What are you looking for?", "One slow breath first. What do you need right now?", "Let the water settle for a second. What are you here for?"]},
+  mind:{check:["You're on my mind. How's it going?", "What are you thinking right now? One sentence."], goal:["There's still one goal open. Did it happen?", "Think about that goal. Is it done?"], push:["This is me, thinking at you very hard. One sentence.", "You were just about to open the journal. I can tell."], pause:["One thought before you go in. What are you looking for?", "What do you need right now? The answer can be nothing.", "Quiet for a second. What are you hoping to find?"]},
+  animal:{check:["I'm sitting on your journal. How's your day?", "I came to say hi. How's it going?"], goal:["I found one of your goals. Is it done?", "That goal is still running around. Did you catch it?"], push:["I knocked something over. Now that I have your attention: one sentence.", "I'm lying on your keyboard until you write something."], pause:["Pet me before you go in. What are you looking for?", "Stretch first, then scroll. What do you need right now?", "I'm sitting in the doorway. Where are you headed?"]},
 };
 // The same line again, for the greeting when it is tapped. "again" is a second "check" on one day, and `named` the goal they said by name.
 const goalByName = open => open.find(g => !ABOUT_BODY.test(g.text) && !NOT_THIS.test(g.text)); // a goal about food, weight or something heavy never gets its name on a screen
 const openGoals = () => (state.dG[today()] || []).filter(g => !g.done && !g.killed && !isRaw(g.text));
-const comesSaying = (who, what, date, named) => what === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what === "again" ? "check" : what, what === "again" ? addDays(date, 1) : date);
+const comesSaying = (who, what, date, named) => what === "pause2" ? saying(who, "pause", addDays(date, 1)) : what === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what === "again" ? "check" : what, what === "again" ? addDays(date, 1) : date);
 const comesTo = (who, what, date) => (what === "goal" ? "goals" : "talk") + (who ? "." + who + "." + what + "." + date : ""); // the end of the link: where it goes, who said it, what and when. Locked with the rest.
 const notifySettings = () => { const n = DB.get("notify"); return {...n, on:!!n.on, day:HOW_OFTEN[n.day] ? n.day : "one", named:!!n.named, morning:{on:true, time:HELLOS.morning[2], ...n.morning}, night:{on:true, time:HELLOS.night[2], ...n.night}}; };
 const notify = {pm:null, ready:null, trouble:"", busy:false}; // `ready` is done once this phone's part and the sender's key are here, because an iPhone only asks for permission right after a tap
@@ -8904,15 +9097,15 @@ const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent), asAnApp = () => n
 // Who comes by on a date. Once they came, they stay for the day (see `companionOf()`).
 const whoComes = date => { const kept = DB.get("companion"); return kept.date === date ? kept.who : cameBy(date) || whoFor({mood:"steady", quiet:false}, date); };
 function cameBy(date) { const c = DB.get("notify").came?.[date]; return c && c.at <= Date.now() ? c.who : ""; }
+const isHardDay = d => isRaw(saidOn(d)) || isRaw((state.dG[today()] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" ")), aroundHeavy = () => isHardDay(today()) || isHardDay(addDays(today(), -1));
 const saying = (who, what, date) => turnOf(COMES_SAYING[NATURE[who]]?.[what] || COMES_SAYING.protector[what], date);
 // Everything this phone wants to say in the coming days: [{at, title, body, to}]. After that it is quiet until someone opens Jiya again.
 function planAhead() {
   const s = notifySettings(), now = today(), soon = Date.now() + 60000, list = [], came = {}; if(!s.morning.on && !s.night.on && s.day === "off") return {list, came};
   const open = openGoals(), named = s.named && goalByName(open);
-  const hard = d => isRaw(saidOn(d)) || isRaw((state.dG[now] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" "));
   const add = (date, time, title, body, to) => { const at = new Date(date + "T" + time + ":00").getTime(); if(at > soon) list.push({at, title, body, to}); return at; };
   for(let i = 0; i < DAYS_AHEAD; i++) {
-    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && (hard(now) || hard(addDays(now, -1)));
+    const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && aroundHeavy();
     if(i === DAYS_AHEAD - 1) { add(date, s.night.on ? s.night.time : "18:00", "Jiya", FROM_JIYA.last, ""); break; }
     if(s.morning.on && !(day && morningStarted(day))) add(date, s.morning.time, "Good morning, " + callMe(), quiet ? FROM_JIYA.softly.morning : turnOf(FROM_JIYA.morning, date), "morning..." + date);
     if(s.night.on && !nightStarted(day)) add(date, s.night.time, "Good evening, " + callMe(), quiet ? FROM_JIYA.softly.night : turnOf(FROM_JIYA.night, date), "night..." + date);
@@ -8926,8 +9119,25 @@ function planAhead() {
       if(who && (!came[date] || at < came[date].at)) came[date] = {who, at};
     });
   }
+  // A goal with a time: once it is over Jiya asks, once. Not late in the evening: then it waits for tomorrow, on Today.
+  if(s.day !== "off" && comesBack() && !aroundHeavy()) open.filter(g => planOpen(planOf(g)) && planEnd(planOf(g)) > soon).sort((a, b) => planEnd(planOf(a)) - planEnd(planOf(b))).slice(0, PLANS_A_DAY).forEach(g => {
+    const at = planEnd(planOf(g)) + 60000, hour = new Date(at).getHours(), name = s.named && goalByName([g]); if(hour >= 7 && hour < 22) list.push({at, title:"Jiya", body:name ? comesSaying("", "goal", "", name).replace("Did this happen?", "How did it go?") : turnOf(FROM_JIYA.went, planOf(g).on), to:"went"});
+  });
   return {list:list.sort((a, b) => a.at - b.at), came};
 }
+
+// ─── The pause ───
+// Someone can have the Shortcuts app on their iPhone call a private link when they open an app they picked. Then the character of the day asks what they are looking for.
+// Nothing gets blocked, nothing is counted, and nobody is told what to do: they can walk on. The link is made here (`door` under "notify", so not in the backup), and the messages
+// for it are sealed like all the others. The sender hands one over at most once in ten minutes. It learns that the link was called, and not by which app.
+function planPauses() {
+  if(!DB.get("notify").door?.on) return null;
+  return Array.from({length:DAYS_AHEAD}, (_, i) => {
+    const date = addDays(today(), i), who = whoComes(date), when = {since:new Date(date + "T00:00:00").getTime(), until:new Date(addDays(date, 1) + "T00:00:00").getTime()};
+    return i < 2 && aroundHeavy() ? [{...when, title:"Jiya", body:FROM_JIYA.softly.pause, to:"talk"}] : ["pause", "pause2"].map(what => ({...when, title:"Jiya", body:comesSaying(who, what, date), to:comesTo(who, what, date)}));
+  }).flat();
+}
+const pauseLink = () => CONFIG.sender + "/knock/" + DB.get("notify").door.key;
 
 // Locks a message the way every notification is locked (RFC 8291), but here instead of at the sender.
 const toBytes = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), fromBytes = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -8955,9 +9165,9 @@ function notifyReady() {
 }
 // Leaves the new list with the sender, if there is anything new in it. `hello` is a message to show right now.
 async function tellSender(sub, hello) {
-  const {list, came} = planAhead(), as = JSON.stringify([sub.endpoint, list]), had = DB.get("notify").told;
+  const {list, came} = planAhead(), pauses = planPauses(), key = pauses && DB.get("notify").door.key, as = JSON.stringify([sub.endpoint, list, ...(pauses ? [key, pauses] : [])]), had = DB.get("notify").told;
   if(!hello && had?.as === as && Date.now() - had.at < 7 * 86400000) return;
-  const data = {endpoint:sub.endpoint, plan:await Promise.all(list.map(async m => ({at:m.at, body:await seal(m, sub)})))}, first = async m => askSender("/on", {...data, hello:await seal(m, sub)});
+  const data = {endpoint:sub.endpoint, plan:await Promise.all(list.map(async m => ({at:m.at, body:await seal(m, sub)}))), ...(pauses ? {door:{key, nudges:await Promise.all(pauses.map(async m => ({since:m.since, until:m.until, body:await seal(m, sub)})))}} : {})}, first = async m => askSender("/on", {...data, hello:await seal(m, sub)});
   if(hello) await first(hello); else try { await askSender("/on", data); } catch(e) { if(e.said !== "new") throw e; await first(NOTIFY_ON); } // the sender doesn't know this phone anymore
   const n = DB.get("notify"); DB.set("notify", {...n, on:true, lost:false, came:{...Object.fromEntries(Object.entries(n.came || {}).filter(([d, c]) => d === today() && c.at <= Date.now())), ...Object.fromEntries(Object.entries(came).filter(([d]) => !(d === today() && n.came?.[d]?.at <= Date.now())))}, told:{at:Date.now(), as}});
 }
@@ -8998,16 +9208,35 @@ async function checkNotify() {
 const notifySays = () => { const s = notifySettings(), n = Object.keys(HELLOS).filter(k => s[k].on).length + (s.day !== "off"); return !s.on ? "Let someone come and get you" : s.lost ? "Your phone turned them off" : !n ? "None for now" : s.day === "off" ? "From Jiya" : "Your character comes by"; };
 function setNotify(wrap) {
   const live = h("div", {className:"set-live notify-live"}), tone = text => h("p", {className:"set-why", role:"status"}, text);
-  let changed = 0;
+  let changed = 0, pausing = false;
   const tellSoon = () => { clearTimeout(changed); changed = setTimeout(async () => { const was = notify.trouble; try { const sub = await (await notifyReady() && notify.pm.getSubscription()); if(sub) await tellSender(sub); notify.trouble = ""; } catch(e) { notify.trouble = "That is saved here, but the sender doesn't know yet. It gets another try when you open Jiya again."; } if(notify.trouble !== was) paint(); }, 900); };
   const change = what => { DB.set("notify", {...DB.get("notify"), ...what}); tellSoon(); };
   const onoff = (name, on, go) => h("button", {className:"onoff", role:"switch", "aria-label":name, "aria-checked":String(on), onClick:e => { const now = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(now)); go(now); }}, h("i"));
+  // The page for the pause. The steps are for the Shortcuts app of iOS 27, with the older ones below.
+  const paintPause = () => {
+    const door = DB.get("notify").door, who = whoComes(today()), step = (...what) => h("li", null, h("span", null, ...what)), b = text => h("b", null, text), leave = () => { pausing = false; paint(); scrollTo(0, 0); };
+    const copy = h("button", {className:"btn btn-gold set-main", onClick:async () => {
+      if(!DB.get("notify").door?.on) { change({door:{key:DB.get("notify").door?.key || fromBytes(crypto.getRandomValues(new Uint8Array(24))), on:true}}); paintPause(); }
+      try { await navigator.clipboard.writeText(pauseLink()); toast("Copied. Now open Shortcuts"); }
+      catch(e) { const el = h("input", {className:"pause-link", readonly:"", "aria-label":"Your private link"}); el.value = pauseLink(); live.querySelector(".pause-steps").before(el); el.select(); toast("Hold down the link to copy it"); }
+    }}, door?.on ? "Copy my link again" : "Copy my link");
+    live.replaceChildren(...[setHead("Notifications", ico("bubble"), "A pause before you scroll", "Pick an app. When you open it, your character asks what you're looking for. Nothing gets blocked, so you can always walk on."), copy,
+      h("ol", {className:"pause-steps"}, step("Copy your link above. It's private, so keep it to yourself."), step("Open ", b("Shortcuts"), " and make a new shortcut with ", b("+"), "."),
+        step("Add the action ", b("Get Contents of URL"), ". Tap ", b("URL"), " and paste your link."), step("Tap ", b("Automation"), ", then ", b("App"), ". Pick the app, and ", b("Is Opened"), "."),
+        step("Let it run without asking. If your iPhone asks to connect to the link the first time, tap ", b("Allow"), ".")),
+      setMore("On iOS 26 or older", false, h("p", null, "In Shortcuts, tap Automation, then +, then App. Pick the app, choose Is Opened and Run Immediately, and tap Next. Make a new blank automation, add Get Contents of URL, and paste your link.")),
+      door?.on ? h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:"Jiya", body:aroundHeavy() ? FROM_JIYA.softly.pause : comesSaying(who, "pause", today()), to:aroundHeavy() ? "talk" : comesTo(who, "pause", today())})) toast("It should be there in a moment"); paintPause(); }}, "Show me what it's like") : null,
+      h("p", {className:"set-why"}, "It asks at most once in ten minutes. The sender learns that you opened an app you picked, and not which one."), notify.trouble ? tone(notify.trouble) : null,
+      door?.on ? h("button", {className:"link", onClick:() => { change({door:{...door, on:false}}); leave(); toast("The pause is off"); }}, "Turn the pause off") : null,
+      h("button", {className:"btn btn-ghost set-main", "data-back":"", onClick:leave}, "Back")].filter(Boolean));
+  };
   const paint = () => {
+    if(pausing && notifySettings().on && !notifySettings().lost) return paintPause();
     const s = notifySettings(), who = whoComes(today()), head = (title, line) => setHead("Notifications", ico("bell"), title, line);
     const main = (text, go) => { const el = h("button", {className:"btn btn-gold set-main", onClick:async () => { el.disabled = true; el.textContent = "One moment…"; await go(); paint(); }}, text); if(notify.busy) el.disabled = true; return el; };
     const parts = [];
     if(s.on && !s.lost) {
-      const comes = {off:"Nobody comes by.", one:"Your character of the day comes by once.", more:"Your character of the day comes by up to three times, until you've written. After that, only an open goal can bring them back."};
+      const comes = {off:"Nobody comes by.", one:"Your character of the day comes by once. When a goal had a time, Jiya asks how it went.", more:"Your character of the day comes by up to three times, until you've written. After that, only an open goal can bring them back. When a goal had a time, Jiya asks how it went."};
       const often = h("small", {role:"status"}, who ? comes[s.day] : s.day === "off" ? comes.off : "Jiya comes by. You turned all characters off."), pick = h("div", {className:"switch", role:"group", "aria-label":"How often during the day"}, ...Object.entries(HOW_OFTEN).map(([k, label]) => h("button", {className:k === s.day ? "on" : "", "aria-pressed":String(k === s.day), onClick:() => { if(notifySettings().day === k) return; change({day:k}); paint(); }}, label)));
       parts.push(head(s.day === "off" || !who ? "Jiya says hello" : "Your character is on it", "Jiya in the morning and evening, and your character in between. It's a new one every day."),
         h("div", {className:"hellos"}, ...Object.entries(HELLOS).map(([k, [icon, label, , min, max]]) => {
@@ -9016,6 +9245,7 @@ function setNotify(wrap) {
           return h("div", {className:"set-row hello-row"}, ico(icon), h("span", null, label), time, onoff(label, s[k].on, on => { change({[k]:{...notifySettings()[k], on}}); time.disabled = !on; }));
         }), h("div", {className:"hello-row hello-day"}, h("b", null, "During the day"), pick, often),
           s.day === "off" ? null : h("div", {className:"set-row hello-row"}, ico("target"), h("span", null, "Say which goal", h("small", null, "Then its name is on your lock screen")), onoff("Say which goal", s.named, named => change({named})))),
+        onIPhone ? h("div", {className:"set-lines"}, setLine("bubble", "A pause before you scroll", s.door?.on ? "It's on" : "When you open an app you picked", () => { pausing = true; paint(); scrollTo(0, 0); })) : null,
         h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:"Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:comesTo(who, s.day === "more" ? "push" : "check", today())})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
         h("button", {className:"link", onClick:async () => { await turnOff(); paint(); toast("Notifications are off"); }}, "Turn them off"));
     } else if(onIPhone && !asAnApp()) parts.push(head("Open Jiya from its icon", "An iPhone only allows notifications for an app on your Home Screen. In Safari, tap Share, then Add to Home Screen."));
@@ -9026,7 +9256,7 @@ function setNotify(wrap) {
       if(!notify.key) { go.disabled = true; notifyReady().then(() => { go.disabled = false; }).catch(() => { notify.trouble = notify.trouble || notifyTrouble({}); if(live.isConnected && !live.querySelector(".set-why")) live.append(tone(notify.trouble), h("button", {className:"btn btn-ghost set-main", onClick:() => { notify.trouble = ""; paint(); }}, "Try again")); }); }
     }
     if(notify.trouble) parts.push(tone(notify.trouble));
-    live.replaceChildren(...parts);
+    live.replaceChildren(...parts.filter(Boolean));
   };
   live.update = paint; notify.trouble = ""; paint(); if(notifySettings().on) notifyReady().catch(() => {}); // so that a tap has everything at hand
   wrap.append(live, setMore("What the sender knows", false, h("p", null, "Your phone writes the messages itself and locks them, and only your phone can open them. The sender gets the address your phone gave for notifications, and a list of times with locked messages for the next days. It can see when your phone leaves a new list, which happens when you open Jiya, write or finish a goal."), h("p", null, "It never gets your name, your goals or anything you wrote. It runs at Cloudflare, and " + (onIPhone ? "Apple" : "Google") + " brings the message to your phone. Neither of them can read it.")));
@@ -9058,9 +9288,9 @@ function askNotifyPage(page, form, next) {
 }
 
 // A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
-const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
+const GREETS = {check:"here", again:"here", goal:"think", push:"signature", pause:"think", pause2:"think"};
 function openFrom() {
-  const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals", "morning", "night"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
+  const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals", "morning", "night", "went"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
   if(state.modal || voice.mode !== "idle" || voice.result || document.querySelector(".lights-out")) return;
   if(to === "morning" || to === "night") { // straight to the rundown they were asked about, if it is still that time and they didn't do it yet
@@ -9068,6 +9298,7 @@ function openFrom() {
     if(due && !(talk && voice.kind === to)) { closeTalk(true); openTalk(to, date); } else if(!talk) openTalk("day");
     return;
   }
+  if(to === "went") { const g = planToAsk(); closeTalk(true); return g ? openModal({type:"went", id:g.id}) : openPage("goals"); }
   // Only today's one, if they are still welcome, and never with a joke on a day that turned hard.
   const open = openGoals(), hard = isRaw(saidOn(today())) || isRaw(saidOn(addDays(today(), -1))), fits = Object.keys(GREETS).includes(what) && date === today() && who === whoComes(date) && isWelcome(date)(who) && !hard && (what !== "goal" || open.length);
   if(fits) { const say = what === "push" && wrote(date) ? "check" : what; closeTalk(true); return void openTalk("day", today(), "guest", {who, what:say, line:comesSaying(who, say, date, notifySettings().named && goalByName(open))}); }
