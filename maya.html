@@ -552,7 +552,7 @@ html[data-theme="light"] .visit{--bg:#fff7ea;--veil:rgba(255,252,246,.95),rgba(2
 .visit-who{position:relative;width:min(100vw,440px);text-align:center;animation:visit-in .9s cubic-bezier(.2,.8,.3,1) both;transition:opacity .6s ease-in,transform .75s ease-in,filter .6s ease-in}
 .visit-who .friend-says{margin:10px 24px 6px;font-size:25px;line-height:1.25;color:var(--text);text-wrap:balance;animation:friend-says .7s .7s ease-out both}@keyframes friend-says{from{opacity:0;transform:translateY(8px)}}
 .visit-who>p{margin:0 0 30px;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold)}.friend-says{font-family:var(--serif);font-weight:700}.visit-who .friend .scene{margin-left:0;margin-right:0}.visit-who .friend .scene svg{width:min(74vw,300px)}.visit-who .talk-sub{color:var(--text);margin-left:auto;margin-right:auto;text-align:center}
-.visit.on-talk{z-index:510;pointer-events:auto}.visit.on-talk.leaving{pointer-events:none}
+.visit.on-talk{z-index:510;pointer-events:auto}.visit.greets,html[data-sky="night"] .visit.greets{--veil:rgba(15,11,18,.95),rgba(15,11,18,.96)}html[data-theme="light"] .visit.greets,html[data-sky="night"][data-theme="light"] .visit.greets{--veil:rgba(255,253,249,.98),rgba(255,245,232,.97)}.visit.on-talk.leaving{pointer-events:none}
 html[data-theme="light"] .visit .glow{opacity:.7}.visit.leaving::before{opacity:0}.visit.leaving .visit-who{opacity:0;transform:translateY(-26px) scale(1.07);filter:blur(7px) brightness(1.5)}
 .modal-bg.fading{opacity:0;transition:opacity .42s ease}
 @keyframes visit-in{from{opacity:0;transform:translateY(34px) scale(.9);filter:blur(9px) brightness(1.6)}}
@@ -3775,10 +3775,11 @@ function moveOf(who, move) {
   const [act, front, behind] = move === "signature" ? (SIGNATURE[who] || (() => ["jump", tossed(() => bit(ownOf(who), c)), rings(c)]))(c, d) : (SHARED[move] || SHARED.lean)(c, ownOf(who), who);
   return (d.match(BACKDROP) || []).join("") + (behind || "") + '<g class="act ' + (WHEELS.includes(who) && /sway|tilt|lean|bob|jump/.test(act) ? "roll" : act).split(" ").map(a => "act-" + a).join(" ") + '">' + d.replace(BACKDROP, "") + '</g>' + (front || "");
 }
+// Who may come at all, after everything that was turned off.
+function isWelcome(date) { const {first, learned, cat, off} = castToday(date); return who => who === "cat" ? cat : !!who && !off.includes(who) && [...first, ...learned].some(k => LIBRARIES[k][who]); }
 // The same one all day, unless they turn it off.
 function companionOf(words) {
-  const date = today(), kept = DB.get("companion"), {first, learned, cat, off} = castToday(date);
-  const here = who => who === "cat" ? cat : !!who && !off.includes(who) && [...first, ...learned].some(k => LIBRARIES[k][who]);
+  const date = today(), kept = DB.get("companion"), here = isWelcome(date);
   if(kept.date === date && here(kept.who)) return kept;
   const came = cameBy(date), now = {date, who:!words.quiet && here(came) ? came : whoFor(words, date), logs:0, last:""}; // whoever came by with a notification stays
   DB.set("companion", now);
@@ -3875,12 +3876,12 @@ function afterLog(list, then) {
 }
 // For a log typed straight into the journal: whoever is with them today, on the page itself instead of in a card. The page dims, small lights rise from `from` (where their
 // light landed, or the mic) and turn around them, only a few when it is a hard one, and at the end they become light too. A tap ends it, and on a page of the journal that tap still does what it always does.
-function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = "", crew} = {}) {
+function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on = "", crew, who, move, line, stay = 4300} = {}) {
   document.querySelector(".visit")?.remove();
-  const friend = crew ? drawFriend(crew, "gather") : friendFor(list); // `crew`: this one, with everyone they belong to
+  const hour = new Date().getHours(), friend = crew ? drawFriend(crew, "gather") : who ? drawFriend(who, move, hour >= 21 || hour < 4, false, line) : friendFor(list); // `crew`: this one, with everyone they belong to. `who`: this one, who came with a notification
   if(!friend) return null;
   const still = stillness(), clock = {t:0, left:0}; let over = null, ended = false;
-  const lights = Array.from({length:["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
+  const lights = Array.from({length:!who && ["heavy", "hard"].includes(aboutLog(list)) ? 12 : 44}, (_, i) => ({a:i * 2.4, wide:.72 + .5 * chance(i * 3 + 1), y:(chance(i * 5 + 2) - .5) * 1.9, r:1.1 + 2 * chance(i * 7 + 3), late:.5 * chance(i * 11 + 4), fast:.32 + .3 * chance(i * 13), warm:chance(i * 17)}));
   // Two layers, so the lights pass behind them and in front of them.
   const layer = front => alive(Object.assign(h("canvas", {className:"air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
     if(!front) { clock.t += dt; if(ended) clock.left += dt; }
@@ -3901,7 +3902,7 @@ function visit(list, {wait = 0, says = "", rgb = WRITE_WAITING, from, gone, on =
     if(ended) return;
     over = h("div", {className:"visit " + on, ...(on.includes("on-talk") ? {onClick:leave} : {})}, ...[still ? null : layer(false), h("div", {className:"visit-who"}, says ? h("p", {role:"status"}, says) : null, friend), still ? null : layer(true)].filter(Boolean));
     document.body.append(over); if(!on) addEventListener("pointerdown", leave);
-    setTimeout(leave, 4300);
+    setTimeout(leave, stay);
   }, wait);
   return {leave};
 }
@@ -8823,7 +8824,7 @@ const FROM_JIYA = {
 // What they say when they come by, the way they talk (`NATURE`). "check" asks how it goes, "goal" is about a goal that is still open, "push" doesn't take no for an answer.
 // Pushy is fine, and funny is better. Never that someone failed, forgot, is late or should feel bad, and nothing about how many days it has been.
 const COMES_SAYING = {
-  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving the field until you talk to me."]},
+  athlete:{check:["Time-out. How's the game going?", "Quick huddle. Give me one sentence."], goal:["There's a goal wide open. Did you take the shot?", "One play left on your list. You got this."], push:["Back in the game. One sentence, let's go.", "I'm not leaving this game until you talk to me."]},
   fighter:{check:["Training break. How's your day going?", "I came all this way. How's it going?"], goal:["There's a goal still standing. Did you beat it?", "Did you get to that goal yet? I want to hear it."], push:["Round three. Open the journal.", "I don't give up, you know. One sentence."]},
   protector:{check:["All quiet out here, so I came to check on you. How's it going?", "Just making my rounds. How are you?"], goal:["You've got a goal waiting. Did it happen?", "Did you get to that goal? I'll cover for you while you do."], push:["I've got all day, and I'm staying put. One sentence.", "Even heroes stop to write things down. Your turn."]},
   maker:{check:["Putting my tools down for a minute. How's your day?", "What did you make of today so far?"], goal:["One of your goals is almost ready. Did you finish it?", "Is that goal done yet? I'd love to see it."], push:["I pulled up a chair and I'm staying. Tell me one thing.", "This page is still empty. Let's put one line on it."]},
@@ -8832,6 +8833,11 @@ const COMES_SAYING = {
   mind:{check:["You're on my mind. How's it going?", "What are you thinking right now? One sentence."], goal:["There's still one goal open. Did it happen?", "Think about that goal. Is it done?"], push:["This is me, thinking at you very hard. One sentence.", "You were just about to open the journal. I can tell."]},
   animal:{check:["I'm sitting on your journal. How's your day?", "I came to say hi. How's it going?"], goal:["I found one of your goals. Is it done?", "That goal is still running around. Did you catch it?"], push:["I knocked something over. Now that I have your attention: one sentence.", "I'm lying on your keyboard until you write something."]},
 };
+// The same line again, for the greeting when it is tapped. "again" is a second "check" on one day, and `named` the goal they said by name.
+const goalByName = open => open.find(g => !ABOUT_BODY.test(g.text) && !NOT_THIS.test(g.text)); // a goal about food, weight or something heavy never gets its name on a screen
+const openGoals = () => (state.dG[today()] || []).filter(g => !g.done && !g.killed && !isRaw(g.text));
+const comesSaying = (who, what, date, named) => what === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what === "again" ? "check" : what, what === "again" ? addDays(date, 1) : date);
+const comesTo = (who, what, date) => (what === "goal" ? "goals" : "talk") + (who ? "." + who + "." + what + "." + date : ""); // the end of the link: where it goes, who said it, what and when. Locked with the rest.
 const notifySettings = () => { const n = DB.get("notify"); return {...n, on:!!n.on, day:HOW_OFTEN[n.day] ? n.day : "one", named:!!n.named, morning:{on:true, time:HELLOS.morning[2], ...n.morning}, night:{on:true, time:HELLOS.night[2], ...n.night}}; };
 const notify = {pm:null, ready:null, trouble:"", busy:false}; // `ready` is done once this phone's part and the sender's key are here, because an iPhone only asks for permission right after a tap
 const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent), asAnApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
@@ -8844,7 +8850,7 @@ const saying = (who, what, date) => turnOf(COMES_SAYING[NATURE[who]]?.[what] || 
 // Everything this phone wants to say in the coming days: [{at, title, body, to}]. After that it is quiet until someone opens Jiya again.
 function planAhead() {
   const s = notifySettings(), now = today(), soon = Date.now() + 60000, list = [], came = {}; if(!s.morning.on && !s.night.on && s.day === "off") return {list, came};
-  const open = (state.dG[now] || []).filter(g => !g.done && !g.killed && !isRaw(g.text)), named = s.named && open.find(g => !ABOUT_BODY.test(g.text) && !NOT_THIS.test(g.text)); // a goal about food, weight or something heavy never gets its name on a screen
+  const open = openGoals(), named = s.named && goalByName(open);
   const hard = d => isRaw(saidOn(d)) || isRaw((state.dG[now] || []).filter(g => !g.done && !g.killed).map(g => g.text).join(" "));
   const add = (date, time, title, body, to) => { const at = new Date(date + "T" + time + ":00").getTime(); if(at > soon) list.push({at, title, body, to}); return at; };
   for(let i = 0; i < DAYS_AHEAD; i++) {
@@ -8858,7 +8864,7 @@ function planAhead() {
     if(done) what = times.map(t => goal && t === (left.includes(times[1]) ? times[1] : left[0]) ? "goal" : ""); // they wrote: only an open goal can bring them back, once
     times.forEach((t, n) => {
       if(!what[n]) return;
-      const body = what[n] === "goal" && named ? "Did this happen? “" + (named.text.length > 60 ? named.text.slice(0, 60).trimEnd() + "…" : named.text) + "”" : saying(who, what[n], n && what[n] === what[0] ? addDays(date, 1) : date), at = add(date, t, nameOfWho(who), body, what[n] === "goal" ? "goals" : "talk");
+      const says = n && what[n] === "check" ? "again" : what[n], at = add(date, t, nameOfWho(who), comesSaying(who, says, date, named), comesTo(who, says, date));
       if(who && (!came[date] || at < came[date].at)) came[date] = {who, at};
     });
   }
@@ -8874,7 +8880,7 @@ async function seal(m, sub) {
   const shared = new Uint8Array(await c.deriveBits({name:"ECDH", public:await c.importKey("raw", phone, curve, false, [])}, pair.privateKey, 256)), secret = await derive(shared, toBytes(keys.auth), join(enc.encode("WebPush: info\0"), phone, ours), 32);
   const key = await c.importKey("raw", await derive(secret, salt, enc.encode("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]), iv = await derive(secret, salt, enc.encode("Content-Encoding: nonce\0"), 12);
   const says = JSON.stringify({web_push:8030, notification:{title:m.title, body:m.body, navigate:new URL(CONFIG.page + ".html" + (m.to ? "#" + m.to : ""), location.href).href, lang:"en-US", tag:"jiya"}});
-  const text = enc.encode(says), even = new Uint8Array(Math.max(1, 420 - text.length)); even[0] = 2; // filled up to one length, so not even the size says anything
+  const text = enc.encode(says), even = new Uint8Array(Math.max(1, 480 - text.length)); even[0] = 2; // filled up to one length, so not even the size says anything
   return fromBytes(join(salt, [0, 0, 16, 0], [ours.length], ours, new Uint8Array(await c.encrypt({name:"AES-GCM", iv}, key, join(text, even)))));
 }
 async function askSender(path, data) {
@@ -8952,7 +8958,7 @@ function setNotify(wrap) {
           return h("div", {className:"set-row hello-row"}, ico(icon), h("span", null, label), time, onoff(label, s[k].on, on => { change({[k]:{...notifySettings()[k], on}}); time.disabled = !on; }));
         }), h("div", {className:"hello-row hello-day"}, h("b", null, "During the day"), pick, often),
           s.day === "off" ? null : h("div", {className:"set-row hello-row"}, ico("target"), h("span", null, "Say which goal", h("small", null, "Then its name is on your lock screen")), onoff("Say which goal", s.named, named => change({named})))),
-        h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:who ? name : "Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:"talk"})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
+        h("button", {className:"btn btn-ghost set-main", onClick:async e => { const el = e.currentTarget; el.disabled = true; el.textContent = "On the way…"; if(await turnOn({title:who ? name : "Jiya", body:who ? saying(who, s.day === "more" ? "push" : "check", today()) : FROM_JIYA.night[0], to:comesTo(who, s.day === "more" ? "push" : "check", today())})) toast("It should be there in a moment"); paint(); }}, "Send me one now"),
         h("button", {className:"link", onClick:async () => { await turnOff(); paint(); toast("Notifications are off"); }}, "Turn them off"));
     } else if(onIPhone && !asAnApp()) parts.push(head("Open Jiya from its icon", "An iPhone only allows notifications for an app on your Home Screen. In Safari, tap Share, then Add to Home Screen."));
     else if(!window.pushManager && !(navigator.serviceWorker && window.PushManager)) parts.push(head("Not on this phone yet", onIPhone ? "They need a newer iOS. You can look for an update in the iPhone's Settings, under General." : "This browser can't show notifications. Chrome can."));
@@ -8967,12 +8973,21 @@ function setNotify(wrap) {
   live.update = paint; notify.trouble = ""; paint(); if(notifySettings().on) notifyReady().catch(() => {}); // so that a tap has everything at hand
   wrap.append(live, setMore("What the sender knows", false, h("p", null, "Your phone writes the messages itself and locks them, and only your phone can open them. The sender gets the address your phone gave for notifications, and a list of times with locked messages for the next days. It can see when your phone leaves a new list, which happens when you open Jiya, write or finish a goal."), h("p", null, "It never gets your name, your goals or anything you wrote. It runs at Cloudflare, and " + (onIPhone ? "Apple" : "Google") + " brings the message to your phone. Neither of them can read it.")));
 }
-// A tapped notification opens where it was about.
+// A tapped notification opens where it was about. Whoever sent it is there first, in person, and says it again.
+const GREETS = {check:"here", again:"here", goal:"think", push:"signature"};
 function openFrom() {
-  const to = location.hash.slice(1); if(!["talk", "goals"].includes(to)) return;
+  const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
   if(state.modal || voice.mode !== "idle" || document.querySelector(".lights-out")) return;
-  if(to === "goals") { document.querySelectorAll(".talk").forEach(el => el.remove()); openPage("goals"); } else if(!document.querySelector(".talk:not(.leaving)")) openTalk("day");
+  document.querySelector(".visit.greets")?.remove();
+  const talk = document.querySelector(".talk:not(.leaving)"), kind = talk ? voice.kind : "day", on = talk ? voice.date : today(), mine = openFrom.last = {};
+  const go = () => { if(openFrom.last !== mine || state.modal || voice.mode !== "idle") return; if(to === "goals") { document.querySelectorAll(".talk").forEach(el => el.remove()); openPage("goals"); } else if(!document.querySelector(".talk:not(.leaving)")) openTalk(kind, on, kind === "day" ? "open" : undefined); };
+  // Only today's one, if they are still welcome, and never with a joke on a day that turned hard.
+  const open = openGoals(), hard = isRaw(saidOn(today())) || isRaw(saidOn(addDays(today(), -1))), fits = Object.keys(GREETS).includes(what) && date === today() && who === whoComes(date) && isWelcome(date)(who) && !hard && (what !== "goal" || open.length);
+  if(!fits) return go();
+  const says = comesSaying(who, what === "push" && wrote(date) ? "check" : what, date, notifySettings().named && goalByName(open));
+  if(to === "goals") go(); else talk?.remove(); // the talk page comes up fresh when they leave
+  visit(null, {who, move:GREETS[what], line:says, on:"on-talk greets", stay:5600, gone:to === "goals" ? null : go});
 }
 
 // ─── When a parent asks ───
@@ -9218,7 +9233,7 @@ setTimeout(checkStorageRoom, 1500);
 driveInit();
 setTimeout(checkNotify, 4000);
 { let last = Date.now(); document.addEventListener("visibilitychange", () => { if(document.hidden ? planSoon.timer : Date.now() - last > 3 * 3600000) { last = Date.now(); checkNotify(); } }); } // it can stay open for days
-openFrom(); addEventListener("hashchange", openFrom); navigator.serviceWorker?.addEventListener("message", e => { if(e.data?.to) { location.hash = e.data.to; } });
+openFrom(); addEventListener("hashchange", openFrom); document.addEventListener("visibilitychange", openFrom); navigator.serviceWorker?.addEventListener("message", e => { if(e.data?.to) { location.hash = e.data.to; } });
 
 // ─── The Back button of an Android phone ───
 // It does what the arrow or the cross on the screen would do. On Today, with nothing open, it leaves the journal like any other app.

@@ -4,7 +4,8 @@ addEventListener("install", () => skipWaiting());
 addEventListener("activate", event => event.waitUntil(clients.claim()));
 addEventListener("push", event => {
   let n = {}; try { n = event.data.json().notification || {}; } catch(e) {}
-  event.waitUntil(registration.showNotification(n.title || "Jiya", {body:n.body || "I'm here when you want to talk.", tag:"jiya", icon:"icon-192.png", badge:"badge-96.png", data:n.navigate}));
+  const who = (String(n.navigate).split("#")[1] || "").split(".")[1], face = /^[a-z]+$/i.test(who || "") ? "faces/" + who + ".png" : "icon-192.png"; // whoever came by, or Jiya herself
+  event.waitUntil(registration.showNotification(n.title || "Jiya", {body:n.body || "I'm here when you want to talk.", tag:"jiya", icon:face, badge:"badge-96.png", data:n.navigate}));
 });
 addEventListener("notificationclick", event => {
   event.notification.close();
