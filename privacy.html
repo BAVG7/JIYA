@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f0d0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5ede0" media="(prefers-color-scheme: light)">
+<meta name="description" content="What Jiya Journal is, what it keeps, and who can see what.">
+<title>Jiya Journal: Privacy</title>
+<link rel="icon" href="icon-192.png">
+<!-- This page is about privacy, so it loads nothing from anyone else: no fonts, no scripts.
+     It has to say the same as whatGetsSent() and setPrivacy() in the journals. Change them together. -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0d0b;--card:#1a1714;--hair:rgba(232,220,205,.1);--gold:#ecc98a;--text:#e8e4df;--text2:#b3a99e;--glow:rgba(244,123,42,.2);--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:light){:root{--bg:#f5ede0;--card:#fffdf8;--hair:rgba(150,98,36,.34);--gold:#85570f;--text:#2a2520;--text2:#5c5248;--glow:rgba(240,140,50,.24)}}
+html{background:radial-gradient(420px 300px at 50% 0,var(--glow),transparent) no-repeat var(--bg);-webkit-text-size-adjust:100%}
+body{max-width:640px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom));color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{text-align:center;margin-bottom:32px}
+header img{width:76px;height:76px;border-radius:20px;display:block;margin:0 auto 18px}
+h1{font:700 38px/1.1 var(--serif);color:var(--gold);text-wrap:balance}
+header p{margin:12px auto 0;max-width:460px;color:var(--text2);text-wrap:pretty}
+section{background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:20px 20px 22px;margin-top:14px}
+h2{font:700 25px/1.2 var(--serif);margin-bottom:8px}
+section p+p{margin-top:12px}
+b{font-weight:600}
+a{color:var(--gold);text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+footer{margin-top:28px;text-align:center;color:var(--text2);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1>Your journal is yours</h1>
+  <p>Jiya Journal is a small, personal journal for your days, your goals and how you feel. It's made for a few people, not for sale. This page says what it keeps, and who can see what.</p>
+</header>
+<main>
+<section>
+  <h2>It lives on your device</h2>
+  <p>Everything you save is kept on your own phone or computer first. There is no Jiya account, and no Jiya server that gets your entries.</p>
+  <p>Jiya has no ads and no tracking, and nothing you write is ever sold.</p>
+</section>
+<section>
+  <h2>Google Drive, only if you want a backup</h2>
+  <p>If you sign in with Google, Jiya saves a copy of your journal in your own Google Drive, and can bring it back from there. It can only see the files it made itself, and nothing else in your Drive.</p>
+  <p>Jiya also sees the email address of that Google account, to show you which one you use and to sign you in again. It stays on your device.</p>
+  <p>What Jiya gets from Google is used for your backup and your journal, and for nothing else.</p>
+  <p>A small helper, running at Cloudflare, keeps you signed in. Your Google key passes through it and isn't kept there. Your journal never goes there.</p>
+</section>
+<section>
+  <h2>When you talk</h2>
+  <p>Talking is a choice too, and it needs a key that you or someone you trust adds. Then your recording goes to Groq and Deepgram, two services that turn it into text. The version for teens only uses Groq.</p>
+  <p>Groq then tidies the text up and sorts it. To do that well, it also gets what you wrote about yourself, the names you gave Jiya with who they are to you, and a few things from your journal that belong to it, like your intent for the day.</p>
+  <p>Now and then Groq also gets short notes on what your words say about you, to write a few sentences about you. Your earlier entries are only sent if you tap a button and say yes.</p>
+  <p>Typing alone sends nothing to them, unless you ask Jiya to sort it.</p>
+  <p>Deepgram is asked not to keep or train on any of it. Groq may keep some of it for a while, unless the owner of the key turns on Zero Data Retention there.</p>
+</section>
+<section>
+  <h2>Notifications, only if you turn them on</h2>
+  <p>Your phone writes and locks every message itself. A small sender at Cloudflare keeps the locked messages, the notification address of your phone, and when to hand over which one. It can't read them. Apple or Google then brings them to your phone.</p>
+  <p>If you set up a pause for an app, the sender also learns when you opened an app you picked, but not which one.</p>
+</section>
+<section>
+  <h2>Feedback</h2>
+  <p>One version of the journal has a page for feedback. What you send there goes to the person who makes Jiya: your words, the tags, the time and which journal it came from. Nothing you wrote in your journal goes along.</p>
+</section>
+<section>
+  <h2>Opening the page</h2>
+  <p>Jiya is a website. GitHub hosts it, and its lettering and the sign-in come from Google. Like with any website, they can see technical details such as your internet address.</p>
+</section>
+<section>
+  <h2>Leaving, any time</h2>
+  <p><b>On your device:</b> in Jiya, open Settings, Backup, Start over. That deletes your journal there.</p>
+  <p><b>In your Drive:</b> the backup files are yours. You can delete them like any other file.</p>
+  <p><b>At Google:</b> you can take Jiya's access away at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</p>
+  <p><b>Notifications:</b> turn them off in Settings, and your phone is removed from the sender.</p>
+</section>
+<section>
+  <h2>Questions</h2>
+  <p>Ask the person who gave you Jiya. Google's sign-in window also has an email address for questions about Jiya.</p>
+</section>
+</main>
+<footer>Last changed on December 26, 2026</footer>
+</body>
+</html>
