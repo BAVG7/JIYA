@@ -174,6 +174,7 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .talk-orb{width:min(68vw,36vh,290px);aspect-ratio:1;border-radius:50%;flex-shrink:0;margin-top:8px}
 .talk-orb canvas{width:100%;height:100%;display:block}
 .talk-status{font-size:18px;font-weight:600}
+.tidy-note{text-align:center;font-size:14px;line-height:1.5;color:var(--text2);margin-bottom:14px}.tidy-note .btn{margin-top:12px;padding:10px;font-size:15px}.try-again{margin:0 0 14px;padding:10px;font-size:15px}
 .talk-sub{font-size:14px;line-height:1.45;color:var(--text2);max-width:320px;font-variant-numeric:tabular-nums}
 .talk-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 auto;min-height:44px}
 .talk-actions button{padding:11px 20px;border-radius:var(--radius-pill);border:1px solid var(--border2);background:var(--bg2);font-size:15px;font-weight:600}
@@ -5717,11 +5718,18 @@ async function wavOf(decoded) {
   return {blob:new Blob([view], {type:"audio/wav"}), pcm, peak};
 }
 
+const waitIn = said => { // seconds
+  const m = /try again in (?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(said) || [];
+  return Math.ceil((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) / (m[4] === "ms" ? 1000 : 1));
+};
 async function voiceReply(res) {
   const data = await res.json().catch(() => null);
   if(res.ok && data) return data;
-  if(res.status === 401 || res.status === 403) throw new Error("A voice key was refused. Check it in Settings, Voice.");
-  if(res.status === 429) throw Object.assign(new Error("Today's free voice limit is used up, or it needs a minute."), {full:true, wait:+res.headers.get("retry-after") || 0});
+  const said = String(data?.error?.message || "");
+  if(res.status === 401 || res.status === 403) throw Object.assign(new Error("A voice key was refused. Check it in Settings, Voice."), {key:true});
+  // Groq doesn't let a browser read its retry-after header, but it writes the same thing in the message: "on tokens per minute (TPM) … try again in 1m2.5s".
+  if(res.status === 429) throw Object.assign(new Error("Today's free voice limit is used up, or it needs a minute."), {full:true, day:/per day|\((TPD|RPD)\)/i.test(said), wait:+res.headers.get("retry-after") || waitIn(said)});
+  if(res.status === 413) throw Object.assign(new Error("That was too much in one go."), {long:true});
   throw new Error(data?.error?.message || data?.err_msg || "The voice service had a problem (" + res.status + ").");
 }
 
@@ -6845,10 +6853,108 @@ async function askGroq(model, effort, name, system, schema, facts, key, signal) 
       messages:[{role:"system", content:system}, {role:"user", content:JSON.stringify(facts)}],
       response_format:{type:"json_schema", json_schema:{name, strict:true, schema}},
     }),
-  });
+  }).catch(e => { if(e instanceof TypeError) e.net = true; throw e; });
   const choice = (await voiceReply(res)).choices[0];
-  if(choice.finish_reason === "length") throw new Error("Too long to tidy up in one go.");
+  if(choice.finish_reason === "length") throw Object.assign(new Error("Too long to tidy up in one go."), {long:true});
   return JSON.parse(choice.message.content);
+}
+
+// ─── When tidying up doesn't work right away ───
+// The words are safe by then. A short hiccup gets two more tries, and Groq's limit for a minute is waited out once.
+// Whatever is left after that is said in plain words (`why` on the talk), next to a button that tries again with the words that were kept.
+const TIDY_TRIES = 3, TIDY_WAIT = 65, TIDY_PATIENCE = 60000;
+const WHY_NOT = {
+  net:"The connection dropped before I was done tidying up.",
+  busy:"Groq, which helps me tidy up, needs a short break.",
+  day:"Today's free limit at Groq is used up, so I can't tidy up right now. Tomorrow works.",
+  key:"Groq didn't take the voice key, so I couldn't tidy up. You can check it in Settings, Voice.",
+  none:"Tidying up needs a key from Groq. You can add it in Settings, Voice.",
+  long:"That was too much to tidy up in one go.",
+  trouble:"Groq, which helps me tidy up, had a problem.",
+};
+const whyNot = e => e.long ? "long" : e.key ? "key" : e.day ? "day" : e.full ? "busy" : e.net ? "net" : "trouble";
+const canTryAgain = why => why !== "long" && why !== "none";
+// `say` gets the break while it lasts and null when it is over, so the page can show it.
+async function tidyUp(ask, say) {
+  let rested = false;
+  for(let tries = 1; ; tries++) {
+    let timer;
+    try {
+      return await Promise.race([ask(), new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error("No answer."), {net:true})), TIDY_PATIENCE); })]);
+    } catch(e) {
+      const why = whyNot(e), wait = why === "busy" ? (e.wait || TIDY_WAIT - 1) + 1 : tries * 1.5;
+      console.warn("Couldn't tidy up:", why, e);
+      if(!["busy", "net", "trouble"].includes(why) || tries >= TIDY_TRIES || wait > TIDY_WAIT || why === "busy" && rested) throw e;
+      if(why === "busy") rested = true;
+      if(!await breather(wait * 1000, say)) throw e;
+    } finally { clearTimeout(timer); }
+  }
+}
+// False when they don't want to wait.
+function breather(ms, say) {
+  if(ms < 6000) return rest(ms).then(() => true);
+  return new Promise(go => {
+    const over = on => { clearTimeout(timer); clearInterval(tick); say(null); go(on); };
+    const pause = {until:Date.now() + ms, skip:() => over(false)}, timer = setTimeout(() => over(true), ms), tick = setInterval(() => say(pause), 5000);
+    say(pause);
+  });
+}
+const pauseSays = p => { const left = (p.until - Date.now()) / 1000; return "It goes on by itself in " + (left > 40 ? "about a minute" : left > 15 ? "about half a minute" : "a few seconds") + "."; };
+
+// The same words once more, for a rundown that is still raw. Nothing they picked or typed since then changes.
+const retrying = {at:"", pause:null}; // which talk is being tidied right now
+async function tidyAgain(kind, date, at) {
+  const find = () => (state.days[date]?.[kind]?.talks || []).find(t => t.at === at), s = voiceSettings(), first = find();
+  if(!first || first.tidied || retrying.at || !isDateEditable(date)) return;
+  const say = p => { retrying.pause = p; document.querySelectorAll(".tidy-note").forEach(el => el.fill()); };
+  let c = null, why = s.groqKey ? "" : "none";
+  retrying.at = at; say(null);
+  if(s.groqKey) try { c = await tidyUp(() => understand(first.heard, knownNames(s), s, {kind, date, at}), say); } catch(e) { why = whyNot(e); }
+  retrying.at = ""; retrying.pause = null;
+  const m = state.days[date]?.[kind], talk = find(), form = state.modal?.type === kind && state.dayDate === date ? state.modal : null;
+  if(!talk) return;
+  if(!c) { talk.why = why; saveDay(date); say(null); return; }
+  const undo = JSON.stringify(m), plain = talk.heard[talk.heard.length - 1].text, box = document.activeElement, typing = !!form && !!box?.matches?.(".modal textarea");
+  const filled = (kind === "night" ? fromNight : fromMorning)(c), text = c.text.trim() || plain, at0 = m.talks.indexOf(talk);
+  if(!typing && (m.text || "").includes(plain)) m.text = m.text.replace(plain, () => text); // they may have changed the words by hand, and then theirs stay
+  fillIn(m, filled, at0 === m.talks.length - 1 ? m.talks[at0 - 1] : null);
+  learn(c.mentions, at); saveWorld();
+  delete talk.why;
+  Object.assign(talk, {tidied:true, filled, about:aboutOf(c), check:checksOf(c, m.text)});
+  if(!saveDay(date)) { state.days[date][kind] = JSON.parse(undo); if(state.dayDate === date) initDay(); toast("This phone is out of room."); return say(null); }
+  keepLoops({date, at}, c, [], [text, ...Object.values(filled)].join(" "));
+  if(!isRaw(text)) keepMe((c.about_me || []).map(x => ({text:x.text, from:[{date, id:kind}]})));
+  if(form) {
+    if(form.talk) { Object.assign(form.talk, {text, filled}); if(!form.write) form.steps = null; form.who = undefined; } // only what is still open gets asked
+    if(typing) box.addEventListener("blur", () => setTimeout(render), {once:true}); else render();
+  } else if(!state.modal) render();
+}
+// The same for something said during the day. It takes the place of the entry that couldn't be sorted, unless they did that themselves by now.
+async function sortAgain(r, at) {
+  const find = () => (state.days[r.date]?.talks || []).find(t => t.at === at), raw = () => { const t = find(); return t && state.days[r.date].moments.find(m => t.ids.includes(m.id) && m.unsorted); };
+  const s = voiceSettings(), first = raw(), kept = find(); if(!first || retrying.at || !isDateEditable(r.date)) return;
+  const said = first.text, plain = kept.heard[kept.heard.length - 1].text, heard = said === plain ? kept.heard : [{service:"typed", text:said, left:""}], ask = first.answerTo ? {question:first.answerTo, about:""} : null;
+  const say = p => { retrying.pause = p; if(voice.result === r) updateTalk(); };
+  let c = null, why = s.groqKey ? "" : "none";
+  retrying.at = at; say(null);
+  if(s.groqKey) try { c = await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, ask), say); } catch(e) { why = whyNot(e); }
+  retrying.at = ""; retrying.pause = null;
+  const m = raw(), day = state.days[r.date];
+  if(m && m.text === said && entryOpen?.id !== m.id) {
+    if(!c || !c.entries.some(e => e.text.trim())) { find().why = why || "trouble"; saveDay(r.date); }
+    else {
+      const undo = JSON.stringify(day), place = day.moments.indexOf(m);
+      day.moments = day.moments.filter(x => x !== m); day.talks = day.talks.filter(t => t.at !== at);
+      try {
+        const out = saveEntries({at, date:r.date, kind:"day", ask, id:m.id}, kept.heard, c), now = state.days[r.date];
+        now.moments.splice(place, 0, ...now.moments.splice(-out.ids.length)); now.talks.sort((a, b) => a.at < b.at ? -1 : 1); saveDay(r.date);
+        Object.assign(r, {ids:r.ids.flatMap(id => id === m.id ? out.ids : [id]), people:[...r.people, ...out.people], goals:[...r.goals, ...out.goals], question:r.question || out.question, at:undefined, enter:true});
+        r.sorted = !now.moments.some(x => r.ids.includes(x.id) && x.unsorted);
+      } catch(e) { state.days[r.date] = JSON.parse(undo); saveDay(r.date); toast(e.message); }
+      if(state.dayDate === r.date) initDay();
+    }
+  }
+  if(voice.result === r) updateTalk(); else if(!state.modal) render();
 }
 
 // ─── Catching answers while they talk ───
@@ -7011,7 +7117,7 @@ const rest = ms => new Promise(go => setTimeout(go, ms));
 async function inTurn(ask) {
   for(let tries = 0; ; tries++) {
     while(voice.mode !== "idle") await rest(2000);
-    try { return await ask(); } catch(e) { if(!e.full || tries > 1 || e.wait > 150) throw e; await rest(((e.wait || 62) + 2) * 1000); }
+    try { return await ask(); } catch(e) { if(!e.full || e.day || tries > 1 || e.wait > 150) throw e; await rest(((e.wait || 62) + 2) * 1000); }
   }
 }
 function showMe() { // only the line that says what is going on, or the whole page once there is something new
@@ -7127,15 +7233,15 @@ const sortSchema = () => strictObject({
 });
 
 // Saves right away as separate entries. Anything unsure is asked afterwards, on the result.
-function saveEntries(r, heard, c) {
+function saveEntries(r, heard, c, why) {
   const plain = heard[heard.length - 1].text;
   const entries = (c ? c.entries : []).filter(e => e.text.trim()), sorted = entries.length > 0;
   const day = state.days[r.date] || (state.days[r.date] = blankDay(r.date));
   const undo = JSON.stringify([day, state.world]);
   const people = sorted ? learn(c.mentions, r.at) : [];
   const idOf = (options, label) => options.find(o => o.label === label)?.id || null;
-  const moments = (sorted ? entries : [{text:plain}]).map(e => ({
-    id:Date.now() + Math.random(),
+  const moments = (sorted ? entries : [{text:plain}]).map((e, i) => ({
+    id:!i && r.id || Date.now() + Math.random(), // sorted on a second try, the first one stays the entry it was
     type:e.type || "thought",
     text:e.text.trim(),
     at:r.at,
@@ -7149,7 +7255,7 @@ function saveEntries(r, heard, c) {
     ...(r.ask ? {answerTo:r.ask.question} : {}),
   }));
   day.moments = [...(day.moments || []), ...moments];
-  const talk = {at:r.at, heard:heard.map(({service, text, left}) => ({service, text, left})), tidied:sorted, ids:moments.map(m => m.id),
+  const talk = {at:r.at, heard:heard.map(({service, text, left}) => ({service, text, left})), tidied:sorted, ...(why ? {why} : {}), ids:moments.map(m => m.id),
     check:(sorted ? c.check : []).filter(x => x.wrote.trim() && x.wrote !== x.maybe && moments.some(m => m.text.includes(x.wrote)))};
   day.talks = [...(day.talks || []), talk];
   if(!saveDay(r.date) || !saveWorld()) {
@@ -7175,12 +7281,12 @@ async function sortTyped(text) {
   voice.mode = "working"; voice.problem = ""; updateTalk();
   try {
     const heard = [{service:"typed", text, left:""}];
-    const out = saveEntries(r, heard, await sortTalk(heard, knownNames(s), s, r.date));
+    const out = saveEntries(r, heard, await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date), p => { voice.pause = p; updateTalk(); }));
     DB.set("drafts", (({any, ...rest}) => rest)(DB.get("drafts")));
     addResult(out);
   } catch(e) {
     console.warn("Sorting failed:", e);
-    voice.problem = (e instanceof TypeError ? "No connection." : e.message) + " Your text is kept.";
+    voice.problem = WHY_NOT[whyNot(e)] + " Your text is kept.";
   }
   voice.mode = "idle";
   const made = voice.result, away = !voice.problem && made && !document.querySelector(".talk:not(.leaving)");
@@ -7289,8 +7395,10 @@ function drawResult() {
       button("Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
       button("Skip", () => { r.question = ""; drawResult(); }));
   }
+  const stuck = crisis || r.sorted ? null : (day?.talks || []).find(t => r.talks.includes(t.at) && t.why && found.some(m => m.unsorted && t.ids.includes(m.id))), busy = stuck && retrying.at === stuck.at;
   show(h("h2", null, crisis ? CARE.see : "Saved"),
-    h("p", {className:"ask-hint" + (crisis ? " care" : "")}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : "I couldn't sort this one. What is it?"),
+    h("p", {className:"ask-hint" + (crisis ? " care" : ""), role:"status"}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : busy ? retrying.pause ? "A short break. " + pauseSays(retrying.pause) : "Sorting it…" : stuck ? WHY_NOT[stuck.why] + " Your words are safe." : "I couldn't sort this one. What is it?"),
+    stuck && !busy && canTryAgain(stuck.why) ? button("Try again", () => sortAgain(r, stuck.at), "btn-ghost try-again") : null,
     found.length ? row : null, found.length > 1 ? h("div", {className:"saved-dots", role:"img", "aria-label":found.length + " things were saved. Swipe to see them."}, ...dots) : null, ask,
     button("Done", done, "btn-next talk-done"));
   front(); go(r.at, "auto");
@@ -7322,9 +7430,9 @@ async function writeDown(r) {
   }
   if(r.kind === "draft") { keepWords(heard[heard.length - 1].text); await dropRecording(r); return; }
   if(r.kind === "note") { keepNote(heard[heard.length - 1].text); await dropRecording(r); return; }
-  let c = null;
-  if(s.groqKey) try { c = await (r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r)); } catch(e) { console.warn("Couldn't tidy up:", e); }
-  const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, c);
+  let c = null, why = s.groqKey ? "" : "none";
+  if(s.groqKey) try { c = await tidyUp(() => r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r), p => { voice.pause = p; updateTalk(); }); } catch(e) { why = whyNot(e); }
+  const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, c, why);
   await dropRecording(r);
   return talk;
 }
@@ -7347,7 +7455,13 @@ const fromNight = c => fromAnswer(c, {rating:["rating", ["1","2","3","4","5","6"
   {ratingWhy:"rating_why", intentMatchWhy:"match_why", tomorrowIntent:"tomorrow", lessons:"lesson"});
 
 // Saves straight into the day it was recorded for, so leaving the screen loses nothing.
-function saveTalk(r, heard, c) {
+// Never replace something the writer picked or typed. An earlier voice guess can be updated.
+function fillIn(m, filled, before) {
+  Object.entries(filled).forEach(([k, v]) => { if(isBlank(m[k]) || (before && JSON.stringify(m[k]) === JSON.stringify(before.filled[k]))) m[k] = v; });
+}
+const aboutOf = c => c ? (c.mentions || []).map(x => whoIs(x.name)?.id).filter(Boolean) : [];
+const checksOf = (c, text) => (c ? c.check : []).filter(x => x.wrote.trim() && x.wrote !== x.maybe && text.includes(x.wrote));
+function saveTalk(r, heard, c, why) {
   const plain = heard[heard.length - 1].text; // Deepgram when there is one, because it leaves other voices out
   const text = (c && c.text.trim()) || plain;
   const part = r.kind === "night" ? "night" : "morning"; // recordings kept by an older version have no kind
@@ -7358,13 +7472,9 @@ function saveTalk(r, heard, c) {
   const m = day[part], talks = m.talks || (m.talks = []), before = talks[talks.length - 1];
   const earlier = (m.text || "").trim();
   m.text = earlier ? earlier + "\n\n" + text : text;
-  // Never replace something the writer picked or typed. An earlier voice guess can be updated.
-  Object.entries(filled).forEach(([k, v]) => {
-    if(isBlank(m[k]) || (before && JSON.stringify(m[k]) === JSON.stringify(before.filled[k]))) m[k] = v;
-  });
+  fillIn(m, filled, before);
   if(c) { learn(c.mentions, r.at); saveWorld(); } // asked about later, during the day
-  talks.push({at:r.at, about:c ? (c.mentions || []).map(x => whoIs(x.name)?.id).filter(Boolean) : [], heard:heard.map(({service, text, left}) => ({service, text, left})), filled, tidied:!!c,
-    check:(c ? c.check : []).filter(x => x.wrote.trim() && x.wrote !== x.maybe && m.text.includes(x.wrote))});
+  talks.push({at:r.at, about:aboutOf(c), heard:heard.map(({service, text, left}) => ({service, text, left})), filled, tidied:!!c, ...(why ? {why} : {}), check:checksOf(c, m.text)});
   if(!m.loggedAt) m.loggedAt = r.at;
   if(!saveDay(r.date)) {
     Object.assign(m, undo); // the recording is kept, so trying again must not add the words twice
@@ -7619,9 +7729,9 @@ function updateTalk() {
   else if(!invite || mode !== "idle") put(".talk-lead", invite ? "\u00a0" : voice.ask ? "" : !isToday ? "For " + fmtF(voice.date) : "");
   else if(due) { if(lead.dataset.loop !== due.id || !lead.querySelector(".come-back")) { lead.hidden = false; lead.dataset.loop = due.id; lead.replaceChildren(renderLoop(due)); } }
   else if(!lead.querySelector(".invite")) { lead.hidden = false; lead.replaceChildren(renderInvite(screen.classList.contains("hello") ? "1s" : "0s")); }
-  put(".talk-status", {idle:asks ? "Tap me to talk" : "Tap to talk", starting:"Starting…", recording:"Listening", working:voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
+  put(".talk-status", {idle:asks ? "Tap me to talk" : "Tap to talk", starting:"Starting…", recording:"Listening", working:voice.pause ? "A short break" : voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
-    : mode === "working" ? "You can leave this page. It saves by itself."
+    : mode === "working" ? voice.pause ? pauseSays(voice.pause) + " You can leave this page." : "You can leave this page. It saves by itself."
     : waiting ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
     : voice.problem || (kind !== "day" ? "When you pause, the next question comes" : ""));
   screen.querySelector(".talk-orb").setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Start talking");
@@ -7638,7 +7748,7 @@ function updateTalk() {
     mode === "recording" ? [
         button("Write instead", () => { voice.write = kind !== "day"; stopTalking(); if(kind === "day") openModal({type:"write", spoke:true}); }),
         button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
-    : mode !== "idle" ? []
+    : mode !== "idle" ? voice.pause ? [button("Don't wait", voice.pause.skip)] : []
     : waiting ? [
         button("Try again", writeDownWaiting),
         button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
@@ -7984,11 +8094,23 @@ function whichDidYouSay(open, settle, edit) {
 
 // Shown at the top of a rundown after talking.
 function renderTalkNotes(m) {
-  const talks = m.talks || [], last = talks[talks.length - 1], fresh = state.modal.talk;
+  const talks = m.talks || [], last = talks[talks.length - 1], fresh = state.modal.talk, kind = state.modal.type, date = state.dayDate;
   const wrap = h("div");
   if(!last) return wrap;
-  if(fresh) wrap.appendChild(h("div", {style:{fontSize:"14px",lineHeight:"1.5",color:"var(--text2)",marginBottom:"14px"}},
-    last.tidied ? "Here's what I wrote down. Change anything that's off." : "Here's what I heard. I couldn't tidy it up or fill in the rest this time."));
+  // Still raw: why, and one tap to try again. Later on it only shows while the words are the way they were heard.
+  const raw = [...talks].reverse().find(t => !t.tidied && t.heard?.length), plain = raw && raw.heard[raw.heard.length - 1].text;
+  const offer = raw && isDateEditable(date) && canTryAgain(raw.why) && ((m.text || "").includes(plain) || fresh && raw === last);
+  if(fresh || offer) {
+    const says = h("div", {role:"status"}), note = h("div", {className:"tidy-note"}, says);
+    note.fill = () => {
+      const busy = !!raw && retrying.at === raw.at;
+      says.textContent = busy ? retrying.pause ? "A short break. " + pauseSays(retrying.pause) : "Tidying it up…"
+        : last.tidied && !offer ? "Here's what I wrote down. Change anything that's off."
+        : (fresh ? "Here's what I heard. " : "") + (WHY_NOT[raw?.why] || "I couldn't tidy this up yet.");
+      note.replaceChildren(says, ...(offer && !busy ? [h("button", {className:"btn btn-ghost", onClick:() => tidyAgain(kind, date, raw.at)}, "Try again")] : []));
+    };
+    note.fill(); wrap.appendChild(note);
+  }
   if(fresh?.added) wrap.appendChild(h("button", {className:"btn btn-ghost", style:{padding:"10px",fontSize:"14px",marginBottom:"14px"}, onClick:() => {
     if(!confirm("Remove what this rundown said before, and keep only what you just said?")) return;
     m.text = fresh.text;
