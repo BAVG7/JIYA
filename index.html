@@ -1058,6 +1058,19 @@ html[data-theme="light"] .talk.day .talk-orb::before{inset:-9%;background:radial
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+/* gold: a light from above, dust in it, and words that glow */
+.answer-says{margin:26px auto 6px;max-width:340px}.answer-says p{font:600 23px/1.38 var(--serif);font-variant-numeric:lining-nums;text-align:center;text-wrap:balance;color:var(--text);overflow-wrap:anywhere;animation:answer-in 1.1s ease both}.answer-says p+p{margin-top:16px}@keyframes answer-in{from{opacity:0;transform:translateY(10px)}}
+.answer .btn-ghost{margin-top:30px}@media(prefers-reduced-motion:reduce){.answer-says p{animation:none}}
+.gold-air{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}html[data-theme] .modal.steps.golden{--say:#fff0cd;--gold:#ffd98f;--text2:#e6cfa6;--sheet:rgba(255,212,130,.13);--sheet-edge:rgba(255,212,130,.36);background:linear-gradient(#140e08,#2b1c0e 40%,#5a3a18 82%)}html[data-theme="light"] .modal.steps.golden{--say:#fff8e4;--gold:#fff1c6;--text2:#fffaf0;--sheet:rgba(255,248,228,.9);--sheet-edge:rgba(255,255,246,.9);background:radial-gradient(66% 820px at 50% 440px,rgba(64,26,0,.9),rgba(68,29,0,.8) 50%,transparent),radial-gradient(52% 640px at 0 400px,rgba(255,204,96,.5),transparent 80%),radial-gradient(52% 640px at 100% 480px,rgba(255,204,96,.5),transparent 80%),linear-gradient(#935003,#8e4c02 45%,#955204 72%,#b87a18)}html[data-theme] .golden .write-said{filter:drop-shadow(0 0 3px rgba(84,42,0,.8)) drop-shadow(0 0 8px rgba(84,42,0,.6))}html[data-theme="light"] .golden .answer-part h3,html[data-theme="light"] .golden .answer .btn-skip{color:#fff3d0;text-shadow:0 0 7px rgba(255,226,150,.5),0 0 22px rgba(255,186,80,.6)}html[data-theme="light"] .golden :is(.bit,.bit-full,.answer-goals){--text:#5a3503;--text2:#6b430a;--gold:#6b430a;color:var(--text)}html[data-theme="light"] .golden .btn-ghost{background:rgba(255,250,232,.8);color:#5a3503}.golden .deck.bits{margin-top:-18px;margin-bottom:-26px;padding-top:18px;padding-bottom:26px}
+.golden .answer-says p{color:var(--say);text-shadow:0 0 10px rgba(255,222,150,.55),0 0 34px rgba(255,184,76,.6);animation-name:answer-glow;animation-duration:1.9s}html[data-theme="light"] .golden .answer-says p{text-shadow:0 0 7px rgba(255,230,160,.7),0 0 18px rgba(255,190,80,.6),0 0 40px rgba(255,160,50,.6)}
+@keyframes answer-glow{from{opacity:0;transform:translateY(10px);text-shadow:0 0 4px #fff3d2,0 0 60px rgba(255,190,80,.95)}45%{opacity:1}}.golden .answer-part h3,.golden .answer .btn-skip{color:var(--gold)}.golden .answer-part h3{text-shadow:0 0 22px rgba(255,186,80,.45)}
+/* ─── Then and now ─── */
+.then .answer-says{margin:18px auto 0}.then .answer-says time{display:block;text-align:center;font-size:15px;color:var(--text2);margin-bottom:8px;animation:answer-in 1.1s ease both;filter:drop-shadow(0 0 3px rgba(84,42,0,.8)) drop-shadow(0 0 8px rgba(84,42,0,.6))}.then .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.then-thread{display:block;position:relative;width:2px;height:84px;margin:20px auto 4px;border-radius:2px;background:linear-gradient(transparent,rgba(255,222,150,.85) 30%,rgba(255,240,200,.95) 80%,transparent);box-shadow:0 0 14px 2px rgba(255,200,100,.5);transform-origin:top;animation:then-grow 1.3s 1.2s ease-out both}
+.then-thread::after{content:"";position:absolute;left:-6px;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fffdf2 18%,rgba(255,214,124,.75) 42%,transparent 72%);animation:then-fall 1.4s 1.2s ease-in-out both}@keyframes then-grow{from{transform:scaleY(0);opacity:0}}@keyframes then-fall{from{top:-6px;opacity:0}30%{opacity:1}to{top:76px;opacity:1}}.then-thread.still,.then-thread.still::after{animation:none}.then-thread.still::after{top:76px}
+.then-became{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px auto 0;font:700 19px/1.3 var(--serif);text-align:center;color:var(--gold);animation:answer-in 1.2s ease both}.then-became span{text-wrap:balance}.then-became .ico{flex:none;width:22px;height:22px}html[data-theme="light"] .then-became{text-shadow:0 0 7px rgba(255,226,150,.5),0 0 22px rgba(255,186,80,.6)}@media(prefers-reduced-motion:reduce){.then :is(time,p),.then-became,.then-thread,.then-thread::after{animation:none}}
+html[data-theme="light"] .golden .then .btn-skip{text-shadow:0 0 3px rgba(84,42,0,.75),0 0 10px rgba(84,42,0,.75)}@media(max-width:350px){.then-became{font-size:17px}}
+.set-row:not(.hello-row) small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--text2)}
 </style>
 </head>
 <body>
@@ -3095,6 +3108,10 @@ function writeLight(form, top) {
       const d = .04 + .94 * chance(i * 3 + 1), near = i % 2 === 0, x = w * (.5 + (chance(i * 7 + 2) - .5) * (near ? .1 + .3 * d : 1.05)) + Math.sin(t * .22 + i) * 9, a = Math.max(0, Math.sin(t * (.45 + .3 * chance(i)) + i * 2.1)), long = (5 + 20 * d) * (.7 + .5 * chance(i * 5));
       g.fillStyle = near ? line(mixRgb(tone, [255, 255, 250], pick(.3, .55)), a * (.26 + .4 * L.size + .4 * L.beat + .5 * L.hear)) : line(pick([255, 206, 170], [255, 255, 255]), a * pick(.13, .5)); g.beginPath(); g.ellipse(x, H + deep * d, long * 1.25, .7 + 1.1 * d, 0, 0, 7); g.fill(); // thin at both ends, like real ones
     }
+    if(form.gold) {
+      const lake = g.createLinearGradient(0, H - tall * .2, 0, L.low); [[0, [226, 146, 54, 0], [160, 94, 16, 0]], [.28, [226, 146, 54, .5], [128, 68, 8, .9]], [.45, [176, 104, 34, .55], [206, 142, 44, .85]], [1, [66, 36, 12, .72], [182, 112, 22, .92]]].forEach(([at, dark, light]) => lake.addColorStop(at, "rgba(" + pick(dark, light).join() + ")"));
+      g.globalCompositeOperation = "source-atop"; g.fillStyle = lake; g.fillRect(0, H - tall * .2, w, tall); g.globalCompositeOperation = "source-over";
+    }
     const life = q => q.reach ? 1.5 + q.reach / 130 : 1.7;
     L.rings = L.rings.filter(q => (q.t += dt) < life(q));
     L.rings.forEach(q => { // a drop for each key, and a wave of a few rings for a choice
@@ -3189,7 +3206,7 @@ function renderWriting(modal) {
   // It is saved before anything moves, so nothing can get lost on the way.
   const finish = (text, list) => {
     state.modalDraft = ""; state.modalCats = []; state.modalWhere = state.modalWith = null; keepTyped();
-    const after = () => { if(state.modal === form) closeModal(); };
+    const after = () => { if(state.modal === form) closeModal(); if(form.back && !state.modal) openThen(form.back); };
     if(stillness() || list && aboutLog(list) === "crisis") { toast(text); after(); if(list) afterLog(list); return; }
     form.much = () => 1; form.sent = text;
     // The light lands, and then whoever is with them today is there, in the middle. It is one moment, and a tap ends it.
@@ -3211,7 +3228,7 @@ function renderWriting(modal) {
     const show = () => { [main, self].forEach(b => b?.classList.toggle("waits", !said())); asks.classList.toggle("hush", !!said()); paper.update(); };
     paper.changed = show;
     ta.addEventListener("input", e => { state.modalDraft = ta.value; ripple(form, ta, e); show(); });
-    page.append(...[form.spoke ? h("div", {className:"ask-caught kept", role:"status"}, h("b", null, ico("check"), "What you said is kept")) : null, h("h2", null, form.spoke ? "Write the rest" : "What's going on?"), asks, paper, h("div", {className:"write-go"}, ...[main, self].filter(Boolean))].filter(Boolean));
+    page.append(...[form.spoke ? h("div", {className:"ask-caught kept", role:"status"}, h("b", null, ico("check"), "What you said is kept")) : null, h("h2", null, form.spoke ? "Write the rest" : form.ask ? form.ask.question : "What's going on?"), form.ask ? null : asks, paper, h("div", {className:"write-go"}, ...[main, self].filter(Boolean))].filter(Boolean));
     return show();
   }
   if(step === "what") {
@@ -3242,6 +3259,7 @@ function renderWriting(modal) {
       const m = {id:Date.now() + Math.random(), type:type.id, text:said(), at:nowISO(), categories:[...state.modalCats], where:state.modalWhere, withWhom:state.modalWith};
       state.day.moments.push(m);
       if(!save()) { state.day.moments = state.day.moments.filter(x => x !== m); return toast("Not saved yet. Your words are still here."); }
+      if(form.ask) { voice.ask = null; keepLoops({date:state.dayDate, at:m.at, ask:form.ask}, null, [m.id], m.text); form.back = turned(state.loops.find(l => l.id === form.ask.loop))?.id; closeTalk(true); }
       finish("Saved", [m]);
     }}, "Save"));
 }
@@ -3269,7 +3287,7 @@ function renderChange(modal) {
 
 function renderModal() {
   // After talking, and for the last words, the page is simply there. Sliding up would show the journal for a moment.
-  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup", "askNotify", "went", "goalTime"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
+  const bg = h("div", {className:"modal-bg" + (state.modal.talk || state.modal.straight || ["goodbye", "write", "entry", "lookBack", "setup", "askNotify", "then", "went", "goalTime"].includes(state.modal.type) ? " straight" : ""), onClick:(e)=>{ if(e.target.classList.contains("modal-bg")) closeModal(); }});
   const modal = h("div", {className:"modal"});
 
   if(state.modal.type === "write") renderWriting(modal);
@@ -3278,6 +3296,7 @@ function renderModal() {
   else if(state.modal.type === "waiting") renderWaitingModal(modal);
   else if(state.modal.type === "went") renderWent(modal);
   else if(state.modal.type === "goalTime") renderGoalTime(modal);
+  else if(state.modal.type === "then") renderThen(modal);
   else if(state.modal.type === "me") renderMeSheet(modal);
   else if(state.modal.type === "setup") renderSetup(modal);
   else if(state.modal.type === "askNotify") renderAskNotify(modal);
@@ -7043,7 +7062,7 @@ async function catchAnswer(r, quiet, asked, toCome, signal) {
 const LOOP_TRIES = 2, LOOP_DAYS = 14;
 const comesBack = () => voiceSettings().comeBack !== false;
 const loopOpen = l => !l.done && l.asked.length <= LOOP_TRIES && daysBetween(l.on, today()) <= LOOP_DAYS;
-function saveLoops() {
+function saveLoops() { planSoon();
   if(!DB.set("loops", {list:state.loops})) return false;
   scheduleDriveSync();
   return true;
@@ -7060,9 +7079,9 @@ const isRaw = text => HEAVY.test(text) || IN_CRISIS.test(text);
 function loopDue() {
   const now = today();
   if(!comesBack() || currentNight() || isRaw(saidOn(now) + " " + saidOn(addDays(now, -1)))) return null;
-  const open = state.loops.filter(l => loopOpen(l) && l.on <= now);
+  const open = state.loops.filter(l => loopOpen(l) && isOver(l, now, new Date().getHours()));
   if(state.loops.some(l => l.asked.includes(now))) return open.find(l => l.asked.includes(now) && l.passed !== now) || null;
-  return open.filter(l => l.asked.length < LOOP_TRIES && (!l.asked.length || daysBetween(l.asked[l.asked.length - 1], now) > 1)).sort((a, b) => a.on < b.on ? 1 : -1)[0] || null;
+  return open.filter(l => l.asked.length < LOOP_TRIES && (!l.asked.length || daysBetween(l.asked[l.asked.length - 1], now) > 1)).sort((a, b) => b.on.localeCompare(a.on))[0] || null;
 }
 // After something was saved: what it settled, and what it leaves open.
 function keepLoops(r, c, ids, text) {
@@ -7203,7 +7222,7 @@ async function readEarlier() {
 function renderLoop(l) {
   if(!l.asked.includes(today())) { l.asked.push(today()); saveLoops(); }
   return h("span", {className:"come-back"},
-    h("button", {className:"come-back-q", onClick:() => { voice.ask = {question:l.question, about:l.said, loop:l.id}; startTalking(); }}, l.question),
+    h("button", {className:"come-back-q", onClick:() => { voice.ask = answerLoop(l); startTalking(); }}, l.question),
     h("button", {className:"come-back-no", "aria-label":"Let it go: " + l.question, onClick:() => { endLoop(l, "let go"); saveLoops(); updateTalk(); }}, "Let it go"));
 }
 
@@ -7290,21 +7309,23 @@ function saveEntries(r, heard, c, why) {
   if(sorted) keepMe((c.about_me || []).map(x => ({text:x.text, from:[moments[entries.indexOf(c.entries[x.entry - 1])]].filter(m => m && !isRaw(m.text)).map(m => ({date:r.date, id:m.id}))})));
   const known = [state.dG[today()], state.wG[weekOf(today())], state.mG[monthOf(today())]].flatMap(x => x || []).map(g => sameName(g.text));
   const goals = sorted && r.date === today() ? c.goals.filter(g => g.text.trim() && !known.includes(sameName(g.text))).map(g => ({text:g.text.trim(), when:g.when, area:getAllCategories().find(x => x.label === g.area)?.id})) : [];
-  return {date:r.date, ids:talk.ids, talks:[talk.at], sorted, people, goals, question:sorted && !r.ask && !people.length ? c.question.trim() : ""};
+  const back = state.loops.find(l => ["answered", "told"].includes(l.done) && l.answer?.at === r.at)?.id || "";
+  return {date:r.date, ids:talk.ids, talks:[talk.at], sorted, people, goals, back, question:sorted && !r.ask && !people.length ? c.question.trim() : ""};
 }
 function addResult(out) {
   const old = voice.result && voice.result.date === out.date ? voice.result : null;
-  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person, met:old.met, air:old.air, lake:old.lake, at:old.ids.length} : out;
+  voice.result = old ? {...out, ids:[...old.ids, ...out.ids], talks:[...old.talks, ...out.talks], back:out.back || old.back, people:[...old.people, ...out.people], goals:[...old.goals, ...out.goals], sorted:old.sorted && out.sorted, person:old.person, met:old.met, air:old.air, lake:old.lake, at:old.ids.length} : out;
 }
 // Typed text takes the same path as speech, without the listening.
 async function sortTyped(text) {
-  const s = voiceSettings(), r = {at:nowISO(), date:state.dayDate, kind:"day"};
+  const s = voiceSettings(), r = {at:nowISO(), date:state.dayDate, kind:"day", ask:state.modal?.ask || null};
+  if(r.ask) voice.ask = null;
   state.modalDraft = text; closeModal(); // keeps it as a draft until it's saved
   if(!document.querySelector(".talk")) openTalk("day", r.date);
   voice.mode = "working"; voice.problem = ""; updateTalk();
   try {
     const heard = [{service:"typed", text, left:""}];
-    const out = saveEntries(r, heard, await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date), p => { voice.pause = p; updateTalk(); }));
+    const out = saveEntries(r, heard, await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, r.ask), p => { voice.pause = p; updateTalk(); }));
     DB.set("drafts", (({any, ...rest}) => rest)(DB.get("drafts")));
     addResult(out);
   } catch(e) {
@@ -7381,6 +7402,7 @@ function drawResult() {
   const done = () => {
     const end = () => { r.held = false; box.classList.remove("held"); box.onclick = null; if(voice.result !== r) return; voice.result = null; updateTalk(); render(); };
     if(r.met || crisis || !found.length) return end();
+    if(r.back && turned(state.loops.find(l => l.id === r.back))) { r.met = true; voice.result = null; closeTalk(true); render(); return openThen(r.back); } // what they said then, next to how it went
     const still = stillness(); r.met = r.held = true; box.classList.add("held"); document.querySelector(".talk").scrollTop = 0;
     if(!still) { r.air.sent = true; setTimeout(() => { if(r.held) box.replaceChildren(r.lake); }, 500); }
     const guest = visit(found, {wait:still ? 0 : 1050, rgb:r.air.rgb || undefined, gone:end, on:"by-lake on-talk", from:() => r.air.light.shore + (r.air.light.low - r.air.light.shore) * .42});
@@ -7760,9 +7782,9 @@ function updateTalk() {
   screen.querySelector(".talk-orb").setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Start talking");
   screen.querySelector(".talk-later").style.visibility = mode === "recording" || mode === "starting" ? "hidden" : "";
   const button = (label, onClick) => h("button", {onClick}, label);
-  const write = kind !== "day" ? () => { closeTalk(true); openModal({type:kind, straight:true, enter:true}); } : () => openModal({type:"write"});
+  const write = kind !== "day" ? () => { closeTalk(true); openModal({type:kind, straight:true, enter:true}); } : () => openModal({type:"write", ask:voice.ask});
   const writeLabel = kind === "day" && Object.keys(DB.get("drafts")).length ? "Finish writing" : "Write instead";
-  const goals = asks && guest.what === "goal" ? button("My goals", () => { closeTalk(true); openPage("goals"); }) : null; // to check it off
+  const goals = asks && guest.what === "goal" ? button("My goals", () => { closeTalk(true); openPage("goals"); }) : asks && guest.what === "back" ? button("Let it go", () => { const l = state.loops.find(l => l.id === guest.loop); if(l && !l.done) { endLoop(l, "let go"); saveLoops(); } voice.ask = null; closeTalk(true); openTalk("day"); }) : null; // to check it off
   // At night the rundown and the everyday mic are one tap apart.
   const other = kind === "night" ? button("Just talk", () => { skipRundown(); openTalk("day"); })
     : kind === "day" && night && !nightStarted(state.days[night]) ? button("Night rundown", () => openTalk("night", night)) : null;
@@ -8238,9 +8260,9 @@ function renderVoiceCard() {
   return [head, isReady() ? null : keys, // first when they are missing, out of the way once they are in
     field("names", "Names and words it should know", {rows:2, placeholder:"With a comma between them"}, "textarea"),
     field("about", "About you", {rows:4, placeholder:"Who the people in your life are, what you do, what you often talk about…"}, "textarea"),
-    h("div", {className:"set-row"}, h("span", null, "Ask me later how things went"),
+    h("div", {className:"set-row"}, h("span", null, "Ask me later how things went", h("small", null, "With notifications on, a message in the evening says that Jiya has a question")),
       h("button", {className:"onoff", role:"switch", "aria-label":"Ask me later how things went", "aria-checked":String(comesBack()), onClick:e => {
-        DB.set("voice", {...voiceSettings(), comeBack:!comesBack()}); e.currentTarget.setAttribute("aria-checked", String(comesBack()));
+        DB.set("voice", {...voiceSettings(), comeBack:!comesBack()}); planSoon(); e.currentTarget.setAttribute("aria-checked", String(comesBack()));
       }}, h("i"))),
     isReady() ? keys : null,
     setMore("What gets sent", false, whatGetsSent())];
@@ -8831,6 +8853,115 @@ function renderGoals(wrap) {
   wrap.appendChild(h("div", {className:"goal-add"}, h("button", {"aria-label":"Add", onClick:add}, ico("plus")), input)); // right under the tree, where a seed would go
 }
 
+const {BACK, isOver, planBack, backTime, pairOf, allPairs} = (() => {
+// Jiya comes back to what you said: when she may ask, on which evening she comes by for it, and what belongs together afterwards. Plain code, no AI, nothing is sent.
+// loop = {id, said, question, on, from:{date, at, ids}, asked:[dates], passed, done, answer:{date, at, ids}}, the way the journal keeps them already.
+const BACK = {tries:2, days:14, from:17, time:"18:30", early:"17:15"};
+const noon = day => new Date(day + "T12:00:00"), between = (a, b) => Math.round((noon(b) - noon(a)) / 864e5);
+const next = (day, n) => { const d = noon(day); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+// On the day itself it may not have happened yet, so she waits until late afternoon.
+const isOver = (l, day, hour) => l.on < day || l.on === day && hour >= BACK.from;
+const may = (l, day) => !l.done && l.question && l.asked.length < BACK.tries && between(l.on, day) <= BACK.days && (!l.asked.length || between(l.asked[l.asked.length - 1], day) > 1);
+// Which question goes with which evening: {date: id}. One an evening, each only once in a plan, the newest first, the same order as in the journal. `skip` are days on which nobody comes by.
+function planBack(loops, first, days, skip = () => false) {
+  const out = {}, used = new Set();
+  for(let i = 0; i < days; i++) {
+    const day = next(first, i); if(skip(day) || loops.some(l => l.asked.includes(day))) continue;
+    const l = loops.filter(l => !used.has(l.id) && may(l, day) && isOver(l, day, BACK.from)).sort((a, b) => b.on.localeCompare(a.on))[0]; if(l) { out[day] = l.id; used.add(l.id); }
+  }
+  return out;
+}
+// Before the evening message, so there are never two at once.
+const backTime = night => night && night < "19:30" ? BACK.early : BACK.time;
+// ─── Then and now ───
+const words = s => new Set((s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+// What they said about it, not everything else from that moment: the sentence that has most of the words that were kept.
+function partAbout(text, said, most = 150) {
+  text = (text || "").trim(); if(!text) return (said || "").trim(); if(text.length <= most) return text;
+  const want = words(said), all = text.match(/[^.!?\n]+[.!?]*/g).map(s => s.trim()).filter(Boolean), fits = s => [...words(s)].filter(w => want.has(w)).length, best = all.reduce((a, b) => fits(b) > fits(a) ? b : a);
+  return fits(best) && best.length <= 220 ? best : (said || "").trim() || cut(text, most);
+}
+function cut(text, most = 220) {
+  text = text.trim(); if(text.length <= most) return text;
+  let out = ""; for(const s of text.match(/[^.!?\n]+[.!?]*\s*/g)) { if((out + s).trim().length > most) break; out += s; }
+  return out.trim() || text.slice(0, text.lastIndexOf(" ", most - 1)).trim() + "…";
+}
+const HARD = ["loss", "struggle", "rant"], LOW = ["Stressed", "Anxious", "Overwhelmed", "Frustrated", "Angry", "Sad", "Disappointed", "Guilty", "Lonely"];
+// What was said then and how it turned out, or null. Only when both are still there, and never when it went badly or sounds heavy: nobody needs that under a stage light.
+// momentsOf(date) gives the entries of a day, raw(text) says what is heavy, unsure(m) what isn't sorted yet.
+function pairOf(l, momentsOf, raw, unsure = () => false) {
+  if(!l || !["answered", "told"].includes(l.done) || !l.answer || !l.from) return null;
+  const find = side => momentsOf(side.date).filter(m => (side.ids || []).includes(m.id) && (m.text || "").trim()), was = find(l.from), is = find(l.answer); if(!is.length || (l.from.ids || []).length && !was.length) return null;
+  const then = partAbout(was.length ? was.reduce((a, b) => [...words(b.text)].filter(w => words(l.said).has(w)).length > [...words(a.text)].filter(w => words(l.said).has(w)).length ? b : a).text : "", l.said), all = [...was, ...is];
+  if(!then || is.some(m => unsure(m) || HARD.includes(m.type) || LOW.includes(m.feeling)) || all.some(m => raw(m.text)) || raw(then + " " + l.question)) return null;
+  const first = is.find(m => m.type === "win") || is.find(m => m.type === "gratitude") || is[0];
+  return {id:l.id, question:l.question, then:{date:l.from.date, text:then}, now:{date:l.answer.date, text:cut(first.text)}, became:["win", "gratitude"].includes(first.type) ? first.type : ""};
+}
+const allPairs = (loops, momentsOf, raw, unsure) => loops.map(l => pairOf(l, momentsOf, raw, unsure)).filter(Boolean).sort((a, b) => a.now.date < b.now.date ? 1 : -1);
+return {BACK, isOver, planBack, backTime, pairOf, allPairs};
+})();
+// ─── The stage light ───
+// What someone lived gets a light of its own: it comes down from above onto the words, and gold dust floats through it. It opens slowly, once, when the answer comes.
+// Both are painted one time and then only moved, so a phone has little to do. How bright the beam is somewhere, 0 to 1. It is soft at the sides and fades on its way down.
+const beamAt = (x, y) => { const wide = .045 + .4 * y; return Math.exp(-1.1 * Math.abs((x - .5) / wide) ** 2.7) * (1 - y) ** .7 * Math.min(1, .2 + y * 5); };
+function beamOf(rgb) {
+  const w = 160, tall = 320, c = Object.assign(document.createElement("canvas"), {width:w, height:tall}), g = c.getContext("2d"), px = g.createImageData(w, tall);
+  for(let y = 0; y < tall; y++) for(let x = 0; x < w; x++) { const i = (y * w + x) * 4; px.data[i] = rgb[0]; px.data[i + 1] = rgb[1]; px.data[i + 2] = rgb[2]; px.data[i + 3] = 255 * beamAt(x / w, y / tall) + Math.random() - .5; } // the grain hides the steps between two shades
+  g.putImageData(px, 0, 0); return c;
+}
+function dustOf(core, glow) { const c = Object.assign(document.createElement("canvas"), {width:64, height:64}), g = c.getContext("2d"); glowAt(g, 32, 32, 32, glow, .55); glowAt(g, 32, 32, 15, glow, .8); glowAt(g, 32, 32, 7, core, 1); return c; }
+function goldAir(form, top) {
+  const still = stillness(), pale = getTheme() === "light", G = form.gold = form.gold || {t:still ? 30 : 0, open:still ? 1 : 0}, beam = beamOf(pale ? [255, 214, 112] : [255, 214, 132]), warm = beamOf(pale ? [255, 196, 84] : [255, 184, 84]), dust = dustOf(pale ? "255,255,250" : "255,252,232", pale ? "255,240,186" : "255,204,104");
+  return alive(Object.assign(h("canvas", {className:"gold-air", "aria-hidden":"true"}), {fine:2}), (g, w, tall, dt) => {
+    if(!still) { G.t += dt; G.open += ((form.step === "told" ? 1 : .3) - G.open) * (1 - Math.exp(-dt * 1.3)); }
+    const t = G.t, on = G.open, y0 = top(), long = Math.max(620, Math.min(tall - y0, innerHeight * 1.05)), wide = Math.min(w * 1.25, 640), far = (px, py) => beamAt((px - w / 2) / wide + .5, Math.max(0, Math.min(1, (py - y0) / long)));
+    const ray = (img, lean, broad, much) => { g.save(); g.translate(w / 2, y0); g.rotate(lean); g.globalAlpha = much * on; g.drawImage(img, -wide * broad / 2, -2, wide * broad, long); g.restore(); };
+    if(!pale) g.globalCompositeOperation = "lighter"; else [[.4, .26, .66], [-.42, .28, .62], [.68, .26, .6], [-.72, .24, .56]].forEach(([lean, broad, much], i) => ray(beam, lean + .03 * Math.sin(t * .14 + i * 2), broad, much)); // by day the light also fans out to the sides
+    ray(warm, 0, pale ? 1.1 : 1.3, pale ? .1 : .2); ray(beam, .012 * Math.sin(t * .21), 1, (pale ? .14 : .33) + .03 * Math.sin(t * .5)); // two rays that lean very slowly, so the light seems alive
+    ray(beam, .13 + .035 * Math.sin(t * .16), .3, pale ? .12 : .16); ray(beam, -.14 + .035 * Math.sin(t * .13 + 2), .26, pale ? .12 : .15);
+    g.globalAlpha = 1; if(pale) { glowAt(g, w / 2, y0, 116, "255,216,126", .7 * on); glowAt(g, w / 2, y0, 54, "255,252,236", on); glowAt(g, w / 2, y0, 26, "255,255,255", on); } else glowAt(g, w / 2, y0, 120, "255,208,120", .34 * on);
+    const many = Math.round(Math.min(pale ? 230 : 170, 36 + w * tall / (pale ? 3400 : 5200)));
+    for(let i = 0; i < many; i++) { // most are fine as flour, a few are close and out of focus
+      const a = chance(i * 5 + 1), b = chance(i * 5 + 2), d = chance(i * 5 + 3), near = i % 13 === 0, up = (4 + 11 * d) * (near ? .7 : 1), y = tall - ((b * tall + t * up) % tall), x = w * (a * 1.1 - .05) + Math.sin(t * (.13 + .2 * d) + i) * (10 + 16 * b), lit = far(x, y);
+      const edge = Math.min(1, y / 60, (tall - y) / 60), blink = .55 + .45 * Math.sin(t * (.5 + 1.1 * a) + i * 2.4), r = near ? 14 + 12 * d : (pale ? 5 : 4) + 6.5 * d * d;
+      g.globalAlpha = Math.max(0, edge * blink * (near ? (pale ? .4 : .14) + .22 * lit : pale ? .95 : .4 + .6 * lit) * (.35 + .65 * on)); g.drawImage(dust, x - r, y - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  });
+}
+function lightUp(modal, form, page) {
+  form.rgb = [255, 206, 116]; modal.classList.add("golden"); const air = goldAir(form, () => page.previousSibling.offsetTop + 24); modal.insertBefore(air, page.previousSibling);
+  new ResizeObserver(() => { if(page.isConnected) air.style.height = Math.max(modal.clientHeight, page.offsetTop + page.offsetHeight + 24) + "px"; }).observe(page);
+}
+// ─── Then and now ───
+// Jiya remembers what someone was nervous about or looking forward to, and asks later how it went. When it turned out fine, both stand here together, in their own words, under the stage light.
+// Nothing here is written by the AI and nothing is sent. When it went badly, this page never comes (see pairOf).
+const momentsOn = date => state.days[date]?.moments || [], turned = l => pairOf(l, momentsOn, isRaw, isUnsure), allTurned = () => allPairs(state.loops, momentsOn, isRaw, isUnsure);
+const openThen = id => openModal({type:"then", step:"told", id});
+const HAS_QUESTION = ["Jiya has a question for you", "Whenever you're ready."]; // all a lock screen ever says about it
+const evening = () => { const n = notifySettings(); return backTime(n.night.on ? n.night.time : ""); };
+// An evening she already came by for a question counts as asked, also when nobody looked. Otherwise she would come again and again.
+function countBack() {
+  const n = DB.get("notify"), all = Object.entries(n.back || {}); if(!all.length) return; let some = false;
+  all.filter(([, b]) => b.at <= Date.now()).forEach(([date, b]) => { const l = state.loops.find(l => l.id === b.id); if(l && !l.done && !l.asked.includes(date)) { l.asked.push(date); some = true; } });
+  DB.set("notify", {...n, back:Object.fromEntries(all.filter(([, b]) => b.at > Date.now()))}); if(some) saveLoops();
+}
+const answerLoop = l => ({question:l.question, about:l.said, loop:l.id});
+function askBack(who, l) {
+  if(!l.asked.includes(today())) { l.asked.push(today()); saveLoops(); }
+  openTalk("day", today(), "guest", {who, what:"back", loop:l.id, line:l.question}); voice.ask = answerLoop(l); updateTalk();
+}
+function renderThen(modal) {
+  const form = state.modal, still = stillness(), pairs = allTurned(), at = Math.max(0, pairs.findIndex(p => p.id === form.id)), p = pairs[at], close = () => closeModal(); if(!p) return close();
+  form.much = () => 1; form.rgb = [255, 206, 116];
+  const page = writePage(modal, form, null); page.classList.add("answer", "then"); lightUp(modal, form, page);
+  const late = s => still ? "" : "animation-delay:" + s + "s", when = date => date === today() ? "Today" : date === addDays(today(), -1) ? "Yesterday" : new Date(date + "T12:00:00").toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric", ...(date.slice(0, 4) === today().slice(0, 4) ? {} : {year:"numeric"})});
+  const part = (side, delay) => h("div", {className:"answer-says", style:""}, h("time", {style:late(delay)}, when(side.date)), h("p", {style:late(delay + .15)}, "\u201c" + side.text + "\u201d"));
+  page.append(...[h("h2", {className:"sr"}, "Then and now"), part(p.then, .3), h("i", {className:"then-thread" + (still ? " still" : ""), "aria-hidden":"true"}), part(p.now, 2.3),
+    p.became ? h("p", {className:"then-became", style:late(3.6)}, ico(p.became === "win" ? "star" : "heart"), h("span", null, p.became === "win" ? "It became a win" : "It became something you're grateful for")) : null,
+    h("button", {className:"btn btn-ghost", onClick:close}, "Done"), pairs.length > 1 ? h("button", {className:"btn btn-skip", onClick:() => { form.id = pairs[(at + 1) % pairs.length].id; form.enter = true; form.gold = {...form.gold, open:.35}; render(); }}, "Another time like this") : null].filter(Boolean));
+}
+
 // ─── When a goal is done ───
 // Whoever is with them today climbs up to it and says something nice right there, and how many are done. It only ever counts what is done, never "1 of 5": what is still open is not
 // a bad grade. When the whole list is done, light goes up through the tree, every branch fills with leaves, and then they stand there together for a moment.
@@ -9342,8 +9473,9 @@ const isHardDay = d => isRaw(saidOn(d)) || isRaw((state.dG[today()] || []).filte
 const saying = (who, what, date) => turnOf(COMES_SAYING[NATURE[who]]?.[what] || COMES_SAYING.protector[what], date);
 // Everything this phone wants to say in the coming days: [{at, title, body, to}]. After that it is quiet until someone opens Jiya again.
 function planAhead() {
-  const s = notifySettings(), now = today(), soon = Date.now() + 60000, list = [], came = {}; if(!s.morning.on && !s.night.on && s.day === "off") return {list, came};
+  const s = notifySettings(), now = today(), soon = Date.now() + 60000, list = [], came = {}; if(!s.morning.on && !s.night.on && s.day === "off") return {list, came, back:{}};
   const open = openGoals(), named = s.named && goalByName(open);
+  const eve = evening(), backs = s.day === "off" || !comesBack() ? {} : planBack(state.loops, new Date(now + "T" + eve + ":00").getTime() > soon ? now : addDays(now, 1), DAYS_AHEAD - 2, d => d <= addDays(now, 1) && aroundHeavy()), back = {};
   const add = (date, time, title, body, to) => { const at = new Date(date + "T" + time + ":00").getTime(); if(at > soon) list.push({at, title, body, to}); return at; };
   for(let i = 0; i < DAYS_AHEAD; i++) {
     const date = addDays(now, i), day = state.days[date], who = whoComes(date), done = !i && wrote(date), quiet = i < 2 && aroundHeavy();
@@ -9354,6 +9486,9 @@ function planAhead() {
     const times = COMES_BY[s.day], goal = open.length > 0, left = times.filter(t => new Date(date + "T" + t + ":00").getTime() > soon);
     let what = s.day === "one" ? [goal && dayNumber(date) % 2 ? "goal" : "check"] : ["check", goal ? "goal" : "check", "push"];
     if(done) what = times.map(t => goal && t === (left.includes(times[1]) ? times[1] : left[0]) ? "goal" : ""); // they wrote: only an open goal can bring them back, once
+    if(backs[date]) { // it takes the place of another message, so nobody comes by more often because of it
+      what = done || s.day === "one" ? [] : what.slice(0, -1); const at = add(date, eve, ...HAS_QUESTION, comesTo(who, "back", date)); back[date] = {id:backs[date], at}; if(who) came[date] = {who, at};
+    }
     times.forEach((t, n) => {
       if(!what[n]) return;
       const says = n && what[n] === "check" ? "again" : what[n], at = add(date, t, "Jiya", comesSaying(who, says, date, named), comesTo(who, says, date));
@@ -9364,7 +9499,7 @@ function planAhead() {
   if(s.day !== "off" && comesBack() && !aroundHeavy()) open.filter(g => planOpen(planOf(g)) && planEnd(planOf(g)) > soon).sort((a, b) => planEnd(planOf(a)) - planEnd(planOf(b))).slice(0, PLANS_A_DAY).forEach(g => {
     const at = planEnd(planOf(g)) + 60000, hour = new Date(at).getHours(), name = s.named && goalByName([g]); if(hour >= 7 && hour < 22) list.push({at, title:"Jiya", body:name ? comesSaying("", "goal", "", name).replace("Did this happen?", "How did it go?") : turnOf(FROM_JIYA.went, planOf(g).on), to:"went"});
   });
-  return {list:list.sort((a, b) => a.at - b.at), came};
+  return {list:list.sort((a, b) => a.at - b.at), came, back};
 }
 
 // ─── The pause ───
@@ -9406,11 +9541,11 @@ function notifyReady() {
 }
 // Leaves the new list with the sender, if there is anything new in it. `hello` is a message to show right now.
 async function tellSender(sub, hello) {
-  const {list, came} = planAhead(), pauses = planPauses(), key = pauses && DB.get("notify").door.key, as = JSON.stringify([sub.endpoint, list, ...(pauses ? [key, pauses] : [])]), had = DB.get("notify").told;
+  countBack(); const {list, came, back} = planAhead(), pauses = planPauses(), key = pauses && DB.get("notify").door.key, as = JSON.stringify([sub.endpoint, list, ...(pauses ? [key, pauses] : [])]), had = DB.get("notify").told;
   if(!hello && had?.as === as && Date.now() - had.at < 7 * 86400000) return;
   const data = {endpoint:sub.endpoint, plan:await Promise.all(list.map(async m => ({at:m.at, body:await seal(m, sub)}))), ...(pauses ? {door:{key, nudges:await Promise.all(pauses.map(async m => ({since:m.since, until:m.until, body:await seal(m, sub)})))}} : {})}, first = async m => askSender("/on", {...data, hello:await seal(m, sub)});
   if(hello) await first(hello); else try { await askSender("/on", data); } catch(e) { if(e.said !== "new") throw e; await first(NOTIFY_ON); } // the sender doesn't know this phone anymore
-  const n = DB.get("notify"); DB.set("notify", {...n, on:true, lost:false, came:{...Object.fromEntries(Object.entries(n.came || {}).filter(([d, c]) => d === today() && c.at <= Date.now())), ...Object.fromEntries(Object.entries(came).filter(([d]) => !(d === today() && n.came?.[d]?.at <= Date.now())))}, told:{at:Date.now(), as}});
+  const n = DB.get("notify"); DB.set("notify", {...n, on:true, lost:false, back, came:{...Object.fromEntries(Object.entries(n.came || {}).filter(([d, c]) => d === today() && c.at <= Date.now())), ...Object.fromEntries(Object.entries(came).filter(([d]) => !(d === today() && n.came?.[d]?.at <= Date.now())))}, told:{at:Date.now(), as}});
 }
 const NOTIFY_ON = {title:"Notifications are on", body:"This is how I'll say hello.", to:""};
 // Everything that can go wrong, in words that say what to do.
@@ -9432,7 +9567,7 @@ async function turnOn(hello) { // straight from the tap: nothing may be waited f
   finally { notify.busy = false; }
 }
 async function turnOff() {
-  const {told, came, ...kept} = DB.get("notify"); DB.set("notify", {...kept, on:false, lost:false, asked:true}); notify.trouble = "";
+  const {told, came, back, ...kept} = DB.get("notify"); DB.set("notify", {...kept, on:false, lost:false, asked:true}); notify.trouble = "";
   try { const sub = await (await notifyReady() && notify.pm.getSubscription()); if(sub) { const {endpoint} = sub; await sub.unsubscribe(); await askSender("/off", {endpoint}); } } catch(e) { console.warn("Notifications off:", e); } // without its address nothing arrives, and the sender drops it by itself
 }
 // Makes the list again: when the app opens, and a moment after something was written or a goal changed.
@@ -9529,7 +9664,7 @@ function askNotifyPage(page, form, next) {
 }
 
 // A tapped notification opens the talk page, and whoever sent it stands where the mic is and says it again. One tap on them and you talk.
-const GREETS = {check:"here", again:"here", goal:"think", push:"signature", pause:"think", pause2:"think"};
+const GREETS = {check:"here", again:"here", goal:"think", push:"signature", back:"think", pause:"think", pause2:"think"};
 function openFrom() {
   const [to, who, what, date] = location.hash.slice(1).split("."); if(!["talk", "goals", "morning", "night", "went"].includes(to) || document.hidden) return; // hidden: once it is on the screen, so that opening the app can't put another page on top
   history.replaceState(null, "", location.pathname + location.search);
@@ -9542,7 +9677,8 @@ function openFrom() {
   if(to === "went") { const g = planToAsk(); closeTalk(true); return g ? openModal({type:"went", id:g.id}) : openPage("goals"); }
   // Only today's one, if they are still welcome, and never with a joke on a day that turned hard.
   const open = openGoals(), hard = isRaw(saidOn(today())) || isRaw(saidOn(addDays(today(), -1))), fits = Object.keys(GREETS).includes(what) && date === today() && who === whoComes(date) && isWelcome(date)(who) && !hard && (what !== "goal" || open.length);
-  if(fits) { const say = what === "push" && wrote(date) ? "check" : what; closeTalk(true); return void openTalk("day", today(), "guest", {who, what:say, line:comesSaying(who, say, date, notifySettings().named && goalByName(open))}); }
+  const due = fits && what === "back" ? loopDue() : null; if(due) { closeTalk(true); return askBack(who, due); }
+  if(fits) { const say = what === "back" || what === "push" && wrote(date) ? "check" : what; closeTalk(true); return void openTalk("day", today(), "guest", {who, what:say, line:comesSaying(who, say, date, notifySettings().named && goalByName(open))}); }
   if(to === "goals") { closeTalk(true); openPage("goals"); } else if(!document.querySelector(".talk:not(.leaving)")) openTalk("day");
 }
 
