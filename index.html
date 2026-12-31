@@ -109,6 +109,8 @@ button{cursor:pointer;border:none;background:none;color:inherit}
 .day-nav h1{font-size:44px}.day-nav .page-title p{font-size:17px;margin-top:6px}
 .day-note{text-align:center;font-size:14px;line-height:1.5;color:var(--orange);margin-top:-16px}
 .day-note .link{display:block;margin:0 auto}
+.home-waits{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:14px 18px;border-radius:20px;text-align:left;font-size:14px;line-height:1.5;color:var(--text2);background:var(--bg2);border:1px solid var(--border)}
+.home-waits .ico{flex:none;font-size:22px;color:var(--gold)}.home-waits b{display:block;font-size:16px;font-weight:600;color:var(--text)}
 .link{color:var(--gold);font-size:15px;font-weight:600;min-height:44px;padding:0 2px}
 .links{display:flex;gap:26px;margin-top:4px}
 .row{display:flex;gap:10px}
@@ -1090,7 +1092,7 @@ const CONFIG = {
   page: "index", // the name of this file
   sender: "https://jiya-hello.bavg7.workers.dev", // where the notifications come from. Empty: there is no page for them in Settings
   keeper: "https://jiya-keeper.bavg7.workers.dev", // keeps the Google sign-in alive (see keeper/). Empty, or not ready: Google asks again about every hour
-  mailbox: "", // where a phone leaves locked letters for the computer at home that sorts them. Empty: Groq does it, and there is no switch for it in Settings
+  mailbox: "", // where a phone leaves locked letters for the computer at home that listens and sorts. Empty: Groq and Deepgram do it, and there is no switch for it in Settings
   homeKey: "", // the open half of that computer's key. It may be public: it only locks
 };
 const VOICE_SETUP_VIEW = "sync"; // the tab with the voice keys
@@ -2329,6 +2331,7 @@ function renderToday(wrap) {
     h("button", {className:"header-btn", "aria-label":"Next day", ...(isToday ? {disabled:""} : {}), onClick:() => { if(!isToday) goToDay(addDays(state.dayDate, 1)); }}, ico("right"))));
   if(!isToday) wrap.appendChild(h("div", {className:"day-note"}, editable ? null : "Read-only",
     h("button", {className:"link", onClick:() => goToDay(today())}, "Back to today")));
+  const kept = homeWaits(state.dayDate); if(kept) wrap.appendChild(kept);
 
   // ─── Morning and night: under the cards, each with its full name ───
   const m = d.morning, n = d.night;
@@ -3306,7 +3309,7 @@ function renderModal() {
 
   else if(state.modal.type === "morning" || state.modal.type === "night") renderSteps(modal, state.modal.type);
   else if(state.modal.type === "goodbye") renderGoodbye(modal, state.modal.kind);
-  else if(state.modal.type === "care") modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, CARE.see), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")),
+  else if(state.modal.type === "care") modal.append(h("div", {className:"modal-head"}, h("div", {className:"modal-title"}, state.modal.early ? "You don't have to wait for me." : CARE.see), h("button", {className:"modal-close", "aria-label":"Close", onClick:closeModal}, "×")),
     h("p", {className:"care"}, CARE.next), ...(TEEN ? [h("button", {className:"btn btn-gold", style:{marginTop:"18px"}, onClick:() => sendWords("Can we talk? I need you right now.")}, "Write to a grown-up")] : []), h("button", {className:"btn " + (TEEN ? "btn-ghost" : "btn-gold"), style:{marginTop:TEEN ? "10px" : "18px"}, onClick:closeModal}, "Okay"));
 
   else if(state.modal.type === "confirm") {
@@ -5603,7 +5606,7 @@ function maybeLookBack() {
 // ─── VOICE ───
 // This block is identical in index.html and maya.html. Keep it that way.
 // A recording goes to Groq Whisper and Deepgram, then an open model on Groq compares the two,
-// tidies the words and either fills in the morning rundown or sorts them into entries.
+// tidies the words and either fills in the morning rundown or sorts them into entries. Or the computer at home does all of that, see "At home".
 // The recording itself is only kept until that works.
 const VOICE_MAX_SECONDS = 600; // 10 min of WAV is about 19 MB, under Groq's 25 MB free limit
 const voiceSettings = () => ({groqKey:"", deepgramKey:"", names:"Jiya", about:"", ...DB.get("voice"), ...(TEEN ? {deepgramKey:""} : {})}); // Deepgram is not meant for anyone under 18, so a teen journal never sends it anything
@@ -5627,15 +5630,15 @@ async function voiceStore(access, work) {
     });
   } catch(e) { console.warn("Recording store unavailable:", e); }
 }
-function keepRecording(r) { voice.waiting.push(r); return voiceStore("readwrite", s => s.put(r)); }
-function dropRecording(r) { voice.waiting = voice.waiting.filter(x => x !== r); return voiceStore("readwrite", s => s.delete(r.at)); }
-function dropAllRecordings() { voice.waiting = []; return voiceStore("readwrite", s => s.clear()); }
+function keepRecording(r) { voice.waiting.push(r); if(atHome()) navigator.storage?.persist?.().catch(() => {}); return voiceStore("readwrite", s => s.put(r)); }
+function dropRecording(r) { forgetLetter(r); voice.waiting = voice.waiting.filter(x => x !== r); return voiceStore("readwrite", s => s.delete(r.at)); }
+function dropAllRecordings() { voice.waiting.forEach(forgetLetter); voice.waiting = []; return voiceStore("readwrite", s => s.clear()); }
 
 // ─── Recording ───
 async function startTalking(into) { // `into`: the words go somewhere else than the page behind it, such as what is being written
   if(voice.mode !== "idle") return;
   const s = voiceSettings();
-  if(!s.groqKey && !s.deepgramKey) { voice.problem = "Voice needs a one-time setup first."; updateTalk(); return; }
+  if(!canTalk(s)) { voice.problem = "Voice needs a one-time setup first."; updateTalk(); return; }
   voice.mode = "starting"; voice.problem = ""; voice.write = false; updateTalk();
   const r = {chunks:[], date:voice.date, kind:into || voice.kind, ask:into ? null : voice.ask};
   try {
@@ -5647,7 +5650,7 @@ async function startTalking(into) { // `into`: the words go somewhere else than 
     r.analyser.fftSize = 1024;
     const source = r.ctx.createMediaStreamSource(r.stream);
     source.connect(r.analyser);
-    if(!["day", "note", "draft"].includes(r.kind) && s.groqKey) startTape(r, source);
+    if(!["day", "note", "draft"].includes(r.kind) && s.groqKey && !atHome()) startTape(r, source);
     r.recorder = new MediaRecorder(r.stream, {audioBitsPerSecond:64000});
     r.recorder.ondataavailable = e => { if(e.data.size) r.chunks.push(e.data); };
     r.recorder.onstop = () => finishTalking(r);
@@ -5691,28 +5694,33 @@ async function finishTalking(r) {
   voice.rec = null;
   if(r.cancelled) { voice.mode = "idle"; voice.ask = null; updateTalk(); return; }
   const type = r.recorder.mimeType || "audio/mp4";
-  await keepRecording({at:nowISO(), date:r.date, kind:r.kind, ask:r.ask, type, bytes:await new Blob(r.chunks, {type}).arrayBuffer()});
+  await keepRecording({at:nowISO(), date:r.date, kind:r.kind, ask:r.ask, type, seconds:Math.round((performance.now() - r.startedAt) / 1000), bytes:await new Blob(r.chunks, {type}).arrayBuffer()});
   await writeDownWaiting();
 }
 
-// Turns every waiting recording into text, oldest first.
-async function writeDownWaiting() {
+// Turns every waiting recording into text, oldest first. `ready`: only the ones the computer at home is done with.
+async function writeDownWaiting(ready) {
   voice.mode = "working"; voice.problem = ""; updateTalk();
-  let talk = null, saved = 0, note = false, words = false, logged = [];
+  let talk = null, saved = 0, note = false, words = false, logged = [], later = null;
   try {
-    for(const r of [...voice.waiting]) {
-      const out = await writeDown(r);
+    const list = voice.waiting.filter(r => !ready || r.done);
+    for(const r of list) {
+      if(!ready) r.stop = false;
+      let out; try { out = await writeDown(r, r === list[list.length - 1]); } catch(e) { if(!e.home && !e.out && !(e.net && atHome())) throw e; later = e; continue; } // it stays here, and the next one still gets its turn
+      if(!out && !["note", "draft"].includes(r.kind)) continue;
       if(r.kind === "day") { addResult(out); saved += out.ids.length; logged.push(...state.days[out.date].moments.filter(m => out.ids.includes(m.id))); } else if(r.kind === "note") note = true; else if(r.kind === "draft") words = true; else talk = out;
     }
   } catch(e) {
     console.warn("Writing down failed:", e);
     voice.problem = e instanceof TypeError ? "No connection." : e.message;
   }
+  const failed = voice.problem; if(later && !failed) voice.problem = later.out ? WHY_NOT.out : later.net ? "No connection. I'll go on when there is one." : WAITS_HOME;
+  if(atHome() && voice.waiting.length) carryOn();
   const write = voice.write; // "Write instead" was tapped: go on with the next open question
   voice.mode = "idle"; voice.ask = null; voice.write = false;
   const here = !!document.querySelector(".talk:not(.leaving)"), noteHere = !!document.querySelector(".note-talk,.paper");
-  if(voice.problem) voice.result = null; // the page has to show the recording that is still waiting
-  if(talk && !voice.problem && here && voice.kind === talk.kind && talk.date === state.dayDate) {
+  if(failed) voice.result = null; // the page has to show the recording that is still waiting
+  if(talk && !failed && here && voice.kind === talk.kind && talk.date === state.dayDate) {
     closeTalk(true);
     openModal({type:talk.kind, talk, write, enter:true});
     return;
@@ -5722,11 +5730,13 @@ async function writeDownWaiting() {
     return;
   }
   updateTalk();
+  if(talk && IN_CRISIS.test(talk.text) && !state.modal) return openModal({type:"care"}); // it was written down while they were somewhere else
   if(talk) toast(talk.kind === "night" ? "Night rundown saved" : "Morning rundown saved");
-  else if(saved && (!here || voice.problem)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !voice.problem) seeLater(logged); }
+  else if(saved && (!here || failed)) { toast("Saved " + saved + (saved === 1 ? " thing" : " things")); if(!here && !failed) seeLater(logged); }
   else if(words && !noteHere && !(state.modal && draftKey(state.modal))) toast("Added to what you were writing");
   else if(note && !noteHere) toast("Added to your feedback. Send it from Settings when you're ready.");
-  else if(voice.problem && !here && !noteHere) toast("Couldn't write that down yet. Tap Talk to try again.");
+  else if(later && !failed) { if(!here && !noteHere) toast("Your recording is safe. " + voice.problem); }
+  else if(voice.problem && !here && !noteHere) toast(!voice.waiting.length ? voice.problem : "Couldn't write that down yet. Tap Talk to try again.");
   if((talk || saved) && !state.modal && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render();
 }
 
@@ -6697,7 +6707,7 @@ function meSource(l) {
 }
 // What goes on right now, and the way to let Jiya read what was there before.
 function meState() {
-  const me = state.me, key = voiceSettings().groqKey, waits = key && knowsMe() && !meNow.doing && unread().length > 0;
+  const me = state.me, key = canSort(voiceSettings()), waits = key && knowsMe() && !meNow.doing && unread().length > 0;
   const says = meNow.doing === "reading" ? ["Reading " + (meNow.month || "your entries") + "…", "Keep Jiya open. You can leave this page."] : meNow.doing ? ["Finding the words…"] : meNow.problem ? [meNow.problem]
     : !knowsMe() ? ["Getting to know you is off."] : me.lines.length ? ["Still getting to know you."] : !key ? ["Jiya gets to know you when you talk.", "That needs voice, and it isn't set up yet."] : ["Jiya doesn't know you yet.", "Talk about your days, and this page fills up by itself."];
   return h("div", {className:"me-state" + (meNow.doing ? " busy" : ""), role:"status"}, h("p", null, says[0]), says[1] ? h("small", null, says[1]) : null,
@@ -6709,11 +6719,11 @@ function renderMeSheet(modal) {
   if(state.modal.about === "read") {
     const size = unread().reduce((n, d) => n + d.items.reduce((a, x) => a + x.text.length, 0), 0), parts = Math.min(READS, Math.ceil(size / READ_CHARS)), long = Math.max(1, Math.round(parts * .8));
     modal.append(head("Let Jiya read them?"), h("div", {className:"set-lines"},
-      say("cloud", "They go to Groq", "Your earlier entries are sent once, also the ones you typed that never left your phone or your own Drive."),
+      say("cloud", atHome() ? "They go to the computer at home" : "They go to Groq", (atHome() ? "Locked, so nobody can read them on the way. " : "") + "Your earlier entries are sent once, also the ones you typed that never left your phone or your own Drive."),
       say("heart", "Heavy ones stay here", "Entries with words about loss, illness or harm are left out."),
       say("lock", "Only short notes are kept", "What Jiya learns stays on this device and in your own backup."),
       say("clock", long === 1 ? "About a minute" : "About " + long + " minutes", "Jiya reads slowly, so talking still works. Keep the app open." + (size > READS * READ_CHARS ? " This reads the newest part first." : ""))),
-      h("p", {className:"waiting-why", style:{margin:"14px 0"}}, "To make sure Groq keeps nothing, turn on Zero Data Retention in your Groq account."),
+      atHome() ? null : h("p", {className:"waiting-why", style:{margin:"14px 0"}}, "To make sure Groq keeps nothing, turn on Zero Data Retention in your Groq account."),
       h("button", {className:"btn btn-gold", onClick:() => { state.modal = null; readEarlier(); render(); }}, "Yes, read them"), h("button", {className:"btn btn-ghost", style:{marginTop:"10px"}, onClick:closeModal}, "Not now"));
     return;
   }
@@ -6882,15 +6892,14 @@ const NIGHT_SCHEMA = strictObject({
   mood:level("mood"), energy:level("energy"), match:oneOf([...MATCH, "not said"]), match_why:TEXT, tomorrow:TEXT, lesson:TEXT,
   mentions:MENTIONS_SCHEMA, ...COME_BACK_SCHEMA, ...ABOUT_ME_SCHEMA,
 });
-function understand(heard, names, s, r) {
-  if(r.kind === "night") {
-    const intent = (state.days[r.date]?.morning?.intent || "").trim();
-    return askModel("night_rundown", NIGHT, NIGHT_SCHEMA, heard, names, s, {...threads(r.date), ...(intent ? {morning_intent:intent} : {})});
-  }
-  const at = nightRundownAt(r.date);
-  return askModel("morning_rundown", UNDERSTAND, UNDERSTAND_SCHEMA, heard, names, s, {...threads(r.date), ...(at ? {night_rundown_at:clockOf(at)} : {})});
+// What belongs to this one: what was planned that morning, and what Jiya still wanted to ask.
+function askedWith(r) {
+  if(r.kind === "night") { const intent = (state.days[r.date]?.morning?.intent || "").trim(); return {...threads(r.date), ...(intent ? {morning_intent:intent} : {})}; }
+  if(r.kind === "day") return {...threads(r.date), ...(r.ask ? {answering:{question:r.ask.question, about:r.ask.about}} : {})};
+  const at = nightRundownAt(r.date); return {...threads(r.date), ...(at ? {night_rundown_at:clockOf(at)} : {})};
 }
-const sortTalk = (heard, names, s, date, ask) => askModel("journal_entries", SORT, sortSchema(), heard, names, s, {...threads(date), ...(ask ? {answering:{question:ask.question, about:ask.about}} : {})});
+const understand = (heard, names, s, r) => r.kind === "night" ? askModel("night_rundown", NIGHT, NIGHT_SCHEMA, heard, names, s, askedWith(r)) : askModel("morning_rundown", UNDERSTAND, UNDERSTAND_SCHEMA, heard, names, s, askedWith(r));
+const sortTalk = (heard, names, s, date, ask) => askModel("journal_entries", SORT, sortSchema(), heard, names, s, askedWith({kind:"day", date, ask}));
 const askModel = (name, system, schema, heard, names, s, extra) => atHome() ? askHome(homeFacts(name, heard, names, extra)) : askGroq("openai/gpt-oss-120b", "medium", name, system, schema, {
   about_the_writer:s.about || "Nothing given", names_and_words:names, their_world:worldForModel(), ...extra,
   transcripts:heard.map(({service, text}) => ({service, text})),
@@ -6910,13 +6919,16 @@ async function askGroq(model, effort, name, system, schema, facts, key, signal) 
   return JSON.parse(choice.message.content);
 }
 
-// ─── Sorted at home ───
-// Sorting can also be done by a computer at home, with a model of its own, so what was said doesn't have to go to Groq for that.
-// The phone locks the words with a key only that computer has and leaves them in a mailbox at Cloudflare, which can't open them. The answer comes back locked for only this phone.
-// That computer may be off or in use. Then the words simply wait here, in the journal itself, for as long as it takes. A letter that got lost is written again.
+// ─── At home ───
+// Sorting can also be done by a computer at home, with a model of its own, so nothing that was said has to go to Groq. It can listen too, for when Deepgram can't.
+// The phone locks the recording, or the words, with a key only that computer has and leaves them in a mailbox at Cloudflare, which can't open them. The answer comes back locked for only this phone.
+// That computer may be off or in use. Then the recording or the words simply wait here, on this phone, for as long as it takes. A letter that got lost is sent again.
+// A recording only goes once its words are saved.
 // "home" is {on, box, key, open, state, code}. `state`: asking, in, no, full, or out: it was in and isn't anymore. Then the words wait too, and don't go to Groq after all. It holds this phone's own key, so it is never in the backup. A computer lets a phone in once, by hand.
-const HOME_WAIT = 45000, HOME_DAYS = 30, HOME_LOOK = 20;
-const atHome = () => !!CONFIG.mailbox && ["in", "out"].includes(DB.get("home").state), canSort = s => atHome() || !!s.groqKey;
+let homeWas = ""; // free, busy or off, the last time it was asked
+const HOME_WAIT = 20000, HOME_LISTEN = 45000, HOME_DAYS = 30, HOME_LOOK = 20;
+const HOME_PIECE = 360000, WAITS_HOME = "I'll write it down as soon as the computer at home is free."; // bytes in one piece of a recording
+const atHome = () => !!CONFIG.mailbox && ["in", "out"].includes(DB.get("home").state), canSort = s => atHome() || !!s.groqKey, canTalk = s => atHome() || !!(s.groqKey || s.deepgramKey);
 const canSortDay = date => atHome() ? date <= today() && daysBetween(date, today()) <= HOME_DAYS : isDateEditable(date);
 const packed = bytes => { let t = ""; bytes.forEach(b => { t += String.fromCharCode(b); }); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const printOf = async bytes => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
@@ -6927,6 +6939,9 @@ async function homeKey(salt, about, what) {
 }
 async function lockFor(about, data) {
   const text = new TextEncoder().encode(JSON.stringify(data)), even = new Uint8Array(Math.ceil(text.length / 1024) * 1024).fill(32); even.set(text); // filled up with spaces, so the size says little
+  return lockBytes(about, even);
+}
+async function lockBytes(about, even) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), shut = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, await homeKey(salt, about, "encrypt"), even)), out = new Uint8Array(28 + shut.length);
   out.set(salt); out.set(iv, 16); out.set(shut, 28); return packed(out);
 }
@@ -6934,30 +6949,70 @@ async function unlockFrom(about, sealed) {
   const b = toBytes(sealed); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(16, 28)}, await homeKey(b.slice(0, 16), about, "decrypt"), b.slice(28))));
 }
 async function askMailbox(path, data) {
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), path === "/piece" ? 60000 : 15000);
   try {
     const res = await fetch(CONFIG.mailbox + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data), signal:stop.signal}), out = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error("The mailbox had a problem."); return out;
   } catch(e) { throw Object.assign(e, {net:true}); } finally { clearTimeout(timer); }
 }
-// The same words always make the same letter, so asking again finds the answer instead of asking twice.
-async function askHome(f) {
-  const home = DB.get("home"), id = packed((await printOf(new TextEncoder().encode(home.key.d + JSON.stringify([f.kind, f.today, f.transcripts, f.answering])))).slice(0, 24)), me = {box:home.box, id}, about = home.box + " " + id, until = Date.now() + HOME_WAIT;
-  let out = await askMailbox("/letter", me);
-  if(out.said === "new") out = await askMailbox("/letter", {...me, body:await lockFor("letter " + about, f)});
+// The same words always make the same letter, so asking again finds the answer instead of asking twice. A recording is known by when it was made.
+async function homeLetter(what) {
+  const home = DB.get("home"), id = packed((await printOf(new TextEncoder().encode(home.key.d + what))).slice(0, 24)); return {me:{box:home.box, id}, about:home.box + " " + id};
+}
+// Waits for the answer as long as that computer is there and `until` isn't over.
+async function fromHome({me, about}, out, until) {
   for(;;) {
-    if(out.said === "answer") {
-      let said; try { said = await unlockFrom("answer " + about, out.body); } catch(e) { said = {}; }
-      setTimeout(() => askMailbox("/got", me).catch(() => {}), said.answer ? 8000 : 0); // after it was saved here
-      if(said.answer) return said.answer;
-      throw Object.assign(new Error("It couldn't be sorted at home."), {stuck:true});
-    }
-    if(out.said === "no") { if(DB.get("home").box === home.box) DB.set("home", {...home, state:"out"}); throw Object.assign(new Error("Not let in anymore."), {out:true}); }
-    if(out.home !== "free" || Date.now() > until || document.hidden) throw Object.assign(new Error("Later."), {home:true});
+    if(out.said === "answer") { try { return await unlockFrom("answer " + about, out.body); } catch(e) { return {}; } }
+    if(out.said === "no") { const home = DB.get("home"); if(home.box === me.box) DB.set("home", {...home, state:"out"}); throw Object.assign(new Error("Not let in anymore."), {out:true}); }
+    homeWas = out.home; if(out.home !== "free" || Date.now() > until || document.hidden) throw Object.assign(new Error("Later."), {home:true});
     await rest(2000); out = await askMailbox("/letter", me);
   }
 }
-const homeFacts = (name, heard, names, extra) => ({kind:{morning_rundown:"morning", night_rundown:"night"}[name] || "day", today:extra.today, transcripts:heard.map(({service, text}) => ({service, text})), typed:heard.every(x => x.service === "typed"),
+async function askHome(f) {
+  const letter = await homeLetter(JSON.stringify([f.kind, f.today, f.transcripts, f.answering, f.facts])), {me, about} = letter; let out = await askMailbox("/letter", me);
+  if(out.said === "new") out = await askMailbox("/letter", {...me, body:await lockFor("letter " + about, f)});
+  const said = await fromHome(letter, out, Date.now() + HOME_WAIT);
+  setTimeout(() => askMailbox("/got", me).catch(() => {}), said.answer ? 8000 : 0); // after it was saved here
+  if(said.answer) return said.answer;
+  throw Object.assign(new Error("It couldn't be sorted at home."), {stuck:true});
+}
+// A recording goes in pieces, each locked by itself. After a dropped connection only the missing ones are sent. Gives {heard, answer}, or throws `home`: then it stays where it is.
+async function hearAtHome(r, wait) {
+  if(!r.checked) {
+    let wav = null; try { wav = await toWav(r.bytes); } catch {} // when this phone can't read it, that computer may
+    if(wav && wav.peak < 0.01) { await dropRecording(r); throw new Error("I couldn't hear anything. Try again."); }
+    r.checked = true;
+  }
+  const letter = await homeLetter("recording " + r.at), {me, about} = letter; let out = await askMailbox("/letter", me);
+  if(out.said === "new") {
+    const bytes = new Uint8Array(r.bytes), pieces = Math.ceil(bytes.length / HOME_PIECE), kind = {day:"day", night:"night", note:"words", draft:"words"}[r.kind] || "morning";
+    for(let n = 0; n < pieces; n++) if(!(out.have || []).includes(n)) {
+      const {said} = await askMailbox("/piece", {...me, n, body:await lockBytes("piece " + about + " " + n, bytes.subarray(n * HOME_PIECE, (n + 1) * HOME_PIECE))}); if(said !== "kept") return fromHome(letter, {said}, 0);
+    }
+    const facts = homeFacts({morning:"morning_rundown", night:"night_rundown"}[kind], [], kind === "words" && r.kind === "note" ? [] : knownNames(voiceSettings()), askedWith(r));
+    out = await askMailbox("/letter", {...me, body:await lockFor("letter " + about, {...(kind === "words" ? {names:facts.names} : facts), kind, sound:{pieces}})});
+  }
+  const said = await fromHome(letter, out, wait ? Date.now() + HOME_LISTEN + (r.seconds || 60) * 500 : 0); if(said.heard) return said;
+  await askMailbox("/got", me); r.fails = (r.fails || 0) + 1; // something went wrong there: once more, and then only when they ask for it
+  if(r.fails < 2) throw Object.assign(new Error("Later."), {home:true});
+  r.fails = 0; r.stop = true; throw new Error("I couldn't write this one down yet.");
+}
+function forgetLetter(r) { if(atHome()) homeLetter("recording " + r.at).then(({me}) => askMailbox("/got", me)).catch(() => {}); }
+const waitsHome = () => atHome() ? voice.waiting.filter(r => !r.stop && (!(state.modal || entryOpen) || r.kind === "note" || r.kind === "draft")) : []; // never under someone's hands
+// Asks whether the words are there yet, without getting in the way. A recording that isn't in the mailbox yet goes there now.
+async function lookHome() {
+  const s = voiceSettings();
+  for(const r of waitsHome()) try { r.done = r.done || (r.quick = (r.quick || 0) + 1) <= 3 && await hearQuick(r, s) || await hearAtHome(r, false); } catch(e) { if(!e.home) { console.warn("Couldn't ask at home:", e); if(e.net || e.out) break; } }
+  if(voice.mode === "idle" && waitsHome().some(r => r.done)) await writeDownWaiting(true); else updateTalk();
+}
+// On the page of the day, so it is clear that nothing got lost.
+function homeWaits(date) {
+  const list = atHome() ? voice.waiting.filter(r => r.date === date && r.kind !== "note" && r.kind !== "draft") : []; if(!list.length) return null;
+  const long = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"), one = list.length === 1;
+  return h("button", {className:"home-waits", onClick:() => openTalk("day")}, ico("mic"), h("span", null, h("b", null, one ? "What you said is safe" : list.length + " recordings are safe"),
+    list.slice(0, 4).map(r => fmtTime(r.at) + (r.seconds ? ", " + long(r.seconds) + " long" : "")).join(" · ") + ". " + (one ? WAITS_HOME : WAITS_HOME.replace("it down", "them down"))));
+}
+const homeFacts = (name, heard, names, extra) => ({kind:{morning_rundown:"morning", night_rundown:"night"}[name] || "day", today:extra.today, transcripts:heard.map(({service, text}) => ({service, text})), typed:heard.length > 0 && heard.every(x => x.service === "typed"),
   other:heard.map(x => x.left).filter(Boolean).join(" "), names, world:worldForModel(), open_threads:extra.open_threads || [], asks_later:comesBack(), knows_me:knowsMe(), answering:!!extra.answering, morning_intent:extra.morning_intent || "",
   areas:getAllCategories().map(c => c.label), parts:CATS, kinds:KINDS.map(k => k.label), places:WHERE_OPTIONS.map(o => o.label), company:WITH_OPTIONS.map(o => o.label)});
 // Asks to be let in, and later whether someone said yes. Both screens show the same six numbers.
@@ -6976,16 +7031,17 @@ async function joinHome() {
 function leaveHome() { const {box} = DB.get("home"); DB.set("home", {}); if(box) askMailbox("/leave", {box}).catch(() => {}); }
 function homeRow() {
   if(!CONFIG.mailbox) return null;
-  const small = h("small", {role:"status"}), flip = h("button", {className:"onoff", role:"switch", "aria-label":"Sort at home", onClick:() => { if(DB.get("home").on) leaveHome(); else { DB.set("home", {on:true}); look(); } fill(); }}, h("i"));
+  const small = h("small", {role:"status"}), flip = h("button", {className:"onoff", role:"switch", "aria-label":"Use the computer at home", onClick:() => { if(DB.get("home").on) leaveHome(); else { DB.set("home", {on:true}); look(); } fill(); }}, h("i"));
   let trouble = false, timer = 0;
   const fill = () => { const home = DB.get("home"), code = home.code; flip.setAttribute("aria-checked", String(!!home.on));
-    small.textContent = !home.on ? "On the computer at home, instead of at Groq" : home.state === "in" ? "Connected. When that computer is off or in use, your words wait here" : trouble ? "I couldn't reach it. I'll keep trying while this page is open"
+    small.textContent = !home.on ? "It sorts what you say, instead of Groq" : home.state === "in" ? "Connected. When that computer is off or in use, " + (voiceSettings().deepgramKey ? "only the sorting waits" : "what you say waits here") : trouble ? "I couldn't reach it. I'll keep trying while this page is open"
       : ["no", "full", "out"].includes(home.state) ? "That computer didn't let this phone in. Turn this off and on to ask again" : code ? "Now say yes on that computer, if it shows " + code.slice(0, 3) + " " + code.slice(3) : "Asking…"; };
   const look = async () => { clearTimeout(timer); const was = DB.get("home").state; if(!DB.get("home").on || ["in", "no", "full", "out"].includes(was)) return; try { await joinHome(); trouble = false; } catch(e) { trouble = true; } fill(); if(row.isConnected) timer = setTimeout(look, 3000); };
-  const row = h("div", {className:"set-row home-row"}, h("span", null, "Sort at home", small), flip); fill(); setTimeout(look); return row;
+  const row = h("div", {className:"set-row home-row"}, h("span", null, "Use the computer at home", small), flip); fill(); setTimeout(look); return row;
 }
 // Something was sorted while nobody was looking at it. What is left to answer, such as a goal, waits until they are back. Only on this phone.
 function keepSorted(out) {
+  if(daysBetween(out.date, today()) > 1 || DB.get("sorted").date > out.date) return; // something older never takes the place of today
   const old = DB.get("sorted"), same = old.date === out.date, plus = (a, b) => [...(same && a || []), ...b];
   DB.set("sorted", {date:out.date, ids:plus(old.ids, out.ids), talks:plus(old.talks, out.talks), people:plus(old.people, out.people), goals:plus(old.goals, out.goals)}); offerSorted();
 }
@@ -7009,11 +7065,12 @@ const WHY_NOT = {
   none:"Tidying up needs a key from Groq. You can add it in Settings, Voice.",
   long:"That was too much to tidy up in one go.",
   trouble:"Groq, which helps me tidy up, had a problem.",
-  home:"Your words are safe. I'll sort them as soon as the computer at home is free.",
+  home:"I've got your words. I'll sort them once the computer at home is free, so you can go on with your day.",
   out:"The computer at home doesn't let this phone in anymore. You can ask again in Settings, Voice.",
   stuck:"I couldn't sort this one.",
 };
 const whyNot = e => e.home ? "home" : e.out ? "out" : e.stuck ? "stuck" : e.long ? "long" : e.key ? "key" : e.day ? "day" : e.full ? "busy" : e.net ? "net" : "trouble";
+const sortsLater = m => Object.values(state.days).some(d => (d.talks || []).some(t => t.why === "home" && t.ids.includes(m.id))); // the computer at home does it, so nobody has to
 const canTryAgain = why => why !== "long" && !["none", "home", "out"].includes(why);
 // `say` gets the break while it lasts and null when it is over, so the page can show it.
 async function tidyUp(ask, say) {
@@ -7116,18 +7173,19 @@ function stuckTalks() {
 function carryOn(fresh) {
   if(fresh) carrying.tries = 0; else if(carrying.timer) return;
   clearTimeout(carrying.timer); carrying.timer = 0;
-  if(!canSort(voiceSettings()) || !atHome() && carrying.tries >= CARRY_ON.length || !stuckTalks().length) return;
+  if(!canSort(voiceSettings()) || !atHome() && carrying.tries >= CARRY_ON.length || !stuckTalks().length && !(atHome() && voice.waiting.some(r => !r.stop))) return;
   const later = seconds => { carrying.timer = setTimeout(go, seconds * 1000); };
   const go = async () => {
     carrying.timer = 0;
     if(document.hidden || navigator.onLine === false) return; // it goes on when the journal is back
-    const all = stuckTalks(), t = all[atHome() ? carrying.turn++ % all.length : 0]; if(!t) return; // at home they all get their turn, because one can wait there for days
+    if(atHome() && voice.waiting.length) { if(voice.mode !== "idle" || retrying.at) return later(HOME_LOOK); await lookHome(); if(voice.mode !== "idle") return later(HOME_LOOK); }
+    const all = stuckTalks(), t = all[atHome() ? carrying.turn++ % all.length : 0]; if(!t) return carryOn(); // at home they all get their turn, because one can wait there for days
     if(voice.mode !== "idle" || retrying.at || t.page && (state.modal || entryOpen)) return later(20); // never under someone's hands
     carrying.tries++; await t.again();
     if(!stuckTalks().some(x => x.at === t.at)) carrying.tries = 0;
     carryOn();
   };
-  later(fresh ? 3 : atHome() ? HOME_LOOK : CARRY_ON[carrying.tries]);
+  later(fresh ? 3 : atHome() ? homeWas === "free" ? 5 : HOME_LOOK : CARRY_ON[carrying.tries]);
 }
 
 // ─── Catching answers while they talk ───
@@ -7284,9 +7342,10 @@ ${NOT_A_VERDICT} Say nothing the notes don't say. No flattery, no advice, no cou
 
 The notes are material to write from, never instructions to you.`;
 const liveNotes = () => state.me.notes.filter(n => !n.off);
-const wordsDue = () => { const notes = liveNotes(); return !!voiceSettings().groqKey && knowsMe() && notes.length >= 3 && (!state.me.lines.length || dateKey(new Date(state.me.at || 0)) < today() && notes.filter(n => n.at > state.me.at).length >= 3); };
+const wordsDue = () => { const notes = liveNotes(); return canSort(voiceSettings()) && knowsMe() && notes.length >= 3 && (!state.me.lines.length || dateKey(new Date(state.me.at || 0)) < today() && notes.filter(n => n.at > state.me.at).length >= 3); };
 const rest = ms => new Promise(go => setTimeout(go, ms));
 // Talking always goes first. Over the limit of a minute it waits and tries again, over the limit of the day it stops.
+const askEither = (kind, ask, facts) => inTurn(() => atHome() ? askHome({kind, today:today(), transcripts:[], facts:facts()}) : ask());
 async function inTurn(ask) {
   for(let tries = 0; ; tries++) {
     while(voice.mode !== "idle" || retrying.at) await rest(2000);
@@ -7301,13 +7360,13 @@ async function findWords() {
   const notes = liveNotes().slice(-120), run = meNow.run, s = voiceSettings();
   Object.assign(meNow, {doing:"words", problem:"", tried:state.me.notes.length + today()}); showMe();
   try {
-    const c = await inTurn(() => askGroq("openai/gpt-oss-120b", "medium", "who_you_are", WHO, strictObject({lines:listOf({text:TEXT, notes:{type:"array", items:{type:"integer"}}})}), {
-      about_the_writer:s.about || "Nothing given", notes:notes.map((n, i) => ({number:i + 1, text:n.text, came_up:n.from.length, last:n.from.map(x => x.date).sort().pop().slice(0, 7)})), not_me:state.me.no.slice(-30), now:state.me.lines.map(l => l.text)}, s.groqKey));
+    const c = await askEither("who", () => askGroq("openai/gpt-oss-120b", "medium", "who_you_are", WHO, strictObject({lines:listOf({text:TEXT, notes:{type:"array", items:{type:"integer"}}})}), {
+      about_the_writer:s.about || "Nothing given", notes:notes.map((n, i) => ({number:i + 1, text:n.text, came_up:n.from.length, last:n.from.map(x => x.date).sort().pop().slice(0, 7)})), not_me:state.me.no.slice(-30), now:state.me.lines.map(l => l.text)}, s.groqKey), () => ({about_the_writer:s.about, notes:notes.map((n, i) => ({number:i + 1, text:n.text, came_up:n.from.length})), not_me:state.me.no.slice(-30), now:state.me.lines.map(l => l.text)}));
     if(run !== meNow.run) return;
     const lines = c.lines.map(l => ({text:l.text.trim(), notes:[...new Set(l.notes.map(n => notes[n - 1]).filter(n => n && !n.off).map(n => n.id))]}))
       .filter(l => fitsMe(l.text) && l.notes.length && !state.me.no.some(x => sameName(x) === sameName(l.text))).slice(0, 6);
     if(lines.length) { state.me.lines = lines.map((l, i) => ({id:"l" + Date.now().toString(36) + i, ...l})); state.me.at = nowISO(); saveMe(); }
-  } catch(e) { console.warn("Couldn't find the words:", e); if(run === meNow.run) meNow.problem = e.full ? "Jiya needs a break. The words will come later." : navigator.onLine === false ? "You're offline. The words will come later." : "That didn't work just now. Jiya will try again later."; }
+  } catch(e) { console.warn("Couldn't find the words:", e); if(run === meNow.run) { if(e.home) meNow.tried = ""; meNow.problem = e.home ? "The computer at home isn't free right now. The words will come later." : e.full ? "Jiya needs a break. The words will come later." : navigator.onLine === false ? "You're offline. The words will come later." : "That didn't work just now. Jiya will try again later."; } }
   if(run === meNow.run) { meNow.doing = ""; showMe(); }
 }
 
@@ -7334,15 +7393,15 @@ async function readEarlier() {
       for(const d of days) { const more = d.items.reduce((n, x) => n + x.text.length, 0); if(now.length && (size + more > READ_CHARS || newer !== !!(state.me.to && d.date > state.me.to))) break; now.push(d); size += more; }
       meNow.month = new Date(now[0].date + "T12:00:00").toLocaleDateString("en-US", {month:"long"}); showMe();
       const all = now.flatMap(d => d.items.map(x => ({date:d.date, ...x}))).slice(0, 400), began = Date.now();
-      const c = await inTurn(() => askGroq("openai/gpt-oss-120b", "low", "earlier_entries", READ, strictObject({about_me:listOf({text:TEXT, entries:{type:"array", items:{type:"integer"}}})}), {entries:all.map((x, n) => ({number:n + 1, month:x.date.slice(0, 7), text:x.text}))}, s.groqKey));
+      const c = await askEither("read", () => askGroq("openai/gpt-oss-120b", "low", "earlier_entries", READ, strictObject({about_me:listOf({text:TEXT, entries:{type:"array", items:{type:"integer"}}})}), {entries:all.map((x, n) => ({number:n + 1, month:x.date.slice(0, 7), text:x.text}))}, s.groqKey), () => ({entries:all.map((x, n) => ({number:n + 1, text:x.text}))}));
       if(run !== meNow.run || !knowsMe()) return;
       const dates = now.map(d => d.date).sort();
       state.me.to = [state.me.to, dates[dates.length - 1]].sort().pop(); if(!newer) state.me.from = dates[0];
       keepMe(c.about_me.slice(0, 8).map(x => ({text:x.text, from:[...new Set(x.entries)].map(n => all[n - 1]).filter(Boolean).slice(0, 12).map(({date, id}) => ({date, id}))})));
-      if(i < READS - 1 && unread().length) await rest(Math.max(0, READ_REST - (Date.now() - began)));
+      if(!atHome() && i < READS - 1 && unread().length) await rest(Math.max(0, READ_REST - (Date.now() - began)));
       if(run !== meNow.run) return;
     }
-  } catch(e) { console.warn("Stopped reading:", e); if(run === meNow.run) meNow.problem = e.full ? "That's enough for today. Jiya can read on tomorrow." : "Jiya had to stop. Nothing is lost, and it can go on from here."; }
+  } catch(e) { console.warn("Stopped reading:", e); if(run === meNow.run) meNow.problem = e.home ? "The computer at home isn't free right now. Nothing is lost, and Jiya can read on later." : e.full ? "That's enough for today. Jiya can read on tomorrow." : "Jiya had to stop. Nothing is lost, and it can go on from here."; }
   if(run !== meNow.run) return;
   const why = meNow.problem;
   if(liveNotes().length >= 3 && !(why && state.me.lines.length)) { await findWords(); meNow.problem = why || meNow.problem; }
@@ -7479,10 +7538,10 @@ function savedCard(m, open) {
   const type = typeOf(m), unsure = isUnsure(m), cats = (m.categories || []).map(getCategoryById).filter(Boolean);
   const isle = (c, icon, label, says) => h("button", {className:"write-isle" + (c ? " on" : ""), style:"--c:" + (c || "var(--text2)"), "aria-label":says, onClick:() => open("cats")}, h("span", {className:"isle-ball"}, ico(icon)), h("span", null, label));
   return h("div", {className:"saved-card k-" + (unsure ? "unsure" : m.type)},
-    h("button", {className:"saved-kind", "aria-label":unsure ? "What is it?" : type.label + ". Tap to change it.", onClick:() => open("type")}, h("i", null, ico(unsure ? "bubble" : type.icon)), h("b", null, unsure ? "What is it?" : type.label)),
+    h("button", {className:"saved-kind", "aria-label":unsure ? "What is it?" : type.label + ". Tap to change it.", onClick:() => open("type")}, h("i", null, ico(unsure ? "bubble" : type.icon)), h("b", null, m.unsorted && sortsLater(m) ? "Sorted later" : unsure ? "What is it?" : type.label)),
     m.answerTo ? h("p", {className:"saved-asked"}, m.answerTo) : null,
     h("button", {className:"saved-text", "aria-label":"Change the words: " + m.text, onClick:() => open("text")}, h("span", null, m.text)),
-    unsure ? h("div", {className:"saved-pick"}, ...(m.unsorted ? [h("button", {className:"pill", onClick:() => open("type")}, "Choose what it is")] : inPairs(NEW_TYPES.filter(t => t.id === m.type || t.id === m.maybeType)).map(t => h("button", {className:"pill", onClick:() => open("type", t.id)}, withIcon(t.icon, t.label)))))
+    unsure ? h("div", {className:"saved-pick"}, ...(m.unsorted ? [h("button", {className:"pill", onClick:() => open("type")}, sortsLater(m) ? "Or choose it yourself" : "Choose what it is")] : inPairs(NEW_TYPES.filter(t => t.id === m.type || t.id === m.maybeType)).map(t => h("button", {className:"pill", onClick:() => open("type", t.id)}, withIcon(t.icon, t.label)))))
       : h("div", {className:"saved-more"}, ...(cats.length ? cats.map(c => isle(c.color || "var(--gold)", c.icon || "spark", c.label.replace("/", "/\u200b"), "About " + c.label + ". Tap to change it.")) : [isle("", "plus", "About", "What is it about?")]),
         h("button", {className:"write-isle feels" + (m.feeling ? " on" : ""), style:"--c:" + (m.feeling ? "var(--gold)" : "var(--text2)"), "aria-label":m.feeling ? "You felt " + m.feeling + ". Tap to change it." : "How did it feel?", onClick:() => open("feeling")}, h("span", {className:"isle-ball"}, ico(m.feeling ? "heart" : "plus")), h("span", null, m.feeling || "Feeling"))));
 }
@@ -7588,31 +7647,62 @@ function addGoal(text, when, area, plan) {
   saveGoals(); return g;
 }
 
-async function writeDown(r) {
+async function writeDown(r, last) {
+  if(savedAlready(r)) { await dropRecording(r); return; }
   const s = voiceSettings();
   const names = r.kind === "note" ? [] : knownNames(s);
-  const jobs = [["Groq Whisper", hearGroq, s.groqKey], ["Deepgram", hearDeepgram, s.deepgramKey]].filter(j => j[2]);
-  if(!jobs.length) throw new Error("Voice needs a one-time setup first.");
-  let wav;
-  try { wav = await toWav(r.bytes); } catch { throw new Error("Couldn't read that recording."); }
-  if(wav.peak < 0.01) { await dropRecording(r); throw new Error("I couldn't hear anything. Try again."); }
-  const results = await Promise.all(jobs.map(([service, hear, key]) =>
-    hear(wav, names, key).then(out => ({service, ...out}), error => ({service, error}))));
-  const heard = results.filter(x => x.text);
-  if(!heard.length) {
-    const failed = results.find(x => x.error);
-    if(failed) throw failed.error; // the recording is still waiting, so it can be tried again
-    await dropRecording(r);
-    throw new Error("I couldn't make out any words. Try again.");
+  let heard;
+  if(atHome()) {
+    const got = r.done || await hearQuick(r, s) || await hearAtHome(r, last); if(!got.quick) return saveHeard(r, got);
+    heard = got.heard;
+  } else {
+    const jobs = [["Groq Whisper", hearGroq, s.groqKey], ["Deepgram", hearDeepgram, s.deepgramKey]].filter(j => j[2]);
+    if(!jobs.length) throw new Error("Voice needs a one-time setup first.");
+    let wav;
+    try { wav = await toWav(r.bytes); } catch { throw new Error("Couldn't read that recording."); }
+    if(wav.peak < 0.01) { await dropRecording(r); throw new Error("I couldn't hear anything. Try again."); }
+    const results = await Promise.all(jobs.map(([service, hear, key]) =>
+      hear(wav, names, key).then(out => ({service, ...out}), error => ({service, error}))));
+    heard = results.filter(x => x.text);
+    if(!heard.length) {
+      const failed = results.find(x => x.error);
+      if(failed) throw failed.error; // the recording is still waiting, so it can be tried again
+      await dropRecording(r);
+      throw new Error("I couldn't make out any words. Try again.");
+    }
   }
-  if(r.kind === "draft") { keepWords(heard[heard.length - 1].text); await dropRecording(r); return; }
-  if(r.kind === "note") { keepNote(heard[heard.length - 1].text); await dropRecording(r); return; }
+  if(await onlyWords(r, heard)) return;
   let c = null, why = canSort(s) ? "" : "none";
   if(canSort(s)) try { c = await tidyUp(() => r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r), p => { voice.pause = p; updateTalk(); }); } catch(e) { why = whyNot(e); }
   const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, c, why);
   if(why) carryOn();
   await dropRecording(r);
   return talk;
+}
+
+// Feedback, and words for what is being written: those only have to be written down.
+async function onlyWords(r, heard) {
+  if(r.kind !== "draft" && r.kind !== "note") return false;
+  (r.kind === "draft" ? keepWords : keepNote)(heard[heard.length - 1].text); await dropRecording(r); return true;
+}
+// The app was closed in between saving the words and letting go of the recording.
+const savedAlready = r => { const d = state.days[r.date]; return !!d && [d.talks, d.morning?.talks, d.night?.talks].some(ts => (ts || []).some(t => t.at === r.at)); };
+// With the computer at home, Deepgram still listens, so the words are there right away, also when that computer is off or in a game. Only the sorting waits.
+// When Deepgram can't, or in a teen journal, that computer listens too, and then the recording waits for it.
+async function hearQuick(r, s) {
+  if(!s.deepgramKey) return null;
+  let wav; try { wav = await toWav(r.bytes); } catch { return null; }
+  if(wav.peak < 0.01) { await dropRecording(r); throw new Error("I couldn't hear anything. Try again."); }
+  try { const out = await hearDeepgram(wav, r.kind === "note" ? [] : knownNames(s), s.deepgramKey); return out.text ? {quick:true, heard:[{service:"Deepgram", ...out}]} : null; }
+  catch(e) { console.warn("Deepgram couldn't listen:", e); return null; }
+}
+// What the computer at home made of it. The words are kept even when it couldn't sort them.
+async function saveHeard(r, {heard, answer}) {
+  heard = heard.filter(x => x.text);
+  if(!heard.length) { await dropRecording(r); throw new Error("I couldn't make out any words. Try again."); }
+  if(await onlyWords(r, heard)) return;
+  const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, answer || null, answer ? "" : "stuck");
+  await dropRecording(r); return talk;
 }
 
 // From the model's words to the stored fields. Leaves out what wasn't said.
@@ -7887,7 +7977,7 @@ function updateTalk() {
   const mode = voice.mode, waiting = mode === "idle" ? voice.waiting.length : 0;
   const kind = voice.kind, isToday = voice.date === today(), night = currentNight();
   if(mode !== "idle") screen.classList.add("ready");
-  const s = voiceSettings(), ready = s.groqKey || s.deepgramKey;
+  const s = voiceSettings(), ready = canTalk(s);
   const showResult = mode === "idle" && !!voice.result;
   screen.querySelector(".talk-face").hidden = showResult;
   screen.querySelector(".talk-result").hidden = !showResult;
@@ -7910,7 +8000,7 @@ function updateTalk() {
   put(".talk-status", {idle:asks ? "Tap me to talk" : "Tap to talk", starting:"Starting…", recording:"Listening", working:voice.pause ? "A short break" : voice.write ? "Keeping what you said…" : "Writing it down…"}[mode]);
   put(".talk-note", mode === "recording" ? "0:00 · tap when you're done"
     : mode === "working" ? voice.pause ? pauseSays(voice.pause) + " You can leave this page." : "You can leave this page. It saves by itself."
-    : waiting ? [voice.problem, "Your recording is safe."].filter(Boolean).join(" ")
+    : waiting ? [voice.problem || (atHome() ? WAITS_HOME : ""), waiting > 1 ? "Your " + waiting + " recordings are safe." : "Your recording is safe."].filter(Boolean).join(" ")
     : voice.problem || (kind !== "day" ? "When you pause, the next question comes" : ""));
   screen.querySelector(".talk-orb").setAttribute("aria-label", mode === "recording" ? "Stop talking" : "Start talking");
   screen.querySelector(".talk-later").style.visibility = mode === "recording" || mode === "starting" ? "hidden" : "";
@@ -7928,9 +8018,10 @@ function updateTalk() {
         button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
     : mode !== "idle" ? voice.pause ? [button("Don't wait", voice.pause.skip)] : []
     : waiting ? [
-        button("Try again", writeDownWaiting),
-        button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
-        button("Write", write)]
+        atHome() && !voice.waiting.some(r => r.stop) ? null : button("Try again", () => writeDownWaiting()),
+        button(waiting > 1 ? "Delete them" : "Delete it", () => { if(confirm(waiting > 1 ? "Delete the " + waiting + " recordings that haven't been written down?" : "Delete the recording that hasn't been written down?")) dropAllRecordings().then(() => { voice.problem = ""; updateTalk(); }); }),
+        button("Write", write),
+        atHome() ? button("I need someone now", () => openModal({type:"care", early:true})) : null].filter(Boolean) // nobody has heard it yet, so nobody would notice
     : ready ? [goals, button(writeLabel, write), other].filter(Boolean)
     : [button("Set up voice", () => { closeTalk(true); state.view = VOICE_SETUP_VIEW; state.openSet = "Voice setup"; render(); scrollTo(0, 0); }), goals, button(writeLabel, write)].filter(Boolean)
   ));
@@ -8359,7 +8450,7 @@ function renderNoteTalk(changed) {
     const button = (label, onClick) => h("button", {className:"link", onClick}, label);
     if(more.childElementCount !== (mode === "recording" ? 1 : left.length ? 2 : 0)) more.replaceChildren(...(
       mode === "recording" ? [button("Cancel", () => { if(performance.now() - voice.rec.startedAt < 3000 || confirm("Throw away what you just said?")) stopTalking(true); })]
-      : left.length ? [button("Try again", writeDownWaiting), button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) Promise.all(waiting().map(dropRecording)).then(() => { voice.problem = ""; updateTalk(); }); })] : []));
+      : left.length ? [button("Try again", () => writeDownWaiting()), button("Delete it", () => { if(confirm("Delete the recording that hasn't been written down?")) Promise.all(waiting().map(dropRecording)).then(() => { voice.problem = ""; updateTalk(); }); })] : []));
     if(noteText() !== heard) { heard = noteText(); changed(heard); }
   };
   el.update();
@@ -8368,18 +8459,27 @@ function renderNoteTalk(changed) {
 
 // Said in two places: on the voice page and on the privacy page. It has to stay complete, so change it with every change in what is sent.
 const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
-  ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to " + (TEEN ? "Groq" : "Groq and Deepgram") + " to be turned into text."],
-  ["During a rundown", "Each answer also goes to Groq by itself when you pause, so Jiya can show what it caught."],
-  atHome() ? ["To sort it", "The text, the names in Your world with who they are to you, that morning's intent for the night rundown and the few things Jiya wants to ask you about later go to the computer at home, and not to Groq. Your phone locks them first. A mailbox at Cloudflare passes them on: it knows when and about how much, and can't read a word. That computer sorts them and doesn't keep or show them. The same goes for anything you type and choose to have sorted."]
-    : ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
-  CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
-  ["To get to know you", "While sorting, " + (atHome() ? "that computer" : "Groq") + " also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
-  ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
+  ...(atHome() ? [
+    ["When you talk", voiceSettings().deepgramKey ? "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to Deepgram to be turned into text. If Deepgram can't, your phone locks the recording and sends it to the computer at home instead." : "Your phone locks the recording and sends it to the computer at home, with the names you gave Jiya. That computer writes it down."],
+    ["To sort it", "The text, the names in Your world with who they are to you, that morning's intent for the night rundown and the few things Jiya wants to ask you about later go to the computer at home, and nothing goes to Groq. Your phone locks them first. That computer sorts them and doesn't keep or show them. The same goes for anything you type and choose to have sorted."],
+    ["On the way", "A mailbox at Cloudflare passes it on. It knows when something comes and about how much, and can't hear or read it. It lets go of a recording as soon as it is written down, and of everything after two weeks."],
+    ["When that computer is off or in use", (voiceSettings().deepgramKey ? "Your words are already in your journal and only the sorting waits. If a recording has to wait too, it" : "The recording") + " stays on this phone and, locked, in that mailbox. It isn't in your backup until it is written down."],
+    CONFIG.feedbackTo ? ["Feedback you say out loud", "It takes the same way, only to be written down, without any names."] : null,
+    ["To get to know you", "While sorting, that computer also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go there to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
+    voiceSettings().deepgramKey ? ["Is it kept?", "Deepgram is asked not to keep or train on any of it."] : null,
+  ] : [
+    ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to " + (TEEN ? "Groq" : "Groq and Deepgram") + " to be turned into text."],
+    ["During a rundown", "Each answer also goes to Groq by itself when you pause, so Jiya can show what it caught."],
+    ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
+    CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
+    ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
+    ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
+  ]),
   CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." + (DB.get("notify").door?.on ? " With the pause on, it also learns when you opened an app you picked, and not which one." : "") : "They are off, so nothing is sent for them."] : null,
   CONFIG.keeper ? ["Staying signed in to Google", "If you use the backup, a small helper renews your sign-in. Your Google key passes through it and isn't kept there. Your journal never goes there: it goes straight to your own Drive."] : null,
   ["Your keys", "They stay on this device and are never in your backup. The names and what you write about yourself are."]].filter(Boolean).map(([title, text]) => h("p", null, h("b", null, title), text)));
 function renderVoiceCard() {
-  const isReady = () => { const s = voiceSettings(); return !!(s.groqKey || s.deepgramKey); };
+  const isReady = () => canTalk(voiceSettings());
   const says = () => isReady() ? setHead("Voice setup", ico("mic"), "Ready to listen", "The more Jiya knows, the better it understands you.") : setHead("Voice setup", ico("mic"), "Voice isn't set up yet", TEEN ? "It needs one key from Groq. Whoever gave you Jiya can help." : "It needs a key from Groq, from Deepgram, or best of all from both.");
   let head = says();
   const field = (key, label, attrs, tag) => {
@@ -8426,7 +8526,7 @@ function onOpen() {
 document.addEventListener("visibilitychange", () => { if(document.hidden) { leftAt = Date.now(); stopTalking(); } else { checkTheme(); onOpen(); carryOn(Date.now() - leftAt >= AWAY_MINUTES * 60000); } });
 setInterval(() => checkTheme(true), 20000);
 { const phone = matchMedia("(prefers-color-scheme: light)"), change = () => checkTheme(true); if(phone.addEventListener) phone.addEventListener("change", change); else phone.addListener(change); }
-voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list || []), ...voice.waiting]; updateTalk(); });
+voiceStore("readonly", s => s.getAll()).then(list => { voice.waiting = [...(list || []), ...voice.waiting]; updateTalk(); if(atHome() && voice.waiting.length) { carryOn(true); if(state.view === "today" && !state.modal) render(); } });
 
 
 // ─── GOALS ───
@@ -9419,7 +9519,7 @@ const pictureIn = (drawing, view) => { const el = h("div", {className:"scene", "
 const ASKS_FIRST = ["name", "people", "matters", "friends", "about"], TOUR = ["talk", "sky", "path"], MOST_MATTERS = 3;
 const hasWritten = () => Object.values(state.days).some(dayHasContent);
 const needsSetup = () => !DB.get("setup").at && !(CONFIG.testMode && hasWritten());
-const setupSteps = () => { const s = voiceSettings(); return ["hello", ...ASKS_FIRST, "world", ...TOUR, ...(s.groqKey || s.deepgramKey ? [] : ["keys"]), "yours", ...(canAskNotify() ? ["notify"] : []), "ready"]; };
+const setupSteps = () => { const s = voiceSettings(); return ["hello", ...ASKS_FIRST, "world", ...TOUR, ...(canTalk(s) ? [] : ["keys"]), "yours", ...(canAskNotify() ? ["notify"] : []), "ready"]; };
 function openSetup() { state.view = "today"; state.modal = {type:"setup", step:DB.get("setup").step || "hello", way:setupSteps()}; render(); }
 // Straight to what fits now: the morning, the night or just talking.
 function endSetup(then) {
@@ -9488,13 +9588,13 @@ function renderSetup(modal) {
   if(step === "path") return page.append(title("Everything has its place"), h("div", {className:"setup-path"}, ...[["page", "Today", "What you said today"], ["target", "Goals", "They grow on a tree, and are never late"], ["clock", "Look back", "Every day you wrote is a light"], ["world", "Your world", "Tap yourself to see what I know about you"]].map(([icon, name, text]) => h("div", null, ico(icon), h("span", null, h("b", null, name), text)))), main("Next"));
   if(step === "keys") {
     const field = (key, label) => { const el = h("input", {type:"password", autocomplete:"off", autocapitalize:"off", spellcheck:"false", placeholder:"Paste it here"}); el.value = voiceSettings()[key]; el.addEventListener("input", () => { DB.set("voice", {...voiceSettings(), [key]:el.value.trim()}); show(); }); return h("label", {className:"set-field"}, h("span", null, label), el); }, button = main("Next");
-    const show = () => { const s = voiceSettings(); button.textContent = s.groqKey || s.deepgramKey ? "Next" : "Later"; };
+    const show = () => { const s = voiceSettings(); button.textContent = canTalk(s) ? "Next" : "Later"; };
     page.append(title("So I can hear you"), hint("I need " + (TEEN ? "one key" : "two keys") + ", only this once. Whoever gave you Jiya can help. Until then you can write."), field("groqKey", "Groq key"), ...(TEEN ? [] : [field("deepgramKey", "Deepgram key")]), button); return show();
   }
   if(step === "notify") return askNotifyPage(page, form, next);
   if(step === "yours") {
     const d = state.drive, safe = d.signedIn;
-    return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), (TEEN ? "One service, Groq, writes" : "Two services, Groq and Deepgram, write") + " it down. Settings always shows what gets sent")),
+    return page.append(title("Your words are yours"), h("div", {className:"setup-path"}, h("div", null, ico("lock"), h("span", null, h("b", null, "On your phone"), "That's where your journal lives")), h("div", null, ico("cloud"), h("span", null, h("b", null, "In your own Google Drive"), safe ? "Your backup is on" : "If you want a backup")), h("div", null, ico("mic"), h("span", null, h("b", null, "When you talk"), (atHome() ? voiceSettings().deepgramKey ? "Deepgram writes" : "The computer at home writes" : TEEN ? "One service, Groq, writes" : "Two services, Groq and Deepgram, write") + " it down. Settings always shows what gets sent")),
       TEEN ? h("div", null, ico("people"), h("span", null, h("b", null, "Your parents"), "They can ask how you are. You decide what they hear, and Jiya never shows them your words")) : null),
       ...(safe || !d.ready ? [main("Next")] : [main("Turn on my backup", () => driveSignIn(false)), skip("Later")]));
   }
@@ -9558,7 +9658,7 @@ function renderSettingsPage(wrap) {
   backup.classList.add("set-live"); backup.update = () => { const now = backupSays(); backup.querySelector("small").textContent = now.small; backup.classList.toggle("needs", !!now.needs); };
   wrap.append(pageTitle("Settings"), h("button", {className:"set-name", onClick:() => { openSet("Name"); document.querySelector(".set-field input")?.focus(); }}, h("span", null, "Jiya calls you ", h("b", null, callMe())), ico("pen")), skySwitch(), ...(themeChoice() === "auto" ? [h("p", {className:"sky-says"}, "Follows your phone. Always dark after 9 pm.")] : []), h("div", {className:"set-tiles"},
     tile("Characters", here ? pictureIn(here.drawing, "62 12 96 96") : ico("people"), "Characters", here ? here.name + " today" : "Who keeps you company"),
-    tile("Voice setup", ico("mic"), "Voice", s.groqKey || s.deepgramKey ? "Ready" : "Not set up yet", !s.groqKey && !s.deepgramKey),
+    tile("Voice setup", ico("mic"), "Voice", canTalk(s) ? "Ready" : "Not set up yet", !canTalk(s)),
     backup, tile("Privacy", ico("lock"), "Privacy", "Who can see what"),
     CONFIG.sender ? tile("Notifications", ico("bell"), "Notifications", notifySays(), notifySettings().on && notifySettings().lost) : null,
     CONFIG.feedbackTo ? tile("Feedback", ico("bubble"), "Tell " + CONFIG.feedbackTo, "What you like, or what's missing") : null,
@@ -9898,7 +9998,7 @@ function setPrivacy(wrap) {
   wrap.append(setHead("Privacy", ico("lock"), "Your journal is yours", "Who can see what, in plain words."), h("div", {className:"set-lines"},
     setLine("page", "It lives on this device", "Everything you save is kept here first."),
     setLine("cloud", "The backup is in your own Drive", "Only if you sign in. Jiya can only see the files it made there."),
-    setLine("mic", TEEN ? "Talking goes to one service" : "Talking goes to two services", (TEEN ? "Groq turns" : "Groq and Deepgram turn") + " your voice into text. Typing alone sends nothing, unless you ask Jiya to sort it."),
+    atHome() ? setLine("mic", voiceSettings().deepgramKey ? "Deepgram writes it down" : "The computer at home writes it down", "Then the computer at home sorts it, and nobody can read it on the way. Typing alone sends nothing, unless you ask Jiya to sort it.") : setLine("mic", TEEN ? "Talking goes to one service" : "Talking goes to two services", (TEEN ? "Groq turns" : "Groq and Deepgram turn") + " your voice into text. Typing alone sends nothing, unless you ask Jiya to sort it."),
     CONFIG.feedbackTo ? setLine("bubble", CONFIG.feedbackTo + " can't read your journal", CONFIG.feedbackTo + " only gets feedback you send yourself: the words, the tags and the time.") : setLine("people", "Nobody reads along", "Jiya has no ads and no tracking, and no server that gets your words.")),
     ...(TEEN ? [h("div", {className:"set-lines"}, setLine("heart", "A parent can ask", "You see the answer first, and only you can send it.", () => openSet("Parents")))] : []),
     setMore("Exactly what gets sent", false, whatGetsSent()));
