@@ -5650,7 +5650,8 @@ async function startTalking(into) { // `into`: the words go somewhere else than 
     r.analyser.fftSize = 1024;
     const source = r.ctx.createMediaStreamSource(r.stream);
     source.connect(r.analyser);
-    if(!["day", "note", "draft"].includes(r.kind) && s.groqKey && !atHome()) startTape(r, source);
+    if(!["day", "note", "draft"].includes(r.kind) && (atHome() || s.groqKey)) startTape(r, source);
+    if(atHome()) wakeHome(r);
     r.recorder = new MediaRecorder(r.stream, {audioBitsPerSecond:64000});
     r.recorder.ondataavailable = e => { if(e.data.size) r.chunks.push(e.data); };
     r.recorder.onstop = () => finishTalking(r);
@@ -5682,6 +5683,7 @@ function stopTalking(cancel) {
 }
 
 function releaseMic(r) {
+  r.over = true;
   r.tape = null;
   r.stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
   r.ctx?.close().catch(() => {});
@@ -5822,12 +5824,12 @@ function splitByLoudness(words, pcm) {
   return {text:pick(true), left:pick(false)};
 }
 
-async function hearDeepgram(wav, names, key) {
+async function hearDeepgram(wav, names, key, signal) {
   // mip_opt_out: Deepgram keeps no audio or text and doesn't train on it.
   // redact_usage: hides the names in its usage records. Never remove either.
   const q = new URLSearchParams({model:"nova-3", smart_format:"true", diarize_model:"latest", mip_opt_out:"true", redact_usage:"true"});
   names.forEach(n => q.append("keyterm", n));
-  const res = await fetch("https://api.deepgram.com/v1/listen?" + q, {method:"POST", headers:{Authorization:"Token " + key, "Content-Type":"audio/wav"}, body:wav.blob});
+  const res = await fetch("https://api.deepgram.com/v1/listen?" + q, {method:"POST", headers:{Authorization:"Token " + key, "Content-Type":"audio/wav"}, body:wav.blob, signal});
   const best = (await voiceReply(res)).results?.channels?.[0]?.alternatives?.[0];
   return best?.words?.length ? splitByLoudness(best.words, wav.pcm) : {text:(best?.transcript || "").trim(), left:""};
 }
@@ -6900,6 +6902,30 @@ function askedWith(r) {
 }
 const understand = (heard, names, s, r) => r.kind === "night" ? askModel("night_rundown", NIGHT, NIGHT_SCHEMA, heard, names, s, askedWith(r)) : askModel("morning_rundown", UNDERSTAND, UNDERSTAND_SCHEMA, heard, names, s, askedWith(r));
 const sortTalk = (heard, names, s, date, ask) => askModel("journal_entries", SORT, sortSchema(), heard, names, s, askedWith({kind:"day", date, ask}));
+// Someone opens a rundown or taps the mic: the computer at home gets ready, so the tags can be there while they talk and the sorting is quick afterwards.
+// Said again as long as they talk. The mailbox only hears that this phone is about to need it.
+const soonAtHome = (ears, over) => askMailbox("/soon", {box:DB.get("home").box, ears, over}).catch(() => ({}));
+async function wakeHome(r) {
+  const deepgram = !!voiceSettings().deepgramKey, tags = !["day", "note", "draft"].includes(r.kind);
+  if(!tags && (!deepgram || r.kind !== "day")) return; // without Deepgram that computer listens first, and that needs the room the sorting would take
+  while(!r.over) {
+    const out = await soonAtHome(tags && !deepgram);
+    r.homeUp = !!out.up;
+    for(let n = out.up ? 20 : out.home === "free" ? 1 : 15; n && !r.over && r.homeUp === !!out.up; n--) await rest(out.up ? 2000 : 1000);
+  }
+  soonAtHome(false, true); // that computer can let go again
+}
+// One answer, while they are still talking. The mailbox passes it on right away and keeps nothing. When that computer is off, in use or still starting, nothing is sent at all.
+async function tagsAtHome(r, sound, s, asked, toCome, signal) {
+  if(!r.homeUp) return null;
+  const f = {question:asked, still_to_come:toCome, names:knownNames(s)};
+  if(s.deepgramKey) f.text = (await hearDeepgram(sound, f.names, s.deepgramKey, signal)).text;
+  else if(sound.pcm.length < 60 * 16000) f.sound = btoa(Array.from(new Uint8Array(await sound.blob.arrayBuffer()), b => String.fromCharCode(b)).join(""));
+  if(!f.text && !f.sound || signal.aborted) return null;
+  const {box} = DB.get("home"), id = packed(crypto.getRandomValues(new Uint8Array(24))), out = await askMailbox("/tags", {box, id, body:await lockFor("tags " + box + " " + id, f)});
+  if(out.said !== "answer") { r.homeUp = false; return null; }
+  const c = await unlockFrom("tagged " + box + " " + id, out.body); return c.caught ? c : null;
+}
 const askModel = (name, system, schema, heard, names, s, extra) => atHome() ? askHome(homeFacts(name, heard, names, extra)) : askGroq("openai/gpt-oss-120b", "medium", name, system, schema, {
   about_the_writer:s.about || "Nothing given", names_and_words:names, their_world:worldForModel(), ...extra,
   transcripts:heard.map(({service, text}) => ({service, text})),
@@ -7227,10 +7253,11 @@ async function catchAnswer(r, quiet, asked, toCome, signal) {
   const sound = r.ctx.createBuffer(1, length, rate), out = sound.getChannelData(0);
   r.tape.forEach((part, i) => { const left = length - i * 4096; if(left > 0) out.set(left < 4096 ? part.subarray(0, left) : part, i * 4096); });
   try {
-    const names = knownNames(s), {text} = await hearGroq(await wavOf(sound), names, s.groqKey, "whisper-large-v3", signal);
+    const names = knownNames(s), ids = toCome.map(q => q[2]), one = ([q, more]) => [q, more].filter(Boolean).join(" ");
+    const home = atHome() && await tagsAtHome(r, await wavOf(sound), s, one(asked), toCome.map(q => ({id:q[2], question:one(q)})), signal); if(atHome() && (!home || isRaw(home.text))) return nothing; // nothing heavy ever becomes a tag
+    const {text} = home || await hearGroq(await wavOf(sound), names, s.groqKey, "whisper-large-v3", signal);
     if(!text) return nothing;
-    const ids = toCome.map(q => q[2]);
-    const c = await askGroq("openai/gpt-oss-20b", "low", "caught", CATCH, strictObject({caught:{type:"array", items:TEXT}, answered:{type:"array", items:oneOf([...ids, "none"])}, sleep:level("sleep"), mood:level("mood"), energy:level("energy")}), {
+    const c = home || await askGroq("openai/gpt-oss-20b", "low", "caught", CATCH, strictObject({caught:{type:"array", items:TEXT}, answered:{type:"array", items:oneOf([...ids, "none"])}, sleep:level("sleep"), mood:level("mood"), energy:level("energy")}), {
       question:asked.slice(0, 2).filter(Boolean).join(" "), still_to_come:toCome.map(([q, more, id]) => ({id, question:[q, more].filter(Boolean).join(" ")})),
       names_and_words:names, transcript:text,
     }, s.groqKey, signal);
@@ -7238,7 +7265,7 @@ async function catchAnswer(r, quiet, asked, toCome, signal) {
     return {caught, answered:c.answered.filter(x => ids.includes(x)),
       felt:raw ? {} : Object.fromEntries(["sleep","mood","energy"].map(k => [k, LEVELS[k].indexOf(c[k])]).filter(([, i]) => i >= 0))};
   } catch(e) {
-    if(e.name !== "AbortError") r.reads = 15; // offline, over the limit or a refused key: stop trying for this recording
+    if(e.name !== "AbortError" && !atHome()) r.reads = 15; // offline, over the limit or a refused key: stop trying for this recording
     return nothing;
   }
 }
@@ -7916,6 +7943,7 @@ function openTalk(kind, date, enter, guest) { // `guest`: {who, what, line}, who
   if(state.dayDate !== date && enter !== "drag") { state.dayDate = date; initDay(); render(); }
   Object.assign(voice, {kind, date});
   if(voice.mode === "idle") Object.assign(voice, {problem:"", ask:null});
+  if(kind !== "day" && atHome()) soonAtHome(!voiceSettings().deepgramKey);
   const canvas = h("canvas", {width:600, height:600});
   const screen = h("div", {className:"talk " + kind + (enter === "open" ? " hello" : kind !== "day" && !enter ? " rise" : "") + (guest ? " has-guest" : ""), role:"region", "aria-label":"Talk"},
     h("div", {className:"talk-face"},
@@ -8461,8 +8489,9 @@ function renderNoteTalk(changed) {
 const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
   ...(atHome() ? [
     ["When you talk", voiceSettings().deepgramKey ? "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to Deepgram to be turned into text. If Deepgram can't, your phone locks the recording and sends it to the computer at home instead." : "Your phone locks the recording and sends it to the computer at home, with the names you gave Jiya. That computer writes it down."],
+    ["During a rundown", "Each answer also goes " + (voiceSettings().deepgramKey ? "to Deepgram by itself when you pause, and its text, locked, to the computer at home" : "to the computer at home by itself when you pause, locked") + ", so Jiya can show what it caught. Only when that computer is ready for it, and the mailbox passes it on without keeping it."],
     ["To sort it", "The text, the names in Your world with who they are to you, that morning's intent for the night rundown and the few things Jiya wants to ask you about later go to the computer at home, and nothing goes to Groq. Your phone locks them first. That computer sorts them and doesn't keep or show them. The same goes for anything you type and choose to have sorted."],
-    ["On the way", "A mailbox at Cloudflare passes it on. It knows when something comes and about how much, and can't hear or read it. It lets go of a recording as soon as it is written down, and of everything after two weeks."],
+    ["On the way", "A mailbox at Cloudflare passes it on. It knows when you open a rundown or start talking, when something comes and about how much, and can't hear or read it. It lets go of a recording as soon as it is written down, and of everything after two weeks."],
     ["When that computer is off or in use", (voiceSettings().deepgramKey ? "Your words are already in your journal and only the sorting waits. If a recording has to wait too, it" : "The recording") + " stays on this phone and, locked, in that mailbox. It isn't in your backup until it is written down."],
     CONFIG.feedbackTo ? ["Feedback you say out loud", "It takes the same way, only to be written down, without any names."] : null,
     ["To get to know you", "While sorting, that computer also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go there to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
