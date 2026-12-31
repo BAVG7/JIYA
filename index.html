@@ -1090,6 +1090,8 @@ const CONFIG = {
   page: "index", // the name of this file
   sender: "https://jiya-hello.bavg7.workers.dev", // where the notifications come from. Empty: there is no page for them in Settings
   keeper: "https://jiya-keeper.bavg7.workers.dev", // keeps the Google sign-in alive (see keeper/). Empty, or not ready: Google asks again about every hour
+  mailbox: "", // where a phone leaves locked letters for the computer at home that sorts them. Empty: Groq does it, and there is no switch for it in Settings
+  homeKey: "", // the open half of that computer's key. It may be public: it only locks
 };
 const VOICE_SETUP_VIEW = "sync"; // the tab with the voice keys
 
@@ -3199,7 +3201,7 @@ const allIsles = (isOn, pick) => [...getAllCategories()].sort((a, b) => (ISLES.i
   show(); return isle;
 });
 function renderWriting(modal) {
-  const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = voiceSettings().groqKey;
+  const form = state.modal, step = form.step || "words", said = () => state.modalDraft.trim(), key = canSort(voiceSettings());
   if(form.sent) { modal.classList.add("steps", "writing"); modal.addEventListener("click", () => form.skip?.()); modal.append(writeLight(form, () => 36), form.met ? "" : h("p", {className:"write-saved" + (form.kind === "goal" ? " up" : form.brief ? " brief" : ""), role:"status"}, form.sent)); return; }
   const go = to => { if(state.modal !== form) return; keepTyped(); form.step = to; form.enter = true; render(); if(to === "words") document.querySelector(".writing textarea")?.focus(); };
   const page = writePage(modal, form, step === "words" ? null : () => { form.rgb = step === "what" ? null : form.rgb; go(step === "what" ? "words" : step === "time" ? "when" : "what"); });
@@ -6889,7 +6891,7 @@ function understand(heard, names, s, r) {
   return askModel("morning_rundown", UNDERSTAND, UNDERSTAND_SCHEMA, heard, names, s, {...threads(r.date), ...(at ? {night_rundown_at:clockOf(at)} : {})});
 }
 const sortTalk = (heard, names, s, date, ask) => askModel("journal_entries", SORT, sortSchema(), heard, names, s, {...threads(date), ...(ask ? {answering:{question:ask.question, about:ask.about}} : {})});
-const askModel = (name, system, schema, heard, names, s, extra) => askGroq("openai/gpt-oss-120b", "medium", name, system, schema, {
+const askModel = (name, system, schema, heard, names, s, extra) => atHome() ? askHome(homeFacts(name, heard, names, extra)) : askGroq("openai/gpt-oss-120b", "medium", name, system, schema, {
   about_the_writer:s.about || "Nothing given", names_and_words:names, their_world:worldForModel(), ...extra,
   transcripts:heard.map(({service, text}) => ({service, text})),
   other_voices:heard.map(x => x.left).filter(Boolean).join(" "),
@@ -6908,6 +6910,93 @@ async function askGroq(model, effort, name, system, schema, facts, key, signal) 
   return JSON.parse(choice.message.content);
 }
 
+// ─── Sorted at home ───
+// Sorting can also be done by a computer at home, with a model of its own, so what was said doesn't have to go to Groq for that.
+// The phone locks the words with a key only that computer has and leaves them in a mailbox at Cloudflare, which can't open them. The answer comes back locked for only this phone.
+// That computer may be off or in use. Then the words simply wait here, in the journal itself, for as long as it takes. A letter that got lost is written again.
+// "home" is {on, box, key, open, state, code}. `state`: asking, in, no, full, or out: it was in and isn't anymore. Then the words wait too, and don't go to Groq after all. It holds this phone's own key, so it is never in the backup. A computer lets a phone in once, by hand.
+const HOME_WAIT = 45000, HOME_DAYS = 30, HOME_LOOK = 20;
+const atHome = () => !!CONFIG.mailbox && ["in", "out"].includes(DB.get("home").state), canSort = s => atHome() || !!s.groqKey;
+const canSortDay = date => atHome() ? date <= today() && daysBetween(date, today()) <= HOME_DAYS : isDateEditable(date);
+const packed = bytes => { let t = ""; bytes.forEach(b => { t += String.fromCharCode(b); }); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const printOf = async bytes => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+async function homeKey(salt, about, what) {
+  const c = crypto.subtle, curve = {name:"ECDH", namedCurve:"P-256"}, mine = await c.importKey("jwk", DB.get("home").key, curve, false, ["deriveBits"]), theirs = await c.importKey("raw", toBytes(CONFIG.homeKey), curve, false, []);
+  const both = await c.importKey("raw", await c.deriveBits({name:"ECDH", public:theirs}, mine, 256), "HKDF", false, ["deriveKey"]);
+  return c.deriveKey({name:"HKDF", hash:"SHA-256", salt, info:new TextEncoder().encode(about)}, both, {name:"AES-GCM", length:256}, false, [what]);
+}
+async function lockFor(about, data) {
+  const text = new TextEncoder().encode(JSON.stringify(data)), even = new Uint8Array(Math.ceil(text.length / 1024) * 1024).fill(32); even.set(text); // filled up with spaces, so the size says little
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), shut = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, await homeKey(salt, about, "encrypt"), even)), out = new Uint8Array(28 + shut.length);
+  out.set(salt); out.set(iv, 16); out.set(shut, 28); return packed(out);
+}
+async function unlockFrom(about, sealed) {
+  const b = toBytes(sealed); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(16, 28)}, await homeKey(b.slice(0, 16), about, "decrypt"), b.slice(28))));
+}
+async function askMailbox(path, data) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const res = await fetch(CONFIG.mailbox + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data), signal:stop.signal}), out = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error("The mailbox had a problem."); return out;
+  } catch(e) { throw Object.assign(e, {net:true}); } finally { clearTimeout(timer); }
+}
+// The same words always make the same letter, so asking again finds the answer instead of asking twice.
+async function askHome(f) {
+  const home = DB.get("home"), id = packed((await printOf(new TextEncoder().encode(home.key.d + JSON.stringify([f.kind, f.today, f.transcripts, f.answering])))).slice(0, 24)), me = {box:home.box, id}, about = home.box + " " + id, until = Date.now() + HOME_WAIT;
+  let out = await askMailbox("/letter", me);
+  if(out.said === "new") out = await askMailbox("/letter", {...me, body:await lockFor("letter " + about, f)});
+  for(;;) {
+    if(out.said === "answer") {
+      let said; try { said = await unlockFrom("answer " + about, out.body); } catch(e) { said = {}; }
+      setTimeout(() => askMailbox("/got", me).catch(() => {}), said.answer ? 8000 : 0); // after it was saved here
+      if(said.answer) return said.answer;
+      throw Object.assign(new Error("It couldn't be sorted at home."), {stuck:true});
+    }
+    if(out.said === "no") { if(DB.get("home").box === home.box) DB.set("home", {...home, state:"out"}); throw Object.assign(new Error("Not let in anymore."), {out:true}); }
+    if(out.home !== "free" || Date.now() > until || document.hidden) throw Object.assign(new Error("Later."), {home:true});
+    await rest(2000); out = await askMailbox("/letter", me);
+  }
+}
+const homeFacts = (name, heard, names, extra) => ({kind:{morning_rundown:"morning", night_rundown:"night"}[name] || "day", today:extra.today, transcripts:heard.map(({service, text}) => ({service, text})), typed:heard.every(x => x.service === "typed"),
+  other:heard.map(x => x.left).filter(Boolean).join(" "), names, world:worldForModel(), open_threads:extra.open_threads || [], asks_later:comesBack(), knows_me:knowsMe(), answering:!!extra.answering, morning_intent:extra.morning_intent || "",
+  areas:getAllCategories().map(c => c.label), parts:CATS, kinds:KINDS.map(k => k.label), places:WHERE_OPTIONS.map(o => o.label), company:WITH_OPTIONS.map(o => o.label)});
+// Asks to be let in, and later whether someone said yes. Both screens show the same six numbers.
+async function joinHome() {
+  let home = DB.get("home");
+  if(!home.box) {
+    const pair = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveBits"]), open = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)), theirs = toBytes(CONFIG.homeKey), two = new Uint8Array(open.length + theirs.length); two.set(open); two.set(theirs, open.length);
+    const n = (await printOf(two)).slice(0, 6).reduce((a, b) => a * 256 + b, 0) % 1000000;
+    home = {on:true, box:packed(crypto.getRandomValues(new Uint8Array(24))), key:await crypto.subtle.exportKey("jwk", pair.privateKey), open:packed(open), code:String(n).padStart(6, "0"), state:"asking"};
+    if(!DB.set("home", home)) return;
+  }
+  const {said} = await askMailbox("/join", {box:home.box, open:home.open, hello:await lockFor("hello " + home.box, {name:callMe()})}), now = DB.get("home"); if(now.box !== home.box) return;
+  if(said !== now.state) DB.set("home", {...now, state:said});
+  if(said === "in" && home.state !== "in") carryOn(true);
+}
+function leaveHome() { const {box} = DB.get("home"); DB.set("home", {}); if(box) askMailbox("/leave", {box}).catch(() => {}); }
+function homeRow() {
+  if(!CONFIG.mailbox) return null;
+  const small = h("small", {role:"status"}), flip = h("button", {className:"onoff", role:"switch", "aria-label":"Sort at home", onClick:() => { if(DB.get("home").on) leaveHome(); else { DB.set("home", {on:true}); look(); } fill(); }}, h("i"));
+  let trouble = false, timer = 0;
+  const fill = () => { const home = DB.get("home"), code = home.code; flip.setAttribute("aria-checked", String(!!home.on));
+    small.textContent = !home.on ? "On the computer at home, instead of at Groq" : home.state === "in" ? "Connected. When that computer is off or in use, your words wait here" : trouble ? "I couldn't reach it. I'll keep trying while this page is open"
+      : ["no", "full", "out"].includes(home.state) ? "That computer didn't let this phone in. Turn this off and on to ask again" : code ? "Now say yes on that computer, if it shows " + code.slice(0, 3) + " " + code.slice(3) : "Asking…"; };
+  const look = async () => { clearTimeout(timer); const was = DB.get("home").state; if(!DB.get("home").on || ["in", "no", "full", "out"].includes(was)) return; try { await joinHome(); trouble = false; } catch(e) { trouble = true; } fill(); if(row.isConnected) timer = setTimeout(look, 3000); };
+  const row = h("div", {className:"set-row home-row"}, h("span", null, "Sort at home", small), flip); fill(); setTimeout(look); return row;
+}
+// Something was sorted while nobody was looking at it. What is left to answer, such as a goal, waits until they are back. Only on this phone.
+function keepSorted(out) {
+  const old = DB.get("sorted"), same = old.date === out.date, plus = (a, b) => [...(same && a || []), ...b];
+  DB.set("sorted", {date:out.date, ids:plus(old.ids, out.ids), talks:plus(old.talks, out.talks), people:plus(old.people, out.people), goals:plus(old.goals, out.goals)}); offerSorted();
+}
+function offerSorted() {
+  const s = DB.get("sorted"); if(!s.date) return;
+  const found = (state.days[s.date]?.moments || []).filter(m => s.ids.includes(m.id)); if(!found.length || daysBetween(s.date, today()) > 1) return DB.set("sorted", {});
+  if(state.modal || voice.mode !== "idle" || voice.result || document.querySelector(".talk:not(.leaving),.see-saved")) return;
+  const el = h("button", {className:"see-saved", onClick:() => { el.remove(); if(voice.mode !== "idle") return; const now = DB.get("sorted"); DB.set("sorted", {}); voice.result = {...now, sorted:true, met:true, enter:true, question:"", back:""}; openTalk("day", now.date, "slide"); }}, ico("check"), h("span", null, h("b", null, "What you said earlier is sorted"), "Tap to see it"));
+  document.body.append(el); setTimeout(() => { el.classList.add("gone"); setTimeout(() => el.remove(), 500); }, 15000);
+}
+
 // ─── When tidying up doesn't work right away ───
 // The words are safe by then. A short hiccup gets two more tries, and Groq's limit for a minute is waited out once.
 // Whatever is left after that is said in plain words (`why` on the talk), next to a button that tries again with the words that were kept.
@@ -6920,9 +7009,12 @@ const WHY_NOT = {
   none:"Tidying up needs a key from Groq. You can add it in Settings, Voice.",
   long:"That was too much to tidy up in one go.",
   trouble:"Groq, which helps me tidy up, had a problem.",
+  home:"Your words are safe. I'll sort them as soon as the computer at home is free.",
+  out:"The computer at home doesn't let this phone in anymore. You can ask again in Settings, Voice.",
+  stuck:"I couldn't sort this one.",
 };
-const whyNot = e => e.long ? "long" : e.key ? "key" : e.day ? "day" : e.full ? "busy" : e.net ? "net" : "trouble";
-const canTryAgain = why => why !== "long" && why !== "none";
+const whyNot = e => e.home ? "home" : e.out ? "out" : e.stuck ? "stuck" : e.long ? "long" : e.key ? "key" : e.day ? "day" : e.full ? "busy" : e.net ? "net" : "trouble";
+const canTryAgain = why => why !== "long" && !["none", "home", "out"].includes(why);
 // `say` gets the break while it lasts and null when it is over, so the page can show it.
 async function tidyUp(ask, say) {
   let rested = false;
@@ -6954,14 +7046,14 @@ const pauseSays = p => { const left = (p.until - Date.now()) / 1000; return "It 
 const retrying = {at:"", pause:null}; // which talk is being tidied right now
 async function tidyAgain(kind, date, at) {
   const find = () => (state.days[date]?.[kind]?.talks || []).find(t => t.at === at), s = voiceSettings(), first = find();
-  if(!first || first.tidied || retrying.at || !isDateEditable(date)) return;
-  const say = p => { retrying.pause = p; document.querySelectorAll(".tidy-note").forEach(el => el.fill()); };
-  let c = null, why = s.groqKey ? "" : "none";
+  if(!first || first.tidied || retrying.at || !canSortDay(date)) return;
+  const say = p => { if(atHome() && p === null && retrying.at) return; retrying.pause = p; document.querySelectorAll(".tidy-note").forEach(el => el.fill()); };
+  let c = null, why = canSort(s) ? "" : "none";
   retrying.at = at; say(null);
-  if(s.groqKey) try { c = await tidyUp(() => understand(first.heard, knownNames(s), s, {kind, date, at}), say); } catch(e) { why = whyNot(e); }
+  if(canSort(s)) try { c = await tidyUp(() => understand(first.heard, knownNames(s), s, {kind, date, at}), say); } catch(e) { why = whyNot(e); }
   retrying.at = ""; retrying.pause = null;
   const m = state.days[date]?.[kind], talk = find(), form = state.modal?.type === kind && state.dayDate === date ? state.modal : null;
-  if(!talk) return;
+  if(!talk || !c && why === talk.why) return atHome() ? null : say(null);
   if(!c) { talk.why = why; saveDay(date); say(null); return; }
   const undo = JSON.stringify(m), plain = talk.heard[talk.heard.length - 1].text, box = document.activeElement, typing = !!form && !!box?.matches?.(".modal textarea") && !!box.value.trim(); // an empty box may fill in
   const filled = (kind === "night" ? fromNight : fromMorning)(c), text = c.text.trim() || plain, at0 = m.talks.indexOf(talk);
@@ -6981,14 +7073,14 @@ async function tidyAgain(kind, date, at) {
 // The same for something said during the day. It takes the place of the entry that couldn't be sorted, unless they did that themselves by now.
 async function sortAgain(r, at) {
   const find = () => (state.days[r.date]?.talks || []).find(t => t.at === at), raw = () => { const t = find(); return t && state.days[r.date].moments.find(m => t.ids.includes(m.id) && m.unsorted); };
-  const s = voiceSettings(), first = raw(), kept = find(); if(!first || retrying.at || !isDateEditable(r.date)) return;
+  const s = voiceSettings(), first = raw(), kept = find(); if(!first || retrying.at || !canSortDay(r.date)) return;
   const said = first.text, plain = kept.heard[kept.heard.length - 1].text, heard = said === plain ? kept.heard : [{service:"typed", text:said, left:""}], ask = first.answerTo ? {question:first.answerTo, about:""} : null;
-  const say = p => { retrying.pause = p; if(voice.result === r) updateTalk(); };
-  let c = null, why = s.groqKey ? "" : "none";
+  const say = p => { if(atHome() && p === null && retrying.at) return; retrying.pause = p; if(voice.result === r) updateTalk(); };
+  let c = null, why = canSort(s) ? "" : "none";
   retrying.at = at; say(null);
-  if(s.groqKey) try { c = await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, ask), say); } catch(e) { why = whyNot(e); }
+  if(canSort(s)) try { c = await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, ask), say); } catch(e) { why = whyNot(e); }
   retrying.at = ""; retrying.pause = null;
-  const m = raw(), day = state.days[r.date];
+  const m = raw(), day = state.days[r.date]; if(!c && why === find()?.why) return atHome() ? null : say(null);
   if(m && m.text === said && entryOpen?.id !== m.id && state.modal?.id !== m.id) {
     if(!c || !c.entries.some(e => e.text.trim())) { find().why = why || "trouble"; saveDay(r.date); }
     else {
@@ -6999,6 +7091,7 @@ async function sortAgain(r, at) {
         now.moments.splice(place, 0, ...now.moments.splice(-out.ids.length)); now.talks.sort((a, b) => a.at < b.at ? -1 : 1); saveDay(r.date);
         Object.assign(r, {ids:r.ids.flatMap(id => id === m.id ? out.ids : [id]), people:[...r.people, ...out.people], goals:[...r.goals, ...out.goals], question:r.question || out.question, at:undefined, enter:true});
         r.sorted = !now.moments.some(x => r.ids.includes(x.id) && x.unsorted);
+        if(voice.result !== r && !IN_CRISIS.test(said)) keepSorted(out); // they are not looking at it
       } catch(e) { state.days[r.date] = JSON.parse(undo); saveDay(r.date); toast(e.message); }
       if(state.dayDate === r.date) initDay();
     }
@@ -7009,12 +7102,12 @@ async function sortAgain(r, at) {
 // ─── And then it goes on by itself ───
 // Nobody should have to tap for that. While the journal is open it tries again after a while, a little later each time, and once more when it is opened again.
 // It uses the kept words, just like "Try again", so what someone picked, typed or sorted since then stays theirs. Talking always goes first.
-const CARRY_ON = [75, 120, 240, 480], carrying = {timer:0, tries:0}; // seconds
-const carries = why => ["busy", "net", "trouble"].includes(why), carriesOn = why => carries(why) && carrying.tries < CARRY_ON.length;
+const CARRY_ON = [75, 120, 240, 480], carrying = {timer:0, tries:0, turn:0}; // seconds
+const carries = why => atHome() ? !!why && why !== "stuck" : ["busy", "net", "trouble", "home", "out"].includes(why), carriesOn = why => carries(why) && (atHome() || carrying.tries < CARRY_ON.length);
 function stuckTalks() {
   const now = today(), plain = t => t.heard[t.heard.length - 1].text;
   const can = t => !t.tidied && t.heard?.length && (carries(t.why) || t.why === "day" && dateKey(new Date(t.at)) < now);
-  return [0, -1, -2].flatMap(n => { const date = addDays(now, n), d = state.days[date]; return !d ? [] : [
+  return Array.from({length:atHome() ? HOME_DAYS + 1 : 3}, (_, n) => -n).flatMap(n => { const date = addDays(now, n), d = state.days[date]; return !d ? [] : [
     ...["morning", "night"].flatMap(kind => (d[kind]?.talks || []).filter(t => can(t) && (d[kind].text || "").includes(plain(t))).map(t => ({at:t.at, again:() => tidyAgain(kind, date, t.at)}))),
     ...(d.talks || []).filter(t => can(t) && !IN_CRISIS.test(plain(t)) && (d.moments || []).some(m => t.ids.includes(m.id) && m.unsorted)).map(t => ({at:t.at, page:true, again:() => {
       const r = voice.result; return sortAgain(r?.talks?.includes(t.at) ? r : {date, ids:[...t.ids], talks:[t.at], people:[], goals:[], question:""}, t.at); }}))]; });
@@ -7023,18 +7116,18 @@ function stuckTalks() {
 function carryOn(fresh) {
   if(fresh) carrying.tries = 0; else if(carrying.timer) return;
   clearTimeout(carrying.timer); carrying.timer = 0;
-  if(!voiceSettings().groqKey || carrying.tries >= CARRY_ON.length || !stuckTalks().length) return;
+  if(!canSort(voiceSettings()) || !atHome() && carrying.tries >= CARRY_ON.length || !stuckTalks().length) return;
   const later = seconds => { carrying.timer = setTimeout(go, seconds * 1000); };
   const go = async () => {
     carrying.timer = 0;
     if(document.hidden || navigator.onLine === false) return; // it goes on when the journal is back
-    const t = stuckTalks()[0]; if(!t) return;
+    const all = stuckTalks(), t = all[atHome() ? carrying.turn++ % all.length : 0]; if(!t) return; // at home they all get their turn, because one can wait there for days
     if(voice.mode !== "idle" || retrying.at || t.page && (state.modal || entryOpen)) return later(20); // never under someone's hands
     carrying.tries++; await t.again();
     if(!stuckTalks().some(x => x.at === t.at)) carrying.tries = 0;
     carryOn();
   };
-  later(fresh ? 3 : CARRY_ON[carrying.tries]);
+  later(fresh ? 3 : atHome() ? HOME_LOOK : CARRY_ON[carrying.tries]);
 }
 
 // ─── Catching answers while they talk ───
@@ -7346,7 +7439,7 @@ function saveEntries(r, heard, c, why) {
   keepLoops(r, c, talk.ids, moments.map(m => m.text).join(" "));
   if(sorted) keepMe((c.about_me || []).map(x => ({text:x.text, from:[moments[entries.indexOf(c.entries[x.entry - 1])]].filter(m => m && !isRaw(m.text)).map(m => ({date:r.date, id:m.id}))})));
   const known = [state.dG[today()], state.wG[weekOf(today())], state.mG[monthOf(today())]].flatMap(x => x || []).map(g => sameName(g.text));
-  const goals = sorted && r.date === today() ? c.goals.filter(g => g.text.trim() && !known.includes(sameName(g.text))).map(g => ({text:g.text.trim(), when:g.when, area:getAllCategories().find(x => x.label === g.area)?.id})) : [];
+  const goals = sorted && r.date >= addDays(today(), -1) ? c.goals.filter(g => g.text.trim() && (r.date === today() || !/\b(today|tonight|tomorrow)\b/i.test(g.text)) && !known.includes(sameName(g.text))).map(g => ({text:g.text.trim(), when:g.when, area:getAllCategories().find(x => x.label === g.area)?.id})) : [];
   const back = state.loops.find(l => ["answered", "told"].includes(l.done) && l.answer?.at === r.at)?.id || "";
   return {date:r.date, ids:talk.ids, talks:[talk.at], sorted, people, goals, back, question:sorted && !r.ask && !people.length ? c.question.trim() : ""};
 }
@@ -7363,7 +7456,8 @@ async function sortTyped(text) {
   voice.mode = "working"; voice.problem = ""; updateTalk();
   try {
     const heard = [{service:"typed", text, left:""}];
-    const out = saveEntries(r, heard, await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, r.ask), p => { voice.pause = p; updateTalk(); }));
+    let c = null, why = ""; try { c = await tidyUp(() => sortTalk(heard, knownNames(s), s, r.date, r.ask), p => { voice.pause = p; updateTalk(); }); } catch(e) { why = whyNot(e); if(!["home", "out"].includes(why)) throw e; }
+    const out = saveEntries(r, heard, c, why); if(why) carryOn(); // the computer at home is busy: saved now, sorted later
     DB.set("drafts", (({any, ...rest}) => rest)(DB.get("drafts")));
     addResult(out);
   } catch(e) {
@@ -7478,9 +7572,9 @@ function drawResult() {
       button("Answer", () => { voice.ask = {question:r.question, about:found.map(m => m.text).join("\n")}; r.question = ""; startTalking(); }),
       button("Skip", () => { r.question = ""; drawResult(); }));
   }
-  const stuck = crisis || r.sorted ? null : (day?.talks || []).find(t => r.talks.includes(t.at) && t.why && found.some(m => m.unsorted && t.ids.includes(m.id))), busy = stuck && retrying.at === stuck.at;
+  const stuck = crisis || r.sorted ? null : (day?.talks || []).find(t => r.talks.includes(t.at) && t.why && found.some(m => m.unsorted && t.ids.includes(m.id))), busy = stuck && stuck.why !== "home" && retrying.at === stuck.at;
   show(h("h2", null, crisis ? CARE.see : "Saved"),
-    h("p", {className:"ask-hint" + (crisis ? " care" : ""), role:"status"}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : busy ? retrying.pause ? "A short break. " + pauseSays(retrying.pause) : "Sorting it…" : stuck ? WHY_NOT[stuck.why] + " Your words are safe" + (carriesOn(stuck.why) ? ", and I'll go on by myself." : ".") : "I couldn't sort this one. What is it?"),
+    h("p", {className:"ask-hint" + (crisis ? " care" : ""), role:"status"}, crisis ? CARE.next : r.sorted ? "Tap anything to change it" : busy ? retrying.pause ? "A short break. " + pauseSays(retrying.pause) : "Sorting it…" : stuck?.why === "home" ? WHY_NOT.home : stuck ? WHY_NOT[stuck.why] + " Your words are safe" + (carriesOn(stuck.why) ? ", and I'll go on by myself." : ".") : "I couldn't sort this one. What is it?"),
     stuck && !busy && canTryAgain(stuck.why) ? button("Try again", () => sortAgain(r, stuck.at), "btn-ghost try-again") : null,
     found.length ? row : null, found.length > 1 ? h("div", {className:"saved-dots", role:"img", "aria-label":found.length + " things were saved. Swipe to see them."}, ...dots) : null, ask,
     button("Done", done, "btn-next talk-done"));
@@ -7513,8 +7607,8 @@ async function writeDown(r) {
   }
   if(r.kind === "draft") { keepWords(heard[heard.length - 1].text); await dropRecording(r); return; }
   if(r.kind === "note") { keepNote(heard[heard.length - 1].text); await dropRecording(r); return; }
-  let c = null, why = s.groqKey ? "" : "none";
-  if(s.groqKey) try { c = await tidyUp(() => r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r), p => { voice.pause = p; updateTalk(); }); } catch(e) { why = whyNot(e); }
+  let c = null, why = canSort(s) ? "" : "none";
+  if(canSort(s)) try { c = await tidyUp(() => r.kind === "day" ? sortTalk(heard, names, s, r.date, r.ask) : understand(heard, names, s, r), p => { voice.pause = p; updateTalk(); }); } catch(e) { why = whyNot(e); }
   const talk = (r.kind === "day" ? saveEntries : saveTalk)(r, heard, c, why);
   if(why) carryOn();
   await dropRecording(r);
@@ -7770,7 +7864,7 @@ function openTalk(kind, date, enter, guest) { // `guest`: {who, what, line}, who
 function closeTalk(now) {
   const screen = document.querySelector(".talk:not(.leaving)");
   if(!screen || voice.mode === "recording" || voice.mode === "starting") return;
-  skipRundown();
+  skipRundown(); setTimeout(offerSorted, 1500);
   const r = voice.result, left = !now && r && !r.met && voice.mode === "idle" ? (state.days[r.date]?.moments || []).filter(m => r.ids.includes(m.id)) : []; // they went to the journal without tapping Done
   voice.result = null;
   if(now) { screen.remove(); return; }
@@ -8183,15 +8277,15 @@ function renderTalkNotes(m) {
   if(!last) return wrap;
   // Still raw: why, and one tap to try again. Later on it only shows while the words are the way they were heard.
   const raw = [...talks].reverse().find(t => !t.tidied && t.heard?.length), plain = raw && raw.heard[raw.heard.length - 1].text;
-  const offer = raw && isDateEditable(date) && canTryAgain(raw.why) && ((m.text || "").includes(plain) || fresh && raw === last);
+  const offer = raw && isDateEditable(date) && (canTryAgain(raw.why) || raw.why === "home") && ((m.text || "").includes(plain) || fresh && raw === last);
   if(fresh || offer) {
     const says = h("div", {role:"status"}), note = h("div", {className:"tidy-note"}, says);
     note.fill = () => {
-      const busy = !!raw && retrying.at === raw.at;
+      const busy = !!raw && raw.why !== "home" && retrying.at === raw.at;
       says.textContent = busy ? retrying.pause ? "A short break. " + pauseSays(retrying.pause) : "Tidying it up…"
         : last.tidied && !offer ? "Here's what I wrote down. Change anything that's off."
-        : (fresh ? "Here's what I heard. " : "") + (WHY_NOT[raw?.why] || "I couldn't tidy this up yet.") + (offer && carriesOn(raw.why) ? " I'll go on by myself, so you don't have to wait." : "");
-      note.replaceChildren(says, ...(offer && !busy ? [h("button", {className:"btn btn-ghost", onClick:() => tidyAgain(kind, date, raw.at)}, "Try again")] : []));
+        : (fresh ? "Here's what I heard. " : "") + (WHY_NOT[raw?.why] || "I couldn't tidy this up yet.") + (offer && raw.why !== "home" && carriesOn(raw.why) ? " I'll go on by myself, so you don't have to wait." : "");
+      note.replaceChildren(says, ...(offer && !busy && raw.why !== "home" ? [h("button", {className:"btn btn-ghost", onClick:() => tidyAgain(kind, date, raw.at)}, "Try again")] : []));
     };
     note.fill(); wrap.appendChild(note);
   }
@@ -8276,9 +8370,10 @@ function renderNoteTalk(changed) {
 const whatGetsSent = () => h("div", {className:"set-sends"}, ...[
   ["When you talk", "The recording, the names you gave Jiya on the voice page and the names you confirmed in Your world go to " + (TEEN ? "Groq" : "Groq and Deepgram") + " to be turned into text."],
   ["During a rundown", "Each answer also goes to Groq by itself when you pause, so Jiya can show what it caught."],
-  ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
+  atHome() ? ["To sort it", "The text, the names in Your world with who they are to you, that morning's intent for the night rundown and the few things Jiya wants to ask you about later go to the computer at home, and not to Groq. Your phone locks them first. A mailbox at Cloudflare passes them on: it knows when and about how much, and can't read a word. That computer sorts them and doesn't keep or show them. The same goes for anything you type and choose to have sorted."]
+    : ["To sort it", "The text, what you write about yourself, and the names in Your world with who they are to you then go to Groq to be tidied up and sorted, along with that morning's intent for the night rundown and the few things Jiya wants to ask you about later, so she knows what you already answered. So does anything you type and choose to have sorted."],
   CONFIG.feedbackTo ? ["Feedback you say out loud", "It goes to the same two services only to be written down, without any names."] : null,
-  ["To get to know you", "While sorting, Groq also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
+  ["To get to know you", "While sorting, " + (atHome() ? "that computer" : "Groq") + " also notes what your words say about you. The notes stay on this device and in your own backup. Now and then the notes, and what you write about yourself, go to Groq to become the sentences on your page in Your world. Your earlier entries are only sent if you tap the button there and say yes, without the ones that sound heavy."],
   ["Is it kept?", TEEN ? "Whoever gave you the key can turn on Zero Data Retention at Groq, and then nothing is kept there. Ask them if it is on." : "Deepgram is asked not to keep or train on any of it. For Groq, turn on Zero Data Retention in its Data Controls."],
   CONFIG.sender ? ["Notifications", notifySettings().on ? "Your phone writes and locks them itself. The sender knows your phone's notification address and when to hand over which locked message. It can't read them: no name, no goal, nothing you wrote." + (DB.get("notify").door?.on ? " With the pause on, it also learns when you opened an app you picked, and not which one." : "") : "They are off, so nothing is sent for them."] : null,
   CONFIG.keeper ? ["Staying signed in to Google", "If you use the backup, a small helper renews your sign-in. Your Google key passes through it and isn't kept there. Your journal never goes there: it goes straight to your own Drive."] : null,
@@ -8303,6 +8398,7 @@ function renderVoiceCard() {
       h("button", {className:"onoff", role:"switch", "aria-label":"Ask me later how things went", "aria-checked":String(comesBack()), onClick:e => {
         DB.set("voice", {...voiceSettings(), comeBack:!comesBack()}); planSoon(); e.currentTarget.setAttribute("aria-checked", String(comesBack()));
       }}, h("i"))),
+    homeRow(),
     isReady() ? keys : null,
     setMore("What gets sent", false, whatGetsSent())];
 }
